@@ -2,10 +2,10 @@
 // Top-bar bell. Server passes the initial unread count; in a real session the count then follows postgres_changes on
 // `notifications` filtered to this user (RLS: user_id = auth.uid()). No row data is read from the payload: any change
 // triggers a count refetch. Demo sessions never open a connection.
-import { createBrowserClient } from "@supabase/ssr";
 import { Bell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { getRealtime } from "@/lib/realtime/client";
 import { badgeLabel, UNREAD_CAP } from "@/lib/notify/badge";
 import { fill, type Strings } from "./strings";
 
@@ -14,13 +14,11 @@ export function NotificationBell({ initialCount, userId, workspaceId, demo, s }:
 }) {
   const [count, setCount] = useState(initialCount);
   const [live, setLive] = useState(false);
-  const client = useRef<ReturnType<typeof createBrowserClient> | null>(null);
 
   useEffect(() => {
     if (demo) return;
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return;
-    const sb = (client.current ??= createBrowserClient(url, key));
+    const sb = getRealtime(); // the tab's single browser client (src/lib/realtime/client.ts), not a second one
+    if (!sb) return;
     const refetch = async () => {
       const { data, error } = await sb.from("notifications").select("id").eq("user_id", userId).eq("workspace_id", workspaceId).is("read_at", null).limit(UNREAD_CAP);
       if (!error && data) setCount(data.length);
