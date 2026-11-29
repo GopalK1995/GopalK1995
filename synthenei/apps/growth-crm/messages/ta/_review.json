@@ -206,6 +206,19 @@
         "verifyFinish": true,
         "verifySignIn": true,
         "requiredLead": true
+      },
+      "invitations": {
+        "title": true,
+        "lead": true,
+        "invitedAs": true,
+        "accept": true,
+        "accepting": true,
+        "decline": true,
+        "declining": true,
+        "declineNote": true,
+        "none": true,
+        "signInFirst": true,
+        "error": true
       }
     },
     "errors": {

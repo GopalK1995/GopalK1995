@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { completeLogin } from "@/lib/auth/actions";
 import { safeNext } from "@/lib/auth/cookies";
+import { acceptAllQuietly } from "@/lib/auth/invitations";
 
 const LINK_TYPES = ["invite", "recovery", "signup", "email", "magiclink"] as const;
 
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
   } else if (hash && type) {
     const { error } = await sb.auth.verifyOtp({ token_hash: hash, type: type === "magiclink" ? "email" : type });
     if (error) return fail();
+    if (type === "invite") await acceptAllQuietly(sb); // emailed token matched this address (no-op before 0037)
     recovery = recovery || type === "invite" || type === "recovery";
   } else return fail();
   if (recovery) return NextResponse.redirect(new URL("/auth/set-password", req.url));

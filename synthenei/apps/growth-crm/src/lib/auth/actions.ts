@@ -17,6 +17,7 @@ import { stampAdminSession } from "./admin-session";
 import { registerAdminSession, revokeAdminSession, revokeAdminSessions } from "./admin-session-store";
 import { authRedirectBase } from "../security/origin";
 import { isMissingFunction } from "../db/errors";
+import { acceptAllQuietly, listPendingInvitations, type InviteClient } from "./invitations";
 const cookieOpts = opts(60 * 60 * 12);
 const demoAllowed = demoModeOn;
 
@@ -79,14 +80,17 @@ async function loadLiveSession(sb: Sb) {
 }
 
 /** Common tail of every live sign-in path: profile, membership, MFA gate, then the signed cookie. */
-async function finishLiveLogin(sb: Sb, next: string | null, via = "") {
+async function finishLiveLogin(sb: Sb, next: string | null, via = "", skipInvites = false) {
   const live = await loadLiveSession(sb);
   if (!live) redirect("/login?error=credentials");
   const { session, platformAdmin } = live;
   if (live.inactive) { await sb.auth.signOut(); redirect("/login?error=inactive"); }
-  if (!session.memberships.length && !platformAdmin) { await sb.auth.signOut(); redirect("/login?error=no_profile"); }
+  // AUD-069: an existing user invited to another workspace is never auto-seated; pending invitations (0037) are shown for accept/decline. Empty before 0037.
+  const pending = skipInvites ? [] : await listPendingInvitations(sb as unknown as InviteClient);
+  if (!session.memberships.length && !platformAdmin && !pending.length) { await sb.auth.signOut(); redirect("/login?error=no_profile"); }
   const step = await mfaGate(sb as unknown as GateClient, platformAdmin);
   if (step !== "none") redirect(`/auth/mfa${qs({ enrol: step === "enrol" ? "1" : null, next, via })}`);
+  if (pending.length) redirect(`/auth/invitations${qs({ next, via })}`);
   // Client sign-in links (/g/<slug>) only admit members of that client.
   if (via && !platformAdmin && !session.memberships.some((m) => workspaceById(m.ws)?.tenantId === via)) { await sb.auth.signOut(); redirect(`/g/${via}?error=wrong_tenant`); }
   await start(session, next);
@@ -167,6 +171,7 @@ export async function acceptInvite(formData: FormData) {
   if (!token_hash || !t) redirect("/login?error=link");
   const { error } = await sb.auth.verifyOtp({ token_hash, type: t });
   if (error) redirect("/login?error=link");
+  if (t === "invite") await acceptAllQuietly(sb as unknown as InviteClient); // the emailed token proves this address (no-op before 0037)
   redirect(`/auth/set-password${qs({ next: safeNext(formData.get("next")) })}`);
 }
 
@@ -190,6 +195,29 @@ export async function completeLogin(next: string | null) {
   const sb = await createSupabaseServerClient();
   if (!sb) redirect("/login?error=no_backend");
   await finishLiveLogin(sb, safeNext(next)); // exported from a 'use server' module = callable endpoint: never trust `next` (AUD-070)
+}
+
+/** Decline / not now on the invitation page: carry on without accepting (no workspace means signed out). */
+export async function continueAfterInvites(next: string | null, via: string) {
+  const sb = await createSupabaseServerClient();
+  if (!sb) redirect("/login?error=no_backend");
+  await finishLiveLogin(sb, safeNext(next), via, true);
+}
+
+/** After accepting: re-read memberships, re-sign the cookie and select the accepted workspace. Returns the path to open, or null. */
+export async function switchIntoWorkspace(workspaceId: string | null, next: string | null): Promise<string | null> {
+  const sb = await createSupabaseServerClient();
+  if (!sb) return null;
+  const live = await loadLiveSession(sb);
+  if (!live || live.inactive) return null;
+  if ((await mfaGate(sb as unknown as GateClient, live.platformAdmin)) !== "none") return null;
+  const m = live.session.memberships.find((x) => x.ws === workspaceId) ?? live.session.memberships[0];
+  if (!m) return null;
+  const store = await cookies();
+  store.set(SESSION_COOKIE, await signSession(stampAdminSession(live.session)), cookieOpts);
+  store.delete(SUPPORT_COOKIE);
+  store.set(WS_COOKIE, m.ws, opts(WS_MAX_AGE));
+  return safeNext(next) ?? HOME_FOR[m.role];
 }
 
 /** Re-sign the cookie from the current Supabase session (called on refresh); keeps the user where they were. */
