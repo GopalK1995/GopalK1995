@@ -1,10 +1,6 @@
 import { keys } from "../../support/keyboard";
 import { useState } from "react";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup } from "@/components/ui/radio-group";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, Switch, Checkbox, RadioGroup, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/controls";
 
 const opts = [{ value: "a", label: "Alpha" }, { value: "b", label: "Bravo" }, { value: "c", label: "Charlie", disabled: true }];
 

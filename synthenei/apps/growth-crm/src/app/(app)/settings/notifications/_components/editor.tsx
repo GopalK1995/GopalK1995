@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { Select, Switch } from "@/components/ui/controls";
 import { Input } from "@/components/ui/form";
 import { EmptyState } from "@/components/ui/states";
 import { toastResult } from "@/components/ui/toast";
