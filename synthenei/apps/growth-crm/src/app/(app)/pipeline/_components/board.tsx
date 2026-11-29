@@ -15,12 +15,11 @@ import { DisabledReason } from "@/components/ui/disabled-reason";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/dropdown";
-import { Segmented } from "@/components/ui/tabs";
 import { Empty, th, thNum, td, tdNum } from "@/components/ui/misc";
 import { DealStageBadge } from "@/components/ui/domain";
 import { toast, toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import { StageTabs } from "@/components/ui/stage-tabs";
+import { Segmented, TabCount, TabList } from "@/components/ui/tabs";
 import { moveDeal } from "../actions";
 import { field } from "../../leads/_lib/sales";
 import { StageAgeTicks } from "./stage-age";
@@ -271,7 +270,8 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
 
           {/* Mobile: one column at a time */}
           <div className="md:hidden">
-            <StageTabs label="Stages" tabs={DEAL_STAGES.map((s) => ({ value: s, label: DEAL_STAGE_LABEL[s], count: byStage[s].length }))} value={mStage} onChange={(v) => setMStage(v as DealStage)} panelId="stage-panel" />
+            <TabList label="Stages" variant="plain" idPrefix="stage-tab" panelId="stage-panel" tabs={DEAL_STAGES.map((s) => ({ value: s, label: <TabCount label={DEAL_STAGE_LABEL[s]} count={byStage[s].length} /> }))} value={mStage} onChange={setMStage} className="scrollbar-thin -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4"
+              tabClass={(on) => cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-line-strong bg-surface text-ink-2")} />
             <section role="tabpanel" id="stage-panel" aria-labelledby={`stage-tab-${mStage}`} className="touch-pan-y rounded-md border border-line bg-paper-2/60"
               onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
               onPointerUp={(e) => {

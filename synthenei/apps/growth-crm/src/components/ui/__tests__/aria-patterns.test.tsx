@@ -2,8 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { Field, Input } from "../form";
-import { Segmented } from "../tabs";
-import { StageTabs } from "../stage-tabs";
+import { Segmented, TabCount, TabList, Tabs } from "../tabs";
 import { rovingTarget } from "../roving";
 import { Avatar } from "../avatar";
 import { SampleDataDot } from "@/components/shell/sample-data-dot";
@@ -57,11 +56,11 @@ describe("Segmented (A11Y-009)", () => {
   });
 });
 
-describe("StageTabs (A11Y-008, UXB-040)", () => {
-  const tabs = [{ value: "new", label: "New", count: 2 }, { value: "won", label: "Won", count: 0 }, { value: "lost", label: "Lost", count: 1 }];
+describe("TabList (A11Y-008, UXB-040, AUD-140)", () => {
+  const tabs = [{ value: "new", label: <TabCount label="New" count={2} /> }, { value: "won", label: <TabCount label="Won" count={0} /> }, { value: "lost", label: <TabCount label="Lost" count={1} /> }];
   function Harness() {
     const [v, setV] = useState("new");
-    return (<><StageTabs label="Stages" tabs={tabs} value={v} onChange={setV} panelId="panel" /><section role="tabpanel" id="panel" aria-labelledby={`stage-tab-${v}`}>body</section></>);
+    return (<><TabList label="Stages" variant="plain" idPrefix="stage-tab" tabs={tabs} value={v} onChange={setV} panelId="panel" /><section role="tabpanel" id="panel" aria-labelledby={`stage-tab-${v}`}>body</section></>);
   }
   it("uses roving tabindex and only the selected tab controls the rendered panel", () => {
     render(<Harness />);
@@ -85,6 +84,39 @@ describe("StageTabs (A11Y-008, UXB-040)", () => {
   it("gives the count a text name (not an aria-label on a role-less span)", () => {
     render(<Harness />);
     expect(screen.getByRole("tab", { name: "New, 2" })).toBeInTheDocument();
+  });
+});
+
+describe("Tabs (AUD-140)", () => {
+  const def = [{ value: "a", label: "Alpha", content: <p>alpha body</p> }, { value: "b", label: "Beta", content: <p>beta body</p> }, { value: "c", label: "Gamma", content: <p>gamma body</p> }];
+  it("renders only the selected panel and every aria-controls resolves to it", () => {
+    render(<Tabs tabs={def} />);
+    expect(screen.getByRole("tablist")).toBeInTheDocument();
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    expect(screen.queryByText("beta body")).toBeNull();
+    for (const el of document.querySelectorAll("[aria-controls]")) expect(document.getElementById(el.getAttribute("aria-controls")!)).not.toBeNull();
+    expect(screen.getByRole("tabpanel")).toHaveAccessibleName("Alpha");
+  });
+  it("arrow keys, Home and End move focus, select and swap the panel; uncontrolled and onChange", () => {
+    const seen: string[] = [];
+    render(<Tabs tabs={def} onChange={(v) => seen.push(v)} />);
+    const [a, b, c] = screen.getAllByRole("tab");
+    expect([a, b, c].map((x) => x.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    a.focus();
+    fireEvent.keyDown(a, { key: "ArrowRight" });
+    expect(b).toHaveFocus(); expect(b).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("beta body")).toBeInTheDocument();
+    fireEvent.keyDown(b, { key: "End" });
+    expect(c).toHaveFocus();
+    fireEvent.keyDown(c, { key: "ArrowRight" });
+    expect(a).toHaveFocus();
+    expect(seen).toEqual(["b", "c", "a"]);
+  });
+  it("honours defaultValue and a controlled value", () => {
+    const { rerender } = render(<Tabs tabs={def} defaultValue="c" />);
+    expect(screen.getByText("gamma body")).toBeInTheDocument();
+    rerender(<Tabs tabs={def} value="b" />);
+    expect(screen.getByText("beta body")).toBeInTheDocument();
   });
 });
 

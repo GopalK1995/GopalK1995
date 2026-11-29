@@ -13,7 +13,7 @@ import { Empty, PageHeader } from "@/components/ui/misc";
 import { DataTable } from "@/components/ui/data-table";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { cn } from "@/lib/utils";
-import { TabBar } from "./_components/tab-bar";
+import { UrlTabs } from "@/components/ui/tabs";
 import { UsersTab, type MemberRow } from "./_components/users-tab";
 import { BrandingTab } from "./_components/branding-tab";
 import { PipelineTab, type Stage } from "./_components/pipeline-tab";
@@ -54,7 +54,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       </nav>
       {!allowed.length ? <Empty title="No settings for your role in this workspace." /> : (
         <>
-          <TabBar tabs={allowed.map((v) => ({ value: v, label: LABEL[v] ?? v }))} current={tab} />
+          <UrlTabs label="Settings sections" tabs={allowed.map((v) => ({ value: v, label: LABEL[v] ?? v }))} current={tab} resetParams={["q", "actor", "kind"]} />
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="focus-ring">
             {tab === "users" && (session.demo ? <UsersTab wsName={active.ws.name} tenantName={active.tenant.name} rows={members(active.ws.id, now)} /> : (
               <Card><CardBody><p className="text-[13px] text-ink-2">Members, roles and teams now live in <Link href="/settings/roles" className="font-medium text-accent underline">Access</Link>.</p></CardBody></Card>

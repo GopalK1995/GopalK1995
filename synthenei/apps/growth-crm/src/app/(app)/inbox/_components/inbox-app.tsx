@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Badge, StatusChip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Segmented } from "@/components/ui/tabs";
+import { Segmented, TabList } from "@/components/ui/tabs";
 import { ScoreChip } from "@/components/ui/misc";
 import { ChannelMark } from "@/components/ui/domain";
 import { Avatar } from "@/components/ui/avatar";
@@ -96,14 +96,9 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
         {/* List */}
         <section aria-label="Conversations" className={cn("flex min-h-0 flex-col border-line md:border-r", mobileThread && "hidden md:flex")}>
           <div className="space-y-2 border-b border-line p-3">
-            <div role="tablist" aria-label="Filter conversations" className="flex gap-1">
-              {(["all", "unread", "mine"] as const).map((f) => (
-                <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-                  className={cn("h-8 rounded-sm px-2.5 text-[12px] font-medium transition-colors duration-150", filter === f ? "bg-navy-900 text-navy-ink" : "text-ink-2 hover:bg-paper-2")}>
-                  {f === "all" ? "All" : f === "unread" ? "Unread" : "Mine"} <span className="num opacity-70">{counts[f]}</span>
-                </button>
-              ))}
-            </div>
+            <TabList label="Filter conversations" variant="plain" idPrefix="inbox-filter" className="flex gap-1" value={filter} onChange={setFilter}
+              tabs={(["all", "unread", "mine"] as const).map((f) => ({ value: f, label: <>{f === "all" ? "All" : f === "unread" ? "Unread" : "Mine"} <span className="num opacity-70">{counts[f]}</span></> }))}
+              tabClass={(on) => cn("h-8 rounded-sm px-2.5 text-[12px] font-medium transition-colors duration-150", on ? "bg-navy-900 text-navy-ink" : "text-ink-2 hover:bg-paper-2")} />
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Channels">
               {(vv.ib.channels as Ch[]).map((ch) => {
                 const on = chs.includes(ch);

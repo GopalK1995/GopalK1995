@@ -8,6 +8,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent as RPE } from "
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dayKey, fmtDate, fmtTime, fmtWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { TabList } from "@/components/ui/tabs";
 import { KIND_ICON, istIso, type TaskRow, type TaskStrings } from "./shared";
 import { useVocab } from "@/components/shell/providers";
 
@@ -177,16 +178,11 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
       </div>
 
       <div className="md:hidden">
-        <div role="tablist" aria-label="Day" className="mb-3 grid grid-cols-6 gap-1">
-          {days.map((d) => (
-            <button key={d} type="button" role="tab" aria-selected={mDay === d} onClick={() => setMDay(d)}
-              className={cn("flex h-12 flex-col items-center justify-center rounded-sm border text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                mDay === d ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-line-strong bg-surface text-ink-2", holidays.some((h) => h.date === d) && mDay !== d && "border-dashed")}>
-              <span>{fmtWeekday(d + "T06:00:00Z")}</span><span className="text-[13px] font-semibold num">{Number(d.slice(8))}</span>
-            </button>
-          ))}
-        </div>
-        <div className="rounded-md border border-line bg-surface">
+        <TabList label="Day" variant="plain" idPrefix="cal-day" panelId="cal-day-panel" className="mb-3 grid grid-cols-6 gap-1" value={mDay} onChange={setMDay}
+          tabs={days.map((d) => ({ value: d, label: <><span>{fmtWeekday(d + "T06:00:00Z")}</span><span className="text-[13px] font-semibold num">{Number(d.slice(8))}</span></> }))}
+          tabClass={(on, t) => cn("flex h-12 flex-col items-center justify-center rounded-sm border text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            on ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-line-strong bg-surface text-ink-2", holidays.some((h) => h.date === t.value) && !on && "border-dashed")} />
+        <div role="tabpanel" id="cal-day-panel" aria-labelledby={`cal-day-${mDay}`} className="rounded-md border border-line bg-surface">
           <div className="grid grid-cols-[48px_minmax(0,1fr)] pt-2">{gutter}{column(mDay, true)}</div>
         </div>
       </div>

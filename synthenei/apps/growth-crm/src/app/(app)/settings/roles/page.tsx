@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PartialState } from "@/components/ui/states";
 import { relTime } from "@/lib/format";
-import { TabBar } from "../_components/tab-bar";
+import { UrlTabs } from "@/components/ui/tabs";
 import { UsersTab, type MemberRow, type RoleOption } from "../_components/users-tab";
 import { RolesTab, type RoleView } from "../_components/roles-tab";
 import { TeamsTab, type TeamView } from "../_components/teams-tab";
@@ -41,7 +41,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
             items={["members", "roles", "teams", "policy"].map((k) => ({ label: k, status: res.failed.includes(k) ? "failed" as const : "ok" as const }))} />
         </div>
       )}
-      <TabBar tabs={TABS.map((v) => ({ value: v, label: labels[v] }))} current={tab} />
+      <UrlTabs label="Settings sections" tabs={TABS.map((v) => ({ value: v, label: labels[v] }))} current={tab} resetParams={["q", "actor", "kind"]} />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="focus-ring">
         {tab === "members" && <Members d={d} now={now} />}
         {tab === "roles" && <Roles d={d} objectPerms={await loadObjectPermissionDefs()} />}
