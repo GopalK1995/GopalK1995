@@ -10,6 +10,7 @@ export interface Repos {
     create(ws: string, input: TaskInput): Promise<TaskRow>;
     update(ws: string, id: string, v: number, patch: Partial<TaskInput> & Record<string, unknown>): Promise<TaskRow>;
     complete(ws: string, ids: string[]): Promise<void>;
+    reopen(ws: string, ids: string[]): Promise<{ id: string; version: number }[]>;
   };
 }
 export interface Ctx { ws: string; uid: string; now: Date; repos: Repos }
@@ -48,4 +49,10 @@ export async function reassign(c: Ctx, id: string, expectedVersion: number, owne
 export async function complete(c: Ctx, ids: string[], msg: { done: string }): Promise<ActionResult> {
   await c.repos.tasks.complete(c.ws, ids);
   return okResult(msg.done);
+}
+
+/** Undo of `complete`: tasks go back to open. Returns each task's fresh version so a later edit does not conflict. */
+export async function reopen(c: Ctx, ids: string[], msg: { reopened: string }): Promise<ActionResult<{ versions: Record<string, number> }>> {
+  const rows = await c.repos.tasks.reopen(c.ws, ids);
+  return okResult(msg.reopened, { data: { versions: Object.fromEntries(rows.map((r) => [r.id, r.version])) } });
 }

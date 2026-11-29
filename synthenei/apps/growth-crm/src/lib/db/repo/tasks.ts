@@ -20,6 +20,16 @@ export function createTasksRepo(getDb: DbProvider = dbForRequest) {
         .eq("workspace_id", ws).in("id", ids).is("completed_at", null);
       throwIfError(error);
     },
+    /** Undo of `complete`: put done tasks back to open. Returns the fresh version of each reopened row (a trigger may bump it). */
+    async reopen(ws: string, ids: string[]): Promise<{ id: string; version: number }[]> {
+      if (ids.length === 0) return [];
+      const db = await getDb();
+      const { data, error } = await from(db, "tasks")
+        .update({ status: "open", completed_at: null })
+        .eq("workspace_id", ws).in("id", ids).eq("status", "done").select("id, version");
+      throwIfError(error);
+      return (data ?? []) as unknown as { id: string; version: number }[];
+    },
   };
 }
 

@@ -79,6 +79,42 @@ export async function completeTasks(ids: string[]): Promise<ActionResult> {
   });
 }
 
+/** Undo of completeTasks: reopens the same tasks after the same record-level check. Returns each task's fresh version. */
+export async function reopenTasks(ids: string[]): Promise<ActionResult<{ versions: Record<string, number> }>> {
+  const ctx = await pageCtx();
+  const t = tt(vocabFor(ctx.active.tenant));
+  const p = idsSchema.safeParse(ids);
+  const msg = ids.length === 1 ? t("reopened") : t("reopenedMany", { n: ids.length });
+  if (ctx.session.demo) {
+    const g = await demoTasks(ctx, ids);
+    if ("error" in g) return g.error as ActionResult<{ versions: Record<string, number> }>;
+    return okResult(msg, { sub: t("demoNotice"), data: { versions: {} } });
+  }
+  return real(ctx, async () => {
+    if (!p.success) return invalid(p.error) as ActionResult<{ versions: Record<string, number> }>;
+    for (const id of p.data) await realTask(ctx, "tasks.write", id);
+    return P.reopen(pctx(ctx), p.data, { reopened: msg });
+  });
+}
+
+/** Undo of reschedule or snooze: puts the due time back. Unlike moveTo it allows a time in the past (the task may have been overdue). */
+export async function restoreTaskDue(id: string, dueIso: string, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
+  const ctx = await pageCtx();
+  const t = tt(vocabFor(ctx.active.tenant));
+  if (!Number.isFinite(Date.parse(dueIso))) return failResult("invalid", t("pickTime"));
+  if (ctx.session.demo) {
+    const g = await demoTasks(ctx, [id]);
+    if ("error" in g) return g.error as ActionResult<{ version: number }>;
+    return okResult(t("dueRestored"), { sub: t("demoNotice") });
+  }
+  const p = rescheduleSchema.safeParse({ expectedVersion, due: dueIso });
+  return real(ctx, async () => {
+    await realTask(ctx, "tasks.write", id);
+    if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
+    return P.reschedule(pctx(ctx), id, p.data.expectedVersion, p.data.due, { moved: t("dueRestored") });
+  });
+}
+
 async function moveTo(kind: "moved" | "snoozed", id: string, dueIso: string, label: string, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
   const ctx = await pageCtx();
   const t = tt(vocabFor(ctx.active.tenant));

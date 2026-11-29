@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Meter } from "@/components/ui/misc";
 import { toastResult } from "@/components/ui/toast";
 import { fmtInr } from "@/lib/billing/gst";
@@ -31,6 +32,7 @@ export function BillingView({ view: v, strings: s }: { view: OwnerView; strings:
   const [pending, start] = useTransition();
   const [continueUrl, setContinueUrl] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const run = (fn: () => Promise<{ ok: boolean; message: string; sub?: string }>, after?: () => void) => start(async () => {
     const r = await fn();
     if (r.ok) { toastResult(r, { demo: v.demo }); after?.(); router.refresh(); } else setFieldErr(r.message);
@@ -46,6 +48,8 @@ export function BillingView({ view: v, strings: s }: { view: OwnerView; strings:
 
   return (
     <div className="space-y-5">
+      <ConfirmDialog open={confirmCancel} onOpenChange={setConfirmCancel} title={t(s, "cancelSubscription")} description={t(s, "cancelConfirm")}
+        confirmLabel={t(s, "cancelSubscription")} cancelLabel={t(s, "goBack")} onConfirm={() => run(cancel)} />
       <Banner v={v} s={s} />
       {fieldErr && <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-[13px] text-danger">{fieldErr}</div>}
 
@@ -57,7 +61,7 @@ export function BillingView({ view: v, strings: s }: { view: OwnerView; strings:
             {v.sub.status === "trial" && v.org.trialEndsAt && <p className="text-ink-2">{daysLeft === 0 ? t(s, "trialEndsToday") : t(s, "trialEnds", { date: v.org.trialEndsAt.slice(0, 10), days: daysLeft ?? 0 })}</p>}
             {v.sub.currentPeriodEnd && v.sub.status !== "trial" && <p className="text-ink-2">{t(s, "colPeriodEnd")}: {v.sub.currentPeriodEnd.slice(0, 10)}</p>}
             {v.canManage && v.sub.provider === "razorpay" && v.sub.status === "active" && (
-              <Button variant="danger" size="sm" disabled={pending} onClick={() => { if (window.confirm(t(s, "cancelConfirm"))) run(cancel); }}>{t(s, "cancelSubscription")}</Button>
+              <Button variant="danger" size="sm" disabled={pending} onClick={() => setConfirmCancel(true)}>{t(s, "cancelSubscription")}</Button>
             )}
           </CardBody>
         </Card>

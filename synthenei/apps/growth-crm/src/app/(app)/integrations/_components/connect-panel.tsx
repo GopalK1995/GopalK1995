@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, Play, PlugZap, RefreshCw, Unplug } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input } from "@/components/ui/form";
 import { toastResult } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/actions/result";
@@ -65,18 +65,16 @@ export function ConnectPanel(p: PanelProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Button className={T} disabled={pending} disabledReason={p.manageBlocked ?? undefined} onClick={() => run(() => testConnector(p.connectionId!))}><RefreshCw />{p.labels.test}</Button>
           <Button className={T} disabled={pending} disabledReason={p.manageBlocked ?? undefined} onClick={() => run(() => runSyncConnector(p.connectionId!))}><Play />{p.labels.runNow}</Button>
+          {/* Destructive: danger styling and pushed away from Test and Run so it is not hit by mistake. */}
+          <span className="ml-auto" />
           {p.manageBlocked ? (
-            <Button className={T} disabledReason={p.manageBlocked}><Unplug />{p.labels.disconnect}</Button>
+            <Button variant="danger" className={T} disabledReason={p.manageBlocked}><Unplug />{p.labels.disconnect}</Button>
           ) : (
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild><Button className={T}><Unplug />{p.labels.disconnect}</Button></DialogTrigger>
-              <DialogContent title={p.labels.disconnectTitle} description={p.labels.disconnectBody}>
-                <div className="mt-5 flex justify-end gap-2">
-                  <DialogClose asChild><Button>{p.labels.cancel}</Button></DialogClose>
-                  <Button variant="primary" disabled={pending} onClick={() => { setOpen(false); run(() => disconnectConnector(p.connectionId!)); }}>{p.labels.disconnect}</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+            <>
+              <Button variant="danger" className={T} onClick={() => setOpen(true)}><Unplug />{p.labels.disconnect}</Button>
+              <ConfirmDialog open={open} onOpenChange={setOpen} title={p.labels.disconnectTitle} description={p.labels.disconnectBody}
+                confirmLabel={p.labels.disconnect} cancelLabel={p.labels.cancel} onConfirm={() => run(() => disconnectConnector(p.connectionId!))} />
+            </>
           )}
         </div>
       )}

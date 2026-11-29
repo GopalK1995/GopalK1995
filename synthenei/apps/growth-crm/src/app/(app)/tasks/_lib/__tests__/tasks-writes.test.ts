@@ -102,3 +102,13 @@ describe("vocabulary per vertical", () => {
     expect(tt(legal)("doneOne", { title: "Call" })).toBe("Done: Call");
   });
 });
+
+describe("undo of complete (AUD-132)", () => {
+  it("reopen sets only done tasks in this workspace back to open and returns fresh versions", async () => {
+    const { c, calls } = mk([ok([{ id: "T1", version: 5 }, { id: "T2", version: 3 }])]);
+    const r = await P.reopen(c, ["T1", "T2"], { reopened: "2 tasks reopened" });
+    expect(r).toMatchObject({ ok: true, data: { versions: { T1: 5, T2: 3 } } });
+    expect(has(calls[0], "eq", "workspace_id", WS)).toBe(true);
+    expect(has(calls[0], "eq", "status", "done")).toBe(true);
+  });
+});

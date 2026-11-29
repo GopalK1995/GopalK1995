@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { fmtInr } from "@/lib/billing/gst";
 import { fill } from "@/lib/billing/strings";
@@ -24,6 +25,7 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [voiding, setVoiding] = useState<{ id: string; number: string } | null>(null);
   const run = (fn: () => Promise<{ ok: boolean; message: string; sub?: string }>, after?: () => void) => start(async () => {
     const r = await fn();
     setMsg({ ok: r.ok, text: r.message });
@@ -35,6 +37,8 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
   return (
     <div className="space-y-5">
       <div className="text-[12px] text-ink-3" data-testid="issuer-line">{v.issuer.ok ? t(s, "issuerOk", { gstin: v.issuer.gstin, sac: v.issuer.sac, rate: v.issuer.rate }) : t(s, "issuerMissing", { names: v.issuer.missing.join(", ") })}</div>
+      <ConfirmDialog open={!!voiding} onOpenChange={(o) => { if (!o) setVoiding(null); }} title={`${t(s, "markVoid")} ${voiding?.number ?? ""}`} description={t(s, "voidConfirm", { number: voiding?.number ?? "" })}
+        confirmLabel={t(s, "markVoid")} cancelLabel={t(s, "goBack")} onConfirm={() => { if (voiding) run(() => invoiceStatus({ id: voiding.id, to: "void" })); }} />
       {ro && <div className="rounded-sm bg-paper-2 px-3 py-2 text-[13px] text-ink-2">{t(s, "adminReadOnlyNote")}</div>}
       {msg && <div role={msg.ok ? "status" : "alert"} className={`rounded-sm px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>{msg.text}</div>}
 
@@ -118,7 +122,7 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
                       <td className="space-x-1 text-right whitespace-nowrap">
                         {i.status === "draft" && <Button size="sm" variant="quiet" disabled={ro || pending} onClick={() => run(() => invoiceStatus({ id: i.id, to: "issued" }))}>{t(s, "markIssued")}</Button>}
                         {i.status === "issued" && <Button size="sm" variant="quiet" disabled={ro || pending} onClick={() => run(() => invoiceStatus({ id: i.id, to: "paid" }))}>{t(s, "markPaid")}</Button>}
-                        {i.status !== "void" && <Button size="sm" variant="danger" disabled={ro || pending} onClick={() => { if (window.confirm(`${t(s, "markVoid")} ${i.number}?`)) run(() => invoiceStatus({ id: i.id, to: "void" })); }}>{t(s, "markVoid")}</Button>}
+                        {i.status !== "void" && <Button size="sm" variant="danger" disabled={ro || pending} onClick={() => setVoiding({ id: i.id, number: i.number })}>{t(s, "markVoid")}</Button>}
                         {!v.demo && <a className="px-1 text-accent underline underline-offset-4" href={`/admin/billing/invoice/${i.id}`}>{t(s, "downloadPdf")}</a>}
                       </td>
                     </tr>

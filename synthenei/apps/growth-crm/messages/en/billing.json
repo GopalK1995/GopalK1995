@@ -46,6 +46,8 @@
   "subscribeYearly": "Subscribe yearly",
   "cancelSubscription": "Cancel at period end",
   "cancelConfirm": "Cancel the subscription at the end of the paid period?",
+  "goBack": "Go back",
+  "voidConfirm": "Void invoice {number}? A voided invoice can no longer be issued or marked paid.",
   "modeBadge_test": "Razorpay test mode",
   "modeBadge_live": "Razorpay live",
   "modeBadge_none": "Online payment not set up",

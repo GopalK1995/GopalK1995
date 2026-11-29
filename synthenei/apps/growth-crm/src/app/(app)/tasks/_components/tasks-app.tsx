@@ -14,11 +14,11 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DisabledReason } from "@/components/ui/disabled-reason";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/dropdown";
 import { Tabs } from "@/components/ui/tabs";
-import { toast, toastResult } from "@/components/ui/toast";
+import { toast, toastResult, toastUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { useVocab } from "@/components/shell/providers";
 import type { ActionResult } from "@/lib/actions/result";
-import { completeTasks, createTask, editTask, reassignTask, rescheduleTask, snoozeTask } from "../actions";
+import { completeTasks, createTask, editTask, reassignTask, reopenTasks, rescheduleTask, restoreTaskDue, snoozeTask } from "../actions";
 import { field } from "../../leads/_lib/sales";
 import { ConflictBanner } from "../../leads/_components/conflict-banner";
 import { KIND_ICON, blockedReason, istHm, istIso, snoozeTargets, sub, useTaskPerm, type TaskRow, type TaskStrings } from "./shared";
@@ -60,7 +60,8 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
   const label = (iso: string) => `${fmtWeekday(iso)} ${fmtDate(iso)}, ${fmtTime(iso)} ${IST_LABEL}`; // the zone is named wherever a due moment is spelled out
 
   /** Runs a write: optimistic change first, rollback on failure, conflict banner on 409, version bump on success. */
-  const run = (id: string | null, optimistic: (xs: TaskRow[]) => TaskRow[], call: () => Promise<ActionResult<{ version: number }> | ActionResult>, failSub: string) => {
+  const run = (id: string | null, optimistic: (xs: TaskRow[]) => TaskRow[], call: () => Promise<ActionResult<{ version: number }> | ActionResult>, failSub: string,
+    undoFor?: (version: number | undefined) => (() => void) | undefined) => {
     const before = rows;
     setConflict(false);
     setRows(optimistic);
@@ -74,19 +75,48 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
       }
       const v = (r.data as { version?: number } | undefined)?.version;
       if (id && v !== undefined) setRows((xs) => xs.map((x) => (x.id === id ? { ...x, version: v } : x)));
+      if (undoFor) toastUndo(r, undoFor(v)); else toastResult(r);
+    });
+  };
+
+  /** The Undo itself: apply the reverse change optimistically, call the reverting server action, roll back and say so if it fails. Never offers a second Undo. */
+  const undoRun = (restore: (xs: TaskRow[]) => TaskRow[], revert: (xs: TaskRow[]) => TaskRow[], call: () => Promise<ActionResult<{ version: number }> | ActionResult<{ versions: Record<string, number> }>>,
+    apply?: (data: unknown) => void) => {
+    setConflict(false);
+    setRows(restore);
+    start(async () => {
+      const r = await call();
+      if (!r.ok) { setRows(revert); if (r.code === "conflict") setConflict(true); toast(r.message, r.sub ?? t.nothingChanged, { variant: "error" }); return; }
+      apply?.(r.data);
       toastResult(r);
     });
   };
 
-  const complete = (ids: string[]) => { setSel(new Set()); run(null, (xs) => xs.filter((x) => !ids.includes(x.id)), () => completeTasks(ids), t.nothingChanged); };
+  const complete = (ids: string[]) => {
+    const gone = rows.filter((x) => ids.includes(x.id));
+    setSel(new Set());
+    run(null, (xs) => xs.filter((x) => !ids.includes(x.id)), () => completeTasks(ids), t.nothingChanged, () => () =>
+      undoRun((xs) => [...xs, ...gone.filter((g) => !xs.some((x) => x.id === g.id))], (xs) => xs.filter((x) => !ids.includes(x.id)), () => reopenTasks(ids),
+        (d) => { const vs = (d as { versions?: Record<string, number> } | undefined)?.versions ?? {}; setRows((xs) => xs.map((x) => (x.id in vs ? { ...x, version: vs[x.id] } : x))); }));
+  };
   const move = (id: string, iso: string, kind: "moved" | "snoozed" = "moved") => {
     const r0 = rows.find((x) => x.id === id);
     run(id, (xs) => xs.map((x) => (x.id === id ? { ...x, due: iso } : x)),
-      () => (kind === "snoozed" ? snoozeTask : rescheduleTask)(id, iso, label(iso), r0?.version ?? undefined), t.keptOldTime);
+      () => (kind === "snoozed" ? snoozeTask : rescheduleTask)(id, iso, label(iso), r0?.version ?? undefined), t.keptOldTime,
+      !r0 ? undefined : (v) => () => undoRun(
+        (xs) => xs.map((x) => (x.id === id ? { ...x, due: r0.due } : x)), (xs) => xs.map((x) => (x.id === id ? { ...x, due: iso } : x)),
+        () => restoreTaskDue(id, r0.due, v),
+        (d) => { const nv = (d as { version?: number } | undefined)?.version; if (nv !== undefined) setRows((xs) => xs.map((x) => (x.id === id ? { ...x, version: nv } : x))); }));
   };
   const reassignTo = (id: string, m: { id: string; name: string }) => {
     const r0 = rows.find((x) => x.id === id);
-    run(id, (xs) => xs.map((x) => (x.id === id ? { ...x, ownerId: m.id, owner: m.name } : x)), () => reassignTask(id, m.id, r0?.version ?? undefined), t.nothingChanged);
+    // Undo is only offered when the previous owner is still someone this list can reassign to.
+    const back = r0 && team.some((x) => x.id === r0.ownerId) ? r0 : undefined;
+    run(id, (xs) => xs.map((x) => (x.id === id ? { ...x, ownerId: m.id, owner: m.name } : x)), () => reassignTask(id, m.id, r0?.version ?? undefined), t.nothingChanged,
+      !back ? undefined : (v) => () => undoRun(
+        (xs) => xs.map((x) => (x.id === id ? { ...x, ownerId: back.ownerId, owner: back.owner } : x)), (xs) => xs.map((x) => (x.id === id ? { ...x, ownerId: m.id, owner: m.name } : x)),
+        () => reassignTask(id, back.ownerId, v),
+        (d) => { const nv = (d as { version?: number } | undefined)?.version; if (nv !== undefined) setRows((xs) => xs.map((x) => (x.id === id ? { ...x, version: nv } : x))); }));
   };
 
   const rowView = (r: TaskRow, g: Group) => {
@@ -110,7 +140,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
             <span className="hidden sm:inline"> · {r.owner}</span>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 sm:gap-1.5">
           <span className={cn("mr-1 text-right text-[12px] num", g === "overdue" ? "font-medium text-danger" : "text-ink-2")}>
             {g === "overdue" ? sub(t.late, { n: Math.max(1, Math.ceil((nowMs - new Date(r.due).getTime()) / DAY)) }) : g === "today" ? fmtTime(r.due) : `${fmtWeekday(r.due)} ${fmtDate(r.due)}`}
             <span className="hidden text-ink-3 sm:block">{g === "overdue" || g === "today" ? fmtDate(r.due) : fmtTime(r.due)}</span>

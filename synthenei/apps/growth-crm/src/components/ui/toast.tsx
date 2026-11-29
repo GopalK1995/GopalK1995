@@ -33,6 +33,17 @@ export function toastResult(r: { ok: boolean; message: string; sub?: string; det
   toast(r.message, r.sub ?? r.detail, { ...opts, variant: r.ok ? "success" : "error" });
 }
 
+/** How long an Undo toast stays up (paused while hovered or focused, like every toast). */
+export const UNDO_MS = 10000;
+/**
+ * Toast for a reversible server-action result. Shows an Undo button only when the action succeeded; `undo` must really revert
+ * (call a server action that restores the previous state and toast its result). A failed action never offers Undo.
+ */
+export function toastUndo(r: { ok: boolean; message: string; sub?: string; detail?: string }, undo: (() => void) | null | undefined, opts: Omit<ToastOptions, "variant" | "action"> = {}) {
+  if (!r.ok || !undo) { toastResult(r, opts); return; }
+  toastResult(r, { duration: UNDO_MS, ...opts, action: { label: "Undo", onClick: undo } });
+}
+
 const ICON = { success: CircleCheck, error: CircleAlert, warning: TriangleAlert, info: Info } as const;
 const ICON_COLOR: Record<ToastVariant, string> = {
   success: "text-accent-on-navy", error: "text-danger-soft", warning: "text-warn-soft", info: "text-info-soft",
