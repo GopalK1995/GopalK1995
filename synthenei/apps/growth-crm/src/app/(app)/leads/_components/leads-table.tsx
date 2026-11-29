@@ -3,7 +3,7 @@
 // Personal data never reaches this component for masked roles: the server page strips it first.
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Download, Mail, MessageCircle, Phone, UserRoundCheck, X } from "lucide-react";
 import type { Channel, LeadStage, ScoreFactor } from "@/lib/data/types";
 import { fmtDate, fmtTime } from "@/lib/format";
@@ -24,6 +24,8 @@ import type { ClientField } from "@/lib/metadata/runtime";
 import type { FieldsLocale } from "@/lib/metadata/strings";
 import { assignLeads, exportLeads } from "../actions";
 import { field } from "../_lib/sales";
+import { saveListContext } from "../_lib/list-context";
+import { langOf } from "@/lib/text";
 import { useVocab } from "@/components/shell/providers";
 
 export type LeadRow = {
@@ -71,6 +73,10 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
   const [pending, start] = useTransition();
   const assignP = usePerm("assignLeads");
   const sp = useSearchParams(), path = usePathname();
+  const qs = sp.toString();
+  const idsKey = allIds.join(",");
+  // Remember this list (order + filters) so a lead opened from it can go Back with filters and step Previous / Next (AUD-141).
+  useEffect(() => { saveListContext(allIds, qs); }, [idsKey, qs]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectable = !masked && (perms.assign || perms.exportCsv);
   const sortHref = (k: string) => { const n = new URLSearchParams(sp.toString()); n.set("sort", k); n.delete("page"); return `${path}?${n}`; };
 
@@ -90,8 +96,8 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
   const columns: DataGridColumn<LeadRow>[] = [
     { id: "lead", header: t.colLead, label: t.colLead, rowHeader: true, alwaysVisible: true, className: "max-w-[176px]", cell: (r) => (
       <>
-        <Link href={`/leads/${r.id}`} className="block truncate font-medium text-ink hover:text-accent">{r.name}</Link>
-        <span className="block truncate text-[12px] text-ink-3">{r.title}</span>
+        <Link href={`/leads/${r.id}`} className="block truncate font-medium text-ink hover:text-accent" lang={langOf(r.name)}>{r.name}</Link>
+        <span className="block truncate text-[12px] text-ink-3" lang={langOf(r.title)}>{r.title}</span>
       </>
     ) },
     { id: "firm", header: t.colFirm, label: t.colFirm, className: "max-w-[176px]", cell: (r) => (

@@ -4,7 +4,7 @@ import { RecordCollab } from "@/components/collab/record-collab";
 import { PresenceFaces } from "@/components/realtime";
 import { recordTopic } from "@/lib/realtime/topics";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock, Mail, MessageCircle, Phone } from "lucide-react";
+import { Lock, Mail, MessageCircle, Phone } from "lucide-react";
 import { pageCtx, maskName } from "@/lib/data/context";
 import { CHANNEL_LABEL } from "@/lib/data/metrics";
 import { describeSlaClock, leadResponseBusinessMins } from "@/lib/sla/business-hours";
@@ -25,13 +25,22 @@ import { LeadActions } from "./_components/lead-actions";
 import { EditLead } from "./_components/edit-lead";
 import { Timeline, type TimelineCat, type TimelineItem } from "./_components/timeline";
 import { AiPanel, type Suggestion } from "./_components/ai-panel";
+import { truncate, langOf } from "@/lib/text";
+import { LeadBackLink, LeadPrevNext } from "./_components/list-nav";
 
 /** Presence topic for a record page; null when the workspace id is not a UUID (never throws into the page). */
 function topicFor(ws: string, type: string, id: string): string | null { try { return recordTopic(ws, type, id); } catch { return null; } }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const { active } = await pageCtx();
-  return { title: vocabFor(active.tenant).ld.metaTitle((await params).id) };
+  const { id } = await params;
+  const { active, ds, role, session, masked } = await pageCtx();
+  const ld = vocabFor(active.tenant).ld;
+  // Tab title carries the lead's name (never the id). A rep opening someone else's lead, a missing lead or a failed read keep the generic id title, so nothing leaks into the tab.
+  try {
+    const l = await ds.lead(id);
+    if (l && !(role === "sales_rep" && l.ownerId !== session.uid)) return { title: ld.metaTitleNamed(masked ? maskName(l.name) : l.name) };
+  } catch { /* fall through */ }
+  return { title: ld.metaTitle(id) };
 }
 
 const CAT: Record<ActivityKind, TimelineCat> = {
@@ -106,8 +115,9 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
 
   const header = (
     <PageHeader
-      eyebrow={<Link href="/leads" className="inline-flex items-center gap-1 hover:text-ink"><ArrowLeft className="size-3.5" aria-hidden />{ld.crumb(lead.id)}</Link>}
-      title={name}
+      eyebrow={<LeadBackLink label={ld.crumb(lead.id)} />}
+      actions={<LeadPrevNext id={lead.id} noun={hosp ? "enquiry" : "lead"} />}
+      title={<span lang={langOf(name)}>{name}</span>}
       sub={<>
         {lead.title} {ld.subAt} {account && !masked ? <Link href={`/accounts/${account.id}`} className="font-medium text-ink hover:text-accent">{firm}</Link> : firm}
         {" · "}{ld.district(account?.district ?? shortCity(lead.city))}
@@ -117,11 +127,11 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
         <LeadStageBadge stage={lead.stage} />
         <ScoreWithFactors score={lead.score} factors={[...lead.scoreFactors].sort((a, b) => b.points - a.points)} />
         {owner ? <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2"><Avatar name={owner.name} size={20} />{owner.name}</span> : <Badge tone="warn">Unassigned</Badge>}
-        {!masked && <>
-          <Badge tone={lead.consent.followup ? "success" : "outline"}>{ld.followUp} {lead.consent.followup ? "yes" : "no"}</Badge>
-          <Badge tone={lead.consent.marketing ? "success" : "outline"}>Marketing email {lead.consent.marketing ? "yes" : "no"}</Badge>
-          <Badge tone={lead.consent.whatsapp ? "success" : "outline"}>WhatsApp {lead.consent.whatsapp ? "yes" : "no"}</Badge>
-        </>}
+        {!masked && (() => {
+          const on = [lead.consent.followup, lead.consent.marketing, lead.consent.whatsapp].filter(Boolean).length;
+          const detail = `${ld.followUp} ${lead.consent.followup ? "yes" : "no"}, marketing email ${lead.consent.marketing ? "yes" : "no"}, WhatsApp ${lead.consent.whatsapp ? "yes" : "no"}`;
+          return <Badge tone={on === 3 ? "success" : "outline"} title={detail}>Consent {on} of 3<span className="sr-only">: {detail}</span></Badge>;
+        })()}
       </div>
     </PageHeader>
   );
@@ -171,7 +181,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const summary = [
     ld.summaryA(lead.title, hosp ? sizeLabel : account?.size ?? "", account?.lawyers ?? "?", account?.district ?? lead.city, hosp ? v.leadStage[lead.stage] : v.leadStage[lead.stage].toLowerCase(), CHANNEL_LABEL[lead.channel], relTime(lead.createdAt, now)),
     ...(lead.stay ? [`Stay: ${fmtDate(lead.stay.checkIn + "T06:00:00Z")}, ${lead.stay.nights} nights, ${lead.stay.guests} guests, ${lead.stay.room}.`] : []),
-    inbound ? `Last inbound ${relTime(inbound.at, now)}: "${(inbound.detail ?? inbound.title).slice(0, 110)}${(inbound.detail ?? inbound.title).length > 110 ? "…" : ""}"` : `No reply from ${lead.name.split(" ")[0]} yet; ${lead.scoreFactors.find((f) => f.label === "Pricing page visit")?.detail ?? "no pricing-page visits recorded"}.`,
+    inbound ? `Last inbound ${relTime(inbound.at, now)}: "${truncate(inbound.detail ?? inbound.title, 111)}"` : `No reply from ${lead.name.split(" ")[0]} yet; ${lead.scoreFactors.find((f) => f.label === "Pricing page visit")?.detail ?? "no pricing-page visits recorded"}.`,
     lead.nextAction ? `Open follow-up: ${lead.nextAction}${lead.nextActionAt ? ` (due ${fmtDate(lead.nextActionAt)}${lead.nextActionAt < now ? ", overdue" : ""})` : ""}.` : "No open follow-up promised.",
   ];
   const span = raw.length ? `${fmtDate(raw[raw.length - 1].at)}–${fmtDate(raw[0].at)}` : "";
@@ -197,7 +207,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Centre: timeline */}
-        <Card className="order-2 lg:order-none lg:col-span-5 lg:col-start-4 lg:row-start-1">
+        <Card className="order-4 lg:order-none lg:col-span-5 lg:col-start-4 lg:row-start-1">
           <CardHeader title="Activity timeline" sub="Calls, WhatsApp, email, meetings and web visits, newest first" />
           <CardBody>
             {!firstTouchDone && canWork && <p className="mb-3 rounded-sm border border-warn/30 bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{ld.firstTouchWarn(relTime(lead.createdAt, now))}</p>}
@@ -206,8 +216,8 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
         </Card>
 
         {/* Left column */}
-        <div className="order-3 space-y-4 lg:order-none lg:col-span-3 lg:col-start-1 lg:row-start-1">
-          <Card>
+        <div className="contents lg:block lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:space-y-4">
+          <Card className="order-1 lg:order-none">
             <CardHeader title="Contact" />
             <CardBody className="space-y-2 text-[13px]">
               <a href={`tel:${lead.phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center gap-2 text-ink hover:text-accent num"><Phone className="size-4 text-ink-3" aria-hidden />{lead.phone}</a>
@@ -216,10 +226,12 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               <Dl className="pt-2" items={[
                 ["First response", lead.firstResponseMins === null ? <span className="text-danger">Not yet</span> : <span className={cn("num", bizMins > slaMins && "text-danger")} title={`SLA clock: ${describeSlaClock(slaMins, slaHours)}`}>{minsToHuman(lead.firstResponseMins)}{bizMins > slaMins ? " (SLA missed)" : ` (${minsToHuman(bizMins)} in business hours)`}</span>],
                 ["Consent", `${fmtDate(lead.consent.at)}, notice ${lead.consent.noticeVersion}`],
+                [ld.followUp, lead.consent.followup ? "Yes" : "No"],
+                ["Marketing email", lead.consent.marketing ? "Yes" : "No"],
               ]} />
             </CardBody>
           </Card>
-          <Card>
+          <Card className="order-5 lg:order-none">
             <CardHeader title="Source" sub="First touch vs last touch" />
             <CardBody>
               <Dl items={[
@@ -232,7 +244,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             </CardBody>
           </Card>
           {account && (
-            <Card>
+            <Card className="order-6 lg:order-none">
               <CardHeader title={ld.snapshot} action={<Link href={`/accounts/${account.id}`} className="text-[12px] font-medium text-accent hover:underline">{ld.openAccount}</Link>} />
               <CardBody>
                 <Dl items={ld.snapRows({ name: account.name, where: `${account.locality}, ${shortCity(account.city)}`, lawyers: account.lawyers, size: hosp ? sizeLabel : account.size, courts: hosp ? (account.roomsOfInterest ?? []).join(", ") : account.courts.join(", "), practice: hosp ? (account.interests ?? []).join(", ") : account.practiceAreas.join(", "), tier: account.icpTier })} />
@@ -242,24 +254,24 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
         </div>
 
         {/* Right column */}
-        <div className="order-1 space-y-4 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1">
-          <Card>
+        <div className="contents lg:block lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:space-y-4">
+          <Card className="order-2 lg:order-none">
             <CardHeader title={aiOn ? "Suggested next step" : hosp ? "Enquiry score" : "Lead score"} sub={aiOn ? "Draft from the lead's timeline and score" : "Rule-based; weights editable in AI settings"} action={aiOn ? <Badge tone={session.demo ? "showcase" : "accent"}>{session.demo ? "Showcase" : "AI"}</Badge> : <Badge tone="outline">AI off</Badge>} />
             <CardBody>
               {aiOn ? <AiPanel leadId={lead.id} summary={ai.summaries ? summary : []} suggestion={canWork && ai.nextBestAction ? suggestion : null} basedOn={basedOn} real={!session.demo} enabled={{ summary: ai.summaries, next: canWork && ai.nextBestAction }} />
                 : <div className="space-y-3">
-                    <p className="text-[13px] leading-5 text-ink-2">Summaries and next-best-action are off for this workspace. The Owner turns them on in <Link href="/ai" className="text-accent hover:underline">AI settings</Link> after ticking the data checklist.</p>
-                    <div>
-                      <h3 className="mb-1.5 text-[12px] font-medium text-ink-2">Why the score is {lead.score}</h3>
-                      <ul className="space-y-1 text-[12px]">{[...lead.scoreFactors].sort((a, b) => b.points - a.points).map((f) => (
+                    <p className="text-[12px] leading-5 text-ink-3">AI summaries are off. The Owner can turn them on in <Link href="/ai" className="text-accent hover:underline">AI settings</Link>.</p>
+                    <details className="group">
+                      <summary className="cursor-pointer text-[12px] font-medium text-ink-2 hover:text-ink">Why the score is {lead.score}</summary>
+                      <ul className="mt-1.5 space-y-1 text-[12px]">{[...lead.scoreFactors].sort((a, b) => b.points - a.points).map((f) => (
                         <li key={f.label} className="flex justify-between gap-3"><span className="min-w-0 text-ink-2"><span className="text-ink">{f.label}</span> · {f.detail}</span><span className={cn("shrink-0 font-medium num", f.points < 0 ? "text-danger" : "text-ink")}>{f.points > 0 ? "+" : ""}{f.points}</span></li>
                       ))}</ul>
-                    </div>
+                    </details>
                   </div>}
             </CardBody>
           </Card>
           {lead.stay && (
-            <Card>
+            <Card className="order-7 lg:order-none">
               <CardHeader title="Stay details" sub={lead.stay.flexibleDates ? "Dates are flexible" : "Dates are fixed"} />
               <CardBody>
                 <Dl items={[
@@ -276,7 +288,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             </Card>
           )}
           {deal && (
-            <Card>
+            <Card className="order-7 lg:order-none">
               <CardHeader title={ld.dealCard} action={<Link href="/pipeline" className="text-[12px] font-medium text-accent hover:underline">Pipeline</Link>} />
               <CardBody>
                 <Dl items={[
@@ -292,7 +304,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               </CardBody>
             </Card>
           )}
-          <Card>
+          <Card className="order-3 lg:order-none">
             <CardHeader title={ld.tasksFor} sub={`${openTasks.length} open`} />
             {openTasks.length ? (
               <ul className="divide-y divide-line border-t border-line">

@@ -20,7 +20,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   let lastDay = "";
   return (
     <div>
-      <div role="radiogroup" aria-label="Filter timeline" className="scrollbar-thin -mx-4 flex gap-1 overflow-x-auto px-4 pb-3 sm:-mx-5 sm:px-5">
+      <div role="radiogroup" aria-label="Filter timeline" className="flex flex-wrap gap-1 pb-3">
         {CATS.map((c) => {
           const n = c.key === "all" ? items.length : items.filter((i) => i.cat === c.key).length;
           return (

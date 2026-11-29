@@ -165,7 +165,7 @@ const LEGAL = {
     demoToast: (firm: string) => `Demo scheduled${firm ? ` with ${firm}` : ""}`, demoToastSub: "Demo: task created and deal moved to Demo scheduled for this session only.", consentMsg: "This lead has not opted in to WhatsApp. Templates are blocked until consent is recorded.",
   },
   ld: {
-    metaTitle: (id: string) => `Lead ${id}`, otherRepTitle: "This lead is assigned to another rep.", otherRepBody: "Sales Reps open only their own leads. Ask your Sales Manager to reassign it if the firm is in your territory.", backToMine: "Back to my leads",
+    metaTitle: (id: string) => `Lead ${id}`, metaTitleNamed: (name: string) => `${name} · Leads`, otherRepTitle: "This lead is assigned to another rep.", otherRepBody: "Sales Reps open only their own leads. Ask your Sales Manager to reassign it if the firm is in your territory.", backToMine: "Back to my leads",
     unknownFirm: "Unknown firm", crumb: (id: string) => `Leads · ${id}`, district: (d: string) => `${d} district`, subAt: "at",
     followUp: "Demo follow-up", maskedCard: "Firm", maskedRows: (firm: string, district: string, size: string, courts: string, source: string, lawyers: number | null) => [["Firm", firm], ["District", district], ["Size", lawyers === null ? "Unknown" : `${size} (${lawyers} lawyers)`], ["Courts", courts], ["Source", source]] as [string, string][],
     maskedNote: (role: string) => `Your role (${role}) reads masked records: initials, firm, district, stage and score. Phone, email, messages and activity stay with the sales team. Ask the Owner if you need full access.`,
@@ -457,7 +457,7 @@ const HOSPITALITY: Vocab = {
     demoToast: (firm: string) => `Visit or call scheduled${firm ? ` with ${firm}` : ""}`, demoToastSub: "Demo: task created and enquiry moved to Quote sent for this session only.", consentMsg: "This guest has not opted in to WhatsApp. Templates are blocked until consent is recorded.",
   },
   ld: {
-    metaTitle: (id: string) => `Enquiry ${id}`, otherRepTitle: "This enquiry is assigned to another host.", otherRepBody: "Reservations staff open only their own enquiries. Ask the owner or manager to reassign it if you should handle this guest.", backToMine: "Back to my enquiries",
+    metaTitle: (id: string) => `Enquiry ${id}`, metaTitleNamed: (name: string) => `${name} · Enquiries`, otherRepTitle: "This enquiry is assigned to another host.", otherRepBody: "Reservations staff open only their own enquiries. Ask the owner or manager to reassign it if you should handle this guest.", backToMine: "Back to my enquiries",
     unknownFirm: "Unknown guest", crumb: (id: string) => `Enquiries · ${id}`, district: (d: string) => `from ${d}`, subAt: "·",
     followUp: "Stay follow-up", maskedCard: "Guest", maskedRows: (firm: string, district: string, size: string, courts: string, source: string, lawyers: number | null) => [["Guest", firm], ["Home town", district], ["Party", lawyers === null ? "Unknown" : lawyers ? `${size} (usually ${lawyers} guests)` : size], ["Interested in", courts], ["Source", source]],
     maskedNote: (role: string) => `Your role (${role}) reads masked records: initials, home town, stage and score. Phone, email, messages and activity stay with the reservations team. Ask the owner if you need full access.`,
