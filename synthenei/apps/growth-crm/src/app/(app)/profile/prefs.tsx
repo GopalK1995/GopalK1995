@@ -13,9 +13,9 @@ export function Prefs({ name, email }: { name: string; email: string }) {
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); toast("Profile saved", "Demo: preferences are not stored."); }}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Full name</span><input className={field} defaultValue={name} /></label>
-        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Email</span><input className={field + " bg-paper-2 text-ink-3"} defaultValue={email} readOnly /></label>
-        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Mobile (for WhatsApp alerts)</span><input className={field} defaultValue="+91 98xxx xx214" /></label>
+        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Full name</span><input name="name" autoComplete="name" className={field} defaultValue={name} /></label>
+        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Email</span><input name="email" type="email" autoComplete="email" className={field + " bg-paper-2 text-ink-3"} defaultValue={email} readOnly aria-readonly="true" /></label>
+        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Mobile (for WhatsApp alerts)</span><input name="mobile" type="tel" autoComplete="tel" className={field} defaultValue="+91 98xxx xx214" /></label>
         <LanguageSelect />
       </div>
       <fieldset className="rounded-md border border-line p-3">

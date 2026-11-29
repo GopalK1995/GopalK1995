@@ -13,8 +13,10 @@ export function Field({ label, help, error, required, className, children }: {
   children: ReactElement<Record<string, unknown>> | ((p: ControlProps) => ReactNode);
 }) {
   const uid = useId();
-  const id = `${uid}-c`, helpId = `${uid}-h`, errId = `${uid}-e`;
-  const describedBy = [error ? errId : null, help ? helpId : null].filter(Boolean).join(" ") || undefined;
+  const own = typeof children !== "function" && isValidElement(children) ? (children.props as { id?: string; "aria-describedby"?: string }) : {};
+  // Keep an id or aria-describedby the caller already put on the control: the label points at that id, and the control's own hint text still gets read.
+  const id = own.id ?? `${uid}-c`, helpId = `${uid}-h`, errId = `${uid}-e`;
+  const describedBy = [error ? errId : null, help ? helpId : null, own["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   const props: ControlProps = { id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined, "aria-required": required ? true : undefined };
   const control = typeof children === "function" ? children(props) : isValidElement(Children.only(children)) ? cloneElement(children, props as unknown as Record<string, unknown>) : children;
   return (
@@ -28,11 +30,13 @@ export function Field({ label, help, error, required, className, children }: {
 }
 
 const inputCls = cn(fieldBase, "h-8 w-full rounded-control px-2.5 text-13 disabled:opacity-45");
-export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(inputCls, className)} {...p} />;
+/** `invalid` and `required` also reach assistive tech (aria-invalid, aria-required) even outside <Field>; an explicit aria-* prop wins. */
+type StateProps = { invalid?: boolean };
+export function Input({ className, invalid, required, ...p }: InputHTMLAttributes<HTMLInputElement> & StateProps) {
+  return <input className={cn(inputCls, className)} required={required} aria-required={required || undefined} aria-invalid={invalid || undefined} {...p} />;
 }
-export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(inputCls, "min-h-20 py-1.5", className)} {...p} />;
+export function Textarea({ className, invalid, required, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & StateProps) {
+  return <textarea className={cn(inputCls, "min-h-20 py-1.5", className)} required={required} aria-required={required || undefined} aria-invalid={invalid || undefined} {...p} />;
 }
 
 /** `<form>` bound to a react-hook-form instance (use zodResolver for field_defs driven schemas). */

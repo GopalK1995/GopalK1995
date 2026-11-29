@@ -17,7 +17,7 @@ export type Option = { value: string; label: string; disabled?: boolean };
 
 export function Select({ value, onValueChange, options, placeholder = "Select", disabled, disabledReason, invalid, id, className, ...aria }: {
   value?: string; onValueChange?: (v: string) => void; options: Option[]; placeholder?: string; disabled?: boolean; disabledReason?: string;
-  invalid?: boolean; id?: string; className?: string; "aria-label"?: string; "aria-describedby"?: string;
+  invalid?: boolean; id?: string; className?: string; "aria-label"?: string; "aria-describedby"?: string; "aria-invalid"?: boolean; "aria-required"?: boolean;
 }) {
   return (
     <S.Root value={value} onValueChange={onValueChange} disabled={disabled || !!disabledReason}>

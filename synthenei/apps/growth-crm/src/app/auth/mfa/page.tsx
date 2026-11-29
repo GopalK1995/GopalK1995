@@ -44,7 +44,7 @@ export default async function Mfa({ searchParams }: { searchParams: Promise<{ en
         <input type="hidden" name="next" value={safeNext(sp.next) ?? ""} />
         <input type="hidden" name="via" value={sp.via ?? ""} />
         <label className="block"><span className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-ink-2"><KeyRound className="size-3.5" aria-hidden />{t("mfa.codeLabel")}</span>
-          <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required autoFocus aria-invalid={sp.error ? true : undefined} aria-describedby={sp.error ? "mfa-error" : undefined} className={authField + " text-center font-mono text-[20px] tracking-[0.4em]"} placeholder="000000" /></label>
+          <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required aria-required="true" autoFocus aria-invalid={sp.error ? true : undefined} aria-describedby={sp.error ? "mfa-error" : undefined} className={authField + " text-center font-mono text-[20px] tracking-[0.4em]"} placeholder="000000" /></label>
         <SubmitButton variant="primary" size="lg" className="w-full" pendingLabel={t("mfa.verifying")}>{enrol ? t("mfa.verifyFinish") : t("mfa.verifySignIn")}</SubmitButton>
       </form>
     </AuthShell>
