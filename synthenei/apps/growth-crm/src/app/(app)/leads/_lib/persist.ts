@@ -4,6 +4,7 @@ import { okResult, type ActionResult } from "@/lib/actions/result";
 import type { ActivityInput, ActivityRow, Lead, LeadInput, TaskInput, TaskRow } from "@/lib/db/repo/types";
 import { csvLine } from "@/lib/import/csv-guard";
 import type { CreateLeadInput } from "./schemas";
+import { sliceGraphemes } from "@/lib/text";
 
 export interface Repos {
   leads: {
@@ -82,7 +83,7 @@ export async function scheduleDemo(c: Ctx, lead: Lead, i: { date: string; time: 
 
 export async function acceptSuggestion(c: Ctx, lead: Lead, i: { action: string; due: string }, msg: { saved: string }): Promise<ActionResult> {
   const dueDay = /^\d{4}-\d{2}-\d{2}$/.test(i.due) ? i.due : iso(c.now).slice(0, 10);
-  await c.repos.tasks.create(c.ws, { leadId: lead.id, title: i.action.slice(0, 200), kind: "follow_up", assigneeId: lead.ownerId ?? c.uid, createdBy: c.uid, dueAt: istToIso(dueDay, "10:00") } as TaskInput);
+  await c.repos.tasks.create(c.ws, { leadId: lead.id, title: sliceGraphemes(i.action, 200), kind: "follow_up", assigneeId: lead.ownerId ?? c.uid, createdBy: c.uid, dueAt: istToIso(dueDay, "10:00") } as TaskInput);
   return okResult(msg.saved);
 }
 

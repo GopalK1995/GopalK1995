@@ -21,6 +21,7 @@ import { canEditView, effectiveQuery, resolveView } from "../_lib/views";
 import { PAGE_LIMIT, type ListRow, type ObjectRecord, type SavedView } from "../_lib/types";
 import { ListView } from "./_components/list-view";
 import { pageTitle } from "@/i18n/server";
+import { capitalize } from "@/lib/text";
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -38,7 +39,7 @@ export default async function ObjectListPage({ params, searchParams }: { params:
   const locale = ctx.locale;
   const noun = objectNoun(vocabFor(active.tenant), key, ctx.object);
   const nounL = { one: (locale === "ta" && ctx.object.label.ta?.one) || noun.one, many: (locale === "ta" && ctx.object.label.ta?.many) || noun.many };
-  const header = <PageHeader title={nounL.many.charAt(0).toUpperCase() + nounL.many.slice(1)} sub={ot("recordsSub", { nouns: nounL.many }, locale)} />;
+  const header = <PageHeader title={capitalize(nounL.many)} sub={ot("recordsSub", { nouns: nounL.many }, locale)} />;
   try {
     const sp = await searchParams;
     const usp = new URLSearchParams();

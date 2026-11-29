@@ -1,15 +1,13 @@
+import { initialsOf, sliceGraphemes } from "@/lib/text";
 import { PRESENCE_COLORS, type ChangePayload, type EditingState, type Identity, type PresenceColor, type PresenceUser } from "./types";
 
 function hash(s: string): number { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 export function colorFor(userId: string): PresenceColor { return PRESENCE_COLORS[hash(userId) % PRESENCE_COLORS.length]; }
-export function initialsOf(name: string): string {
-  const p = name.trim().split(/\s+/).filter(Boolean);
-  return ((p[0]?.[0] ?? "?") + (p.length > 1 ? (p[p.length - 1][0] ?? "") : "")).toUpperCase();
-}
+export { initialsOf };
 
 /** What we publish about ourselves: display name, initials, colour token, join time. No email, role, ip, or record data. */
 export function presencePayload(me: Identity, now: number): Omit<PresenceUser, "sample"> {
-  const name = me.name.slice(0, 80);
+  const name = sliceGraphemes(me.name, 80);
   return { userId: me.id, name, initials: initialsOf(name), color: colorFor(me.id), at: now };
 }
 
@@ -19,7 +17,7 @@ export function sanitizePresence(raw: unknown): PresenceUser | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.userId !== "string" || !ID.test(r.userId) || typeof r.name !== "string") return null;
-  const name = r.name.slice(0, 80);
+  const name = sliceGraphemes(r.name, 80);
   return {
     userId: r.userId, name, initials: initialsOf(name),
     color: PRESENCE_COLORS.includes(r.color as PresenceColor) ? (r.color as PresenceColor) : colorFor(r.userId),

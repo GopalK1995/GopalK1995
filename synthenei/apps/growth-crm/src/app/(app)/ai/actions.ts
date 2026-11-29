@@ -7,11 +7,12 @@ import { vocabFor } from "@/lib/vertical";
 import { datasetFor } from "@/lib/data/mock/generate-index";
 import { hospitalityCopilot } from "@/lib/data/mock/hospitality-copilot";
 import { askCrmGateway, setFeature } from "./gateway-actions";
+import { sliceGraphemes } from "@/lib/text";
 
 export async function askCrm(text: string, qid: QId | null): Promise<Answer> {
   const { ds, role, support, session, now, scope, active } = await pageCtx();
   if (!allowed("askCrm", { role, support })) return { question: text, refused: deniedReason("askCrm", { role, support }) };
-  const q = text.trim().slice(0, 300);
+  const q = sliceGraphemes(text.trim(), 300);
   if (!q && !qid) return { question: "", refused: "Type a question or pick a suggestion." };
   if (!session.demo) {
     // Real workspaces: answered by the AI gateway from the approved summary views only (feature switch, caps, redaction and audit apply).

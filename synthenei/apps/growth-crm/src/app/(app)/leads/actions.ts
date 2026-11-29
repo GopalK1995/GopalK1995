@@ -20,6 +20,7 @@ import { CALL_OUTCOMES, ownsOrManages } from "./_lib/sales";
 import * as P from "./_lib/persist";
 import { assignSchema, callSchema, createLeadSchema, demoSchema, emailSchema, statusSchema, suggestionAcceptSchema, suggestionDismissSchema, updateLeadSchema } from "./_lib/schemas";
 import { lt } from "./_lib/strings";
+import { sliceGraphemes } from "@/lib/text";
 
 const DEMO_SUB = "Demo workspace: nothing was saved or sent.";
 const deny = (msg: string): ActionResult => failResult("denied", msg);
@@ -250,7 +251,7 @@ export async function logEmail(leadId: string, subject: string, expectedVersion?
   if (ctx.session.demo) {
     const g = await guardLead("workLeads", leadId);
     if ("error" in g) return g.error as ActionResult<{ version: number }>;
-    return okResult(`Email to ${g.lead.name} logged`, { sub: `"${subject.slice(0, 60)}" added to the timeline. ${DEMO_SUB}` });
+    return okResult(`Email to ${g.lead.name} logged`, { sub: `"${sliceGraphemes(subject, 60)}" added to the timeline. ${DEMO_SUB}` });
   }
   return real(ctx, async () => {
     const lead = await realLead(ctx, ["activities.write", "leads.write"], leadId);

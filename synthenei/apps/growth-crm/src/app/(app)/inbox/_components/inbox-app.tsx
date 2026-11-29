@@ -339,7 +339,7 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
                 <Badge tone="accent">AI draft</Badge>
                 {lang === "ta" && <Badge tone="warn">Check translation</Badge>}
                 <div className="ml-auto flex items-center gap-1">
-                  {c.draft.ta && <Segmented label="Draft language" value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ta", label: "தமிழ்" }]} />}
+                  {c.draft.ta && <Segmented label="Draft language" value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ta", label: "தமிழ்", lang: "ta" }]} />}
                   <button onClick={() => setShowDraft(false)} className="grid size-8 place-items-center rounded-sm text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Dismiss draft"><X className="size-4" /></button>
                 </div>
               </div>

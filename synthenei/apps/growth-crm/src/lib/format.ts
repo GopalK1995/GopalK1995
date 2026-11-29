@@ -1,6 +1,7 @@
 // Formatting helpers. Indian numbering (lakh / crore) in English and Tamil. IST everywhere.
 // formatters(locale) is the one implementation; the legacy helpers below are thin wrappers that default to English
 // and take an optional trailing locale, so a screen can pass the active next-intl locale (see useFormatters / getFormatters).
+import { initialsOf } from "./text";
 const IST = "Asia/Kolkata";
 
 /** The one marker for a missing / non-computable reading. Never render NaN, Infinity or a fake 0. */
@@ -132,7 +133,7 @@ export function secsToHuman(secs: Maybe) {
   const t = Math.round(secs), m = Math.floor(t / 60), s = t % 60;
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
-export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+export const initials = (name: string) => initialsOf(name);
 export function median(xsIn: Maybe[]) {
   const xs = xsIn.filter(isNum);
   if (!xs.length) return NaN;

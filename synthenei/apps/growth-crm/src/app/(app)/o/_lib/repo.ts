@@ -9,6 +9,7 @@ import { columnId, type FieldFilters } from "@/lib/metadata/filters";
 import type { FieldDef } from "@/lib/metadata/types";
 import { applyFilters, needsMemoryPass } from "./query";
 import { PAGE_LIMIT, WIDE_LIMIT, type LinkRow, type ObjectRecord, type SavedView, type SortSpec, type ViewVisibility } from "./types";
+import { sliceGraphemes } from "@/lib/text";
 
 type Row = Record<string, unknown>;
 export type DbProvider = () => Promise<Db>;
@@ -124,7 +125,7 @@ export async function recordsByIds(workspaceId: string, ids: string[], getDb: Db
 /** Link candidates: custom-object records in the workspace whose title matches (RLS limits it to what the caller can read). */
 export async function searchRecords(workspaceId: string, q: string, limit = 20, getDb: DbProvider = dbForRequest): Promise<(ObjectRecord & { objectTypeId: string })[]> {
   let b = from(await getDb(), "records").select(`${REC_COLS},object_type_id`).eq("workspace_id", workspaceId).is("deleted_at", null);
-  if (q.trim()) b = b.ilike("title", `%${escLike(q.trim().slice(0, 80))}%`);
+  if (q.trim()) b = b.ilike("title", `%${escLike(sliceGraphemes(q.trim(), 80))}%`);
   const r = await b.order("updated_at", { ascending: false }).limit(limit);
   throwIfError(r.error);
   return ((r.data as Row[] | null) ?? []).map((x) => ({ ...recordFromRow(x), objectTypeId: String(x.object_type_id) }));

@@ -19,6 +19,7 @@ import { getLocale } from "@/i18n/server";
 import { ownsOrManages } from "../leads/_lib/sales";
 import { fill, pipelineLabels } from "./_lib/labels";
 import { persistMove } from "./_lib/move";
+import { sliceGraphemes } from "@/lib/text";
 
 export type WonInput = { plan: string; seats: number; value: number; start: string };
 export type LostInput = { reason: string; competitor?: string };
@@ -61,7 +62,7 @@ export async function moveDeal(dealId: string, to: DealStage, extra?: { won?: Wo
       const reason = LOST_REASONS.find((r) => r.key === extra?.lost?.reason);
       if (!reason) return failResult("invalid", "Lost needs a reason.");
       const comp = extra?.lost?.competitor?.trim();
-      okMsg = `${deal.name} marked Lost: ${reason.label}${comp ? ` (${comp.slice(0, 40)})` : ""}`;
+      okMsg = `${deal.name} marked Lost: ${reason.label}${comp ? ` (${sliceGraphemes(comp, 40)})` : ""}`;
       okSub = "The reason feeds win/loss analysis. Demo workspace: nothing was saved.";
     } else {
       okMsg = `${deal.name} moved to ${toLabel}`;
