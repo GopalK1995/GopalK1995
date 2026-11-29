@@ -162,14 +162,16 @@ describe("demo mode never touches Supabase", () => {
 });
 
 describe("invite", () => {
-  it("existing user: added by the RPC, no email; new user: invitation row then admin invite email", async () => {
+  it("existing and new addresses get the same neutral answer (AUD-069); the email is only attempted when an invitation was created", async () => {
     let n = 0;
-    const f = setup("owner", "u-owner", seed(), { rpc: () => (n++ === 0 ? { status: "member_added", user_id: "u-view" } : { status: "invited", invitation_id: "inv1" }) });
+    const f = setup("owner", "u-owner", seed(), { rpc: () => (n++ < 2 ? { status: "member_added", user_id: "u-view" } : { status: "invited", invitation_id: "inv1" }) });
     expect((await inviteMember({ email: "Known@X.test", roleId: roleId.sales_rep, districts: ["Madurai"] })).ok).toBe(true);
     expect(f.writes[0]).toMatchObject({ table: "rpc:invite_member", payload: { p_ws: "W1", p_email: "known@x.test", p_role: "sales_rep", p_districts: ["Madurai"] } });
     expect(state.serviceInvites).toEqual([]);
+    const known = await inviteMember({ email: "Known@X.test", roleId: roleId.viewer }); // first RPC answer was member_added (pre-0037 function)
     const r = await inviteMember({ email: "new@x.test", roleId: roleId.viewer });
-    expect(r.ok && r.sub).toContain("invite email");
+    expect(r.ok && r.sub).toContain("If the address can receive it");
+    expect(known.ok && r.ok && known.message).toBe(r.message.replace("new@x.test", "Known@X.test".toLowerCase()).replace(/viewer|Viewer/, (m) => m));
     expect(state.serviceInvites).toEqual(["new@x.test"]);
   });
   it("bad email is invalid; manager cannot invite an owner; no write in either case", async () => {

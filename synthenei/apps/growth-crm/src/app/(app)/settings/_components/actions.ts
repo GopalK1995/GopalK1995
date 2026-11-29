@@ -35,13 +35,15 @@ export async function inviteMember(input: { email: string; roleId: string; fullN
       return failResult("denied", sa("seatCap", { n: w.policy.maxSeats }));
     if (c.demo || !db) return okResult(sa("inviteDone", { email: v.email, role: role.name }), { sub: sa("demoNotice") });
     const res = (await rpc(db, "invite_member", { p_ws: c.ws, p_email: v.email, p_role: role.baseRole, p_full_name: v.fullName || null, p_districts: v.districts })) as { status?: string; user_id?: string } | null;
+    // AUD-069 (SEC-024): the answer is the same whether or not the address already has an account, so inviting cannot be used to
+    // find out who is registered. Since migration 0037 the RPC always creates an invitation that the person must accept; before it
+    // is applied the RPC still seats an existing user at once (status member_added), and the custom role is applied for that case.
     if (res?.status === "member_added") {
       if (!role.isSystem && res.user_id) await setMemberRole(db, c.ws, res.user_id, role.id);
-      return okResult(sa("inviteAdded", { email: v.email, role: role.name }));
+    } else {
+      await sendInviteEmail(v.email, v.fullName); // best effort: an address with an account has no invite email, and the answer must not say so
     }
-    // New user: the invitation row exists; the admin invite email comes from Supabase Auth (service role, server only).
-    const sent = await sendInviteEmail(v.email, v.fullName);
-    const sub = [sent ? sa("inviteEmailSent") : sa("inviteEmailFailed"), role.isSystem ? "" : sa("inviteCustomLater")].filter(Boolean).join(" ");
+    const sub = [sa("inviteNeutral"), role.isSystem ? "" : sa("inviteCustomLater")].filter(Boolean).join(" ");
     return okResult(sa("inviteDone", { email: v.email, role: role.name }), { sub });
   });
 }

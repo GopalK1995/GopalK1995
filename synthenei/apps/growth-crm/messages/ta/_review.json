@@ -609,6 +609,7 @@
       "inviteEmailSent": true,
       "inviteEmailFailed": true,
       "inviteCustomLater": true,
+      "inviteNeutral": true,
       "roleChanged": true,
       "suspended": true,
       "reactivated": true,

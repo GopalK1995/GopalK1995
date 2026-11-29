@@ -16,6 +16,7 @@ import { logSupport } from "../support-log";
 import { stampAdminSession } from "./admin-session";
 import { registerAdminSession, revokeAdminSession, revokeAdminSessions } from "./admin-session-store";
 import { authRedirectBase } from "../security/origin";
+import { isMissingFunction } from "../db/errors";
 const cookieOpts = opts(60 * 60 * 12);
 const demoAllowed = demoModeOn;
 
@@ -264,7 +265,10 @@ export async function startSupport(formData: FormData) {
   if (mode === "read_write" && String(formData.get("reason2") || "").trim().length < 10) redirect(`/admin/support?ws=${ws}&error=reason2`);
   if (!s.demo) {
     const sb = await createSupabaseServerClient();
-    const { error } = sb ? await sb.rpc("start_support_session", { p_workspace_id: ws, p_mode: mode, p_reason: reason, p_minutes: mins }) : { error: { message: "no client" } };
+    const reasonRw = String(formData.get("reason2") || "").trim();
+    let { error } = sb ? await sb.rpc("start_support_session", { p_workspace_id: ws, p_mode: mode, p_reason: reason, p_minutes: mins, ...(mode === "read_write" ? { p_reason_rw: reasonRw } : {}) }) : { error: { message: "no client" } as { code?: string; message?: string } };
+    // Migration 0037 adds p_reason_rw; before it is applied the function does not exist in that shape: repeat in the old shape.
+    if (sb && mode === "read_write" && error && isMissingFunction(error)) ({ error } = await sb.rpc("start_support_session", { p_workspace_id: ws, p_mode: mode, p_reason: `${reason} | read-write: ${reasonRw}`.slice(0, 500), p_minutes: mins }));
     if (error) redirect(`/admin/support?ws=${ws}&error=rpc`);
   }
   logSupport({ admin: s.name, ws, action: "support_started", mode, reason, minutes: mins });

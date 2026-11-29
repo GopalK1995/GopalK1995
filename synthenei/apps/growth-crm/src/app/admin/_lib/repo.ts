@@ -2,7 +2,7 @@
 // is_platform_admin() / super_admin checks inside the RPCs are the real enforcement; assertPlatform is the first gate.
 // Metadata and aggregate counts only. No function here reads a business table.
 import type { Db } from "@/lib/db/client";
-import { mapPgError, throwIfError } from "@/lib/db/errors";
+import { isMissingFunction, mapPgError, throwIfError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
 
 type PgErr = { code?: string; message?: string } | null;
@@ -127,11 +127,20 @@ export async function listSupportSessions(db: Db, limit = 100): Promise<SupportS
     return { ...base, state: sessionState(base) };
   });
 }
-/** Starts the session (one open session per admin; 15/30/60 minutes; DB enforces 20+ char reason and the 60 minute cap). */
-export async function startSupportSession(db: Db, a: { workspaceId: string; reason: string; mode: "read_only" | "read_write"; minutes: 15 | 30 | 60 }): Promise<string> {
-  const { data, error } = await rpc(db, "start_support_session", { p_workspace_id: a.workspaceId, p_reason: a.reason, p_mode: a.mode, p_minutes: a.minutes });
-  throwIfError(error);
-  return s(data);
+/**
+ * Starts the session (one open session per admin; 15/30/60 minutes). Since migration 0037 the DB enforces the 20 character reason and,
+ * for read_write, the separate second reason (`reasonRw`, 10+ characters). Before 0037 is applied the function has no p_reason_rw
+ * argument (PGRST202 / 42883): the call is repeated in the old shape with both reasons joined into one text, as the app always did.
+ */
+export async function startSupportSession(db: Db, a: { workspaceId: string; reason: string; reasonRw?: string; mode: "read_only" | "read_write"; minutes: 15 | 30 | 60 }): Promise<string> {
+  const base = { p_workspace_id: a.workspaceId, p_mode: a.mode, p_minutes: a.minutes };
+  const first = await rpc(db, "start_support_session", { ...base, p_reason: a.reason, ...(a.mode === "read_write" ? { p_reason_rw: a.reasonRw ?? "" } : {}) });
+  if (!first.error) return s(first.data);
+  if (!(a.mode === "read_write" && isMissingFunction(first.error))) throwIfError(first.error);
+  const joined = a.reasonRw ? `${a.reason} | read-write: ${a.reasonRw}`.slice(0, 500) : a.reason;
+  const legacy = await rpc(db, "start_support_session", { ...base, p_reason: joined });
+  throwIfError(legacy.error);
+  return s(legacy.data);
 }
 export async function endSupportSession(db: Db, workspaceId: string): Promise<number> {
   const { data, error } = await rpc(db, "end_support_session", { p_workspace_id: workspaceId });

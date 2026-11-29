@@ -215,7 +215,7 @@ export async function startSupportSession(formData: FormData): Promise<void> {
     const w = stats.find((x) => x.workspaceId === ws);
     if (!w) back("ws");
     label = `${w!.tenantName} · ${w!.workspaceName}`;
-    await repo.startSupportSession(db!, { workspaceId: ws, reason: mode === "read_write" ? `${reason} | read-write: ${String(formData.get("reason2")).trim()}`.slice(0, 500) : reason, mode, minutes: mins });
+    await repo.startSupportSession(db!, { workspaceId: ws, reason, reasonRw: mode === "read_write" ? String(formData.get("reason2") ?? "").trim() : undefined, mode, minutes: mins });
   } catch (e) {
     if (e instanceof DbError) back("rpc");
     throw e;

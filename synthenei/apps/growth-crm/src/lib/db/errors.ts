@@ -38,3 +38,12 @@ export function throwIfError(e: PgErrorLike | null | undefined): void {
   const m = mapPgError(e);
   if (m) throw m;
 }
+
+/**
+ * True when PostgREST/Postgres says the called function (or this argument list) does not exist: PGRST202, 42883, or the matching text.
+ * Used to feature-detect a migration that is written but not yet applied, so the caller can fall back to the previous contract.
+ */
+export function isMissingFunction(e: PgErrorLike | null | undefined): boolean {
+  if (!e) return false;
+  return e.code === "PGRST202" || e.code === "42883" || /could not find the function|function .* does not exist/i.test(e.message ?? "");
+}
