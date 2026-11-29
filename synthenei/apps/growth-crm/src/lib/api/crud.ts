@@ -8,6 +8,7 @@ import {
 } from "../db/repo";
 import { makeRepo } from "../db/repo/base";
 import { from } from "../db/query";
+import { requireVersion } from "./preconditions";
 import { ApiError } from "./errors";
 import { parseFilters, parseInclude, parseLimit, parseSort, type FieldSpec } from "./filters";
 import { getRow, listPage, type Row } from "./list";
@@ -134,7 +135,7 @@ export function item(def: ResourceDef, deps: Deps = {}) {
     let out: Row;
     if (def.versioned) {
       if (!repo.update) throw new ApiError("error", "Something went wrong on our side.");
-      out = await repo.update(ctx.ws, String(row.id), expected_version ?? Number(row.version), input as never);
+      out = await repo.update(ctx.ws, String(row.id), requireVersion({ body: expected_version, headerIfMatch: ctx.req.headers.get("if-match") }, row.version), input as never);
     } else {
       if (!repo.updatePlain) throw new ApiError("error", "Something went wrong on our side.");
       out = await repo.updatePlain(ctx.ws, String(row.id), input as never);
@@ -147,7 +148,8 @@ export function item(def: ResourceDef, deps: Deps = {}) {
     ctx.authorize(recRef(def, row));
     const repo = def.repo(ctx.db);
     if (!repo.softDelete) throw new DbError("error");
-    await repo.softDelete(ctx.ws, String(row.id), Number(row.version));
+    const version = requireVersion({ query: ctx.url.searchParams.get("expected_version"), headerIfMatch: ctx.req.headers.get("if-match") }, row.version);
+    await repo.softDelete(ctx.ws, String(row.id), version);
     return { status: 204 };
   }, deps);
   return { GET, PATCH, DELETE };
@@ -208,12 +210,13 @@ export function recordsItem(deps: Deps = {}) {
   const PATCH = route({ resource: "records", action: "update", body: "required", idempotent: true, objectParam: "object" }, async (ctx) => {
     const row = await load(ctx);
     const { expected_version, ...patch } = S.recordUpdate.parse(ctx.body);
-    const out = await repo(ctx).updateV(ctx.ws, String(row.id), expected_version ?? Number(row.version), toDbInput(patch, { customCol: "data" }));
+    const out = await repo(ctx).updateV(ctx.ws, String(row.id), requireVersion({ body: expected_version, headerIfMatch: ctx.req.headers.get("if-match") }, row.version), toDbInput(patch, { customCol: "data" }));
     return { status: 200, body: itemBody(out) };
   }, deps);
   const DELETE = route({ resource: "records", action: "delete", objectParam: "object" }, async (ctx) => {
     const row = await load(ctx);
-    await repo(ctx).softDeleteV(ctx.ws, String(row.id), Number(row.version));
+    const version = requireVersion({ query: ctx.url.searchParams.get("expected_version"), headerIfMatch: ctx.req.headers.get("if-match") }, row.version);
+    await repo(ctx).softDeleteV(ctx.ws, String(row.id), version);
     return { status: 204 };
   }, deps);
   return { GET, PATCH, DELETE };

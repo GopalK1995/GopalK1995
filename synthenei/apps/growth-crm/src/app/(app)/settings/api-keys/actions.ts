@@ -50,6 +50,7 @@ export async function createKey(raw: unknown): Promise<ActionResult<IssuedKey>> 
       return okResult<IssuedKey>(ak("created"), { data: { id: out.key.id, name: out.key.name, secret: out.secret, prefix: out.key.prefix, env: out.key.env } });
     } catch (e) {
       if (e instanceof DbError && e.code === "invalid" && e.detail === "key limit reached") return failResult("invalid", ak("limitReached"));
+      if (e instanceof DbError && e.code === "invalid" && e.detail === "test keys need a sandbox workspace") return failResult("invalid", ak("testKeySandboxOnly"));
       throw e;
     }
   });

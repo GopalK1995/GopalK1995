@@ -6,10 +6,10 @@ import { DbError } from "../db/errors";
 import { serializeRow } from "./serialize";
 import { fieldForConstraint } from "../validation/shared";
 
-export type ApiCode = "bad_request" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "payload_too_large" | "invalid" | "rate_limited" | "unavailable" | "error";
-export const STATUS: Record<ApiCode, number> = { bad_request: 400, unauthorized: 401, forbidden: 403, not_found: 404, conflict: 409, payload_too_large: 413, invalid: 422, rate_limited: 429, unavailable: 503, error: 500 };
+export type ApiCode = "bad_request" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "precondition_required" | "payload_too_large" | "invalid" | "rate_limited" | "unavailable" | "error";
+export const STATUS: Record<ApiCode, number> = { bad_request: 400, unauthorized: 401, forbidden: 403, not_found: 404, conflict: 409, precondition_required: 428, payload_too_large: 413, invalid: 422, rate_limited: 429, unavailable: 503, error: 500 };
 const TITLE: Record<ApiCode, string> = {
-  bad_request: "Bad request", payload_too_large: "Payload too large", unauthorized: "Unauthorized", forbidden: "Forbidden", not_found: "Not found", conflict: "Conflict",
+  bad_request: "Bad request", payload_too_large: "Payload too large", unauthorized: "Unauthorized", forbidden: "Forbidden", not_found: "Not found", conflict: "Conflict", precondition_required: "Precondition required",
   invalid: "Invalid request", rate_limited: "Too many requests", unavailable: "Service unavailable", error: "Internal error",
 };
 export const ERROR_BASE = "https://docs.synthan.app/errors/";

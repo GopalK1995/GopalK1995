@@ -77,7 +77,7 @@ export default function ApiDocsPage() {
         <h2 id="auth-h" className="text-15 font-semibold text-ink">Authentication</h2>
         <p className="text-14 text-ink-2">
           Send an API key as a bearer token: <code className="num-mono rounded-chip bg-paper-2 px-1.5 py-0.5 text-ink">Authorization: Bearer sk_live_&lt;prefix&gt;_&lt;secret&gt;</code>
-          {" "}(sandbox keys use <code className="num-mono rounded-chip bg-paper-2 px-1.5 py-0.5 text-ink">sk_test_…</code>). Create keys in
+          {" "}(sandbox keys, valid on sandbox workspaces only, use <code className="num-mono rounded-chip bg-paper-2 px-1.5 py-0.5 text-ink">sk_test_…</code>). Create keys in
           Settings → API keys. A key is bound to a role; its effective permission is the role grant intersected with the key&apos;s scopes,
           and the same authorization as the app applies (RLS). <code className="num-mono">org_id</code> is the public alias of the tenant id.
         </p>
@@ -85,6 +85,13 @@ export default function ApiDocsPage() {
           Lists are cursor-paginated (<code className="num-mono">?cursor=</code>, <code className="num-mono">limit ≤ 100</code>) and return a
           <code className="num-mono"> next_cursor</code>. Mutations accept an <code className="num-mono">Idempotency-Key</code> header (replayed
           for 24 h). Errors are <code className="num-mono">application/problem+json</code>.
+        </p>
+        <p className="text-14 text-ink-2">
+          Changed in 1.1.0: <code className="num-mono">PATCH</code> and <code className="num-mono">DELETE</code> on records must carry the
+          version you read (<code className="num-mono">expected_version</code> in the PATCH body or DELETE query string, or an
+          <code className="num-mono"> If-Match</code> header). Without it the API answers <code className="num-mono">428</code> and names the
+          current version; a stale version answers <code className="num-mono">409</code>. Test keys (<code className="num-mono">sk_test_</code>)
+          only work on sandbox workspaces and answer <code className="num-mono">403</code> elsewhere.
         </p>
       </section>
 
@@ -107,7 +114,7 @@ export default function ApiDocsPage() {
               <li key={c} className="num-mono rounded-chip border border-line bg-paper-2 px-2 py-1 text-12 text-ink-2">{c}</li>
             ))}
           </ul>
-          <p className="text-13 text-ink-3">Every endpoint can return 401 (auth), 403 (scope/permission), 404, 409 (conflict / idempotency reuse), 422 (validation) and 429 (rate limit).</p>
+          <p className="text-13 text-ink-3">Every endpoint can return 401 (auth), 403 (scope/permission), 404, 409 (conflict / idempotency reuse), 428 (PATCH/DELETE without a version), 422 (validation) and 429 (rate limit).</p>
         </section>
       )}
 

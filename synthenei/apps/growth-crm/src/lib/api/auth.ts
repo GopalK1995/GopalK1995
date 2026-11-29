@@ -24,6 +24,8 @@ export type PublicKey = Omit<ApiKeyRow, "keyHash">;
 export interface KeyStore {
   findByPrefix(prefix: string): Promise<ApiKeyRow | null>;
   touch(id: string, now: number): Promise<void>;
+  /** AUD-071: true when the workspace is a sandbox (workspaces.is_demo). Test keys only work there. Absent = not a sandbox. */
+  workspaceIsSandbox?(workspaceId: string): Promise<boolean>;
 }
 
 type Raw = Record<string, unknown>;
@@ -45,6 +47,11 @@ export function serviceKeyStore(getDb: () => Db = serviceDb): KeyStore {
     async touch(id, now) {
       // last_used_at is a hint for the key screen: write at most once a minute per key (the caller throttles).
       await from(getDb(), "api_keys").update({ last_used_at: new Date(now).toISOString() }).eq("id", id);
+    },
+    async workspaceIsSandbox(workspaceId) {
+      const { data, error } = await from(getDb(), "workspaces").select("is_demo").eq("id", workspaceId).maybeSingle();
+      if (error) throw new ApiError("error", "Something went wrong on our side.");
+      return (data as { is_demo?: boolean } | null)?.is_demo === true;
     },
   };
 }
@@ -97,6 +104,10 @@ export async function authenticateApiKey(req: { headers: { get(n: string): strin
   if (!row || !match || row.env !== parsed.env) throw unauthorized();
   if (keyState(row, now) !== "ok") throw unauthorized();
   if (!row.botUserId) throw new ApiError("forbidden", "This key has no bot user. Create a new key.");
+  // AUD-071 (SEC-035): an sk_test_ key is a sandbox key. It is refused on any workspace that is not a sandbox, so it can never read or write live data.
+  if (row.env === "test" && !(await store.workspaceIsSandbox?.(row.workspaceId))) {
+    throw new ApiError("forbidden", "Test keys only work on sandbox workspaces. Use a live key (sk_live_) for this workspace.", { extra: { reason: "test_key_live_workspace" } });
+  }
 
   const e = loadEnv();
   const secret = deps.jwtSecret ?? e.jwtSecret;

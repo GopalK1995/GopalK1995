@@ -27,6 +27,12 @@ export async function countActiveKeys(svc: Db, workspaceId: string, now = Date.n
 
 export async function createApiKey(i: NewKeyInput, svc: Db = serviceDb()): Promise<CreatedKey> {
   if ((await countActiveKeys(svc, i.workspaceId)) >= MAX_ACTIVE_KEYS) throw new DbError("invalid", "invalid", { detail: "key limit reached" });
+  // AUD-071: a test key can only be created on a sandbox workspace (workspaces.is_demo), matching what authenticateApiKey enforces.
+  if (i.env === "test") {
+    const w = await from(svc, "workspaces").select("is_demo").eq("id", i.workspaceId).maybeSingle();
+    throwIfError(w.error);
+    if ((w.data as { is_demo?: boolean } | null)?.is_demo !== true) throw new DbError("invalid", "invalid", { detail: "test keys need a sandbox workspace" });
+  }
   const gen = generateKey(i.env);
   const nonce = gen.prefix.toLowerCase();
   // A bot user: an auth user that never confirms its address and has no password, so it can only act through a minted JWT.

@@ -65,6 +65,7 @@
   "errorBody": "Something went wrong on our side. Nothing was changed. Try again.",
   "invalidBody": "Some values are not valid. Check the highlighted fields.",
   "notFound": "That key no longer exists.",
+  "testKeySandboxOnly": "Test keys can only be created on sandbox workspaces. Choose the live environment for this workspace.",
   "limitReached": "This workspace already has the maximum number of active keys. Revoke one first.",
   "deny_role_exceeds_you": "That role has more access than you do.",
   "deny_scope_not_held": "You cannot grant a scope you do not hold: {scopes}.",
