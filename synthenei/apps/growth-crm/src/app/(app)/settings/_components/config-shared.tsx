@@ -9,9 +9,10 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Tip } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import type { ActionResult } from "@/lib/actions/result";
 import type { Section, TenantConfig } from "@/lib/config/types";
 
-export type ActionRes = { ok: boolean; message: string; detail?: string };
+export type ActionRes = ActionResult;
 export interface ConfigActions {
   save(patch: unknown, reason?: string): Promise<ActionRes>;
   reset(sections: (keyof TenantConfig)[], reason?: string): Promise<ActionRes>;
@@ -60,7 +61,7 @@ export function useSection<T>(pick: (c: TenantConfig) => T, toPatch: (d: T) => u
     setError(null);
     if (cfg.scope === "platform" && cfg.reason.trim().length < 8) { setError("Enter a reason of at least 8 characters above. It is recorded in the audit log."); return; }
     const r = await fn();
-    if (r.ok) { toast(r.message, r.detail ?? cfg.savedCopy, { variant: "success" }); after?.(); router.refresh(); } else setError(r.message);
+    if (r.ok) { toast(r.message, r.sub ?? cfg.savedCopy, { variant: "success" }); after?.(); router.refresh(); } else setError(r.message);
   });
   return {
     draft, setDraft, dirty, pending, error, setError,

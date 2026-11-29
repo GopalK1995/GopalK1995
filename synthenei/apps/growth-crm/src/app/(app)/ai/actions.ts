@@ -1,7 +1,8 @@
 "use server";
 // /ai mutations and queries. Permissions re-checked here; AI toggles are on the support-session never-list.
 import { pageCtx } from "@/lib/data/context";
-import { allowed, deniedReason, type ActionResult } from "../accounts/_components/perms";
+import { failResult, okResult, type ActionResult } from "@/lib/actions/result";
+import { allowed, deniedReason } from "../accounts/_components/perms";
 import { ask, type Answer, type QId } from "./_components/ask-engine";
 import { vocabFor } from "@/lib/vertical";
 import { datasetFor } from "@/lib/data/mock/generate-index";
@@ -40,19 +41,19 @@ const GATEWAY_KEY: Record<string, string> = { summary: "lead_summary", nba: "nex
 
 export async function toggleFeature(key: string, feature: string, on: boolean, terms: string[]): Promise<ActionResult> {
   const { role, support, session } = await pageCtx();
-  if (!allowed("aiToggle", { role, support })) return { ok: false, message: deniedReason("aiToggle", { role, support }), sub: "Checked on the server; nothing changed." };
-  if (on && terms.length < 3) return { ok: false, message: "Tick all three data checks before turning this on." };
-  if (session.demo) return { ok: true, message: `${feature} turned ${on ? "on" : "off"} for this workspace`, sub: "Demo: not saved. Showcase outputs stay sample-only." };
+  if (!allowed("aiToggle", { role, support })) return failResult("denied", deniedReason("aiToggle", { role, support }), { sub: "Checked on the server; nothing changed." });
+  if (on && terms.length < 3) return failResult("invalid", "Tick all three data checks before turning this on.");
+  if (session.demo) return okResult(`${feature} turned ${on ? "on" : "off"} for this workspace`, { sub: "Demo: not saved. Showcase outputs stay sample-only." });
   const g = GATEWAY_KEY[key];
-  if (!g) return { ok: false, message: `${feature} has no switch: it does not call a model.` };
+  if (!g) return failResult("invalid", `${feature} has no switch: it does not call a model.`);
   const r = await setFeature(g, on, terms);
-  return { ok: r.ok, message: r.message, sub: r.sub };
+  return r;
 }
 
 export async function saveWeights(changes: { label: string; from: number; to: number }[]): Promise<ActionResult> {
   const { role, support, session } = await pageCtx();
-  if (!allowed("editScoreWeights", { role, support })) return { ok: false, message: deniedReason("editScoreWeights", { role, support }) };
+  if (!allowed("editScoreWeights", { role, support })) return failResult("denied", deniedReason("editScoreWeights", { role, support }));
   const changed = changes.filter((c) => c.from !== c.to && Number.isFinite(c.to) && c.to >= -40 && c.to <= 40);
-  if (!changed.length) return { ok: false, message: "No weight changed (each factor must be between -40 and 40 points)." };
-  return { ok: true, message: `${changed.length} weight${changed.length > 1 ? "s" : ""} saved: ${changed.map((c) => `${c.label} ${c.from}→${c.to}`).join(", ")}`, sub: session.demo ? "Demo: not saved. Scores would recalculate tonight." : "Scores recalculate tonight; audit-logged." };
+  if (!changed.length) return failResult("invalid", "No weight changed (each factor must be between -40 and 40 points).");
+  return okResult(`${changed.length} weight${changed.length > 1 ? "s" : ""} saved: ${changed.map((c) => `${c.label} ${c.from}→${c.to}`).join(", ")}`, { sub: session.demo ? "Demo: not saved. Scores would recalculate tonight." : "Scores recalculate tonight; audit-logged." });
 }

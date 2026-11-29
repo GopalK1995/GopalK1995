@@ -4,6 +4,7 @@
 // Platform admins never get business data here: config is not business data, so no support session is needed.
 import { revalidatePath } from "next/cache";
 import { AuthzError } from "@/lib/authz/engine";
+import { failResult, okResult, type ActionResult } from "@/lib/actions/result";
 import { assertPlatform } from "../../../../_lib/platform-session";
 import { at } from "../../../../_lib/strings";
 import { applyOverrides, applyPatch, historyFor, resetToPreset, type ApplyResult } from "@/lib/config/apply";
@@ -15,14 +16,14 @@ import { PRESET_IDS, type PresetId, type TenantConfig } from "@/lib/config/types
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TENANTS } from "@/lib/tenancy";
 
-export type ConfigActionResult = { ok: boolean; message: string; detail?: string };
+export type ConfigActionResult = ActionResult;
 type FormResult = { ok: boolean; message: string; sub?: string; field?: string };
-const DENIED = { ok: false, message: at("denied") };
+const DENIED = failResult("denied", at("denied"));
 /** Config writes need platform.tenants.manage (super admin). null = denied by the authz engine. */
 const actor = async (): Promise<{ a: Actor; demo: boolean } | null> => {
   try { const { session: me } = await assertPlatform("platform.tenants.manage"); return { a: { kind: "platform", uid: me.uid, name: me.name }, demo: me.demo }; } catch (e) { if (e instanceof AuthzError) return null; throw e; }
 };
-const out = (r: ApplyResult): ConfigActionResult => { if (r.ok) { revalidatePath("/admin", "layout"); revalidatePath("/", "layout"); } return r.ok ? { ok: true, message: r.message, detail: r.detail } : { ok: false, message: r.message }; };
+const out = (r: ApplyResult): ConfigActionResult => { if (r.ok) { revalidatePath("/admin", "layout"); revalidatePath("/", "layout"); } return r.ok ? okResult(r.message, { sub: r.detail }) : failResult("invalid", r.message); };
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const SLUG = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/, EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TEMPLATE_LABEL: Record<PresetId, string> = { legal: "Legal", hospitality: "Guesthouse", blank: "Blank" };
@@ -32,13 +33,13 @@ export async function adminSaveConfig(tenantId: string, patch: unknown, reason?:
 }
 export async function adminResetConfig(tenantId: string, sections: (keyof TenantConfig)[], reason?: string): Promise<ConfigActionResult> {
   const g = await actor(); if (!g) return DENIED; const { a } = g;
-  if (!Array.isArray(sections) || sections.some((x) => !["vocabulary", "stages", "taxonomies", "modules", "dashboard", "branding", "data", "features", "modulesLocked"].includes(x))) return { ok: false, message: "Unknown section." };
+  if (!Array.isArray(sections) || sections.some((x) => !["vocabulary", "stages", "taxonomies", "modules", "dashboard", "branding", "data", "features", "modulesLocked"].includes(x))) return failResult("invalid", "Unknown section.");
   return out(await resetToPreset(a, tenantId, sections, reason));
 }
 export async function adminRollbackConfig(tenantId: string, version: number, reason?: string): Promise<ConfigActionResult> {
   const g = await actor(); if (!g) return DENIED; const { a } = g;
   const h = (await historyFor(tenantId)).find((x) => x.version === version);
-  return h ? out(await applyOverrides(a, tenantId, h.overrides, reason)) : { ok: false, message: "That version is no longer available." };
+  return h ? out(await applyOverrides(a, tenantId, h.overrides, reason)) : failResult("not_found", "That version is no longer available.");
 }
 
 /** Change preset. Vocabulary, stages, taxonomies, modules, features and dashboard return to the new preset; branding, data and locks stay. */

@@ -25,8 +25,6 @@ export const VIEWS = [
 export type ViewKey = (typeof VIEWS)[number]["key"];
 export const defaultView = (role: Role): ViewKey => (role === "sales_rep" ? "mine" : "all");
 
-export type Result = { ok: boolean; message: string; sub?: string };
-
 /** Ownership rule for "O" actions (spec 10.3): reps act on their own records only. */
 export const ownsOrManages = (role: Role, uid: string, ownerId: string | null | undefined) =>
   role === "owner" || role === "sales_manager" || (role === "sales_rep" && ownerId === uid);

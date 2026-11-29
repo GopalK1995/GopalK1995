@@ -5,7 +5,7 @@
 // Branding, pipeline and erasure below are unchanged (demo-only until their owning tasks).
 import { requireActive } from "@/lib/auth/server";
 import { can } from "@/lib/auth/roles";
-import { failResult, okResult, type ActionResult as Result } from "@/lib/actions/result";
+import { failResult, okResult, type ActionResult } from "@/lib/actions/result";
 import { DbError } from "@/lib/db/errors";
 import { adminCtx, realDb, type AdminCtx } from "../roles/_lib/ctx";
 import { checkMemberChange, checkRoleAssignment } from "../roles/_lib/guards";
@@ -15,14 +15,13 @@ import { activeOwnerCount, setMemberActive, setMemberAttributes, setMemberRole }
 import { sa } from "../roles/_lib/strings";
 import { contrastChecks } from "./contrast";
 
-export type ActionResult = { ok: boolean; message: string; detail?: string };
 const DEMO = "Demo: nothing was saved or sent.";
-const SUPPORT = { ok: false, message: "Not available in a support session." } as const;
+const SUPPORT = failResult("denied", "Not available in a support session.");
 const notFound = () => failResult("not_found", sa("memberNotFound"));
 
 /** Invite: real invite_member RPC (existing confirmed user is added at once, new user gets an invitation row) then the
  *  admin invite email. A custom role is applied right away for an existing user; for a new user it is applied after accept. */
-export async function inviteMember(input: { email: string; roleId: string; fullName?: string; districts?: string[] }): Promise<Result> {
+export async function inviteMember(input: { email: string; roleId: string; fullName?: string; districts?: string[] }): Promise<ActionResult> {
   return act(async () => {
     const v = inviteSchema.parse(input);
     const c = await adminCtx("members.invite");
@@ -70,7 +69,7 @@ async function targetOf(c: AdminCtx, userId: string) {
   return { db, w, m, r };
 }
 
-export async function changeMemberRole(userId: string, roleId: string): Promise<Result> {
+export async function changeMemberRole(userId: string, roleId: string): Promise<ActionResult> {
   return act(async () => {
     const v = changeRoleSchema.parse({ userId, roleId });
     const c = await adminCtx("members.manage");
@@ -87,7 +86,7 @@ export async function changeMemberRole(userId: string, roleId: string): Promise<
   });
 }
 
-async function setActive(userId: string, active: boolean): Promise<Result> {
+async function setActive(userId: string, active: boolean): Promise<ActionResult> {
   return act(async () => {
     const v = memberIdSchema.parse({ userId });
     const c = await adminCtx("members.manage");
@@ -100,11 +99,11 @@ async function setActive(userId: string, active: boolean): Promise<Result> {
     return okResult(sa(active ? "reactivated" : "suspended", { name: m.name }), { sub: sa(active ? "inThisWorkspaceOnly" : "suspendedSub") });
   });
 }
-export async function suspendMember(userId: string): Promise<Result> { return setActive(userId, false); }
-export async function reactivateMember(userId: string): Promise<Result> { return setActive(userId, true); }
+export async function suspendMember(userId: string): Promise<ActionResult> { return setActive(userId, false); }
+export async function reactivateMember(userId: string): Promise<ActionResult> { return setActive(userId, true); }
 
 /** Membership attributes: districts (territories) and regions. Same scope rules as a role change, never your own. */
-export async function setMemberTerritory(userId: string, districts: string[], regions: string[]): Promise<Result> {
+export async function setMemberTerritory(userId: string, districts: string[], regions: string[]): Promise<ActionResult> {
   return act(async () => {
     const v = attributesSchema.parse({ userId, districts, regions });
     const c = await adminCtx("members.manage");
@@ -128,27 +127,27 @@ export async function saveBranding(input: { name: string; product: string; hue: 
   const { session, active } = await requireActive();
   if (active.support) return SUPPORT;
   if (!can("branding", { role: active.role, support: active.support }) || active.tenant.primaryOwnerId !== session.uid)
-    return { ok: false, message: "Only the tenant's primary owner can change branding." };
+    return failResult("denied", "Only the tenant's primary owner can change branding.");
   const hue = Math.round(Number(input.hue));
-  if (!Number.isFinite(hue) || hue < 0 || hue > 359) return { ok: false, message: "Hue must be 0 to 359." };
-  if (!input.name.trim() || input.name.length > 40 || input.product.length > 40) return { ok: false, message: "Name and product name: 1 to 40 characters." };
+  if (!Number.isFinite(hue) || hue < 0 || hue > 359) return failResult("invalid", "Hue must be 0 to 359.");
+  if (!input.name.trim() || input.name.length > 40 || input.product.length > 40) return failResult("invalid", "Name and product name: 1 to 40 characters.");
   // Recomputed here from the hue (never trusted from the client).
-  if (contrastChecks(hue).some((c) => c.value < c.min)) return { ok: false, message: "Text contrast is below 4.5:1. Pick another hue." };
-  return { ok: true, message: `Branding saved for ${active.tenant.name}`, detail: `Hue ${hue} applies to all workspaces of ${active.tenant.name}. Demo: stored in this browser only.` };
+  if (contrastChecks(hue).some((c) => c.value < c.min)) return failResult("invalid", "Text contrast is below 4.5:1. Pick another hue.");
+  return okResult(`Branding saved for ${active.tenant.name}`, { sub: `Hue ${hue} applies to all workspaces of ${active.tenant.name}. Demo: stored in this browser only.` });
 }
 
 export async function savePipeline(stages: { key: string; label: string; probability: number }[]): Promise<ActionResult> {
   const { active } = await requireActive();
-  if (active.support?.mode === "read_only") return { ok: false, message: "Read-only support session." };
-  if (!(active.role === "owner" || active.role === "sales_manager")) return { ok: false, message: "Owner or Sales Manager only." };
-  if (stages.some((s) => !s.label.trim())) return { ok: false, message: "Every stage needs a name." };
-  return { ok: true, message: `Pipeline saved: ${stages.length} stages`, detail: `${active.ws.name} only. ${DEMO}` };
+  if (active.support?.mode === "read_only") return failResult("denied", "Read-only support session.");
+  if (!(active.role === "owner" || active.role === "sales_manager")) return failResult("denied", "Owner or Sales Manager only.");
+  if (stages.some((s) => !s.label.trim())) return failResult("invalid", "Every stage needs a name.");
+  return okResult(`Pipeline saved: ${stages.length} stages`, { sub: `${active.ws.name} only. ${DEMO}` });
 }
 
 export async function completeErasure(requestId: string): Promise<ActionResult> {
   const { active } = await requireActive();
   if (active.support) return SUPPORT;
   if (!can("erase", { role: active.role, support: active.support }) || !can("privacyRequests", { role: active.role, support: active.support }))
-    return { ok: false, message: "Only the Owner can complete an erasure." };
-  return { ok: true, message: `Erasure ${requestId} would run erase_lead()`, detail: `Lead, contacts and messages removed; audit keeps a [pii] placeholder. ${DEMO}` };
+    return failResult("denied", "Only the Owner can complete an erasure.");
+  return okResult(`Erasure ${requestId} would run erase_lead()`, { sub: `Lead, contacts and messages removed; audit keeps a [pii] placeholder. ${DEMO}` });
 }

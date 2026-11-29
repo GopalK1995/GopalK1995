@@ -66,5 +66,3 @@ export const verdict = (action: EngageAction, ctx: PermCtx): Verdict => {
   return { ok, reason: ok ? "" : deniedReason(action, ctx) };
 };
 
-/** Server-action result: shown as a toast. Demo writes never persist. */
-export type ActionResult = { ok: boolean; message: string; sub?: string };
