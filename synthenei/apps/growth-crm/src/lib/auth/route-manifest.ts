@@ -72,6 +72,7 @@ export const ADMIN_ROUTES: readonly string[] = [
 export const OPEN_ROUTES: readonly string[] = [
   "/auth/accept-invite",
   "/auth/callback",
+  "/auth/invitations",
   "/auth/mfa",
   "/auth/refresh",
   "/auth/reset",
