@@ -13,7 +13,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Columns3, MoreHorizontal
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "./dropdown";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { Popover, PopoverContent, PopoverTrigger } from "./controls";
 import { EmptyState, ErrorState } from "./states";
 import { SkeletonRows } from "./skeleton";
 
