@@ -1,6 +1,23 @@
 import { defineConfig } from "cypress";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import fs from "node:fs";
+
+/** Every static page route (no dynamic segment) found under src/app (page.tsx files); route groups (x) are not part of the URL. */
+function appRoutes(): string[] {
+  const root = path.resolve(__dirname, "src/app");
+  const out: string[] = [];
+  const walk = (dir: string, url: string): void => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (e.name.startsWith("[") || e.name === "api") continue;
+        walk(path.join(dir, e.name), e.name.startsWith("(") ? url : `${url}/${e.name}`);
+      } else if (e.name === "page.tsx") out.push(url || "/");
+    }
+  };
+  walk(root, "");
+  return [...new Set(out)].sort();
+}
 
 const baseUrl = process.env.CYPRESS_BASE_URL ?? "http://localhost:3202";
 

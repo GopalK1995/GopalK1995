@@ -22,7 +22,7 @@ Layout: the GitHub repo root is `crm-check` and the app is `synthenei/apps/growt
 | `install` | `npm ci` | fails if `package.json` and the lockfile disagree |
 | `typecheck` | `npm run typecheck` | `tsc --noEmit` |
 | `lint` | `npm run lint` | errors fail; the 100-odd warnings are legacy debt and do not fail yet |
-| `unit` | `npm run test:unit:ci` | Vitest, `--pool forks` (config default jsdom: forcing `--environment node` breaks 17 component test files) |
+| `unit` | `npm run test:unit:ci` | Vitest; the config sets `pool: forks`, 4 workers and 30 s timeouts (jsdom start-up under load). Default environment jsdom: forcing `--environment node` breaks 17 component test files. How to run everything locally: README, Testing |
 | `build` | `npm run build` | `next build` with dummy public Supabase values |
 | `e2e-smoke` | `npm run ci:smoke` | production build in demo mode, Cypress smoke spec |
 | `a11y (hue 30)`, `a11y (hue 200)` | `npm run ci:a11y` | axe-core at WCAG 2.2 AA over every shell route. Informational (see below) |

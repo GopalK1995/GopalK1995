@@ -1,4 +1,4 @@
-// Ports the essentials of scripts/e2e-matrix.mjs: each demo persona logs in and lands on its home route;
+// Replaced the retired Playwright script scripts/e2e-matrix.mjs (AUD-075): each demo persona logs in and lands on its home route;
 // a role without access to a page gets 403.
 import { PERSONAS, type Persona } from "../../support/personas";
 
