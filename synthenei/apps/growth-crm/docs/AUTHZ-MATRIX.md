@@ -24,7 +24,7 @@ Module switches (tenant config) can additionally turn a route into a 403; the ma
 
 - Workspace routes (46 routes x 7 actors = 322 cells): forbidden 403 73, allowed 54, redirected 48, denied in page 37, read-only 34, open 31, per object 18, allowed (own) 15, read-only (masked) 12
 - Platform console (12 routes): forbidden 403 66, open 17, redirected 1
-- Public and sign-in flow (19 routes): open 121, redirected 12
+- Public and sign-in flow (20 routes): open 128, redirected 12
 
 ## Workspace routes
 
@@ -100,6 +100,7 @@ Module switches (tenant config) can additionally turn a route into a 403; the ma
 |---|---|---|---|---|---|---|---|
 | `/auth/accept-invite` | open | open | open | open | open | open | open |
 | `/auth/callback` (download) | open | open | open | open | open | open | open |
+| `/auth/invitations` | open | open | open | open | open | open | open |
 | `/auth/mfa` | open | open | open | open | open | open | open |
 | `/auth/refresh` (download) | open | open | open | open | open | open | open |
 | `/auth/reset` | open | open | open | open | open | open | open |
