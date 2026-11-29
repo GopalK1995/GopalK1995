@@ -6,9 +6,9 @@ import matrix from "../../../src/lib/authz/__fixtures__/matrix.json";
 type Row = [string, string, string, string, string, string, boolean, string | null, number];
 const rows = matrix.rows as Row[];
 
-/** Demo-persona button ids keyed by system role (see cypress/support/personas.ts). manager and data have no demo persona. */
-export const PERSONA_FOR: Partial<Record<string, string>> = {
-  owner: "owner-lawsome", sales_rep: "rep-lawsome", marketing: "mkt-lawsome", viewer: "viewer-lawsome",
+/** Demo-persona button ids keyed by system role (see cypress/support/personas.ts): all six tenant roles (AUD-154). */
+export const PERSONA_FOR: Record<string, string> = {
+  owner: "owner-lawsome", sales_manager: "mgr-lawsome", sales_rep: "rep-lawsome", marketing: "mkt-lawsome", data: "data-lawsome", viewer: "viewer-lawsome",
 };
 
 /** Decision for (role, permission) at list level: support none, active tenant, no modules off, no record. */

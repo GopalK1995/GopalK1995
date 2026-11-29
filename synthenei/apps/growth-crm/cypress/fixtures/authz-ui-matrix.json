@@ -1,0 +1,709 @@
+{
+ "generatedBy": "scripts/gen-ui-authz-matrix.mjs",
+ "note": "document request, redirects not followed; 200 includes pages that show their own denied state",
+ "routes": {
+  "/": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 307,
+    "location": "/sales"
+   },
+   "marketing": {
+    "status": 307,
+    "location": "/campaigns"
+   },
+   "data": {
+    "status": 307,
+    "location": "/data-health"
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/accounts": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/ai": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/analytics": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/analytics/social": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/audience": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/campaigns": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/contacts": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/data-health": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/forbidden": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/import": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/inbox": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 403
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/integrations": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/leads": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/notifications": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/onboarding": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/pipeline": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/profile": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/sales": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 403
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/api-keys": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/audit": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/billing": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/email": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/fields": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/layouts": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/notifications": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 200
+   }
+  },
+  "/settings/objects": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/pipelines": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/privacy": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/privacy/breaches": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/privacy/retention": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/roles": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/settings/webhooks": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 403
+   },
+   "marketing": {
+    "status": 403
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
+  "/tasks": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 200
+   },
+   "viewer": {
+    "status": 403
+   }
+  }
+ }
+}

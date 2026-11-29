@@ -1,30 +1,30 @@
-// UI channel of the authorization matrix (T057). BUILD-PLAN: "sampling one route per permission" for the UI.
-// For each demo persona we hit one route governed by a distinct page permission and assert the HTTP status (200 open /
-// 403 forbidden) matches the matrix.json decision for that role's list-level grant. The server enforces this in
-// src/middleware.ts (accessFor -> /forbidden rewrite with status 403), so this exercises the real UI server guard, not
-// just the client nav. A failing cell names the role, route and permission.
-//
-// Runs in DEMO mode (no real Supabase). Only the four roles with a demo persona are covered here (owner, sales_rep,
-// marketing, viewer); sales_manager and data have no demo persona and are covered by the SQL channel
-// (supabase/tests/authz_matrix.test.sql). Routes are chosen to govern a non-module-gated permission and to not
-// redirect for any of these roles, so status is an unambiguous 200/403.
-import { PERSONA_FOR, listAllow } from "./_helpers";
+// UI channel of the authorization matrix (T057, regenerated for AUD-154). Every static workspace page x every tenant role.
+// The expectation per cell comes from cypress/fixtures/authz-ui-matrix.json, which scripts/gen-ui-authz-matrix.mjs writes from the REAL
+// middleware (src/middleware.ts) called with a signed session for each role: 200 (opens, or shows its own denied state), 403, or a redirect.
+// Same matrix as docs/AUTHZ-MATRIX.md. Runs in DEMO mode. Dynamic pages ([id]) are covered by the vitest matrix, not here (a sample id would 404).
+import { PERSONA_FOR } from "./_helpers";
+import matrix from "../../fixtures/authz-ui-matrix.json";
 
-const ROUTES: { path: string; perm: string }[] = [
-  { path: "/sales", perm: "myday.read" },
-  { path: "/leads", perm: "leads.read" },
-  { path: "/pipeline", perm: "deals.read" },
-  { path: "/settings", perm: "settings.read" },
-];
+type Exp = { status: number; location?: string };
+const routes = matrix.routes as Record<string, Record<string, Exp>>;
 
-describe("authz-matrix UI channel: page access matches the matrix", () => {
+describe("authz-matrix UI channel: every static page x every role matches the generated matrix", () => {
   for (const [role, persona] of Object.entries(PERSONA_FOR)) {
-    for (const { path, perm } of ROUTES) {
-      const expected = listAllow(role, perm);
-      it(`${role} ${expected ? "opens" : "is 403 on"} ${path} (${perm})`, () => {
+    for (const [path, byRole] of Object.entries(routes)) {
+      const exp = byRole[role];
+      it(`${role} ${exp.status === 200 ? "opens" : exp.status === 403 ? "is 403 on" : "is redirected from"} ${path}`, () => {
         cy.loginAs(persona as never);
-        cy.request({ url: path, failOnStatusCode: false, followRedirect: false }).its("status").should("eq", expected ? 200 : 403);
+        cy.request({ url: path, failOnStatusCode: false, followRedirect: false }).then((res) => {
+          expect(res.status).to.be.oneOf(exp.status === 307 ? [307, 308] : [exp.status]);
+          if (exp.location) expect(String(res.headers.location)).to.contain(exp.location);
+        });
       });
     }
   }
+  it("an unknown URL is a 404 for a signed-in role, never a 403", () => {
+    for (const persona of Object.values(PERSONA_FOR)) {
+      cy.loginAs(persona as never);
+      cy.request({ url: "/settings/no-such-page", failOnStatusCode: false, followRedirect: false }).its("status").should("eq", 404);
+    }
+  });
 });
