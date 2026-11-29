@@ -3,11 +3,13 @@ import { cloneElement, useId, type ReactElement } from "react";
 import { Tip } from "./tooltip";
 
 /**
- * Wraps a control that is disabled for a stated reason ("Needs the leads.export permission").
- * The control stays focusable (aria-disabled, not `disabled`) so keyboard users reach the tooltip,
- * and the reason is also exposed through aria-describedby. Pass `reason` falsy to leave the control untouched.
+ * The one disabled-with-reason pattern. Wraps a control that is unavailable for a stated reason ("Needs the leads.export permission").
+ * The control stays focusable (aria-disabled, not `disabled`) and keeps its own props; click and Enter/Space are swallowed.
+ * The reason is linked with aria-describedby, shown in a tooltip on hover and focus, and with `visible` also rendered as
+ * helper text next to the control so touch and keyboard users never depend on hover. Pass `reason` falsy to leave the control untouched.
+ * Do not wrap the control in a tabIndex span: that adds an unnamed tab stop.
  */
-export function DisabledReason({ reason, children }: { reason?: string | null; children: ReactElement<Record<string, unknown>> }) {
+export function DisabledReason({ reason, visible = false, className, children }: { reason?: string | null; visible?: boolean; className?: string; children: ReactElement<Record<string, unknown>> }) {
   const id = useId();
   if (!reason) return children;
   const child = cloneElement(children, {
@@ -20,7 +22,7 @@ export function DisabledReason({ reason, children }: { reason?: string | null; c
   return (
     <>
       <Tip content={reason}>{child}</Tip>
-      <span id={id} className="sr-only">{reason}</span>
+      <span id={id} className={visible ? (className ?? "block text-12 leading-4 text-ink-3") : "sr-only"} data-testid={visible ? "disabled-reason-text" : undefined}>{reason}</span>
     </>
   );
 }

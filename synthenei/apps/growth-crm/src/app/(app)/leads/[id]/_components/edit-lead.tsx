@@ -40,7 +40,7 @@ export function EditLead({ lead }: { lead: EditableLead }) {
   const labels: Record<(typeof KEYS)[number], string> = { fullName: t("create.name"), roleTitle: t("create.role"), firmName: t("create.firm"), email: t("create.email"), phone: t("create.phone"), city: t("create.city") };
   return (
     <>
-      <Gate can="workLeads" showDisabled reason={t("deniedEdit")}><Button variant="ghost" onClick={() => setOpen(true)} data-cy="edit-lead"><Pencil />{t("edit.open")}</Button></Gate>
+      <Gate can="workLeads" showDisabled visibleReason reason={t("deniedEdit")}><Button variant="ghost" onClick={() => setOpen(true)} data-cy="edit-lead"><Pencil />{t("edit.open")}</Button></Gate>
       <Dialog open={open} onOpenChange={(o) => !o && close()}>
         <DialogContent title={t("edit.title")} description={lead.fullName}>
           {conflict ? <ConflictBanner title={t("conflictTitle")} body={t("conflictBody")} reload={t("conflictReload")} onReload={close} /> : (

@@ -1,9 +1,9 @@
 "use client";
 // Permission is decided on the server (the page passes `blocked`, a reason or null; every action re-checks with assertCan).
-import { cloneElement, useState, useTransition, type ReactElement } from "react";
+import { useState, useTransition, type ReactElement } from "react";
 import { ClipboardCheck, HeartPulse, ListPlus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tip } from "@/components/ui/tooltip";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 import { toastResult } from "@/components/ui/toast";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/form";
@@ -11,8 +11,8 @@ import { Select } from "@/components/ui/controls";
 import { cn } from "@/lib/utils";
 import { createDefaultRules, logRestoreDrill, recordHeartbeatNow, runHealthCheck, setAlertRule } from "./actions";
 
-function Blocked({ reason, children }: { reason: string; children: ReactElement<{ disabled?: boolean }> }) {
-  return <Tip content={reason}><span tabIndex={0} className="inline-flex rounded-sm">{cloneElement(children, { disabled: true })}</span></Tip>;
+function Blocked({ reason, children }: { reason: string; children: ReactElement<Record<string, unknown>> }) {
+  return <DisabledReason reason={reason}>{children}</DisabledReason>;
 }
 const show = (r: { ok: boolean; message: string; sub?: string }) => toastResult(r);
 
@@ -82,7 +82,7 @@ export function RuleToggle({ id, name, enabled, blocked }: { id: string; name: s
   const sw = (
     <button type="button" role="switch" aria-checked={on} aria-label={`${name}: ${on ? "on" : "off"}`} disabled={pending}
       onClick={() => { const n = !on; set(n); start(async () => { const r = await setAlertRule(id, n); if (!r.ok) set(!n); show(r); }); }}
-      className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:opacity-50",
+      className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         on ? "border-accent bg-accent" : "border-field-line bg-paper-2")}>
       <span className={cn("absolute size-3.5 rounded-full bg-surface shadow-1 transition-transform duration-150", on ? "translate-x-[18px]" : "translate-x-[2px]")} />
     </button>

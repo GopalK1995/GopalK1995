@@ -1,18 +1,17 @@
 "use client";
 import { useState, useTransition, type ReactElement } from "react";
-import { cloneElement } from "react";
 import { Lock, Plug, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Tip } from "@/components/ui/tooltip";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 import { toast, toastResult } from "@/components/ui/toast";
 import { useSession } from "@/components/shell/providers";
 import { ROLE_LABEL, can } from "@/lib/auth/roles";
 import { connectIntegration, runSyncNow } from "./actions";
 
 /** Disabled control with the reason in a tooltip (keyboard-focusable wrapper). */
-export function Blocked({ reason, children }: { reason: string; children: ReactElement<{ disabled?: boolean }> }) {
-  return <Tip content={reason}><span tabIndex={0} className="inline-flex rounded-sm">{cloneElement(children, { disabled: true })}</span></Tip>;
+export function Blocked({ reason, children }: { reason: string; children: ReactElement<Record<string, unknown>> }) {
+  return <DisabledReason reason={reason}>{children}</DisabledReason>;
 }
 const SUPPORT_REASON = "Not available in a support session.";
 
@@ -30,7 +29,7 @@ export function ConnectButton({ id, name, blockers }: { id: string; name: string
   const [, start] = useTransition();
   const [check, setCheck] = useState<string | null>(null);
   const needs = blockers.slice(0, 2).join(", ") || "account access";
-  const authorise = <Tip content={`Not enabled in this deployment. Needs: ${needs}.`}><span tabIndex={0} className="inline-flex rounded-sm"><Button variant="primary" disabled><Lock />Authorise</Button></span></Tip>;
+  const authorise = <DisabledReason reason={`Not enabled in this deployment. Needs: ${needs}.`}><Button variant="primary"><Lock />Authorise</Button></DisabledReason>;
   const how = <Button><Plug />How to connect</Button>;
   const gate = support ? SUPPORT_REASON : !can("connectIntegrations", { role, support }) ? `Only the Owner can connect integrations. Your role: ${ROLE_LABEL[role]}.` : null;
   return (

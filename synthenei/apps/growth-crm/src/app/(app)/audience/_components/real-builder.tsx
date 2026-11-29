@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Download, Link2, Save, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tip } from "@/components/ui/tooltip";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 import { num } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SegmentRule } from "@/lib/segments/compile";
@@ -116,15 +116,18 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
           </dl>
         )}
         <div className="mt-4 space-y-2 border-t border-line pt-4">
-          <MktGate can="editSegments"><Button className="w-full" disabled={pending || name.trim().length < 3} onClick={save}><Save />{current ? "Save changes" : "Save segment"}</Button></MktGate>
+          <MktGate can="editSegments">
+            <DisabledReason reason={name.trim().length < 3 ? "Give the segment a name of at least 3 characters to save it." : null} visible>
+              <Button className="w-full" disabled={pending} onClick={save}><Save />{current ? "Save changes" : "Save segment"}</Button>
+            </DisabledReason>
+          </MktGate>
           <label htmlFor="seg-cmp" className="block pt-1 text-[12px] font-medium text-ink-2">Link to campaign</label>
           <select id="seg-cmp" value={target} onChange={(e) => setTarget(e.target.value)} className="h-9 w-full rounded-sm border border-field-line bg-surface px-2 text-[12px] text-ink">
             {campaigns.length === 0 && <option value="">No campaigns yet</option>}
             {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <MktGate can="editCampaigns"><Button variant="secondary" className="w-full" disabled={pending || !current || !camp} onClick={attach}><Link2 />Link saved segment</Button></MktGate>
-          <Tip content={labels.push}><span tabIndex={0} className="block"><Button variant="primary" className="w-full" disabled aria-disabled="true"><Send />Push to ad platform</Button></span></Tip>
-          <p className="text-[12px] leading-4 text-ink-3">{labels.push}</p>
+          <DisabledReason reason={labels.push} visible><Button variant="primary" className="w-full"><Send />Push to ad platform</Button></DisabledReason>
           <MktGate can="exportCsv"><Button variant="ghost" className="w-full" disabled={pending || !size || size.consented === 0} onClick={exportCsv}><Download />Export {size ? size.consented : 0} consented</Button></MktGate>
           <p className="text-[12px] leading-4 text-ink-3">Export leaves out contacts without consent for this channel and is recorded in the audit trail.</p>
         </div>

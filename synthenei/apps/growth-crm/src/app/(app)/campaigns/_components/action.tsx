@@ -1,9 +1,9 @@
 "use client";
 // Gated action buttons for marketing pages. The server action re-checks the permission; this only hides intent
 // the role cannot act on (disabled + reason tooltip, spec 10.3 / 10.5) and toasts what the demo would do.
-import { cloneElement, useTransition, type ReactElement, type ReactNode } from "react";
+import { useTransition, type ReactElement, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { Tip } from "@/components/ui/tooltip";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 import { toastResult } from "@/components/ui/toast";
 import { useSession } from "@/components/shell/providers";
 import { ROLE_LABEL } from "@/lib/auth/roles";
@@ -16,15 +16,11 @@ export function useMktCan(action: MktAction) {
 }
 
 /** Like the shared Gate, plus "editSegments". Reason names the role, or the support session. */
-export function MktGate({ can, children }: { can: MktAction; children: ReactElement<{ disabled?: boolean }> }) {
+export function MktGate({ can, children }: { can: MktAction; children: ReactElement<Record<string, unknown>> }) {
   const { role, support } = useSession();
   if (canMkt(can, { role, support })) return children;
   const why = support ? "Not available in a support session." : `Your role (${ROLE_LABEL[role]}) cannot do this.`;
-  return (
-    <Tip content={why}>
-      <span tabIndex={0} className="inline-flex">{cloneElement(children, { disabled: true })}</span>
-    </Tip>
-  );
+  return <DisabledReason reason={why}>{children}</DisabledReason>;
 }
 
 export function notify(r: ActionResult<unknown>) {

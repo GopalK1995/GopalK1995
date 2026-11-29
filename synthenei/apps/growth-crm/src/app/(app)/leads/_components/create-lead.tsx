@@ -40,7 +40,7 @@ export function CreateLead({ owners }: { owners: { id: string; name: string }[] 
   });
   return (
     <>
-      <Gate can="workLeads" showDisabled reason={t("deniedCreate")}><Button variant="primary" onClick={() => setOpen(true)} data-cy="create-lead"><Plus />{t("create.open")}</Button></Gate>
+      <Gate can="workLeads" showDisabled visibleReason reason={t("deniedCreate")}><Button variant="primary" onClick={() => setOpen(true)} data-cy="create-lead"><Plus />{t("create.open")}</Button></Gate>
       <Dialog open={open} onOpenChange={(o) => !o && close()}>
         <DialogContent title={t("create.title")} description={t("create.desc")}>
           <form className="space-y-3" action={submit}>
