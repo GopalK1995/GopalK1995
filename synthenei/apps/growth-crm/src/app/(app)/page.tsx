@@ -13,6 +13,9 @@ import type { Account, Campaign, CampaignDay, Deal, Lead, Task, TeamMember } fro
 import { TILE_CATALOGUE } from "@/lib/config/types";
 import { getFormatters } from "@/i18n/formatters";
 import { vocabFor } from "@/lib/vertical";
+import { loadList } from "./integrations/_lib/view";
+import { buildChecklist, pending, type Step } from "./_lib/first-run";
+import { FirstRunChecklist, type ChecklistCopy } from "./_components/first-run-checklist";
 import { PageHeader } from "@/components/ui/misc";
 import { StatusChip } from "@/components/ui/badge";
 import { KpiLedger } from "@/components/ui/kpi";
@@ -50,6 +53,7 @@ export default async function Home() {
   const social: SocialView | null = canAnalytics ? await loadSocialView() : null;
   if (social?.state === "error") failed.push(social.errorSource ?? t("pvoSource"));
 
+  const leadCount = leads.length; // before role scoping: "has this workspace any leads at all"
   leads = scope.leads(leads); deals = scope.deals(deals);
   const myTasks = scope.tasks(tasks);
   const stages = cfg.stages.deal as StageMap, leadStages = cfg.stages.lead as StageMap;
@@ -71,6 +75,25 @@ export default async function Home() {
   const month = f.monthYear(ruler.month + "-01T12:00:00Z");
   const tableLabels = { chart: t("chart"), table: t("table"), toggle: t("showAs"), noData: t("noData") };
   const canSettings = can(principal, "settings.read");
+  // First-run checklist (AUD-133): real workspaces only, people who can act on at least one step, driven by what the database says.
+  let checklist: Step[] = [];
+  if (!session.demo && !masked && !active.support) {
+    const canImport = can(principal, "leads.import"), canInt = can(principal, "integrations.read");
+    let connected: boolean | null = null;
+    if (canInt) { const res = await loadList(active.ws.uuid, active.tenant.vertical ?? "legal").catch(() => null); if (res && res.status === "ok") connected = res.rows.some((r) => r.chip === "connected"); }
+    const memberCount = failed.includes("Team and targets") ? null : team.length;
+    const steps = buildChecklist({ hasTarget: target !== null, leadCount, connected, memberCount, can: { settings: canSettings, importData: canImport, integrations: canInt } });
+    if (pending(steps) > 0) checklist = [...steps, { id: "pace", done: false, href: "", info: true }];
+  }
+  const checklistCopy: ChecklistCopy = {
+    title: t("frTitle"), sub: t("frSub"), dismiss: t("frDismiss"), show: t("frShow"), done: t("frDone"), todo: t("frTodo"), open: t("open"), progress: "{done} of {total} done.",
+    steps: {
+      target: { title: t("frTargetTitle"), body: t("frTargetBody"), cta: t("frTargetCta") }, import: { title: t("frImportTitle"), body: t("frImportBody"), cta: t("frImportCta") },
+      connect: { title: t("frConnectTitle"), body: t("frConnectBody"), cta: t("frConnectCta") }, invite: { title: t("frInviteTitle"), body: t("frInviteBody"), cta: t("frInviteCta") },
+      pace: { title: t("frPaceTitle"), body: t("frPaceBody"), cta: "" },
+    },
+  };
+  const paceWaiting = ruler.target === null && ruler.won === 0;
   const l90 = leadsInWindow(leads, now, { days: 90 }); // all leads, last 90 IST days (AUD-091)
   const chartIds = cfg.dashboard.charts;
   const funnelSteps = leadFunnel(l90, leadStages, t("funnelFirst"));
@@ -93,6 +116,8 @@ export default async function Home() {
         {session.demo && <div role="note" className="flex flex-wrap items-center gap-3 rounded-control border border-dashed border-ink-3/60 bg-surface px-4 py-3 text-[13px] text-ink-2"><StatusChip status="sample" /><span>{t("sampleBand")}</span></div>}
         {failed.length > 0 && <PartialState done={Math.max(0, 6 - failed.length)} total={6} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
 
+        {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
+
         <DecisionZone t={t} ruler={ruler} items={todo} slaHours={slaHours} links={!masked} settingsHref={canSettings ? "/settings" : null} />
 
         <KpiLedger label={t("tilesAria")} noData={t("noData")} tiles={ledger} />
@@ -101,11 +126,17 @@ export default async function Home() {
           <div className="min-w-0 lg:col-span-8">
             <h2 id="ruler-title" className={h2}>{t("rulerTitle", { month })}</h2>
             <p className={sub}>{t("rulerSub")}</p>
-            <div className="mt-3">
+            {paceWaiting ? (
+              <div className="mt-3 rounded-sm border border-dashed border-line-strong px-4 py-6" data-testid="pace-waiting">
+                <p className="text-[13px] font-medium text-ink">{t("paceWaitTitle")}</p>
+                <p className="mt-1 text-[12px] leading-4 text-ink-3">{t("paceWaitBody")}</p>
+                {canSettings && <Link href="/settings?tab=config" className="mt-2 inline-flex min-h-8 items-center text-[13px] font-medium text-accent hover:underline">{t("frTargetCta")}</Link>}
+              </div>
+            ) : <div className="mt-3">
               <RulerChart points={ruler.points} today={ruler.today} tableLabels={tableLabels} caption={t("rulerCaption")} dayHeader={t("colDay")}
                 aria={t("rulerAria", { month, won: inr(ruler.won), forecast: inr(ruler.forecastEnd), target: ruler.target === null ? t("noData") : inr(ruler.target) })}
                 labels={{ actual: t("seriesWon"), pace: t("seriesPace"), forecast: t("seriesForecast"), today: t("today"), noData: t("noData"), day: t("day") }} />
-            </div>
+            </div>}
           </div>
           <div className="min-w-0 lg:col-span-4">
             <h2 className={h2}>{t("flowTitle")}</h2>

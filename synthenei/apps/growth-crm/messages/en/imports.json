@@ -16,6 +16,7 @@
   "useSample": "Use a sample file",
   "sampleNote": "Sample rows are built in. Nothing is uploaded or saved.",
   "downloadTemplate": "Download template",
+  "templateHint": "A CSV with the column names this importer recognises, no rows.",
   "uploading": "Uploading {name}",
   "inspecting": "Reading the first rows of {name}",
   "tooBig": "That file is over {mb} MB. Split it and import the parts one by one.",

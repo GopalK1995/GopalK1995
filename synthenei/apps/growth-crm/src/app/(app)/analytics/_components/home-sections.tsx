@@ -20,7 +20,7 @@ export function DecisionZone({ t, ruler, items, slaHours, links, settingsHref }:
           <>
             <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">{t("gapLabel")}</div>
             <div className="num-mono mt-1 text-[26px] font-semibold leading-8 text-ink-3">{t("noTargetTitle")}</div>
-            <p className="mt-2 text-[13px] leading-5 text-ink-2">{t("noTargetBody", { won: inr(ruler.won) })}</p>
+            <p className="mt-2 text-[13px] leading-5 text-ink-2">{t(settingsHref ? "noTargetBody" : "noTargetAsk", { won: inr(ruler.won) })}</p>
             {settingsHref && <Link href={settingsHref} className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">{t("setTarget")}<ArrowRight className="size-3.5" aria-hidden /></Link>}
           </>
         ) : (

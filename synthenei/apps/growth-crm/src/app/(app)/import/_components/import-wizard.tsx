@@ -142,6 +142,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
               className="block w-full text-13 text-ink-2 file:mr-3 file:h-8 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:text-13 file:font-medium file:text-ink hover:file:bg-paper-2" />
           </label>
           <p className="text-12 text-ink-3">{t("fileHint", { mb: MAX_FILE_BYTES / 1024 / 1024, rows: MAX_ROWS.toLocaleString("en-IN") })}</p>
+          <p className="text-12"><a data-testid="import-template" href={`/import/template?object=${object}`} download className="font-medium text-accent hover:underline">{t("downloadTemplate")}</a><span className="text-ink-3"> {t("templateHint")}</span></p>
           {demo && <div><Button data-testid="import-use-sample" size="sm" onClick={useSample} disabled={busy}>{t("useSample")}</Button><p className="mt-1 text-12 text-ink-3">{t("sampleNote")}</p></div>}
         </div>
       )}
