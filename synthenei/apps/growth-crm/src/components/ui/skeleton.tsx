@@ -17,20 +17,6 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
     </div>
   );
 }
-export function SkeletonCard({ className }: { className?: string }) {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading" className={cn("rounded-control border border-line p-4", className)}>
-      <Skeleton className="mb-3 h-3 w-32" /><Skeleton className="mb-2 h-3 w-full" /><Skeleton className="h-3 w-2/3" />
-    </div>
-  );
-}
-export function SkeletonChart({ className }: { className?: string }) {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading chart" className={cn("rounded-control border border-line p-4", className)}>
-      <Skeleton className="mb-3 h-3 w-40" /><Skeleton variant="chart" />
-    </div>
-  );
-}
 // role="status" matches every other loading.tsx in this codebase -- aria-label on a bare div with no ARIA role is
 // prohibited (axe aria-prohibited-attr); role="status" is what makes it valid here.
 export function PageSkeleton() {

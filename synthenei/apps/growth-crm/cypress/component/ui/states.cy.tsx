@@ -1,6 +1,6 @@
 import { Chip, LiveStatusChip } from "@/components/ui/chip";
 import { EmptyState, ErrorState, PartialState } from "@/components/ui/states";
-import { Skeleton, SkeletonChart, SkeletonRows } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
 
@@ -35,8 +35,8 @@ describe("State blocks", () => {
 
 describe("Skeleton and Kbd", () => {
   it("skeletons are hidden blocks or labelled loading regions", () => {
-    cy.mount(<><Skeleton variant="row" /><SkeletonRows rows={2} /><SkeletonChart /></>);
-    cy.get("[aria-busy=true]").should("have.length", 2);
+    cy.mount(<><Skeleton variant="row" /><SkeletonRows rows={2} /></>);
+    cy.get("[aria-busy=true]").should("have.length", 1);
   });
   it("Kbd renders at 12px", () => {
     cy.mount(<Kbd>K</Kbd>);

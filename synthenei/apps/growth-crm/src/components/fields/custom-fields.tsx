@@ -52,8 +52,3 @@ export async function CustomFields({ object, record, readOnly = false, lookups, 
     return <ErrorState source={ft("sectionTitle", {}, locale)} message={ft("loadErrorBody", { noun }, locale)} />;
   }
 }
-
-/** Read-only display of the same section. */
-export function CustomFieldsDisplay(props: Omit<Parameters<typeof CustomFields>[0], "readOnly">) {
-  return <CustomFields {...props} readOnly />;
-}
