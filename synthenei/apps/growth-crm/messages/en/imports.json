@@ -139,7 +139,8 @@
     "required_missing": "A required field is empty.",
     "too_long": "The value is too long.",
     "duplicate_in_file": "This row repeats an earlier row in the same file.",
-    "write_failed": "The record could not be saved. It may conflict with an existing record."
+    "write_failed": "The record could not be saved. It may conflict with an existing record.",
+    "merge_conflict": "The existing record was changed by someone else while the import ran, so it was left as it is. Import this row again."
   },
   "reportHeaders": { "row": "row", "field": "field", "code": "reason_code", "reason": "reason" }
 }

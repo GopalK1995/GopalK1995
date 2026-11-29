@@ -31,7 +31,7 @@ export interface ParsedSheet { headers: string[]; rows: ParsedRow[]; blankRows: 
 
 export type RowReason =
   | "name_required" | "contact_required" | "email_invalid" | "phone_invalid" | "number_invalid" | "date_invalid"
-  | "boolean_invalid" | "choice_invalid" | "url_invalid" | "required_missing" | "too_long" | "duplicate_in_file" | "write_failed";
+  | "boolean_invalid" | "choice_invalid" | "url_invalid" | "required_missing" | "too_long" | "duplicate_in_file" | "write_failed" | "merge_conflict";
 
 export interface RowIssue { field: string; reason: RowReason; value?: string }
 export type RowStatus = "new" | "duplicate" | "invalid";

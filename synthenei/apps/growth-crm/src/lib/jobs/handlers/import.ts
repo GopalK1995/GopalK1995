@@ -66,8 +66,8 @@ export const importRun: JobHandler<ImportRunPayload> = async (p, ctx) => {
   });
   if (Date.now() > ctx.deadline - 15_000 && res.created + res.merged + res.skipped < summary.fresh + summary.duplicates) return "retry"; // resumes: finished rows then show up as duplicates
 
-  const failedNos = new Set(res.failed.map((f) => f.rowNo));
-  const finalRows: PlannedRow[] = planned.map((r) => failedNos.has(r.rowNo) ? { ...r, status: "invalid", issues: [{ field: "row", reason: "write_failed" }] } : r);
+  const failedBy = new Map(res.failed.map((f) => [f.rowNo, f.reason]));
+  const finalRows: PlannedRow[] = planned.map((r) => { const why = failedBy.get(r.rowNo); return why ? { ...r, status: "invalid", issues: [{ field: "row", reason: why }] } : r; });
   const rep = buildErrorReport(sheet.headers, sheet.rows, finalRows);
   let errPath: string | null = null;
   if (rep.lines > 0) {
