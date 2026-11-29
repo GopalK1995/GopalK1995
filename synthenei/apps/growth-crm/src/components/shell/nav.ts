@@ -5,6 +5,7 @@ import {
 import type { Role } from "@/lib/data/types";
 import { isModuleEnabled, moduleForPath, type Vertical, type Vocab } from "@/lib/vertical";
 import { accessFor } from "@/lib/auth/roles";
+import { pageOpensFor } from "@/lib/authz/page-gate";
 import { SYSTEM_ROLES } from "@/lib/authz/catalog/system-roles";
 import { iconFor } from "@/lib/layouts/icons";
 
@@ -43,8 +44,9 @@ export const SETTINGS_NAV: NavItem[] = [
 /** An enabled custom object the viewer may read, resolved on the server (label already in the viewer's language, icon from the allow-list). */
 export type NavObject = { key: string; label: string; icon: string };
 export const OBJECTS_GROUP = "Records";
+// A link is shown only when the route opens for the role: the page matrix lets it through (accessFor), the role holds the extra permission, and the page's own in-page gate (authz/page-gate.ts) would not show its denied state. ui-matrix.test.ts proves it against the real middleware.
 const holds = (role: Role, perm?: string) => !perm || !!SYSTEM_ROLES.find((r) => r.key === role)?.grants[perm];
-const visible = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => (i: NavItem) => (i.permOnly || accessFor(role, i.href)) && holds(role, i.perm) && (!tenant || !moduleForPath(i.href) || isModuleEnabled(tenant, moduleForPath(i.href)!));
+const visible = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => (i: NavItem) => (i.permOnly || accessFor(role, i.href)) && holds(role, i.perm) && pageOpensFor(role, i.href) && (!tenant || !moduleForPath(i.href) || isModuleEnabled(tenant, moduleForPath(i.href)!));
 /** The configuration pages this role may open (the "All settings" list). */
 export const settingsLinksFor = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => SETTINGS_NAV.filter(visible(role, tenant));
 export const navFor = (role: Role, tenant?: { id?: string; vertical?: Vertical }, objects: NavObject[] = []) => {
@@ -64,7 +66,7 @@ const MOBILE: Record<Role, string[]> = {
   data: ["/data-health", "/integrations", "/leads", "/accounts", "/settings"],
   viewer: ["/", "/pipeline", "/campaigns", "/analytics", "/accounts"],
 };
-export const mobileNavFor = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => MOBILE[role].filter((h) => !tenant || !moduleForPath(h) || isModuleEnabled(tenant, moduleForPath(h)!)).map((h) => NAV.flatMap((g) => g.items).find((i) => i.href === h)!).filter(Boolean);
+export const mobileNavFor = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => MOBILE[role].filter((h) => !tenant || !moduleForPath(h) || isModuleEnabled(tenant, moduleForPath(h)!)).map((h) => NAV.flatMap((g) => g.items).find((i) => i.href === h)!).filter(Boolean).filter(visible(role, tenant));
 export const isActive = (href: string, path: string) => (href === "/" || href === "/settings" ? path === href : path === href || path.startsWith(href + "/"));
 
 /** Message keys (shell.nav.*) for the static nav. Custom-object entries and unknown labels have no key and render as given. */

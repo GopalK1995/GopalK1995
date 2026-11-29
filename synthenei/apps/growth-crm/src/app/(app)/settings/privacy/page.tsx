@@ -39,7 +39,7 @@ export default async function PrivacyInboxPage() {
   return (
     <main data-testid="privacy-inbox">
       {header}
-      <PrivacyNav t={t} current="requests" />
+      <PrivacyNav t={t} current="requests" owner={res.owner} />
       {res.demo && <p className="mb-3 text-13 text-ink-3" role="note">{t("owner.demoNotice")}</p>}
       <PublicLinks s={{ copy: t("owner.link.copy"), copied: t("owner.link.copied"), copyFailed: t("owner.link.copyFailed"), open: t("owner.link.open") }} items={[
         { id: "notice", label: t("owner.publicPage"), help: t("owner.publicPageHelp"), url: res.publicPath ? `${origin}${res.publicPath}` : null, missing: t("owner.publicPageNone") },

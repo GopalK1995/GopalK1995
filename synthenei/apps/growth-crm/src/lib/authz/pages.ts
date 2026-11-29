@@ -9,8 +9,23 @@ export const PAGE_PERMISSION: Record<string, string> = {
   "/settings/pipelines": "pipelines.manage", "/settings/objects": "objects.manage", "/settings/layouts": "layouts.manage",
   "/settings/fields": "fields.manage", "/settings/email": "integrations.manage", "/settings/privacy": "privacy.fulfil",
   "/settings/billing": "billing.read",
+  // AUD-154: the pages below assert their own permission in their loader (webhooks/_lib/view.ts, api-keys/_lib/view.ts, roles/_lib/view.ts, OrgAuditPanel) but were
+  // missing here, so the "/settings" prefix (settings.read) stood in for them and the matrix, the nav and the 403 page could not name the real requirement.
+  "/settings/api-keys": "api_keys.manage", "/settings/webhooks": "webhooks.manage", "/settings/roles": "members.manage", "/settings/audit": "audit.read",
 };
-export const ALWAYS_ALLOWED_PAGES = ["/notifications", "/profile", "/forbidden", "/onboarding"];
+/** Pages open to every signed-in role (personal pages). /settings/notifications holds each person's own preferences; rules inside it need notifications.manage. */
+export const ALWAYS_ALLOWED_PAGES = ["/notifications", "/profile", "/forbidden", "/onboarding", "/settings/notifications"];
+/**
+ * PAGE_PERMISSION keys whose page (or download handler) really asserts that permission and shows a denied state / refuses, on top of the
+ * middleware's page matrix. The other keys only describe the page for the 403 explanation: /contacts, for one, renders a masked state for a
+ * viewer instead of denying. Verified both ways against the page source by __tests__/ui-matrix.test.ts, so a new gate cannot be missed.
+ */
+export const PAGE_GATED_KEYS: readonly string[] = [
+  "/import", "/settings/pipelines", "/settings/objects", "/settings/layouts", "/settings/fields", "/settings/email", "/settings/privacy", "/settings/billing",
+  "/settings/api-keys", "/settings/webhooks", "/settings/roles", "/settings/audit",
+];
+/** Pages that also require a system role (the permission alone is not enough). The breach register is for owners only (privacy/_lib/view.ts loadBreaches). */
+export const PAGE_ROLE_ONLY: Record<string, readonly string[]> = { "/settings/privacy/breaches": ["owner"] };
 
 /** Permission required to open a page, `null` = always allowed, `undefined` = unknown page (default deny). */
 export function pagePermission(pathname: string): string | null | undefined {

@@ -22,7 +22,7 @@ export default async function BreachesPage() {
   return (
     <main data-testid="privacy-breaches">
       {header}
-      <PrivacyNav t={t} current="breaches" />
+      <PrivacyNav t={t} current="breaches" owner={true} />
       {res.status === "setup" ? <EmptyState title={t("breach.title")} body={t("breach.setup")} />
         : <>{res.demo && <p className="mb-3 text-13 text-ink-3" role="note">{t("owner.demoNotice")}</p>}<BreachPanel s={prAll(locale)} rows={res.rows} now={res.now} /></>}
     </main>

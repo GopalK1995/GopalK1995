@@ -24,7 +24,7 @@ async function leadLabels(db: Db, ws: string, ids: string[]): Promise<Map<string
   return m;
 }
 
-export type InboxView = Denied | { status: "error" } | { status: "ok"; demo: boolean; rows: Row[]; publicPath: string; now: number };
+export type InboxView = Denied | { status: "error" } | { status: "ok"; demo: boolean; rows: Row[]; publicPath: string; now: number; /** Owners also see the breach register tab (the register page is owner-only). */ owner: boolean };
 export async function loadInbox(): Promise<InboxView> {
   const g = await gate();
   if (g.status === "denied") return g;
@@ -37,11 +37,11 @@ export async function loadInbox(): Promise<InboxView> {
     slug = !w.error && typeof s === "string" && /^[a-z0-9-]{2,40}$/.test(s) ? s : null;
   }
   const publicPath = slug ? `/privacy/${slug}` : "";
-  if (g.demo || !g.db) return { status: "ok", demo: true, rows: demoRequests(now, g.ws).sort(inboxCompare(now)), publicPath, now };
+  if (g.demo || !g.db) return { status: "ok", demo: true, rows: demoRequests(now, g.ws).sort(inboxCompare(now)), publicPath, now, owner: g.role === "owner" };
   try {
     const reqs = await ownerRepo(g.db, g.ws).list();
     const labels = await leadLabels(g.db, g.ws, [...new Set(reqs.map((r) => r.leadId).filter((x): x is string => !!x))]);
-    return { status: "ok", demo: false, rows: reqs.map((r) => ({ ...r, leadLabel: r.leadId ? labels.get(r.leadId) ?? null : null })).sort(inboxCompare(now)), publicPath, now };
+    return { status: "ok", demo: false, rows: reqs.map((r) => ({ ...r, leadLabel: r.leadId ? labels.get(r.leadId) ?? null : null })).sort(inboxCompare(now)), publicPath, now, owner: g.role === "owner" };
   } catch { return { status: "error" }; }
 }
 
@@ -62,11 +62,11 @@ export async function loadDetail(id: string): Promise<DetailView> {
 }
 
 export interface RuleRow { objectType: string; days: number; action: "anonymise" | "delete" }
-export type RetentionView = Denied | { status: "error" } | { status: "ok"; demo: boolean; rules: RuleRow[]; job: "on" | "off" | "unknown" };
+export type RetentionView = Denied | { status: "error" } | { status: "ok"; demo: boolean; rules: RuleRow[]; job: "on" | "off" | "unknown"; owner: boolean };
 export async function loadRetention(): Promise<RetentionView> {
   const g = await gate();
   if (g.status === "denied") return g;
-  if (g.demo || !g.db) return { status: "ok", demo: true, rules: DEMO_RULES, job: "off" };
+  if (g.demo || !g.db) return { status: "ok", demo: true, rules: DEMO_RULES, job: "off", owner: g.role === "owner" };
   try {
     const r = await from(g.db, "retention_policies").select("object_type, days, action").order("object_type", { ascending: true }).limit(100);
     if (r.error) return { status: "error" };
@@ -74,7 +74,7 @@ export async function loadRetention(): Promise<RetentionView> {
     // scheduled_jobs may not be readable by this role: then the honest answer is "unknown", not "off".
     const j = await from(g.db, "scheduled_jobs").select("enabled").eq("kind", "privacy.retention").limit(5);
     const job = j.error ? "unknown" : (((j.data as R[] | null) ?? []).some((x) => x.enabled === true) ? "on" : "off");
-    return { status: "ok", demo: false, rules, job };
+    return { status: "ok", demo: false, rules, job, owner: g.role === "owner" };
   } catch { return { status: "error" }; }
 }
 

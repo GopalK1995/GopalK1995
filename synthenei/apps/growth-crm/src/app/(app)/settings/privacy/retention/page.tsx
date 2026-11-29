@@ -21,7 +21,7 @@ export default async function RetentionPage() {
   return (
     <main data-testid="privacy-retention">
       {header}
-      <PrivacyNav t={t} current="retention" />
+      <PrivacyNav t={t} current="retention" owner={res.owner} />
       {res.demo && <p className="mb-3 text-13 text-ink-3" role="note">{t("retention.demoRows")} {t("owner.demoNotice")}</p>}
       <RetentionPanel s={prAll(locale)} rules={res.rules} job={res.job} />
     </main>

@@ -3,6 +3,7 @@
 import type { Role } from "../data/types";
 import { decide } from "../authz/engine";
 import { systemPrincipal } from "../authz/principal";
+import { isAppRoute } from "./route-manifest";
 import { ACTION_PERMISSION, SEED_PAGE_ACCESS, derivedLetter, systemGrants, type LegacyAction } from "../authz/system-grants";
 
 export const ROLES: Role[] = ["owner", "sales_manager", "sales_rep", "marketing", "data", "viewer"];
@@ -25,20 +26,29 @@ export const PAGE_ACCESS: Record<string, Record<Role, Access | null>> = Object.f
 export const HOME_FOR: Record<Role, string> = { owner: "/", sales_manager: "/", viewer: "/", sales_rep: "/sales", marketing: "/campaigns", data: "/data-health" };
 
 // Keep in step with ALWAYS_ALLOWED_PAGES in authz/pages.ts: /onboarding was allowed there but 403'd here for every role, Owner included.
-const OPEN_PATHS = ["/forbidden", "/profile", "/no-workspace", "/notifications", "/settings/notifications", "/onboarding"];
-/** True when the path belongs to a route the app has (so a denial is a real 403). Unknown URLs are not roles' fault: they get a 404. */
-export function isKnownPath(pathname: string): boolean {
-  if (OPEN_PATHS.includes(pathname) || pathname === "/" || pathname === "/contacts" || pathname.startsWith("/contacts/")) return true;
-  if (pathname.startsWith("/o/") || pathname === "/import" || pathname.startsWith("/import/")) return true;
-  return Object.keys(PAGE_ACCESS).some((k) => k !== "/" && (pathname === k || pathname.startsWith(k + "/")));
+export const OPEN_PATHS = ["/forbidden", "/profile", "/notifications", "/settings/notifications", "/onboarding"];
+/** Routes that authorise themselves (an object permission or a page assert) and so have no legacy page-matrix entry. */
+const SELF_AUTHORISED = ["/import", "/import/template", "/o/[key]", "/o/[key]/[id]"] as const;
+/**
+ * True when the URL is a route the app really has (a page or a download handler, from the generated manifest). AUD-154: this used to be a
+ * prefix guess, so /settings/nope was a role 403 and a path under a matrix key that no page serves was never a 404. Unknown URLs are not
+ * the role's fault: signed-in users get a 404 for them whatever their role.
+ */
+export function isKnownPath(pathname: string): boolean { return isAppRoute(pathname); }
+/** True for the routes that carry their own gate (no entry in the page matrix). */
+export function isSelfAuthorised(pathname: string): boolean { return SELF_AUTHORISED.some((r) => matchesRoute(r, pathname)); }
+const matchesRoute = (route: string, pathname: string) => new RegExp("^" + route.split("/").map((s) => (s.startsWith("[") ? "[^/]+" : s)).join("/") + "/?$").test(pathname);
+/** The PAGE_ACCESS key that governs a path (longest prefix; /contacts borrows /accounts), or null when the matrix has none. */
+export function matrixKeyFor(pathname: string): string | null {
+  if (pathname === "/") return "/";
+  // /contacts is the people view of accounts: same page access as /accounts (it was missing from the matrix, so default-deny 403'd every role).
+  if (pathname === "/contacts" || pathname.startsWith("/contacts/")) return "/accounts";
+  return Object.keys(PAGE_ACCESS).filter((k) => k !== "/" && (pathname === k || pathname.startsWith(k + "/"))).sort((a, b) => b.length - a.length)[0] ?? null;
 }
 /** Default deny: a path that is not in the matrix is not reachable. */
 export function accessFor(role: Role, pathname: string): Access | null {
   if (OPEN_PATHS.includes(pathname)) return "F";
-  if (pathname === "/") return PAGE_ACCESS["/"][role];
-  // /contacts is the people view of accounts: same page access as /accounts (it was missing from the matrix, so default-deny 403'd every role).
-  if (pathname === "/contacts" || pathname.startsWith("/contacts/")) return PAGE_ACCESS["/accounts"][role];
-  const key = Object.keys(PAGE_ACCESS).filter((k) => k !== "/" && (pathname === k || pathname.startsWith(k + "/"))).sort((a, b) => b.length - a.length)[0];
+  const key = matrixKeyFor(pathname);
   return key ? PAGE_ACCESS[key][role] : null;
 }
 export const canEdit = (a: Access | null) => a === "F" || a === "E";
