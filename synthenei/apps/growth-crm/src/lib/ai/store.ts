@@ -8,7 +8,7 @@ import { serviceDb } from "@/lib/db/service";
 import { from } from "@/lib/db/query";
 import { supabaseVault } from "@/lib/connectors/core/vault";
 import { ENV_KEY, mockEnabled } from "./providers";
-import { PROVIDER_IDS, type AiStore, type CapStatus, type GatewayDeps, type KeyResolver, type PolicyRow, type ProviderId, type ProviderRow } from "./types";
+import { PROVIDER_IDS, type AiStore, type CapStatus, type GatewayDeps, type KeyResolver, type PolicyRow, type ProviderId, type ProviderRow, type Reservation } from "./types";
 
 type Rpc = { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 const isProvider = (p: unknown): p is ProviderId => PROVIDER_IDS.includes(p as ProviderId);
@@ -50,6 +50,28 @@ export function supabaseStore(db: Db, admin: () => Db = serviceDb): AiStore {
       });
       if (r.error) throw new Error("ai_usage insert failed");
     },
+    async reserveUsage(r): Promise<Reservation> {
+      const { data, error } = await (db as unknown as Rpc).rpc("ai_usage_reserve", {
+        p_tenant: r.tenantId, p_workspace: r.workspaceId, p_user: r.principalId, p_kind: r.principalKind, p_feature: r.feature, p_provider: r.provider, p_model: r.model,
+        p_est_in: Math.max(0, Math.trunc(r.estInputTokens)), p_est_out: Math.max(0, Math.trunc(r.estOutputTokens)),
+      });
+      if (error) {
+        // Migration 0034 not applied: PostgREST says PGRST202 / Postgres 42883 (undefined function). Anything else fails CLOSED (no call without a budget answer).
+        const code = (error as { code?: string }).code;
+        if (code === "PGRST202" || code === "42883" || /could not find the function|does not exist/i.test(error.message ?? "")) return { kind: "unavailable" };
+        throw new Error("ai_usage reserve failed");
+      }
+      const d = data as { allowed?: boolean; reason?: string; id?: number | string; at?: string } | null;
+      if (!d || typeof d !== "object") throw new Error("ai_usage reserve failed");
+      if (d.allowed !== true) return { kind: "denied", reason: typeof d.reason === "string" ? d.reason : "unavailable" };
+      if (d.id === undefined || typeof d.at !== "string") throw new Error("ai_usage reserve failed");
+      return { kind: "reserved", id: Number(d.id), at: d.at };
+    },
+    async settleUsage(s) {
+      const { data, error } = await (db as unknown as Rpc).rpc("ai_usage_settle", { p_id: s.id, p_at: s.at, p_in: s.inputTokens, p_out: s.outputTokens, p_cost: s.costMicroUsd, p_latency: s.latencyMs });
+      if (error || data !== true) throw new Error("ai_usage settle failed");
+    },
+    async refundUsage(s) { await (db as unknown as Rpc).rpc("ai_usage_refund", { p_id: s.id, p_at: s.at }); },
     async insertAudit(a) {
       const r = await from(db, "ai_audit").insert({
         id: a.id, tenant_id: a.tenantId, workspace_id: a.workspaceId, principal_kind: a.principalKind, principal_id: a.principalId, feature: a.feature, model: a.model,

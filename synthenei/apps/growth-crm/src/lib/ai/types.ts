@@ -38,6 +38,10 @@ export interface AuditRow {
   promptRedacted: string | null; toolCalls: unknown[]; outputExcerpt: string | null; sourceRefs: unknown[];
 }
 
+/** AUD-072: budget reserved before the provider call. `unavailable` = the reserve functions are not in the database yet (migration 0034): the gateway then records usage after the call as it always did. */
+export type Reservation = { kind: "reserved"; id: number; at: string } | { kind: "denied"; reason: string } | { kind: "unavailable" };
+export interface ReserveInput extends Omit<UsageRow, "inputTokens" | "outputTokens" | "costMicroUsd" | "latencyMs"> { estInputTokens: number; estOutputTokens: number }
+
 export interface AiStore {
   getPolicy(tenantId: string): Promise<PolicyRow | null>;
   listProviders(tenantId: string): Promise<ProviderRow[]>;
@@ -45,6 +49,12 @@ export interface AiStore {
   /** Must throw when the row was not written. */
   insertUsage(r: UsageRow): Promise<void>;
   insertAudit(r: AuditRow): Promise<void>;
+  /** Atomic cap check + pending ai_usage row (public.ai_usage_reserve). Optional so older fakes keep working. Must not throw for a missing function: return `unavailable`. */
+  reserveUsage?(r: ReserveInput): Promise<Reservation>;
+  /** Replaces the estimate with the real numbers. Must throw when nothing was recorded. */
+  settleUsage?(r: { id: number; at: string; inputTokens: number; outputTokens: number; costMicroUsd: number; latencyMs: number | null }): Promise<void>;
+  /** Drops a reservation whose provider call never happened. Best effort. */
+  refundUsage?(r: { id: number; at: string }): Promise<void>;
 }
 /** Resolves the API key for a tenant + provider: the tenant's BYOK secret from the vault, else the platform key from env. Never logged. */
 export interface KeyResolver { resolve(tenantId: string, provider: ProviderId): Promise<{ key: string; byok: boolean } | null> }
