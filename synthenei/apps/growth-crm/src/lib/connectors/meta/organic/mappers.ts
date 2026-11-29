@@ -1,5 +1,6 @@
 // Pure mappers for the Graph API insights responses (Instagram + Facebook), plus the small rules the sync and the page share:
 // engagement-rate math, the story window and the metrics refresh schedule. Never throws; never turns "unknown" into 0.
+import { istDay } from "../../meta-ads/insights";
 import { EMPTY_METRICS, type AccountDay, type PostKind, type PostMetrics, type PostStatus, type RemotePost, type StoredPost } from "./types";
 
 type R = Record<string, unknown>;
@@ -130,8 +131,9 @@ export function mapFbPost(raw: unknown): RemotePost | null {
 }
 
 /**
- * Account insights (period=day) -> one row per day. Entries are `{name, values:[{value, end_time}]}`; `end_time` is the END of the
- * reported day, so the value belongs to the previous calendar day (UTC date of end_time minus one day).
+ * Account insights (period=day) -> one row per IST day. Entries are `{name, values:[{value, end_time}]}`; `end_time` is the END of the
+ * reported day, so the value belongs to the day before it (IST date of end_time minus one day, the same calendar the post rows and the
+ * sync window use). A value may carry an explicit `day` (YYYY-MM-DD) instead, used for total_value metrics read one day at a time.
  */
 export function mapAccountInsights(raw: unknown, followers: number | null = null): AccountDay[] {
   const byDay = new Map<string, AccountDay>();
@@ -141,12 +143,16 @@ export function mapAccountInsights(raw: unknown, followers: number | null = null
     if (!isObj(e) || typeof e.name !== "string") continue;
     for (const v of arr(e.values)) {
       if (!isObj(v)) continue;
-      const end = iso(v.end_time);
-      if (!end) continue;
-      const day = new Date(Date.parse(end) - DAY_MS).toISOString().slice(0, 10);
+      let day: string;
+      if (typeof v.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.day)) day = v.day;
+      else {
+        const end = iso(v.end_time);
+        if (!end) continue;
+        day = istDay(new Date(Date.parse(end) - DAY_MS));
+      }
       const r = row(day);
       switch (e.name) {
-        case "reach": case "page_impressions_unique": r.reach = count(v.value); break;
+        case "reach": case "page_impressions_unique": case "page_total_media_view_unique": r.reach = count(v.value); break;
         case "profile_views": case "page_views_total": r.profileViews = count(v.value); break;
         case "website_clicks": case "page_website_clicks_logged_in_unique": r.websiteClicks = count(v.value); break;
         case "follower_count": case "page_daily_follows_unique": r.followerDelta = signed(v.value); break;

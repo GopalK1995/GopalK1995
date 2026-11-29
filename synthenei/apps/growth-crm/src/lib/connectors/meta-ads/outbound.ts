@@ -68,3 +68,14 @@ export async function dispatchQueued(d: MetaDeps, conn: ConnectionRow, gw: MetaG
   }
   return out;
 }
+
+export const DM_SCOPE = "instagram_manage_messages";
+/**
+ * AUD-131 (INTG-039): is the Instagram DM permission known to be missing? The granted scopes come from the daily health check
+ * (integrations.health.scopesGranted). Unknown (no health yet, or an empty list) is NOT missing: it never blocks a send that could work.
+ * Known and absent = true: the 15-minute dispatcher then skips with a reason instead of trying every queued message and failing each one.
+ */
+export function dmScopeMissing(health: Record<string, unknown> | undefined): boolean {
+  const g = health?.scopesGranted;
+  return Array.isArray(g) && g.length > 0 && !g.includes(DM_SCOPE);
+}

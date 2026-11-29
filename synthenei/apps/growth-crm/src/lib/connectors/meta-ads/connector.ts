@@ -10,7 +10,7 @@ import type { MetaGateway } from "./gateway";
 import { healthStep, insightsStep } from "./insights";
 import { handleIgMessage } from "./inbound";
 import { DEFAULT_LEAD_MAP, handleLeadgen } from "./leads";
-import { dispatchQueued } from "./outbound";
+import { dispatchQueued, dmScopeMissing, DM_SCOPE } from "./outbound";
 import { parseWebhook, type MetaEvent } from "./payload";
 import type { MetaDeps } from "./store";
 import { pagesOf, secretsForInstagram, secretsForPage } from "./pages";
@@ -37,6 +37,7 @@ async function streamCtx(ctx: SyncContext) {
 async function dispatchStream(ctx: SyncContext): Promise<SyncResult> {
   const { rt, c } = await streamCtx(ctx);
   if (!pagesOf(c.secrets).some((p) => p.igUserId)) return { cursor: null, rowsIn: 0, rowsRejected: 0, done: true, sample: { skipped: "no_instagram_account" }, status: "skipped", reason: "no_instagram_account" };
+  if (dmScopeMissing(ctx.conn.health)) return { cursor: null, rowsIn: 0, rowsRejected: 0, done: true, sample: { skipped: "missing_scope", scope: DM_SCOPE }, status: "skipped", reason: `missing_scope:${DM_SCOPE}` };   // queued messages stay queued until the scope is granted
   let rejected = 0;
   const s = await dispatchQueued(rt.deps, ctx.conn, c.gateway, (reason) => { rejected++; ctx.reject?.(reason); });
   return { cursor: null, rowsIn: s.sent, rowsRejected: rejected, done: true, sample: { sent: s.sent, blocked: s.blocked, failed: s.failed, retry: s.retry, mode: c.gateway.kind } };

@@ -26,6 +26,8 @@ export interface Page<T> { items: T[]; after?: string }
 /** What the sync needs from Meta. The Graph implementation (graph.ts) and unit-test fakes satisfy it. */
 export interface OrganicGateway {
   readonly kind: "graph" | "fake";
+  /** Highest Meta usage percentage seen so far in this run (x-app-usage and friends), 0..100. Optional: fakes have none. */
+  usagePct?(): number;
   profile(p: SocialPlatform): Promise<RemoteProfile>;
   posts(p: SocialPlatform, i: { since?: string; after?: string }): Promise<Page<RemotePost>>;
   /** Stories are listed separately and only exist while live. */

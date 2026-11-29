@@ -27,6 +27,6 @@ One Meta app and one review can cover WhatsApp, Instagram, Facebook leads, ads a
 
 ## Limits to tell clients
 
-- Story metrics are available only while a story is live (24 hours), so the CRM captures them daily.
+- Story metrics are available only while a story is live (24 hours), so the CRM captures them on every organic sync (every 3 hours, IST). One reading per story per IST day is kept and overwritten by the latest, so the last reading can be up to 3 hours old when the story expires.
 - Some post metrics are unavailable for very small accounts, for posts before the account became a business account, and for older posts. The CRM stores these as empty, never as zero.
 - Metrics arrive with a delay of up to a day.

@@ -17,10 +17,29 @@ export const MAX_POST_PAGES = 10;
 export const METRICS_BUDGET = 80;
 export const LOOKBACK_POST_DAYS = 120;
 export const ACCOUNT_LOOKBACK_DAYS = 3;
+/** Stop reading when Meta reports this share of the app / page budget used (x-app-usage, x-business-use-case-usage): the next slot continues. */
+export const USAGE_STOP_PCT = 85;
 const DAY_MS = 86400e3;
 
 export interface OrganicDeps { store: SocialStore; gateway: OrganicGateway; now: () => Date; log?: { warn(m: string, f?: Record<string, unknown>): void } }
 export interface OrganicConn extends Scope { igUserId?: string; pageId?: string }
+/** Where an interrupted history read continues: Graph's paging cursor and the cut-off the read started with (AUD-131: the next run used to start from the newest stored post, so older history was never read). */
+export interface ResumePoint { after: string; since: string }
+/** Per account ("instagram:<id>"): the unread stretches of history, newest first. Capped so a cursor cannot grow without bound. */
+export type ResumeMap = Record<string, ResumePoint[]>;
+export const MAX_RESUME_POINTS = 4;
+export const resumeKey = (platform: SocialPlatform, externalId: string): string => `${platform}:${externalId}`;
+const goodPoint = (v: unknown): v is ResumePoint => !!v && typeof v === "object" && typeof (v as ResumePoint).after === "string" && typeof (v as ResumePoint).since === "string" && !Number.isNaN(Date.parse((v as ResumePoint).since));
+/** The `resume` part of a stored cursor, validated; anything else is ignored. */
+export function resumeOf(cursor: unknown): ResumeMap {
+  const out: ResumeMap = {};
+  const r = cursor && typeof cursor === "object" ? (cursor as { resume?: unknown }).resume : null;
+  if (r && typeof r === "object") for (const [k, v] of Object.entries(r as Record<string, unknown>)) {
+    const pts = (Array.isArray(v) ? v : [v]).filter(goodPoint).slice(0, MAX_RESUME_POINTS).map((x) => ({ after: x.after.slice(0, 500), since: x.since }));
+    if (pts.length) out[k] = pts;
+  }
+  return out;
+}
 
 export interface PlatformResult {
   platform: SocialPlatform; posts: number; metrics: number; rejected: number; partial: boolean;
@@ -29,11 +48,17 @@ export interface PlatformResult {
   issues: string[];
   /** Meta answered but there is nothing to show: no feed/reel/video post at all, or a page with no followers and no posts */
   noData: boolean;
+  /** Set when the history read stopped at the page cap: pass back next run. null = nothing left to resume. */
+  resume: ResumePoint[];
+  /** The run stopped because Meta's usage headers showed the budget nearly spent */
+  throttled: boolean;
 }
 
-export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: SocialPlatform, reject: (r: string) => void): Promise<PlatformResult> {
+export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: SocialPlatform, reject: (r: string) => void, resumeIn: ResumePoint[] = []): Promise<PlatformResult> {
   const now = d.now(), nowIso = now.toISOString(), today = istDay(now);
-  const out: PlatformResult = { platform, posts: 0, metrics: 0, rejected: 0, partial: false, accountRows: 0, issues: [], noData: false };
+  const out: PlatformResult = { platform, posts: 0, metrics: 0, rejected: 0, partial: false, accountRows: 0, issues: [], noData: false, resume: [], throttled: false };
+  // Meta's own budget readout, when the gateway has one. Over the line = stop reading and let the next slot continue (partial, never an error).
+  const overBudget = (): boolean => { if (out.throttled) return true; if ((d.gateway.usagePct?.() ?? 0) >= USAGE_STOP_PCT) { out.throttled = true; out.partial = true; if (!out.issues.includes("rate_budget")) out.issues.push("rate_budget"); return true; } return false; };
   const profile = await d.gateway.profile(platform);
   const acct = await d.store.ensureAccount({ ...c, platform, externalId: profile.externalId, displayName: profile.displayName, username: profile.username, followers: profile.followers, at: nowIso });
 
@@ -41,17 +66,32 @@ export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: Soc
     // 1. new posts (+ live stories), incremental
     const since = acct.lastPostAt ? new Date(Date.parse(acct.lastPostAt) - OVERLAP_DAYS * DAY_MS).toISOString() : new Date(now.getTime() - BACKFILL_DAYS * DAY_MS).toISOString();
     const seen = new Map<string, RemotePost>();
-    let after: string | undefined;
-    for (let i = 0; i < MAX_POST_PAGES; i++) {
-      const page = await d.gateway.posts(platform, { since, after });
-      // Instagram's /media edge is not time-filtered server side (see graph.ts): keep what is newer than the cut-off and stop paging
-      // once a whole page is older, so an incremental run reads one page, not the whole history.
-      const sinceMs = Date.parse(since);
-      for (const p of page.items) if (Date.parse(p.postedAt) >= sinceMs) seen.set(p.externalId, p);
-      after = page.after;
-      if (!after || (page.items.length > 0 && page.items.every((p) => Date.parse(p.postedAt) < sinceMs))) { after = undefined; break; }
+    // One paging pass newest first from `start`, keeping posts at or after `cut`, stopping once a whole page is older (the /media edge is
+    // not time-filtered server side, see graph.ts). Returns the cursor to continue from when the page cap or the usage budget stopped it.
+    const readPosts = async (cut: string, start: string | undefined): Promise<string | undefined> => {
+      const cutMs = Date.parse(cut);
+      let after = start;
+      for (let i = 0; i < MAX_POST_PAGES; i++) {
+        if (overBudget()) return after;
+        const page = await d.gateway.posts(platform, { since: cut, after });
+        for (const p of page.items) if (Date.parse(p.postedAt) >= cutMs) seen.set(p.externalId, p);
+        after = page.after;
+        if (!after || (page.items.length > 0 && page.items.every((p) => Date.parse(p.postedAt) < cutMs))) return undefined;
+      }
+      return after;
+    };
+    // The head (everything newer than the newest stored post, one-day overlap) first, then earlier interrupted reads in order. A read that
+    // stops early (page cap, usage budget) leaves its cursor, because posts stored by this run move "newest stored post" forward and the
+    // stretch behind it would otherwise never be read (AUD-131).
+    const left: ResumePoint[] = [];
+    for (const pt of [{ after: undefined as string | undefined, since }, ...resumeIn]) {
+      if (overBudget()) { if (pt.after) left.push({ after: pt.after, since: pt.since }); continue; }
+      const rest = await readPosts(pt.since, pt.after);
+      if (rest) left.push({ after: rest, since: pt.since });
     }
-    if (after) out.partial = true;   // more history than one run reads; the next run continues from the newest stored post
+    out.resume = left.slice(0, MAX_RESUME_POINTS);
+    if (left.length > MAX_RESUME_POINTS) out.issues.push("history_gap");
+    if (left.length) out.partial = true;   // more history than one run reads; the next run continues from the saved cursors
     for (const s of await d.gateway.stories(platform)) seen.set(s.externalId, s);
     const fresh = [...seen.values()].map((p) => ({ ...p, status: postStatus(p, now) }));
     if (fresh.length) await d.store.upsertPosts({ ...c, accountId: acct.id, posts: fresh });
@@ -71,7 +111,7 @@ export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: Soc
     let budget = METRICS_BUDGET;
     try {
       for (const p of due) {
-        if (budget-- <= 0) { out.partial = true; break; }
+        if (budget-- <= 0 || overBudget()) { out.partial = true; break; }
         try {
           const m = await d.gateway.postMetrics(platform, { externalId: p.externalId, kind: p.kind, inline: seen.get(p.externalId)?.inline });
           rows.push({ postId: p.id, day: today, metrics: m ?? EMPTY_METRICS, at: nowIso });   // no data from Meta = nulls, stamped so it is not re-asked at once
@@ -88,6 +128,7 @@ export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: Soc
 
     // 4. account trend: re-read the trailing days (Meta restates). Each metric group is isolated; a refused group is recorded with its Graph code.
     try {
+      if (overBudget()) throw new TransientError("Meta usage budget nearly spent");
       const days = await d.gateway.accountDays(platform, { since: addDays(today, -ACCOUNT_LOOKBACK_DAYS), until: today }, (metric, code) => {
         out.rejected++; reject(`account_${metric}_graph_${code}`); out.issues.push(`${metric}:${code}`);
       });
@@ -120,14 +161,22 @@ export async function syncPlatform(d: OrganicDeps, c: OrganicConn, platform: Soc
   return out;
 }
 
-export async function organicStep(d: OrganicDeps, c: OrganicConn, reject: (r: string) => void): Promise<SyncResult> {
+export async function organicStep(d: OrganicDeps, c: OrganicConn, reject: (r: string) => void, cursorIn?: unknown): Promise<SyncResult> {
   const platforms: SocialPlatform[] = [...(c.igUserId ? ["instagram" as const] : []), ...(c.pageId ? ["facebook" as const] : [])];
   if (!platforms.length) return { cursor: null, rowsIn: 0, rowsRejected: 0, done: true, sample: { skipped: "no_accounts" }, status: "skipped", reason: "no_page_or_instagram_selected" };
   const results: PlatformResult[] = [];
+  const resumeIn = resumeOf(cursorIn), resume: ResumeMap = {};
   let transient = false;
   for (const p of platforms) {
-    try { results.push(await syncPlatform(d, c, p, reject)); }
-    catch (e) { if (e instanceof TransientError) { transient = true; continue; } throw e; }
+    const key = resumeKey(p, (p === "instagram" ? c.igUserId : c.pageId)!);
+    try {
+      const r = await syncPlatform(d, c, p, reject, resumeIn[key] ?? []);
+      results.push(r);
+      if (r.resume.length) resume[key] = r.resume;
+    } catch (e) {
+      if (e instanceof TransientError) { transient = true; if (resumeIn[key]) resume[key] = resumeIn[key]!; continue; }   // keep what was still unread
+      throw e;
+    }
   }
   const rowsIn = results.reduce((s, r) => s + r.posts + r.metrics + r.accountRows, 0);
   const issues = results.flatMap((r) => r.issues.filter((x) => x !== "no_posts_returned").map((x) => `${r.platform}.${x}`));
@@ -137,7 +186,7 @@ export async function organicStep(d: OrganicDeps, c: OrganicConn, reject: (r: st
   const status = pending || issues.length ? ("partial" as const) : results.length > 0 && results.every((r) => r.noData) ? ("no_data" as const) : undefined;
   const reason = pending && !issues.length ? "rate_limited_or_page_cap" : issues.length ? issues.slice(0, 4).join(",") : status === "no_data" ? "no_posts_returned" : undefined;
   return {
-    cursor: { at: d.now().toISOString() }, rowsIn, rowsRejected: results.reduce((s, r) => s + r.rejected, 0), done: true, ...(status ? { status, reason } : {}),
+    cursor: { at: d.now().toISOString(), ...(Object.keys(resume).length ? { resume } : {}) }, rowsIn, rowsRejected: results.reduce((s, r) => s + r.rejected, 0), done: true, ...(status ? { status, reason } : {}),
     sample: { mode: d.gateway.kind, platforms: results.map((r) => ({ p: r.platform, posts: r.posts, metrics: r.metrics, account_rows: r.accountRows, issues: r.issues })), pending },
   };
 }
