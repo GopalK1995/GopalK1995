@@ -56,9 +56,18 @@ export const scanHandler: JobHandler<Record<string, unknown>> = async (_p, ctx) 
     if (def.auth === "oauth2" && conn.tokenExpiresAt && Date.parse(conn.tokenExpiresAt) - now < 30 * 60_000) {
       await enqueue("connector_sync", CONNECTOR_KIND.refresh, { connection_id: conn.id } satisfies RefreshJobPayload, { tenantId: conn.tenantId }); queued++;
     }
-    const last = conn.lastSyncAt ? Date.parse(conn.lastSyncAt) : 0;
+    const connLast = conn.lastSyncAt ? Date.parse(conn.lastSyncAt) : 0;
     for (const s of def.streams) {
       if (!s.schedule) continue;
+      // Per-stream last run (AUD-131, INTG-021): the connection's single last_sync_at is moved by every stream, including the 15-minute
+      // dispatcher, so a 3-hourly stream could see "last sync 03:00" from another stream and skip its own 03:00 slot. A stream that never ran starts now.
+      let last = connLast;
+      if (d.store.streamLastRunAt) {
+        let at: string | null = null;
+        try { at = await d.store.streamLastRunAt(conn.id, s.key); } catch { /* fall back to the connection value */ }
+        last = at ? Date.parse(at) : 0;
+        if (Number.isNaN(last)) last = 0;
+      }
       const slot = nextCronRun(s.schedule.cron, s.schedule.tz, last || now - 24 * 3600_000);
       if (slot === null || slot > now) continue;
       await enqueue("connector_sync", CONNECTOR_KIND.sync, { connection_id: conn.id, stream: s.key, trigger: "poll", dedupe: `sync:${conn.id}:${s.key}:${slot}` } satisfies SyncJobPayload, { tenantId: conn.tenantId }); queued++;

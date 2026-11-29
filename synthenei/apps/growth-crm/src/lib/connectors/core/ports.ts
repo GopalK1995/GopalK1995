@@ -27,6 +27,8 @@ export interface ConnectorStore {
   updateConnection(id: string, patch: ConnectionPatch): Promise<void>;
   getCursor(connectionId: string, stream: string): Promise<unknown>;
   setCursor(connectionId: string, stream: string, cursor: unknown): Promise<void>;
+  /** When this stream last finished a run and saved its cursor (sync_cursors.updated_at), or null when it never has. Optional for fakes. AUD-131: "due" is per stream, not from the connection's single last_sync_at. */
+  streamLastRunAt?(connectionId: string, stream: string): Promise<string | null>;
   startRun(r: RunStart): Promise<number>;
   finishRun(id: number, f: RunFinish): Promise<void>;
   /** A run for this connection+stream still marked running that started after `sinceIso`. */

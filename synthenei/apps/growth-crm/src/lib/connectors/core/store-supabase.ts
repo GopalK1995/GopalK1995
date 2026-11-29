@@ -65,6 +65,7 @@ export function supabaseStore(db: Db, appEnv: string): ConnectorStore {
       const up = await rows(q("sync_cursors").update({ cursor, updated_at: new Date().toISOString() }).eq("integration_id", id).eq("stream", stream).select("stream"), "write cursor");
       if (!up.length) await rows(q("sync_cursors").insert({ integration_id: id, stream, cursor }).select("stream"), "write cursor");
     },
+    async streamLastRunAt(id, stream) { const r = await rows(q("sync_cursors").select("updated_at").eq("integration_id", id).eq("stream", stream).limit(1), "read cursor time"); return str(r[0]?.updated_at) ?? null; },
     async startRun(r: RunStart) {
       const out = await rows(q("sync_runs").insert({ tenant_id: r.tenantId, workspace_id: r.workspaceId, integration_id: r.connectionId, kind: r.kind, stream: r.stream, mode: r.mode, status: "running", started_by: r.startedBy ?? null }).select("id"), "start run");
       return Number(out[0]?.id);

@@ -48,6 +48,27 @@ describe("connector job handlers", () => {
     await scanHandler({}, jobCtx());
     expect(enqueued.filter((e) => e.kind === CONNECTOR_KIND.sync)).toHaveLength(0);
   });
+  it("AUD-131: due is decided per stream, not from the connection's single last_sync_at that other streams keep moving", async () => {
+    const { conn, store } = await connected();
+    const per = new Map<string, string | null>();
+    (store as unknown as { streamLastRunAt: (id: string, s: string) => Promise<string | null> }).streamLastRunAt = async (_id, s) => per.get(s) ?? null;
+    // another stream just ran, so the connection's last_sync_at is "now"; this stream last ran long ago: it is still due
+    conn.lastSyncAt = new Date().toISOString();
+    per.set("contacts", "2020-01-01T00:00:00Z");
+    await scanHandler({}, jobCtx());
+    expect(enqueued.filter((e) => e.kind === CONNECTOR_KIND.sync)).toHaveLength(1);
+    // the reverse: the connection looks stale, but this stream itself ran just now: not due
+    enqueued.length = 0;
+    conn.lastSyncAt = "2020-01-01T00:00:00Z";
+    per.set("contacts", new Date().toISOString());
+    await scanHandler({}, jobCtx());
+    expect(enqueued.filter((e) => e.kind === CONNECTOR_KIND.sync)).toHaveLength(0);
+    // a stream that never ran starts at once
+    enqueued.length = 0;
+    per.clear();
+    await scanHandler({}, jobCtx());
+    expect(enqueued.filter((e) => e.kind === CONNECTOR_KIND.sync)).toHaveLength(1);
+  });
   it("event fan-out routes lead events to matching pushes in the same workspace only", async () => {
     const { conn } = await connected();
     const ev = { id: "e1", type: "lead.created", tenantId: "t-1", workspaceId: "w-1", objectType: "lead", objectId: "lead-1" };
