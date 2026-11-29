@@ -1,4 +1,3 @@
-"use client";
 // Stage-age tick row: one tick per day in the current stage, red past the stage limit (BUILD-PLAN 3.2).
 // State is never colour alone: the day count and an accessible name always accompany the ticks.
 import { stageAgeTicks } from "../_lib/stage-age";
