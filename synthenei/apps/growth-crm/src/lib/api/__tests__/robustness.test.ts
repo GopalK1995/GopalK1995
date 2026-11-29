@@ -121,7 +121,7 @@ describe("idempotency lease", () => {
     expect(f.rows).toHaveLength(1);
   });
   it("a stored response replays until the 24 h expiry, then the key is free", async () => {
-    let t = 1_000_000;
+    const t = 1_000_000;
     const f = fakeIdemDb(() => t);
     const store = serviceIdempotencyStore(() => f.db);
     await store.begin(K, T, "key-aaaa-0005", "h1", t);
