@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, SUPPORT_COOKIE, WS_COOKIE, signSession, verifySession, verifySupport } from "./lib/auth/session";
-const ADMIN_IDLE_MS = 30 * 60e3;
+import { adminSessionState } from "./lib/auth/admin-session";
+import { originAllowed } from "./lib/security/origin";
 import { HOME_FOR, ROLE_LABEL, accessFor, isKnownPath } from "./lib/auth/roles";
 import { resolveHint } from "./lib/auth/context";
 import { WS_MAX_AGE, cookieOpts } from "./lib/auth/cookies";
@@ -12,6 +13,14 @@ const PUBLIC = ["/login", "/admin/login"];
 
 export async function middleware(req: NextRequest) {
   const { pathname, search, searchParams } = req.nextUrl;
+  // AUD-070: a state-changing request (every Server Action, any write under /admin) must carry an Origin that matches
+  // this site. Next only warns when Origin is missing; SameSite=Lax was the sole CSRF barrier. /unsubscribe/<token> is
+  // exempt: mail clients POST RFC 8058 one-click unsubscribes with no Origin and the signed token is the credential.
+  const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
+  if (req.method !== "GET" && req.method !== "HEAD" && (req.headers.has("next-action") || isAdminArea) && !pathname.startsWith("/unsubscribe/")) {
+    const ok = originAllowed({ method: req.method, origin: req.headers.get("origin"), host: req.headers.get("host"), forwardedHost: req.headers.get("x-forwarded-host"), appBaseUrl: process.env.APP_BASE_URL });
+    if (!ok) return new NextResponse("Forbidden: missing or mismatched Origin.", { status: 403 });
+  }
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   // RSC requests (Link prefetch / client navigation) to a route this role cannot open get an empty 204: no payload
@@ -38,10 +47,12 @@ export async function middleware(req: NextRequest) {
     if (pathname !== "/" && pathname !== "/admin") url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
-  // Platform admins: 30-minute idle timeout, sliding (each request re-signs the session).
+  // Platform admins: 30-minute idle timeout (sliding, each request re-signs) AND an absolute lifetime from sign-in (AUD-070).
+  // The server-side session id (sid) is checked against platform_admin_sessions on every /admin render and action (platformCtx).
   if (session.platformAdmin) {
-    if (Date.now() - session.iat > ADMIN_IDLE_MS) {
-      const res = NextResponse.redirect(new URL("/admin/login?error=idle", req.url));
+    const state = adminSessionState(session);
+    if (state !== "ok") {
+      const res = NextResponse.redirect(new URL(`/admin/login?error=${state}`, req.url));
       res.cookies.delete(SESSION_COOKIE); res.cookies.delete(SUPPORT_COOKIE);
       return res;
     }

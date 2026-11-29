@@ -13,11 +13,20 @@ import type { Role } from "../data/types";
 
 import { WS_MAX_AGE, cookieOpts as opts, demoModeOn, safeNext } from "./cookies";
 import { logSupport } from "../support-log";
+import { stampAdminSession } from "./admin-session";
+import { registerAdminSession, revokeAdminSession, revokeAdminSessions } from "./admin-session-store";
+import { authRedirectBase } from "../security/origin";
 const cookieOpts = opts(60 * 60 * 12);
 const demoAllowed = demoModeOn;
 
-async function start(session: Session, next: string | null) {
+async function start(raw: Session, next: string | null) {
   const store = await cookies();
+  // AUD-070: platform admins get a sign-in time (absolute lifetime) and a server-side session id (revocable).
+  const session = stampAdminSession(raw);
+  if (session.platformAdmin && !session.demo && session.sid) {
+    const sb = await createSupabaseServerClient();
+    if (!sb || !(await registerAdminSession(sb, session.sid))) redirect("/admin/login?error=live_admin");
+  }
   store.set(SESSION_COOKIE, await signSession(session), cookieOpts);
   store.delete(SUPPORT_COOKIE);
   if (session.platformAdmin) redirect(next?.startsWith("/admin") ? next : "/admin");
@@ -141,9 +150,9 @@ export async function requestPasswordReset(formData: FormData) {
   if (!sb) redirect("/login?error=no_backend");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/auth/reset?error=email");
   if (!(await throttled(sb, "reset", email, RESET_LIMIT))) {
-    const h = await headers();
-    const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-    await sb.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?next=/auth/set-password` });
+    // AUD-070 (SEC-033): the link base comes from APP_BASE_URL, never from request headers. No safe base = no redirectTo (Supabase Site URL applies).
+    const base = authRedirectBase(process.env, (await headers()).get("host"));
+    await sb.auth.resetPasswordForEmail(email, base ? { redirectTo: `${base}/auth/callback?next=/auth/set-password` } : undefined);
   }
   redirect("/auth/reset?sent=1");
 }
@@ -179,11 +188,12 @@ export async function setPassword(formData: FormData) {
 export async function completeLogin(next: string | null) {
   const sb = await createSupabaseServerClient();
   if (!sb) redirect("/login?error=no_backend");
-  await finishLiveLogin(sb, next);
+  await finishLiveLogin(sb, safeNext(next)); // exported from a 'use server' module = callable endpoint: never trust `next` (AUD-070)
 }
 
 /** Re-sign the cookie from the current Supabase session (called on refresh); keeps the user where they were. */
-export async function refreshSession(next: string | null) {
+export async function refreshSession(rawNext: string | null) {
+  const next = safeNext(rawNext);
   const store = await cookies();
   const prev = await verifySession(store.get(SESSION_COOKIE)?.value);
   const sb = await createSupabaseServerClient();
@@ -207,12 +217,23 @@ export async function logout() {
     if (!s.demo) await sb?.rpc("end_support_session", { p_workspace_id: sup.ws });
     logSupport({ admin: s.name, ws: sup.ws, action: "support_ended" });
   }
+  if (sb && s?.sid) await revokeAdminSession(sb, s.sid); // a stolen copy of the cookie dies with this sign-out (AUD-070)
   if (sb) await sb.auth.signOut();
   const wasAdmin = s?.platformAdmin;
   const tid = tenantOf(store.get(WS_COOKIE)?.value ?? "")?.id;
   for (const c of store.getAll()) if (isAppCookie(c.name)) store.delete(c.name); // gcrm_session, gcrm_ws, gcrm_support, gcrm_cfg_*
   // Clients return to their own branded link, not the internal hub.
   redirect(wasAdmin ? "/admin/login?signed_out=1" : tid && (SIGNIN_SLUGS as readonly string[]).includes(tid) && tid !== "lawsome" ? `/g/${tid}?signed_out=1` : "/login?signed_out=1");
+}
+
+/** "Sign out everywhere" for the signed-in platform admin: ends every registered admin session (AUD-070). */
+export async function revokeMyAdminSessions() {
+  const store = await cookies();
+  const s = await verifySession(store.get(SESSION_COOKIE)?.value);
+  if (!s?.platformAdmin) redirect("/forbidden?page=/admin");
+  if (!s.demo) { const sb = await createSupabaseServerClient(); if (sb) await revokeAdminSessions(sb); }
+  for (const c of store.getAll()) if (isAppCookie(c.name)) store.delete(c.name);
+  redirect("/admin/login?error=revoked");
 }
 
 export async function switchWorkspace(wsId: string) {

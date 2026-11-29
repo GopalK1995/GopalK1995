@@ -49,10 +49,9 @@ export async function inviteMember(input: { email: string; roleId: string; fullN
 
 async function sendInviteEmail(email: string, fullName?: string): Promise<boolean> {
   try {
-    const [{ serviceDb }, { headers }] = await Promise.all([import("@/lib/db/service"), import("next/headers")]);
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : undefined;
+    const [{ serviceDb }, { headers }, { authRedirectBase }] = await Promise.all([import("@/lib/db/service"), import("next/headers"), import("@/lib/security/origin")]);
+    // AUD-070 (SEC-033): invite links point at APP_BASE_URL, never at a request header.
+    const origin = authRedirectBase(process.env, (await headers()).get("host")) ?? undefined;
     const { error } = await serviceDb().auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : undefined,
       redirectTo: origin ? `${origin}/auth/callback?next=/auth/accept-invite` : undefined,

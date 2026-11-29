@@ -7,7 +7,9 @@ export const SESSION_COOKIE = "gcrm_session";
 export const WS_COOKIE = "gcrm_ws";
 export const SUPPORT_COOKIE = "gcrm_support";
 /** Signed identity + memberships (role is per workspace, never global). */
-export interface Session { uid: string; name: string; email: string; demo: boolean; platformAdmin: boolean; memberships: { ws: string; role: Role }[]; iat: number }
+export interface Session { uid: string; name: string; email: string; demo: boolean; platformAdmin: boolean; memberships: { ws: string; role: Role }[]; iat: number;
+  /** Platform admins only (AUD-070): sign-in time for the absolute lifetime, and the server-side session id that can be revoked. */
+  aiat?: number; sid?: string }
 /** Platform-admin support session: time-boxed, reasoned, logged. */
 export interface SupportSession { ws: string; mode: "read_only" | "read_write"; reason: string; admin: string; endsAt: number; iat: number }
 
