@@ -46,10 +46,10 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
                 "lawsometamil" for any word-based text comparison (axe's label-content-name-mismatch, and screen
                 readers reading raw text content) -- a real literal space is needed, not just visual gap. */}
             <span className="min-w-0 flex-1 leading-tight">
-              <span className={cn("block truncate text-[13px] font-semibold", onNavy ? "text-navy-ink" : "text-ink")}>{s.tenant.name}</span>{" "}
+              <span title={s.tenant.name} className={cn("block truncate text-[13px] font-semibold", onNavy ? "text-navy-ink" : "text-ink")}>{s.tenant.name}</span>{" "}
               <span className={cn("flex items-center gap-1.5 truncate text-12", onNavy ? "text-navy-ink-3" : "text-ink-3")}>
-                <span className="truncate">{s.ws.name}</span>{" "}
-                <span className={cn("shrink-0 rounded-[3px] px-1 text-12", onNavy ? "bg-navy-800 text-navy-ink-2" : "bg-paper-2 text-ink-2")}>{vv.role[s.role]}</span>
+                {/* AUD-173: the role is shown once, in the user menu; the switcher is about WHERE you are, not who you are (the sr-only text above still names it). */}
+                <span className="truncate">{s.ws.name}</span>
               </span>
             </span>
             {!s.support && <ChevronsUpDown className={cn("size-4 shrink-0", onNavy ? "text-navy-ink-3" : "text-ink-3")} aria-hidden />}

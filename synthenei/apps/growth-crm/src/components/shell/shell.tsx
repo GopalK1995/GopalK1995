@@ -28,6 +28,20 @@ import { CommandPalette, ShortcutHelp, openCommandPalette, useSingleKeyShortcuts
 
 const COLLAPSE_KEY = "gcrm-nav-collapsed";
 
+/** AUD-173: true on tablet widths (768 to 1023). There the sidebar is a fixed icon rail (no drawer, no bottom bar), whatever the saved collapse choice. */
+function useTabletRail(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const q = window.matchMedia("(min-width: 768px) and (max-width: 1023.98px)");
+    const sync = () => setOn(q.matches);
+    sync();
+    q.addEventListener("change", sync);
+    return () => q.removeEventListener("change", sync);
+  }, []);
+  return on;
+}
+
 function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onNavigate?: () => void; layoutKey: string }) {
   const path = usePathname();
   const { role, tenant, objects, demo } = useSession();
@@ -157,7 +171,7 @@ function PageTitle() {
   const match = navFor(role, tenant, objects).flatMap((g) => g.items).filter((it) => isActive(it.href, path)).sort((a, b) => b.href.length - a.href.length)[0];
   const seg = path.replace(/^\//, "").split("/")[0].replace(/-/g, " ");
   const title = match ? navLabel(v, match, t) : seg ? `${seg[0].toUpperCase()}${seg.slice(1)}` : navLabel(v, { href: "/", label: "Home", icon: Database }, t);
-  return <div className="hidden min-w-0 items-center lg:flex"><span className="truncate text-[14px] font-semibold text-ink">{title}</span></div>;
+  return <div className="hidden min-w-0 items-center md:flex"><span className="truncate text-[14px] font-semibold text-ink">{title}</span></div>;
 }
 
 /** Workspace presence in the chrome (§3.2): colleagues currently in this workspace (sample colleagues in demo). Renders nothing when you are alone. */
@@ -166,12 +180,14 @@ function ShellPresence() {
   const topic = useMemo(() => { try { return tableTopic(ws.id, "presence"); } catch { return null; } }, [ws.id]);
   const users = usePresence(topic, { authorize: true });
   if (users.length === 0) return null;
-  return <span className="hidden md:inline-flex"><PresenceFacesView users={users} max={3} /></span>;
+  return <span className="hidden xl:inline-flex"><PresenceFacesView users={users} max={3} /></span>;
 }
 
 export function AppShell({ children, bell }: { children: ReactNode; /** Server-rendered <BellSlot/> from the layout. */ bell?: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
+  const tablet = useTabletRail();
+  const rail = collapsed || tablet; // icon rail: by choice on desktop, always on tablet
   const { role, support, tenant } = useSession();
   const v = useVocab();
   const t = useTranslations("shell");
@@ -184,15 +200,17 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
   return (
     <div className="flex min-h-dvh">
       <a href="#main-content" className="sr-only rounded-control bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:start-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">{t("skipToContent")}</a>
-      <aside className={cn("hidden shrink-0 self-stretch bg-navy-900 transition-[width] duration-200 ease-out lg:block", collapsed ? "w-16" : "w-60")}>
+      <aside className={cn("hidden shrink-0 self-stretch bg-navy-900 transition-[width] duration-200 ease-out md:block", rail ? "w-16" : "w-60")}>
         <div className="sticky top-0 flex h-dvh flex-col">
-        <div className={cn("flex h-14 items-center border-b border-navy-line", collapsed ? "justify-center px-2" : "px-2.5")}><WorkspaceSwitcher collapsed={collapsed} /></div>
-        <div className="scrollbar-thin flex-1 overflow-y-auto px-2 py-4"><NavList collapsed={collapsed} layoutKey="desk" /></div>
+        <div className={cn("flex h-14 items-center border-b border-navy-line", rail ? "justify-center px-2" : "px-2.5")}><WorkspaceSwitcher collapsed={rail} /></div>
+        <div className="scrollbar-thin flex-1 overflow-y-auto px-2 py-4"><NavList collapsed={rail} layoutKey="desk" /></div>
         <div className="space-y-2 border-t border-navy-line p-3">
-          <DemoChip collapsed={collapsed} />
-          <button onClick={toggle} className={cn("flex h-8 w-full items-center gap-2 rounded-sm px-2 text-[12px] text-navy-ink-3 hover:bg-navy-800 hover:text-navy-ink", collapsed && "justify-center")} aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}>
-            {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" />{t("collapse")}</>}
-          </button>
+          <DemoChip collapsed={rail} />
+          {!tablet && (
+            <button onClick={toggle} className={cn("flex h-8 w-full items-center gap-2 rounded-sm px-2 text-[12px] text-navy-ink-3 hover:bg-navy-800 hover:text-navy-ink", collapsed && "justify-center")} aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}>
+              {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" />{t("collapse")}</>}
+            </button>
+          )}
         </div>
         </div>
       </aside>
@@ -201,10 +219,10 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         {support && <SupportBanner />}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur-[2px] sm:px-6">
           <D.Root open={open} onOpenChange={setOpen}>
-            <D.Trigger className="touch-target -ms-1 grid place-items-center rounded-sm p-1.5 text-ink-2 hover:bg-paper-2 lg:hidden" aria-label={t("openNavigation")}><MenuIcon className="size-5" /></D.Trigger>
+            <D.Trigger className="touch-target -ms-1 grid place-items-center rounded-sm p-1.5 text-ink-2 hover:bg-paper-2 md:hidden" aria-label={t("openNavigation")}><MenuIcon className="size-5" /></D.Trigger>
             <D.Portal>
-              <D.Overlay className="fixed inset-0 z-50 bg-navy-950/50 lg:hidden" />
-              <D.Content className="fixed inset-y-0 start-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-navy-900 shadow-pop outline-none data-[state=open]:animate-[fade_150ms_ease-out] lg:hidden">
+              <D.Overlay className="fixed inset-0 z-50 bg-navy-950/50 md:hidden" />
+              <D.Content className="fixed inset-y-0 start-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-navy-900 shadow-pop outline-none data-[state=open]:animate-[fade_150ms_ease-out] md:hidden">
                 <D.Title className="sr-only">{t("navigation")}</D.Title>
                 <div className="flex h-14 items-center justify-between gap-2 border-b border-navy-line px-2.5"><div className="min-w-0 flex-1"><WorkspaceSwitcher /></div><D.Close className="touch-target grid place-items-center rounded-sm p-1 text-navy-ink-2 hover:bg-navy-800" aria-label={t("closeNavigation")}><X className="size-5" /></D.Close></div>
                 <div className="flex-1 overflow-y-auto px-2 py-4"><NavList collapsed={false} onNavigate={() => setOpen(false)} layoutKey="drawer" /></div>
@@ -212,11 +230,11 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
               </D.Content>
             </D.Portal>
           </D.Root>
-          <div className="min-w-0 max-w-[200px] lg:hidden"><WorkspaceSwitcher onNavy={false} /></div>
+          <div className="min-w-0 max-w-[200px] md:hidden"><WorkspaceSwitcher onNavy={false} /></div>
           <PageTitle />
           <CommandChip />
           <div className="ms-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-chip border border-line px-2 py-1 text-12 text-ink-3 md:inline-flex" title={t("sampleDataTip")}>
+            <span className="hidden items-center gap-1.5 rounded-chip border border-line px-2 py-1 text-12 text-ink-3 xl:inline-flex" title={t("sampleDataTip")}>
               <Database className="size-3" aria-hidden />{t("sampleDataIst")}
             </span>
             <ShellPresence />
@@ -228,10 +246,10 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         <Toaster />
         <CommandPalette />
         <ShortcutHelp />
-        <main id="main-content" tabIndex={-1} key={path} className="mx-auto w-full max-w-page flex-1 scroll-mt-16 px-4 pb-24 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+        <main id="main-content" tabIndex={-1} key={path} className="mx-auto w-full max-w-page flex-1 scroll-mt-16 px-4 pb-24 pt-6 outline-none sm:px-6 md:pb-10 lg:px-8">{children}</main>
       </div>
 
-      <nav aria-label={t("quickNav")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-navy-line bg-navy-900 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={t("quickNav")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-navy-line bg-navy-900 pb-[env(safe-area-inset-bottom)] md:hidden">
         {mobileNavFor(role, tenant).slice(0, 4).map((it) => {
           const active = isActive(it.href, path);
           return (
