@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import type { Role } from "@/lib/data/types";
 import { isModuleEnabled, moduleForPath, type Vertical, type Vocab } from "@/lib/vertical";
-import { accessFor } from "@/lib/auth/roles";
+import { accessFor, SETTINGS_TABS } from "@/lib/auth/roles";
 import { pageOpensFor } from "@/lib/authz/page-gate";
 import { SYSTEM_ROLES } from "@/lib/authz/catalog/system-roles";
 import { iconFor } from "@/lib/layouts/icons";
@@ -40,6 +40,44 @@ export const SETTINGS_NAV: NavItem[] = [
   { href: "/settings/objects", label: "Custom objects", icon: Boxes, perm: "objects.manage" },
   { href: "/settings/layouts", label: "Layouts", icon: LayoutTemplate, perm: "layouts.manage" },
 ];
+
+/**
+ * AUD-126. The one Settings menu: five sections, every configuration job in exactly one place. It is the single left menu of the /settings layout.
+ * Items are looked up from SETTINGS_NAV / NAV by path so permissions stay identical; the three that live inside the /settings page itself carry a `tab`.
+ */
+export type SettingsSectionKey = "workspace" | "team" | "integrations" | "privacy" | "billing";
+export type SettingsMenuItem = NavItem & { /** Rendered inside /settings?tab=<tab>; shown when the role's SETTINGS_TABS include it. */ tab?: string; /** Hidden when the role holds this permission: the richer page replaces the tab. */ unless?: string };
+export const SETTINGS_SECTIONS: { key: SettingsSectionKey; label: string; hrefs: string[] }[] = [
+  { key: "workspace", label: "Workspace", hrefs: ["/settings?tab=config", "/settings/pipelines", "/settings?tab=pipeline", "/settings/fields", "/settings/objects", "/settings/layouts", "/settings/notifications"] },
+  { key: "team", label: "Team", hrefs: ["/settings/roles", "/settings/audit"] },
+  { key: "integrations", label: "Integrations", hrefs: ["/integrations", "/settings/email", "/settings/api-keys", "/settings/webhooks"] },
+  { key: "privacy", label: "Privacy", hrefs: ["/settings?tab=privacy", "/settings/privacy"] },
+  { key: "billing", label: "Billing", hrefs: ["/settings/billing"] },
+];
+const TAB_ITEMS: Record<string, SettingsMenuItem> = {
+  "/settings?tab=config": { href: "/settings?tab=config", label: "Workspace configuration", icon: Settings, tab: "config" },
+  "/settings?tab=pipeline": { href: "/settings?tab=pipeline", label: "Deal stages", icon: Workflow, tab: "pipeline", unless: "pipelines.manage" },
+  "/settings?tab=privacy": { href: "/settings?tab=privacy", label: "Consent log and retention", icon: FileLock2, tab: "privacy" },
+};
+const MENU_LABEL: Record<string, string> = { "/integrations": "Connected apps", "/settings/roles": "Members and roles", "/settings/privacy": "Privacy requests" };
+const menuItem = (href: string): SettingsMenuItem | null => {
+  const base = TAB_ITEMS[href] ?? [...SETTINGS_NAV, ...NAV.flatMap((g) => g.items)].find((i) => i.href === href);
+  return base ? { ...base, label: MENU_LABEL[href] ?? base.label } : null;
+};
+export type SettingsMenuSection = { key: SettingsSectionKey; label: string; items: SettingsMenuItem[] };
+/** The sections and items this role may open, empty sections dropped. Same permission rules as the old "All settings" list. */
+export function settingsMenuFor(role: Role, tenant?: { id?: string; vertical?: Vertical }): SettingsMenuSection[] {
+  const pass = visible(role, tenant);
+  return SETTINGS_SECTIONS.map((s) => ({
+    key: s.key, label: s.label,
+    items: s.hrefs.map(menuItem).filter((i): i is SettingsMenuItem => !!i).filter((i) => {
+      if (i.tab) return SETTINGS_TABS[role].includes(i.tab) && !(i.unless && holds(role, i.unless));
+      return pass(i);
+    }),
+  })).filter((s) => s.items.length);
+}
+/** Where /settings opens for a role: the first menu item that is a real page, never an empty stub. */
+export const settingsLanding = (role: Role, tenant?: { id?: string; vertical?: Vertical }): string | null => settingsMenuFor(role, tenant)[0]?.items[0]?.href ?? null;
 
 /** An enabled custom object the viewer may read, resolved on the server (label already in the viewer's language, icon from the allow-list). */
 export type NavObject = { key: string; label: string; icon: string };

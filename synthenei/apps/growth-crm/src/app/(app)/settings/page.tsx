@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AuditTab } from "./_components/audit-tab";
 import { ShieldAlert } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
@@ -13,7 +14,6 @@ import { Empty, PageHeader } from "@/components/ui/misc";
 import { DataTable } from "@/components/ui/data-table";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { cn } from "@/lib/utils";
-import { UrlTabs } from "@/components/ui/tabs";
 import { UsersTab, type MemberRow } from "./_components/users-tab";
 import { BrandingTab } from "./_components/branding-tab";
 import { PipelineTab, type Stage } from "./_components/pipeline-tab";
@@ -23,12 +23,12 @@ import { EraseButton, PrivacyHubLink } from "./_components/privacy-controls";
 import { stageList } from "@/lib/config/types";
 import { pageTitle } from "@/i18n/server";
 import { scopeName } from "@/lib/workspace-label";
-import { settingsLinksFor } from "@/components/shell/nav";
+import { settingsLanding } from "@/components/shell/nav";
 import { dbForRequest } from "@/lib/db/client";
 import { decodeConsentCursor, normaliseQuery, pageConsentDb, pageConsentMemory, type ConsentLogPage } from "@/lib/privacy/consent-log";
 
 export const generateMetadata = pageTitle("settings");
-const LABEL: Record<string, string> = { users: "Access", branding: "White-label branding", config: "Configuration", pipeline: "Pipeline stages", privacy: "Consent & privacy", audit: "Audit log" };
+const LABEL: Record<string, string> = { users: "Access", branding: "White-label branding", config: "Workspace configuration", pipeline: "Deal stages", privacy: "Consent log and retention", audit: "Audit log" };
 const VIA: Record<string, string> = { landing_form: "Landing form", cookie_banner: "Cookie banner", manual: "Entered by a team member", request: "Privacy request", whatsapp_optin: "WhatsApp opt-in", import: "Import", integration: "Integration" };
 const PURPOSE: Record<string, string> = { demo_followup: "Demo follow-up", marketing_email: "Marketing email", whatsapp: "WhatsApp" };
 const KIND: Record<string, string> = { erasure: "Erasure", withdrawal: "Withdrawal", access: "Access" };
@@ -40,23 +40,23 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const { ds, now, role, active, session, cfg } = await pageCtx();
   const allowed = SETTINGS_TABS[role];
+  // AUD-126: /settings has no stub landing. Members and the audit log have their own pages (also in the menu); no tab means the role's first real page.
+  if (!session.demo && sp.tab === "users") redirect("/settings/roles");
+  if (!session.demo && sp.tab === "audit") redirect("/settings/audit");
+  if (!allowed.includes(sp.tab ?? "")) {
+    const landing = settingsLanding(role, active.tenant);
+    if (landing && landing !== "/settings") redirect(landing);
+  }
   const tab = allowed.includes(sp.tab ?? "") ? sp.tab! : allowed[0];
   const tenantWs = WORKSPACES.filter((w) => w.tenantId === active.tenant.id);
 
   return (
     <>
-      <PageHeader eyebrow={scopeName(active.tenant.name, active.ws.name)} title="Settings"
+      <PageHeader eyebrow={scopeName(active.tenant.name, active.ws.name)} title={LABEL[tab] ?? "Settings"}
         sub="Workspace settings apply to this workspace only. Branding applies to the whole tenant." />
-      <nav aria-label="All settings" className="mb-5 rounded-control border border-line bg-surface p-4">
-        <h2 className="mb-2 text-[13px] font-semibold text-ink">All settings</h2>
-        <ul className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-          {settingsLinksFor(role, active.tenant).map((l) => <li key={l.href}><Link href={l.href} className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-[13px] text-ink-2 hover:bg-paper-2 hover:text-ink focus-ring"><l.icon className="size-4 text-ink-3" aria-hidden />{l.label}</Link></li>)}
-        </ul>
-      </nav>
       {!allowed.length ? <Empty title="No settings for your role in this workspace." /> : (
         <>
-          <UrlTabs label="Settings sections" tabs={allowed.map((v) => ({ value: v, label: LABEL[v] ?? v }))} current={tab} resetParams={["q", "actor", "kind"]} />
-          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="focus-ring">
+          <div role="region" aria-label={LABEL[tab] ?? tab} tabIndex={0} className="focus-ring">
             {tab === "users" && (session.demo ? <UsersTab wsName={active.ws.name} tenantName={active.tenant.name} rows={members(active.ws.id, now)} /> : (
               <Card><CardBody><p className="text-[13px] text-ink-2">Members, roles and teams now live in <Link href="/settings/roles" className="font-medium text-accent underline">Access</Link>.</p></CardBody></Card>
             ))}
