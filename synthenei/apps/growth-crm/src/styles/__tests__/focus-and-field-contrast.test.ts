@@ -55,7 +55,6 @@ const ALLOW: { file: string; needle: string; reason: string }[] = [
   { file: "src/app/globals.css", needle: "Never use bare outline-none", reason: "comment in the utility docs" },
   { file: "src/components/ui/dialog.tsx", needle: "D.Content", reason: "dialog container, programmatic focus only" },
   { file: "src/components/ui/sheet.tsx", needle: "D.Content", reason: "sheet container, programmatic focus only" },
-  { file: "src/components/ui/command.tsx", needle: "D.Content", reason: "command dialog container, programmatic focus only" },
   { file: "src/components/command/command-palette.tsx", needle: "D.Content", reason: "command dialog container, programmatic focus only" },
   { file: "src/components/ui/controls.tsx", needle: "P.Content", reason: "popover container, programmatic focus only" },
   { file: "src/components/ui/controls.tsx", needle: "S.Item", reason: "select option, focus shown by data-[highlighted]" },
