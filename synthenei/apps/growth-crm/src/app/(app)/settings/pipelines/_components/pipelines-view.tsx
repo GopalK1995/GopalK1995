@@ -75,21 +75,21 @@ export function PipelinesView(p: PipelinesViewProps) {
   const row = (s: StageInput, i: number, n: number) => (
     <li key={s.key ?? `new-${i}`} className={cn("border-b border-line px-4 py-3 sm:px-5", s.archived && "bg-paper/60")} data-testid="stage-row">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="w-5 text-right text-[12px] font-medium text-ink-3 num">{s.archived ? "–" : n + 1}</span>
+        <span className="w-5 text-end text-[12px] font-medium text-ink-3 num">{s.archived ? "–" : n + 1}</span>
         <input aria-label={`Stage ${n + 1} name`} value={s.name} maxLength={32} disabled={s.archived || pending} onChange={(e) => patch(i, { name: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-40")} placeholder="Stage name" />
         <select aria-label={`${s.name || "New stage"} counts as`} value={s.outcome} disabled={s.archived || pending || s.key === "won" || s.key === "lost"} onChange={(e) => setOutcome(i, e.target.value as Outcome)} className={cn(inputCls, "w-36")}>
           {(Object.keys(OUTCOME_LABEL) as Outcome[]).map((o) => <option key={o} value={o}>{OUTCOME_LABEL[o]}</option>)}
         </select>
         <label className="flex items-center gap-1.5 text-[12px] text-ink-3">
-          <input aria-label={`${s.name || "New stage"} probability percent`} type="number" min={0} max={100} value={s.probability} disabled={s.archived || pending || s.outcome !== "open"} onChange={(e) => patch(i, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-right num")} />%
+          <input aria-label={`${s.name || "New stage"} probability percent`} type="number" min={0} max={100} value={s.probability} disabled={s.archived || pending || s.outcome !== "open"} onChange={(e) => patch(i, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-end num")} />%
         </label>
         <select aria-label={`${s.name || "New stage"} colour`} value={s.color} disabled={s.archived || pending} onChange={(e) => patch(i, { color: e.target.value as StageColor })} className={cn(inputCls, "w-24")}>
           {STAGE_COLORS.map((c) => <option key={c} value={c}>{cap(c)}</option>)}
         </select>
         <label className="flex items-center gap-1.5 text-[12px] text-ink-3">
-          <input aria-label={`${s.name || "New stage"} SLA hours`} type="number" min={1} max={8760} placeholder="none" value={s.slaHours ?? ""} disabled={s.archived || pending || s.outcome !== "open"} onChange={(e) => patch(i, { slaHours: e.target.value === "" ? null : Math.round(Number(e.target.value)) })} className={cn(inputCls, "w-20 text-right num")} />hours SLA
+          <input aria-label={`${s.name || "New stage"} SLA hours`} type="number" min={1} max={8760} placeholder="none" value={s.slaHours ?? ""} disabled={s.archived || pending || s.outcome !== "open"} onChange={(e) => patch(i, { slaHours: e.target.value === "" ? null : Math.round(Number(e.target.value)) })} className={cn(inputCls, "w-20 text-end num")} />hours SLA
         </label>
-        <span className="ml-auto flex gap-1">
+        <span className="ms-auto flex gap-1">
           {!s.archived && <>
             <Button size="icon" variant="ghost" aria-label={`Move ${s.name || "new stage"} up`} disabled={pending || n === 0} onClick={() => move(s, -1)}><ArrowUp /></Button>
             <Button size="icon" variant="ghost" aria-label={`Move ${s.name || "new stage"} down`} disabled={pending || n === live.length - 1} onClick={() => move(s, 1)}><ArrowDown /></Button>
@@ -102,7 +102,7 @@ export function PipelinesView(p: PipelinesViewProps) {
         </span>
       </div>
       {!s.archived && (
-        <details className="mt-2 pl-8 text-[12px] text-ink-2">
+        <details className="mt-2 ps-8 text-[12px] text-ink-2">
           <summary className="cursor-pointer select-none text-ink-3">Required before a {noun.one} enters this stage{s.requiredFields.length ? `: ${s.requiredFields.length} field${s.requiredFields.length === 1 ? "" : "s"}` : ""}</summary>
           <fieldset className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
             <legend className="sr-only">Required fields for {s.name || "new stage"}</legend>
@@ -114,7 +114,7 @@ export function PipelinesView(p: PipelinesViewProps) {
           </fieldset>
         </details>
       )}
-      {err(i).length > 0 && <p role="alert" className="mt-1 pl-8 text-[12px] text-danger">{err(i)[0]}</p>}
+      {err(i).length > 0 && <p role="alert" className="mt-1 ps-8 text-[12px] text-danger">{err(i)[0]}</p>}
     </li>
   );
 

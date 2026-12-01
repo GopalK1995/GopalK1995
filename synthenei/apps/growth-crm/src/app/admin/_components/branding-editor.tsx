@@ -75,7 +75,7 @@ export function BrandingEditor({ tenantId, initial }: { tenantId: string; initia
           </div>
           {["Pipeline", "Leads", "Campaigns"].map((n, i) => (
             <div key={n} className={cn("relative flex h-7 items-center rounded-[4px] px-2 text-[11px]", i === 0 ? "bg-navy-800 text-navy-ink" : "text-navy-ink-2")}>
-              {i === 0 && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-accent-on-navy" />}<span className="truncate">{n}</span>
+              {i === 0 && <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />}<span className="truncate">{n}</span>
             </div>
           ))}
         </div>

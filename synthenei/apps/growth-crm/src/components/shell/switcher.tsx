@@ -34,7 +34,7 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           sr-only span supplies the "Switch workspace" action hint plus a fallback description for the collapsed
           (icon-only) state, where the visible text block below isn't rendered at all. */}
       <M.Trigger data-testid="ws-switcher" disabled={!!s.support}
-        className={cn("group flex w-full items-center gap-2.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+        className={cn("group flex w-full items-center gap-2.5 rounded-sm text-start outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
           onNavy ? "p-1.5 hover:bg-navy-800" : "p-1 hover:bg-paper-2", collapsed && "justify-center", pending && "opacity-60")}>
         <Monogram letter={s.tenant.monogram} />{" "}
         <span className="sr-only">{`${s.tenant.name}, ${s.ws.name}, ${vv.role[s.role]}. Switch workspace`}</span>
@@ -59,8 +59,8 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
         <M.Content align="start" sideOffset={6} className="z-[60] w-[288px] rounded-md border border-line bg-surface p-1 shadow-pop data-[state=open]:animate-[pop_150ms_ease-out]">
           {s.workspaces.length > 5 && (
             <div className="relative mb-1 p-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("workspaceSwitcher.find")} aria-label={t("workspaceSwitcher.find")} className="h-8 w-full rounded-sm border border-field-line bg-paper pl-7 pr-2 text-[13px] focus-ring focus:border-ring" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("workspaceSwitcher.find")} aria-label={t("workspaceSwitcher.find")} className="h-8 w-full rounded-sm border border-field-line bg-paper ps-7 pe-2 text-[13px] focus-ring focus:border-ring" />
             </div>
           )}
           {groups.map((g) => (
@@ -80,7 +80,7 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           <M.Separator className="my-1 h-px bg-line" />
           <M.Item disabled={!can("createWorkspace", { role: s.role, support: s.support })} onSelect={() => toast(`New workspace in ${s.tenant.name}`, "Demo: create_workspace() would run here; nothing was created.")}
             className="flex h-9 cursor-default items-center gap-2 rounded-sm px-2 text-[13px] text-ink-2 outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
-            <Plus className="size-4 text-ink-3" aria-hidden />{t("workspaceSwitcher.create")}{s.role !== "owner" && <span className="ml-auto text-[11px] text-ink-3">{t("workspaceSwitcher.ownerOnly")}</span>}
+            <Plus className="size-4 text-ink-3" aria-hidden />{t("workspaceSwitcher.create")}{s.role !== "owner" && <span className="ms-auto text-[11px] text-ink-3">{t("workspaceSwitcher.ownerOnly")}</span>}
           </M.Item>
         </M.Content>
       </M.Portal>

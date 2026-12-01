@@ -71,8 +71,8 @@ export async function RealOverview({ role }: { role: PlatformRole }) {
                 {ws.map((w) => (
                   <li key={w.ws.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)_48px]">
                     <span className="truncate text-[12px] text-ink-2">{w.ws.tenantId} · {w.ws.name}</span>
-                    <span className="order-3 col-span-2 h-[18px] rounded-r-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden><span className="block h-full rounded-r-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} /></span>
-                    <span className="text-right text-[12px] font-semibold text-ink-2 num">{w.leads30d}</span>
+                    <span className="order-3 col-span-2 h-[18px] rounded-e-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden><span className="block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} /></span>
+                    <span className="text-end text-[12px] font-semibold text-ink-2 num">{w.leads30d}</span>
                   </li>
                 ))}
               </ul>

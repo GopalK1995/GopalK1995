@@ -51,8 +51,8 @@ function BarList({ title, rows, total, pct }: { title: string; rows: { label: st
         {rows.map((r) => (
           <li key={r.label} className="grid grid-cols-[minmax(0,112px)_1fr_56px] items-center gap-2 text-[12px]">
             <span className={cn("truncate", r.label === "Unknown" ? "text-ink-3" : "text-ink-2")} title={r.label}>{r.label}</span>
-            <span className="h-2 rounded-r-[4px] bg-paper-2"><span className="block h-2 rounded-r-[4px] bg-chart-1" style={{ width: `${(r.n / max) * 100}%` }} /></span>
-            <span className="text-right num text-ink">{r.n}<span className="ml-1 text-ink-3">{pct(r.n / (total || 1), 0)}</span></span>
+            <span className="h-2 rounded-e-[4px] bg-paper-2"><span className="block h-2 rounded-e-[4px] bg-chart-1" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+            <span className="text-end num text-ink">{r.n}<span className="ms-1 text-ink-3">{pct(r.n / (total || 1), 0)}</span></span>
           </li>
         ))}
       </ul>
@@ -260,14 +260,14 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
                 <table className="w-full min-w-[400px] border-collapse text-[13px]">
                   <caption className="sr-only">Leads by UTM source, medium and campaign</caption>
                   <thead><tr className="border-y border-line bg-paper/60 text-[11px] uppercase tracking-[0.05em] text-ink-3">
-                    <th scope="col" className="h-9 px-4 text-left font-medium sm:px-5">utm_source / medium</th><th scope="col" className="px-3 text-left font-medium">utm_campaign</th><th scope="col" className="px-3 text-right font-medium">{d_.utmLeads}</th><th scope="col" className="px-4 text-right font-medium sm:px-5">{d_.utmDemos}</th>
+                    <th scope="col" className="h-9 px-4 text-start font-medium sm:px-5">utm_source / medium</th><th scope="col" className="px-3 text-start font-medium">utm_campaign</th><th scope="col" className="px-3 text-end font-medium">{d_.utmLeads}</th><th scope="col" className="px-4 text-end font-medium sm:px-5">{d_.utmDemos}</th>
                   </tr></thead>
                   <tbody>
                     {utmRows.map((r) => (
                       <tr key={r.source + r.medium + r.campaign} className="border-b border-line last:border-0">
                         <td className="h-10 px-4 font-mono text-[12px] sm:px-5">{r.source} / {r.medium}</td>
                         <td className={cn("px-3 font-mono text-[12px]", r.campaign === "(not set)" && "text-warn-ink")}>{r.campaign}</td>
-                        <td className="px-3 text-right num">{r.leads}</td><td className="px-4 text-right num sm:px-5">{r.demos}</td>
+                        <td className="px-3 text-end num">{r.leads}</td><td className="px-4 text-end num sm:px-5">{r.demos}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -292,7 +292,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         </StaggerItem>
       </Stagger>
       <div className="mt-6"><RecordCollab objectType="campaign" objectId={c.id} /></div>
-      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="mr-1.5" />Spend, impressions and clicks are sample rows shaped like a {CHANNEL_CHIP[c.channel]} export. {d_.foot(v.leadStage.demo_booked)}</p>
+      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="me-1.5" />Spend, impressions and clicks are sample rows shaped like a {CHANNEL_CHIP[c.channel]} export. {d_.foot(v.leadStage.demo_booked)}</p>
     </>
   );
 }

@@ -25,7 +25,7 @@ export function PresenceFacesView({ users, max = 4, labels = EN }: { users: read
           </motion.span>
         ))}
       </AnimatePresence>
-      {extra > 0 && <span className="num ml-1 text-12 text-ink-2">+{extra}</span>}
+      {extra > 0 && <span className="num ms-1 text-12 text-ink-2">+{extra}</span>}
     </span>
   );
 }

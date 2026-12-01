@@ -173,7 +173,7 @@ export default async function Analytics() {
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-[11px] text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="mr-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Only {pct(CONSENT_RATE, 0)} of visitors accept analytics cookies, so CRM funnels count fewer visitors than GA4.</p>
+      <p className="mt-6 text-[11px] text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="me-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Only {pct(CONSENT_RATE, 0)} of visitors accept analytics cookies, so CRM funnels count fewer visitors than GA4.</p>
     </>
   );
 }

@@ -61,7 +61,7 @@ export function RequestForm({ workspace, org, kinds, s }: { workspace: string; o
           <Textarea name="details" maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} data-testid="request-details" />
         </Field>
       )}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <div aria-hidden className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
         <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
       </div>
       {(err === "rate" || err === "unavailable" || err === "unknown") && <p role="alert" className="text-13 text-danger">{t(ERR[err])}</p>}

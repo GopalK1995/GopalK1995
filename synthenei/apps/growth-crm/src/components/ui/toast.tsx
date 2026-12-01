@@ -96,7 +96,7 @@ function ToastItem({ t, onDone, reduce }: { t: T; onDone: (id: number) => void; 
         )}
       </div>
       <button type="button" aria-label="Dismiss notification" onClick={close}
-        className="-mr-1 -mt-0.5 grid size-7 shrink-0 place-items-center rounded-sm text-navy-ink-2 hover:text-navy-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-on-navy">
+        className="-me-1 -mt-0.5 grid size-7 shrink-0 place-items-center rounded-sm text-navy-ink-2 hover:text-navy-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-on-navy">
         <X className="size-4" aria-hidden />
       </button>
     </motion.div>
@@ -122,7 +122,7 @@ export function Toaster() {
     </div>
   );
   return (
-    <div className="pointer-events-none fixed bottom-20 right-4 z-[60] flex w-[min(360px,calc(100vw-32px))] flex-col gap-2 lg:bottom-6">
+    <div className="pointer-events-none fixed bottom-20 end-4 z-[60] flex w-[min(360px,calc(100vw-32px))] flex-col gap-2 lg:bottom-6">
       {region("alert", items.filter((t) => t.variant === "error"))}
       {region("status", items.filter((t) => t.variant !== "error"))}
     </div>

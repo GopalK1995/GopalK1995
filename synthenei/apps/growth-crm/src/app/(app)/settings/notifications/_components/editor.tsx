@@ -131,7 +131,7 @@ export function NotificationSettings({ prefs, quiet, rules, canManage, eventOpti
         <h2 id="prefs-h" className="text-15 font-bold tracking-[-0.015em] text-ink">{s.prefsTitle}</h2>
         <p className="text-13 text-ink-2">{s.prefsSub}</p>
         <div className="overflow-x-auto rounded-control border border-line">
-          <table className="w-full min-w-[560px] text-left">
+          <table className="w-full min-w-[560px] text-start">
             <thead><tr className="h-9 border-b border-line text-12 uppercase tracking-[0.05em] text-ink-3">
               <th className="px-3 font-medium">{s.prefsEvent}</th><th className="px-3 font-medium">{s.prefsInApp}</th><th className="px-3 font-medium">{s.prefsEmail}</th><th className="px-3 font-medium">{s.prefsDigest}</th>
             </tr></thead>

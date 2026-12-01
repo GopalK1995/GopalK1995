@@ -19,7 +19,7 @@ export function PipelineTab({ initial, wsName }: { initial: Stage[]; wsName: str
         <ol className="border-t border-line">
           {initial.map((s, i) => (
             <li key={s.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-0 sm:px-5">
-              <span className="w-5 text-right text-[12px] font-medium text-ink-3 num">{i + 1}</span>
+              <span className="w-5 text-end text-[12px] font-medium text-ink-3 num">{i + 1}</span>
               <span className="min-w-0 flex-1 basis-40 text-[13px] text-ink">{s.label}</span>
               {s.terminal ? <Badge tone={s.terminal === "won" ? "success" : "danger"}>{s.probability}% fixed</Badge> : <span className="text-[12px] text-ink-3 num">{s.probability}%</span>}
               {s.maxDays !== null && <span className="text-[12px] text-ink-3 num">{s.maxDays} days max</span>}

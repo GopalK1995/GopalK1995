@@ -199,7 +199,7 @@ export default async function Copilot() {
                         <li key={f.label} className="grid grid-cols-[112px_1fr_36px] items-center gap-3 text-[12px] sm:grid-cols-[168px_1fr_40px]">
                           <span className="text-ink-2">{f.label}</span>
                           <span className="min-w-0"><span className="block h-2 rounded-full bg-paper-2"><span className={`block h-full rounded-full ${f.points < 0 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.min(100, (Math.abs(f.points) / 30) * 100)}%` }} /></span><span className="mt-0.5 block truncate text-[11px] text-ink-3">{f.detail}</span></span>
-                          <span className="text-right font-semibold num">{f.points > 0 ? "+" : ""}{f.points}</span>
+                          <span className="text-end font-semibold num">{f.points > 0 ? "+" : ""}{f.points}</span>
                         </li>
                       ))}
                     </ul>
@@ -210,7 +210,7 @@ export default async function Copilot() {
                   <p className="text-[12px] text-ink-3">{a_.winBand}</p>
                   <div className="mt-3"><Columns data={bands.map((b) => ({ band: b.band, rate: Math.round(b.rate * 100) }))} series={[{ key: "rate", label: "Win rate %", color: "var(--chart-1)" }]} xKey="band" label="Win rate by score band, percent" format="num" height={180} /></div>
                   <ul className="mt-2 space-y-1 text-[12px]">
-                    {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ml-1.5">low n</Badge>}</span></li>)}
+                    {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ms-1.5">low n</Badge>}</span></li>)}
                   </ul>
                   <p className="mt-2 text-[11px] text-ink-3">{a_.needs30}</p>
                 </div>

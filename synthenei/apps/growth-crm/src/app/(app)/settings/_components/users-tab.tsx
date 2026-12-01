@@ -28,7 +28,7 @@ export type MemberRow = {
 /** assignable is computed on the server with the same guards the actions run; the client only renders it. */
 export type RoleOption = { id: string; name: string; baseRole: Role; custom: boolean; assignable: boolean };
 const STATUS = { active: { tone: "success", key: "statusActive" }, invited: { tone: "outline", key: "statusInvited" }, deactivated: { tone: "neutral", key: "statusDeactivated" } } as const;
-const selectCls = "h-8 rounded-chip border border-field-line bg-surface pl-2 pr-7 text-12 text-ink focus-ring focus:border-ring disabled:opacity-50";
+const selectCls = "h-8 rounded-chip border border-field-line bg-surface ps-2 pe-7 text-12 text-ink focus-ring focus:border-ring disabled:opacity-50";
 const inputCls = "h-9 rounded-chip border border-field-line bg-surface px-2.5 text-13 text-ink focus-ring focus:border-ring";
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
@@ -110,13 +110,13 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
                 {rows.map((r) => (
                   <tr key={r.userId} className="border-b border-line last:border-0">
                     <td className={cn(td, "h-14")}>
-                      <div className="flex items-center gap-2.5"><Avatar name={r.name} size={28} /><div className="min-w-0"><div className="font-medium">{r.name}{r.userId === uid && <span className="ml-1.5 text-12 font-normal text-ink-3">{sa("you")}</span>}</div><div className="text-12 text-ink-3">{r.email}</div></div></div>
+                      <div className="flex items-center gap-2.5"><Avatar name={r.name} size={28} /><div className="min-w-0"><div className="font-medium">{r.name}{r.userId === uid && <span className="ms-1.5 text-12 font-normal text-ink-3">{sa("you")}</span>}</div><div className="text-12 text-ink-3">{r.email}</div></div></div>
                     </td>
                     <td className={td}>{roleControl(r)}</td>
                     <td className={cn(td, "text-ink-2")}>{r.districts?.length || r.regions?.length ? [...(r.districts ?? []), ...(r.regions ?? [])].join(", ") : sa("noTerritory")}</td>
                     <td className={td}>{statusChip(r)}</td>
                     <td className={cn(td, "num text-ink-2")}>{r.lastSignIn}</td>
-                    <td className={cn(td, "text-right")}>{actions(r)}</td>
+                    <td className={cn(td, "text-end")}>{actions(r)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,7 +132,7 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
                     <div className="truncate text-12 text-ink-3">{r.email}</div>
                   </div>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-[42px]">{roleControl(r)}{actions(r)}</div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 ps-[42px]">{roleControl(r)}{actions(r)}</div>
               </li>
             ))}
           </ul>

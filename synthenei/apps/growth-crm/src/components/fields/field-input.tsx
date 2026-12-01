@@ -84,8 +84,8 @@ export function FieldInput(p: FieldInputProps) {
       case "money":
         return (
           <div className="relative">
-            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-13 text-ink-3" aria-hidden>₹</span>
-            <Input {...c} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono pl-6" aria-label={bare ? label : `${label} (INR)`} />
+            <span className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-13 text-ink-3" aria-hidden>₹</span>
+            <Input {...c} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono ps-6" aria-label={bare ? label : `${label} (INR)`} />
           </div>
         );
       case "date":

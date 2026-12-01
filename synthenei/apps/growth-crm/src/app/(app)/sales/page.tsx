@@ -123,7 +123,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                       </div>
                       <div className="truncate text-[12px] text-ink-3">{t.title} · {f?.name}, {f?.city === "Tiruchirappalli" ? "Trichy" : f?.city}</div>
                     </div>
-                    <div className="text-right text-[12px]">
+                    <div className="text-end text-[12px]">
                       <div className={cn("font-medium num", late ? "text-danger" : "text-ink")}>{late ? `${Math.ceil((nowMs - new Date(t.dueAt).getTime()) / DAY)}d late` : fmtTime(t.dueAt)}</div>
                       <div className="text-ink-3">last touch {l ? relTime(l.lastTouchAt, now) : "—"}</div>
                     </div>
@@ -231,7 +231,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                   <li key={label} className="grid grid-cols-[88px_1fr_64px] items-center gap-2 text-[12px]">
                     <span className="text-ink-2">{label}</span>
                     <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-3 px-1.5 text-[11px] font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
-                    <span className="text-right num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "—"}{i && conv[i - 1][1] < 20 ? <span className="block text-[10px]">low n</span> : null}</span>
+                    <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "—"}{i && conv[i - 1][1] < 20 ? <span className="block text-[10px]">low n</span> : null}</span>
                   </li>
                 ))}
               </ol>

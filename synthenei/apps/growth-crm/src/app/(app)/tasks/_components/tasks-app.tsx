@@ -141,7 +141,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-1.5">
-          <span className={cn("mr-1 text-right text-[12px] num", g === "overdue" ? "font-medium text-danger" : "text-ink-2")}>
+          <span className={cn("me-1 text-end text-[12px] num", g === "overdue" ? "font-medium text-danger" : "text-ink-2")}>
             {g === "overdue" ? sub(t.late, { n: Math.max(1, Math.ceil((nowMs - new Date(r.due).getTime()) / DAY)) }) : g === "today" ? fmtTime(r.due) : `${fmtWeekday(r.due)} ${fmtDate(r.due)}`}
             <span className="hidden text-ink-3 sm:block">{g === "overdue" || g === "today" ? fmtDate(r.due) : fmtTime(r.due)}</span>
           </span>

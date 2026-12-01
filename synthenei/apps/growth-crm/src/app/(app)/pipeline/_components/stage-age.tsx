@@ -12,7 +12,7 @@ export function StageAgeTicks({ days, max, labels }: { days: number; max: number
         {m.ticks.map((t) => (
           <span key={t.index} data-tick={t.over ? "over" : "ok"} className="block h-2.5 w-[2px] rounded-bar" style={{ background: t.over ? "var(--danger)" : "var(--ink-3)" }} />
         ))}
-        {m.overflow > 0 && <span className="ml-0.5 text-[12px] leading-none text-danger num">+{m.overflow}</span>}
+        {m.overflow > 0 && <span className="ms-0.5 text-[12px] leading-none text-danger num">+{m.overflow}</span>}
       </span>
       <span className={m.over ? "text-[12px] font-medium text-danger num" : "text-[12px] text-ink-3 num"}>{m.days}d</span>
     </span>

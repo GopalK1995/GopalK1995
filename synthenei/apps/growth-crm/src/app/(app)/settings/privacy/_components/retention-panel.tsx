@@ -37,7 +37,7 @@ export function RetentionPanel({ s, rules, job }: { s: S; rules: RuleRow[]; job:
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[560px] border-collapse text-13">
             <caption className="sr-only">{s["retention.title"]}</caption>
-            <thead><tr className="border-b border-line text-left text-12 text-ink-3">
+            <thead><tr className="border-b border-line text-start text-12 text-ink-3">
               <th scope="col" className="h-9 px-3 font-medium">{s["retention.col.object"]}</th>
               <th scope="col" className="h-9 px-3 font-medium">{s["retention.col.days"]}</th>
               <th scope="col" className="h-9 px-3 font-medium">{s["retention.col.action"]}</th>
@@ -53,7 +53,7 @@ export function RetentionPanel({ s, rules, job }: { s: S; rules: RuleRow[]; job:
                     <td className="num h-10 px-3 text-ink">{r.days}</td>
                     <td className="h-10 px-3 text-ink-2">{s[`retention.action.${r.action}`]}</td>
                     <td className="num h-10 px-3 text-ink-2" data-testid="rule-preview">{o ? (o.error ? o.error : `${o.matched}${o.capped ? s["retention.more"] : ""}`) : ""}</td>
-                    <td className="h-10 px-3 text-right"><Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => removeRetentionRule(r.objectType))}>{s["retention.remove"]}</Button></td>
+                    <td className="h-10 px-3 text-end"><Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => removeRetentionRule(r.objectType))}>{s["retention.remove"]}</Button></td>
                   </tr>
                 );
               })}

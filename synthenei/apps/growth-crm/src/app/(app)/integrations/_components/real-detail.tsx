@@ -158,7 +158,7 @@ export function RealDetail({ v, t, now, ws, failed, manageBlocked }: DetailProps
                   <tr key={x.id} className="border-b border-line" data-run-status={x.status}>
                     <td className={`${td} num`}>{fmtDateTime(x.startedAt)}</td><td className={`${td} font-mono`}>{x.stream ?? "-"}</td><td className={td}>{t(`kind.${x.kind}`)}</td>
                     <td className={td}><Chip tone={RUN_TONE[x.status] ?? "neutral"}>{t(`run.${x.status}`)}</Chip></td>
-                    <td className={`${td} num text-right`}>{x.rowsIn}</td><td className={`${td} num text-right`}>{x.rowsOut}</td><td className={`${td} num text-right`}>{x.rowsRejected}</td>
+                    <td className={`${td} num text-end`}>{x.rowsIn}</td><td className={`${td} num text-end`}>{x.rowsOut}</td><td className={`${td} num text-end`}>{x.rowsRejected}</td>
                     <td className={`${td} whitespace-normal text-ink-2`}>{x.error ?? ""}</td>
                   </tr>
                 ))}</tbody>

@@ -30,7 +30,7 @@ export default async function Forbidden({ searchParams }: { searchParams: Promis
           <code className="rounded-chip border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[12px] text-ink-2">{perm}</code>
         </p>
       )}
-      {canAdmin && <Link href={off ? "/settings" : "/settings/roles"} className={buttonVariants({ variant: "secondary", className: "mt-5 mr-2" })}>{off ? "Open settings" : "Open Access"}</Link>}
+      {canAdmin && <Link href={off ? "/settings" : "/settings/roles"} className={buttonVariants({ variant: "secondary", className: "mt-5 me-2" })}>{off ? "Open settings" : "Open Access"}</Link>}
       <Link href={HOME_FOR[s.role]} className={buttonVariants({ variant: canAdmin ? "ghost" : "primary", className: "mt-5" })}>Back to my home</Link>
     </div>
   );

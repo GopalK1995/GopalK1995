@@ -46,7 +46,7 @@ export function ChartWithTable({ caption, columns, rows, children, labels = DEFA
               <caption className="sr-only">{caption}</caption>
               <thead>
                 <tr className="border-b border-line text-ink-3">
-                  {columns.map((c, i) => <th key={c.key} scope="col" className={cn("sticky top-0 bg-surface py-1.5 font-medium", i === 0 || c.align === "left" ? "text-left" : "text-right")}>{c.header}</th>)}
+                  {columns.map((c, i) => <th key={c.key} scope="col" className={cn("sticky top-0 bg-surface py-1.5 font-medium", i === 0 || c.align === "left" ? "text-start" : "text-end")}>{c.header}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -56,8 +56,8 @@ export function ChartWithTable({ caption, columns, rows, children, labels = DEFA
                       const text = cell(r[c.key], c.format, labels.noData, loc);
                       const missing = text === labels.noData && r[c.key] !== labels.noData;
                       return i === 0
-                        ? <th key={c.key} scope="row" className="text-left font-normal text-ink-2">{text}</th>
-                        : <td key={c.key} className={cn("num-mono", c.align === "left" ? "text-left" : "text-right", missing ? "text-ink-3" : "text-ink")}>{text}</td>;
+                        ? <th key={c.key} scope="row" className="text-start font-normal text-ink-2">{text}</th>
+                        : <td key={c.key} className={cn("num-mono", c.align === "left" ? "text-start" : "text-end", missing ? "text-ink-3" : "text-ink")}>{text}</td>;
                     })}
                   </tr>
                 ))}

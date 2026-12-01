@@ -64,9 +64,9 @@ export async function TenantConfigTab({ tenantId }: { tenantId: string }) {
       <Card>
         <CardHeader title="Who can change what" sub="Enforced on the server for every save, not only in this screen." />
         <CardBody>
-          <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-left text-[13px]"><caption className="sr-only">Configuration permissions by role</caption>
-            <thead><tr className="text-[12px] text-ink-3"><th className="py-1.5 pr-3 font-medium">Section</th><th className="py-1.5 pr-3 font-medium">Org admin (Owner)</th><th className="py-1.5 font-medium">Super admin</th></tr></thead>
-            <tbody>{SECTIONS.map((s) => <tr key={s} className="border-t border-line"><td className="py-1.5 pr-3 text-ink">{SECTION_LABEL[s]}</td><td className="py-1.5 pr-3 text-ink-2">{MATRIX_COPY[MATRIX[s].org]}</td><td className="py-1.5 text-ink-2">Edit, with reason</td></tr>)}</tbody></table></div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-start text-[13px]"><caption className="sr-only">Configuration permissions by role</caption>
+            <thead><tr className="text-[12px] text-ink-3"><th className="py-1.5 pe-3 font-medium">Section</th><th className="py-1.5 pe-3 font-medium">Org admin (Owner)</th><th className="py-1.5 font-medium">Super admin</th></tr></thead>
+            <tbody>{SECTIONS.map((s) => <tr key={s} className="border-t border-line"><td className="py-1.5 pe-3 text-ink">{SECTION_LABEL[s]}</td><td className="py-1.5 pe-3 text-ink-2">{MATRIX_COPY[MATRIX[s].org]}</td><td className="py-1.5 text-ink-2">Edit, with reason</td></tr>)}</tbody></table></div>
         </CardBody>
       </Card>
     </div>

@@ -29,7 +29,7 @@ export function ContactsTable({ rows, accounts, t, role, support, uid, showAccou
         const ec = { id: c.id, version: c.version, fullName: c.fullName, roleTitle: c.roleTitle ?? "", email: c.email ?? "", phone: c.phone ?? "", accountId: c.accountId, isDecisionMaker: c.isDecisionMaker };
         return (
           <tr key={c.id} className="border-b border-line last:border-0 hover:bg-paper/60" data-cy="contact-row">
-            <td className={cn(td, "font-medium")}>{c.fullName}{c.isDecisionMaker && <Badge tone="navy" className="ml-2">{t("ui.contactDecision")}</Badge>}</td>
+            <td className={cn(td, "font-medium")}>{c.fullName}{c.isDecisionMaker && <Badge tone="navy" className="ms-2">{t("ui.contactDecision")}</Badge>}</td>
             <td className={cn(td, "text-ink-2")}>{c.roleTitle ?? "-"}</td>
             {showAccount && <td className={td}>{name(c.accountId)}</td>}
             <td className={td}>{c.phone ?? "-"}</td><td className={td}>{c.email ?? "-"}</td>

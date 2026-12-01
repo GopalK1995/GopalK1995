@@ -261,7 +261,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                   return (
                     <th key={c.id} scope="col"
                       aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : canSort ? "none" : undefined}
-                      className={cn("label-caps h-9 whitespace-nowrap bg-paper-2 text-left font-medium", c.align === "right" && "text-right", stickyHeader && "sticky top-0 z-10", c.className)}>
+                      className={cn("label-caps h-9 whitespace-nowrap bg-paper-2 text-start font-medium", c.align === "right" && "text-end", stickyHeader && "sticky top-0 z-10", c.className)}>
                       {canSort ? (
                         sortHref ? (
                           <Link href={sortHref(c.id, nextDir(c.id))} scroll={false} className={cn("inline-flex items-center gap-1 rounded-chip hover:text-ink focus-ring", dir && "text-ink")}>
@@ -302,17 +302,17 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                     )}
                     {visible.map((c) => {
                       const cls = cn(
-                        "whitespace-nowrap text-ink", c.align === "right" && "num-mono text-right",
+                        "whitespace-nowrap text-ink", c.align === "right" && "num-mono text-end",
                         stack && "max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:whitespace-normal max-md:px-0 max-md:before:shrink-0 max-md:before:text-12 max-md:before:text-ink-3 max-md:before:content-[attr(data-label)]",
                         stack && c.hideOnStack && "max-md:hidden", c.className,
                       );
                       const common = { className: cls, "data-label": stack ? textLabel(c) : undefined, ...(stackCls ? { role: c.rowHeader ? "rowheader" : "cell" } : {}) };
                       return c.rowHeader
-                        ? <th key={c.id} scope="row" {...common} className={cn(cls, "text-left font-medium")}>{c.cell(row)}</th>
+                        ? <th key={c.id} scope="row" {...common} className={cn(cls, "text-start font-medium")}>{c.cell(row)}</th>
                         : <td key={c.id} {...common}>{c.cell(row)}</td>;
                     })}
                     {rowActions && (
-                      <td className={cn("w-10 text-right", stack && "max-md:flex max-md:justify-end max-md:px-0")} {...(stackCls ? { role: "cell" } : {})}>
+                      <td className={cn("w-10 text-end", stack && "max-md:flex max-md:justify-end max-md:px-0")} {...(stackCls ? { role: "cell" } : {})}>
                         <RowMenu row={row} label={labelOf(row)} actions={rowActions(row)} />
                       </td>
                     )}

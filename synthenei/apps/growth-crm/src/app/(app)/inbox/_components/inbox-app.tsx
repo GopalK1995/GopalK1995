@@ -94,7 +94,7 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
       {real && <p data-cy="queue-banner" className="flex items-start gap-2 rounded-sm border border-line bg-paper px-3 py-2 text-[12px] text-ink-2"><Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden /><span><strong className="font-medium text-ink">{strings.queuedBanner}</strong>. {strings.queuedBannerHint}</span></p>}
       <div className="overflow-hidden rounded-md border border-line bg-surface shadow-1 md:grid md:h-[calc(100dvh-14rem)] md:min-h-[600px] md:grid-cols-[288px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)_288px]">
         {/* List */}
-        <section aria-label="Conversations" className={cn("flex min-h-0 flex-col border-line md:border-r", mobileThread && "hidden md:flex")}>
+        <section aria-label="Conversations" className={cn("flex min-h-0 flex-col border-line md:border-e", mobileThread && "hidden md:flex")}>
           <div className="space-y-2 border-b border-line p-3">
             <TabList label="Filter conversations" variant="plain" idPrefix="inbox-filter" className="flex gap-1" value={filter} onChange={setFilter}
               tabs={(["all", "unread", "mine"] as const).map((f) => ({ value: f, label: <>{f === "all" ? "All" : f === "unread" ? "Unread" : "Mine"} <span className="num opacity-70">{counts[f]}</span></> }))}
@@ -104,7 +104,7 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
                 const on = chs.includes(ch);
                 return (
                   <button key={ch} aria-pressed={on} onClick={() => setChs((x) => (on ? x.filter((y) => y !== ch) : [...x, ch]))}
-                    className={cn("inline-flex h-7 items-center gap-1 rounded-full border pl-1 pr-2.5 text-[12px] transition-colors duration-150", on ? "border-accent bg-accent-soft text-accent-strong" : "border-line-strong text-ink-2 hover:bg-paper-2")}>
+                    className={cn("inline-flex h-7 items-center gap-1 rounded-full border ps-1 pe-2.5 text-[12px] transition-colors duration-150", on ? "border-accent bg-accent-soft text-accent-strong" : "border-line-strong text-ink-2 hover:bg-paper-2")}>
                     <ChannelMark channel={ch} />{CH_LABEL[ch]}
                   </button>
                 );
@@ -119,18 +119,18 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
               return (
                 <li key={c.id}>
                   <button onClick={() => open(c.id)} aria-current={sel === c.id ? "true" : undefined} data-cy="conversation-row"
-                    className={cn("relative block w-full px-3 py-3 text-left transition-colors duration-150 hover:bg-paper/70", sel === c.id && "bg-accent-soft/60 md:before:absolute md:before:inset-y-0 md:before:left-0 md:before:w-0.5 md:before:bg-accent")}>
+                    className={cn("relative block w-full px-3 py-3 text-start transition-colors duration-150 hover:bg-paper/70", sel === c.id && "bg-accent-soft/60 md:before:absolute md:before:inset-y-0 md:before:start-0 md:before:w-0.5 md:before:bg-accent")}>
                     <div className="flex items-center gap-2">
                       <ChannelMark channel={c.channel} />
                       <span className={cn("min-w-0 flex-1 truncate text-[13px]", unread ? "font-semibold text-ink" : "font-medium text-ink")}>{c.lead.name}</span>
                       {last && <span className="shrink-0 text-[12px] text-ink-3 num">{relTime(last.at, now)}</span>}
                     </div>
-                    <div className="mt-0.5 truncate pl-7 text-[12px] text-ink-3">{c.firm?.name}</div>
-                    <div className="mt-1 flex items-center gap-2 pl-7">
+                    <div className="mt-0.5 truncate ps-7 text-[12px] text-ink-3">{c.firm?.name}</div>
+                    <div className="mt-1 flex items-center gap-2 ps-7">
                       <p className={cn("min-w-0 flex-1 truncate text-[12px]", unread ? "text-ink" : "text-ink-2")}>{last ? <>{last.from === "us" ? "You: " : ""}{last.body}</> : ""}</p>
                       {unread && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-semibold text-accent-ink num"><span aria-hidden>{c.unread}</span><span className="sr-only">{`${c.unread} unread`}</span></span>}
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-7">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 ps-7">
                       {c.windowLeftH !== null && <WindowChip h={c.windowLeftH} />}
                       {st === "closed" && <Badge tone="outline">{strings.closedBadge}</Badge>}
                       {st === "snoozed" && <Badge tone="outline"><BellOff aria-hidden />{strings.snoozedBadge}</Badge>}
@@ -160,7 +160,7 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
         </section>
 
         {/* Context (xl) */}
-        <aside aria-label="Lead context" className="hidden min-h-0 overflow-y-auto border-l border-line xl:block">
+        <aside aria-label="Lead context" className="hidden min-h-0 overflow-y-auto border-s border-line xl:block">
           {cur && <ContextPanel c={cur} env={env} status={statusOfConv(env, cur, !!closed[cur.id])} linkable={linkable} reps={reps} assign={assign} onClosed={() => onClosed(cur.id)} />}
         </aside>
       </div>
@@ -216,13 +216,13 @@ function Thread({ c, env, now, extra, status, readOnlyRole, onBack, onSent, cont
           </div>
           <div className="truncate text-[12px] text-ink-3">{c.lead.title}{c.firm && <> · <Link href={`/accounts/${c.firm.id}`} className="hover:text-accent">{c.firm.name}</Link></>}{c.subject ? <> · {c.subject}</> : null}</div>
         </div>
-        <Link href={`/integrations/${CH_INTEGRATION[c.channel]}`} className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line-strong py-0.5 pl-0.5 pr-2.5 text-[12px] text-ink-2 hover:bg-paper-2 sm:inline-flex" title={env.mode === "demo" ? `${CH_LABEL[c.channel]} connector (Showcase)` : `${CH_LABEL[c.channel]} connector`}>
+        <Link href={`/integrations/${CH_INTEGRATION[c.channel]}`} className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line-strong py-0.5 ps-0.5 pe-2.5 text-[12px] text-ink-2 hover:bg-paper-2 sm:inline-flex" title={env.mode === "demo" ? `${CH_LABEL[c.channel]} connector (Showcase)` : `${CH_LABEL[c.channel]} connector`}>
           <ChannelMark channel={c.channel} />{CH_LABEL[c.channel]}
         </Link>
         <div className="xl:hidden">
           <Dialog>
             <DialogTrigger asChild><Button size="sm" variant="ghost" aria-label="Lead details"><Info /><span className="hidden sm:inline">Details</span></Button></DialogTrigger>
-            <DialogContent title={c.lead.name} description={c.firm?.name} className="max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:w-full max-sm:max-w-none max-sm:left-0 max-sm:translate-x-0 max-h-[85dvh] overflow-y-auto">
+            <DialogContent title={c.lead.name} description={c.firm?.name} className="max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:w-full max-sm:max-w-none max-sm:start-0 max-sm:translate-x-0 max-h-[85dvh] overflow-y-auto">
               <div className="-mx-5 -mb-5">{context}</div>
             </DialogContent>
           </Dialog>
@@ -333,7 +333,7 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
                 <h3 className="text-[13px] font-semibold text-ink">Suggested reply — review before sending</h3>
                 <Badge tone="accent">AI draft</Badge>
                 {lang === "ta" && <Badge tone="warn">Check translation</Badge>}
-                <div className="ml-auto flex items-center gap-1">
+                <div className="ms-auto flex items-center gap-1">
                   {c.draft.ta && <Segmented label="Draft language" value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ta", label: "தமிழ்", lang: "ta" }]} />}
                   <button onClick={() => setShowDraft(false)} className="grid size-8 place-items-center rounded-sm text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Dismiss draft"><X className="size-4" /></button>
                 </div>
@@ -346,7 +346,7 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
                   {c.draft.needsReview && <p className="mt-2 flex items-start gap-1.5 rounded-sm bg-warn-soft px-2 py-1.5 text-[12px] text-warn-ink"><CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />{c.draft.needsReview}</p>}
                   <details className="mt-2 text-[12px] text-ink-2">
                     <summary className="cursor-pointer select-none text-ink-3 hover:text-ink">Why this draft · {c.draft.basedOn}</summary>
-                    <ul className="mt-1.5 list-disc space-y-0.5 pl-5">{c.draft.rationale.map((r) => <li key={r}>{r}</li>)}</ul>
+                    <ul className="mt-1.5 list-disc space-y-0.5 ps-5">{c.draft.rationale.map((r) => <li key={r}>{r}</li>)}</ul>
                     <p className="mt-1.5 text-ink-3">{ib.modelNote}</p>
                   </details>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -391,7 +391,7 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
                   </select>
                 </label>
               )}
-              <Button type="submit" size="sm" variant={mode === "note" ? "secondary" : "primary"} className="ml-auto" disabled={pending || !text.trim() || (needsCheck && !checked)} data-cy="send">
+              <Button type="submit" size="sm" variant={mode === "note" ? "secondary" : "primary"} className="ms-auto" disabled={pending || !text.trim() || (needsCheck && !checked)} data-cy="send">
                 {mode === "note" ? <><NotebookPen />Add note</> : <><Send />{real ? env.strings.queueBtn : <>{fromDraft ? "Approve and send" : "Send"} (simulated)</>}</>}
               </Button>
             </div>

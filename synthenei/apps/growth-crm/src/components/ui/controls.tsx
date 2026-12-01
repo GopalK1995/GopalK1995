@@ -33,7 +33,7 @@ export function Select({ value, onValueChange, options, placeholder = "Select", 
             {options.map((o) => (
               <S.Item key={o.value} value={o.value} disabled={o.disabled} className="flex h-8 cursor-default select-none items-center gap-2 rounded-chip px-2 text-13 text-ink outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
                 <S.ItemText>{o.label}</S.ItemText>
-                <S.ItemIndicator className="ml-auto"><Check className="size-3.5 text-accent" aria-hidden /></S.ItemIndicator>
+                <S.ItemIndicator className="ms-auto"><Check className="size-3.5 text-accent" aria-hidden /></S.ItemIndicator>
               </S.Item>
             ))}
           </S.Viewport>

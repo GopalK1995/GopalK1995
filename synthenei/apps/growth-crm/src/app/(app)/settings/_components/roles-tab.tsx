@@ -24,7 +24,7 @@ export interface RoleView { id: string; name: string; description: string; baseR
 const BASES: BaseRole[] = ["owner", "sales_manager", "sales_rep", "marketing", "data", "viewer"];
 const SCOPES: Scope[] = ["none", "own", "team", "all"];
 const scopeLabel = (s: Scope) => sa(`scope${s[0].toUpperCase()}${s.slice(1)}`);
-const selectCls = "h-8 rounded-chip border border-field-line bg-surface pl-2 pr-7 text-12 text-ink focus-ring focus:border-ring disabled:opacity-50";
+const selectCls = "h-8 rounded-chip border border-field-line bg-surface ps-2 pe-7 text-12 text-ink focus-ring focus:border-ring disabled:opacity-50";
 const inputCls = "h-9 w-full rounded-chip border border-field-line bg-surface px-2.5 text-13 text-ink focus-ring focus:border-ring";
 
 // Conditions the editor can build. Anything else on an existing grant is kept untouched (shown as a custom condition).
@@ -82,7 +82,7 @@ export function RolesTab({ roles, held, baseRole, uid, canManage, customAllowed,
               <td className={cn(td, "h-12")}><div className="font-medium">{r.name}</div>{r.description && <div className="max-w-[320px] truncate text-12 text-ink-3">{r.description}</div>}</td>
               <td className={cn(td, "num text-ink-2")}>{r.grants.filter((g) => g.scope !== "none").length}</td>
               <td className={cn(td, "num text-ink-2")}>{r.people}</td>
-              <td className={cn(td, "text-right")}>
+              <td className={cn(td, "text-end")}>
                 <span className="inline-flex gap-1">
                   <DisabledReason reason={why}><Button size="sm" variant="ghost" onClick={() => edit(null, r)} aria-label={`${sa("cloneRole")} ${r.name}`}><Copy />{sa("cloneRole")}</Button></DisabledReason>
                   {isSystem

@@ -77,7 +77,7 @@ export function ObjectsView(p: ObjectsViewProps) {
             <caption className="sr-only">{t("objectsCaption")}</caption>
             <thead>
               <tr className="border-y border-line bg-paper-2">
-                {["colObject", "colKey", "colRecords", "colEnabled", "colActions"].map((c) => <th key={c} scope="col" className="label-caps h-9 whitespace-nowrap text-left font-medium">{t(c)}</th>)}
+                {["colObject", "colKey", "colRecords", "colEnabled", "colActions"].map((c) => <th key={c} scope="col" className="label-caps h-9 whitespace-nowrap text-start font-medium">{t(c)}</th>)}
               </tr>
             </thead>
             <tbody>

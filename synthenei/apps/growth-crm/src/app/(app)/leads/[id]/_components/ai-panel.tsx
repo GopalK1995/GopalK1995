@@ -53,7 +53,7 @@ export function AiPanel({ leadId, summary, suggestion, basedOn, real = false, en
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <h3 className="text-[12px] font-medium text-ink-2">Summary</h3><Badge tone="outline">{t("panel.aiDraft")}</Badge>
         </div>
-        <ul className="list-disc space-y-1 pl-4 text-[13px] leading-5 text-ink-2 marker:text-ink-3">{summary.map((s) => <li key={s}>{s}</li>)}</ul>
+        <ul className="list-disc space-y-1 ps-4 text-[13px] leading-5 text-ink-2 marker:text-ink-3">{summary.map((s) => <li key={s}>{s}</li>)}</ul>
       </div>}
       <div className="rounded-sm border border-line bg-paper p-3" hidden={real && !enabled?.next}>
         <h3 className="text-[12px] font-medium text-ink-2">Next best action</h3>

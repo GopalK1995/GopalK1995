@@ -97,7 +97,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
         {free.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="seg-add">Add rule</label>
-            <select id="seg-add" value={adding} onChange={(e) => setAdding(e.target.value)} className="h-8 rounded-sm border border-field-line bg-surface pl-2.5 pr-7 text-[12px] text-ink-2">
+            <select id="seg-add" value={adding} onChange={(e) => setAdding(e.target.value)} className="h-8 rounded-sm border border-field-line bg-surface ps-2.5 pe-7 text-[12px] text-ink-2">
               <option value="">Add a rule…</option>
               {free.map((f) => <option key={f} value={f}>{LABEL[f] ?? f}</option>)}
             </select>

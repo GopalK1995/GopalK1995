@@ -115,29 +115,29 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-12">
             <thead>
-              <tr className="border-b border-line text-left text-12 font-medium uppercase tracking-[0.05em] text-ink-3">
+              <tr className="border-b border-line text-start text-12 font-medium uppercase tracking-[0.05em] text-ink-3">
                 <th className="h-9 px-3">{t("colPost")}</th>
                 <th className="h-9 px-3">{t("colKind")}</th>
                 <th className="h-9 px-3" aria-sort={ariaSort("postedAt")}>{sortBtn("postedAt", t("colPosted"))}</th>
-                {cols.map((c) => <th key={c.key} className="h-9 px-3 text-right" aria-sort={ariaSort(c.key)}>{sortBtn(c.key, c.label)}</th>)}
+                {cols.map((c) => <th key={c.key} className="h-9 px-3 text-end" aria-sort={ariaSort(c.key)}>{sortBtn(c.key, c.label)}</th>)}
               </tr>
             </thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} className="border-b border-line last:border-0 hover:bg-paper-2">
                   <td className="max-w-[260px] px-3 py-2">
-                    <button type="button" onClick={() => setOpen(p)} className="block w-full truncate text-left font-medium text-ink hover:underline" data-cy="social-post">{p.caption || `${kindLabel(p.kind)} · ${fmtDate(p.postedAt)}`}</button>
+                    <button type="button" onClick={() => setOpen(p)} className="block w-full truncate text-start font-medium text-ink hover:underline" data-cy="social-post">{p.caption || `${kindLabel(p.kind)} · ${fmtDate(p.postedAt)}`}</button>
                     <span className="text-12 text-ink-3">{platformLabel(p.platform)} · {p.accountName}{p.status === "expired" && p.kind === "story" ? ` · ${t("statusExpired")}` : ""}</span>
                   </td>
                   <td className="px-3"><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ background: KIND_COLOR[p.kind] }} />{kindLabel(p.kind)}</span></td>
                   <td className="whitespace-nowrap px-3">{fmtDate(p.postedAt)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.reach)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.impressions)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.likes)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.comments)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.shares)}</td>
-                  <td className="px-3 text-right num">{n(p.metrics.saves)}</td>
-                  <td className="px-3 text-right num">{p.engagement === null ? <span className="text-ink-3">{t("notReported")}</span> : pct(p.engagement, 1)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.reach)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.impressions)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.likes)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.comments)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.shares)}</td>
+                  <td className="px-3 text-end num">{n(p.metrics.saves)}</td>
+                  <td className="px-3 text-end num">{p.engagement === null ? <span className="text-ink-3">{t("notReported")}</span> : pct(p.engagement, 1)}</td>
                 </tr>
               ))}
             </tbody>

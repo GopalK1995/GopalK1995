@@ -28,7 +28,7 @@ export function MetricsDayDialog({ campaignId }: { campaignId: string }) {
           <div className="grid gap-3 sm:grid-cols-2">
             {FIELDS.map(([k, l]) => (
               <div key={k}><label className="mb-1 block text-[12px] font-medium text-ink-2" htmlFor={`md-${k}`}>{l}</label>
-                <input id={`md-${k}`} inputMode="decimal" className={field + " text-right"} value={vals[k] ?? ""} onChange={(e) => setVals((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, "") }))} placeholder="0" /></div>
+                <input id={`md-${k}`} inputMode="decimal" className={field + " text-end"} value={vals[k] ?? ""} onChange={(e) => setVals((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, "") }))} placeholder="0" /></div>
             ))}
           </div>
           <div className="flex justify-end gap-2 pt-1">

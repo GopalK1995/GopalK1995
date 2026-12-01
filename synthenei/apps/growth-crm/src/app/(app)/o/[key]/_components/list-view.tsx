@@ -115,7 +115,7 @@ export function ListView(p: ListViewProps) {
         ))}
         <Button variant="quiet" size="sm" onClick={() => openSave(null)}><Bookmark aria-hidden />{t("saveView")}</Button>
         {activeView?.canEdit && <Button variant="ghost" size="sm" onClick={() => openSave(activeView)}>{t("manageView")}</Button>}
-        <span className="ml-auto">{create}</span>
+        <span className="ms-auto">{create}</span>
       </div>
 
       <FilterBar search={tn("searchPlaceholder")} filters={p.filterDefs}>

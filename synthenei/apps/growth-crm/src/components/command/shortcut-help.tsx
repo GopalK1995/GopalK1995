@@ -51,7 +51,7 @@ export function ShortcutHelp() {
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-navy-950/45" />
-        <D.Content className="fixed left-1/2 top-[12%] z-50 w-[calc(100vw-32px)] max-w-md -translate-x-1/2 rounded-control border border-line bg-surface p-4 shadow-pop focus:outline-none">
+        <D.Content className="fixed start-1/2 top-[12%] z-50 w-[calc(100vw-32px)] max-w-md -translate-x-1/2 rounded-control border border-line bg-surface p-4 shadow-pop focus:outline-none">
           <div className="flex items-start justify-between gap-3">
             <D.Title className="text-14 font-semibold text-ink">{t("shortcutsTitle")}</D.Title>
             <D.Close aria-label={t("shortcutsClose")} className="inline-flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring"><X className="size-4" aria-hidden /></D.Close>
@@ -60,7 +60,7 @@ export function ShortcutHelp() {
           <ul className="mt-3 divide-y divide-line">
             {rows.map((r) => (
               <li key={r.label} className="flex items-center justify-between gap-3 py-2 text-13 text-ink">
-                <span>{r.label}{r.single && !single ? <span className="ml-2 text-12 text-ink-3">{t("scOff")}</span> : null}</span>
+                <span>{r.label}{r.single && !single ? <span className="ms-2 text-12 text-ink-3">{t("scOff")}</span> : null}</span>
                 <span className="flex shrink-0 items-center gap-1">{r.keys.map((k) => <Kbd key={k}>{k}</Kbd>)}</span>
               </li>
             ))}

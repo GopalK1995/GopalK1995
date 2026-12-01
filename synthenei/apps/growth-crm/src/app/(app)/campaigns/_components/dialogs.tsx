@@ -45,7 +45,7 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
                 <option value="statewide">{v.dlgStatewide}</option>{districts.map((d) => <option key={d} value={d}>{d}</option>)}
               </select></div>
             <div><label className={lbl} htmlFor="nc-t">Theme</label><input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
-            <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><input id="nc-b" inputMode="numeric" className={field + " num text-right"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
+            <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><input id="nc-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
           </div>
           <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-[11px] text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
           <div className="flex justify-end gap-2 pt-1">

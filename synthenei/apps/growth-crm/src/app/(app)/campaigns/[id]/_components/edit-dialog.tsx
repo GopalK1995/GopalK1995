@@ -33,7 +33,7 @@ export function EditCampaignDialog({ c }: { c: C }) {
           <div><label className={lbl} htmlFor="ec-name">Name</label><input id="ec-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required /></div>
           <div><label className={lbl} htmlFor="ec-obj">Objective</label><input id="ec-obj" className={field} value={objective} onChange={(e) => setObjective(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div><label className={lbl} htmlFor="ec-b">Budget (₹)</label><input id="ec-b" inputMode="numeric" className={field + " num text-right"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} required /></div>
+            <div><label className={lbl} htmlFor="ec-b">Budget (₹)</label><input id="ec-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} required /></div>
             <div><label className={lbl} htmlFor="ec-s">Starts</label><input id="ec-s" type="date" className={field} value={starts} onChange={(e) => setStarts(e.target.value)} /></div>
             <div><label className={lbl} htmlFor="ec-e">Ends</label><input id="ec-e" type="date" className={field} value={ends} onChange={(e) => setEnds(e.target.value)} /></div>
           </div>

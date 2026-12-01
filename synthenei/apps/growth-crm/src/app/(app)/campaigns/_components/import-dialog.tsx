@@ -58,7 +58,7 @@ export function ImportCsvDialog({ campaigns, campaignId }: { campaigns: { id: st
           </div>
           <div>
             <label className={lbl} htmlFor="imp-file">File (.csv, max 5 MB)</label>
-            <input id="imp-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} className="block w-full text-[12px] text-ink-2 file:mr-3 file:h-8 file:rounded-sm file:border file:border-line-strong file:bg-surface file:px-3 file:text-[12px] file:text-ink" />
+            <input id="imp-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} className="block w-full text-[12px] text-ink-2 file:me-3 file:h-8 file:rounded-sm file:border file:border-line-strong file:bg-surface file:px-3 file:text-[12px] file:text-ink" />
           </div>
           {err && <p role="alert" className="rounded-sm border border-danger px-3 py-2 text-[12px] text-danger">{err}</p>}
           {prev && (

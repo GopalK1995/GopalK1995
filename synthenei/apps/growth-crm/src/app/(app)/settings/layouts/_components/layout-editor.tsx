@@ -138,7 +138,7 @@ export function LayoutEditor(p: LayoutEditorProps) {
       {err && (
         <div role="alert" className="state-danger rounded-control border px-3 py-2 text-13">
           <p>{err.text}</p>
-          {err.issues.length > 0 && <ul className="mt-1 list-disc pl-5">{err.issues.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+          {err.issues.length > 0 && <ul className="mt-1 list-disc ps-5">{err.issues.map((m, i) => <li key={i}>{m}</li>)}</ul>}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">

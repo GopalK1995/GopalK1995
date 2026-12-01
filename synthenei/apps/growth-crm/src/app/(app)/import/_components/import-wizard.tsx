@@ -139,7 +139,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
           )}
           <label className="block"><span className="mb-1 block text-12 font-medium text-ink-2">{t("fileLabel")}</span>
             <input data-testid="import-file" type="file" accept={ACCEPT_EXT.join(",")} disabled={busy} onChange={(e) => onFile(e.target.files?.[0])}
-              className="block w-full text-13 text-ink-2 file:mr-3 file:h-8 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:text-13 file:font-medium file:text-ink hover:file:bg-paper-2" />
+              className="block w-full text-13 text-ink-2 file:me-3 file:h-8 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:text-13 file:font-medium file:text-ink hover:file:bg-paper-2" />
           </label>
           <p className="text-12 text-ink-3">{t("fileHint", { mb: MAX_FILE_BYTES / 1024 / 1024, rows: MAX_ROWS.toLocaleString("en-IN") })}</p>
           <p className="text-12"><a data-testid="import-template" href={`/import/template?object=${object}`} download className="font-medium text-accent hover:underline">{t("downloadTemplate")}</a><span className="text-ink-3"> {t("templateHint")}</span></p>
@@ -151,7 +151,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
         <div className="space-y-3">
           <div><h3 className="text-14 font-semibold text-ink">{t("mapTitle")}</h3><p className="text-13 text-ink-2">{t("mapDesc", { rows: view.rows })}</p></div>
           <div className="overflow-x-auto rounded-chip border border-line">
-            <table className="w-full text-left text-13">
+            <table className="w-full text-start text-13">
               <thead className="bg-paper-2 text-12 text-ink-3"><tr><th className="px-3 py-2 font-medium">{t("colHeader")}</th><th className="px-3 py-2 font-medium">{t("colSample")}</th><th className="px-3 py-2 font-medium">{t("colTarget")}</th></tr></thead>
               <tbody>
                 {view.headers.map((h, i) => (

@@ -48,7 +48,7 @@ export function DataTableV2<T extends RowData>({ data, columns, getRowId, captio
                 const label = h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext());
                 return (
                   <th key={h.id} scope="col" aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : canSort ? "none" : undefined}
-                    className={cn("label-caps h-9 whitespace-nowrap text-left font-medium", isNum(h.column.id) && "text-right")}>
+                    className={cn("label-caps h-9 whitespace-nowrap text-start font-medium", isNum(h.column.id) && "text-end")}>
                     {canSort ? (
                       <button type="button" onClick={h.column.getToggleSortingHandler()} className="inline-flex items-center gap-1 rounded-chip hover:text-ink">
                         {label}
@@ -69,7 +69,7 @@ export function DataTableV2<T extends RowData>({ data, columns, getRowId, captio
               onKeyDown={onRowClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRowClick(row.original); } } : undefined}
               className={cn("border-b border-line last:border-0 hover:bg-paper", onRowClick && "cursor-pointer")}>
               {row.getAllCells().map((cell) => (
-                <td key={cell.id} className={cn("whitespace-nowrap text-ink", isNum(cell.column.id) && "num-mono text-right")}>
+                <td key={cell.id} className={cn("whitespace-nowrap text-ink", isNum(cell.column.id) && "num-mono text-end")}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

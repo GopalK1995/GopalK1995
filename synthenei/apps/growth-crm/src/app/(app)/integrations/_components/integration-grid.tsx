@@ -67,10 +67,10 @@ export function IntegrationGrid({ items, categories }: { items: GridItem[]; cate
           {featured.length > 0 && <h2 className="eyebrow mb-2">Other connectors</h2>}
           <ul className="grid overflow-hidden rounded-md border border-line bg-surface shadow-1 md:grid-cols-2 xl:grid-cols-3">
             {rest.map((it) => (
-              <li key={it.id} className="-mb-px -mr-px min-w-0 border-b border-r border-line"><CompactRow it={it} /></li>
+              <li key={it.id} className="-mb-px -me-px min-w-0 border-b border-e border-line"><CompactRow it={it} /></li>
             ))}
             {cat === "All" && (
-              <li className="-mb-px -mr-px min-w-0 border-b border-r border-line bg-paper/60 p-4">
+              <li className="-mb-px -me-px min-w-0 border-b border-e border-line bg-paper/60 p-4">
                 <h3 className="text-[13px] font-semibold text-ink">Need another platform?</h3>
                 <p className="mt-1 text-[12px] leading-[18px] text-ink-2">CSV import works for any export today. For tools we have not built, Zapier or Make can post to the signed {useVocab().id === "hospitality" ? "create-enquiry" : "create-lead"} endpoint.</p>
               </li>
@@ -110,7 +110,7 @@ function FeaturedCard({ it, large }: { it: GridItem; large: boolean }) {
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
         <DirectionTag direction={it.direction} />
         <span className="text-[12px] text-ink-2">{it.trigger}</span>
-        <span className="sm:ml-auto"><Sync it={it} /></span>
+        <span className="sm:ms-auto"><Sync it={it} /></span>
       </div>
     </Link>
   );

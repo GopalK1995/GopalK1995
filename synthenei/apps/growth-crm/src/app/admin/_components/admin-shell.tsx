@@ -42,9 +42,9 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
             <span className="hidden text-navy-ink-3 sm:inline">· Synthan</span>
           </Link>
           {demo && <span className="hidden rounded-[3px] border border-navy-line px-1.5 py-0.5 text-[11px] text-navy-ink-3 md:inline">Demo · MFA simulated · nothing persists</span>}
-          <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="ms-auto flex min-w-0 items-center gap-2">
             {support && (
-              <form action={endSupport} className="flex min-w-0 items-center gap-2 rounded-sm bg-warn-soft py-1 pl-2 pr-1 text-[12px] text-warn-ink">
+              <form action={endSupport} className="flex min-w-0 items-center gap-2 rounded-sm bg-warn-soft py-1 ps-2 pe-1 text-[12px] text-warn-ink">
                 <ShieldAlert className="size-3.5 shrink-0" aria-hidden />
                 <span className="hidden truncate sm:inline">Support open: {support.wsLabel} · {support.mode === "read_only" ? "read-only" : "read-write"} · ends {support.endsAtLabel} IST</span>
                 <span className="sm:hidden">Support open</span>
@@ -52,7 +52,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
               </form>
             )}
             <Menu>
-              <MenuTrigger className="flex shrink-0 items-center gap-2 rounded-sm py-1 pl-1 pr-1.5 outline-none hover:bg-navy-800 focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu">
+              <MenuTrigger className="flex shrink-0 items-center gap-2 rounded-sm py-1 ps-1 pe-1.5 outline-none hover:bg-navy-800 focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu">
                 <Avatar name={name} size={26} className="bg-navy-800 text-navy-ink" />
                 <span className="hidden text-[12px] font-medium md:block">{name}</span>
                 <ChevronDown className="hidden size-3.5 text-navy-ink-3 md:block" aria-hidden />

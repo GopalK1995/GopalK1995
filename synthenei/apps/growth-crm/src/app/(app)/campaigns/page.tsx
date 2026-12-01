@@ -100,11 +100,11 @@ export default async function Campaigns() {
     { key: "status", header: "Status", cell: (s) => <Badge tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Badge> },
     { key: "spend", header: "Spend", align: "right", mobile: "fact", cell: (s) => <span><span className="md:hidden">{CHANNEL_CHIP[s.channel]} · </span>{inr(s.spend)}</span> },
     { key: "reach", header: "Reach", align: "right", cell: (s) => numCompact(s.reach) },
-    { key: "ctr", header: <span title="Clicks / impressions. WhatsApp and email: clicks / delivered.">CTR<sup className="ml-0.5 text-ink-3">†</sup></span>, align: "right", cell: (s) => pct(s.ctr, 2) },
+    { key: "ctr", header: <span title="Clicks / impressions. WhatsApp and email: clicks / delivered.">CTR<sup className="ms-0.5 text-ink-3">†</sup></span>, align: "right", cell: (s) => pct(s.ctr, 2) },
     { key: "cpl", header: "CPL", align: "right", cell: (s) => (s.spend === 0 ? <span className="text-ink-3" title="Tool cost only">₹0</span> : money(s.cpl)) },
     { key: "leads", header: m.th.leads, align: "right", mobile: "fact", className: "font-medium", cell: (s) => <span>{s.leads}<span className="md:hidden"> {m.mobileFact(s.leads, s.demos).replace(`${s.leads} `, "")}</span></span> },
     { key: "demos", header: m.th.demos, align: "right", cell: (s) => s.demos },
-    { key: "conv", header: m.th.conv, align: "right", cell: (s) => <span className={cn(s.leads < 20 && "text-ink-2")}>{pct(s.leadToDemo, 0)}{s.leads < 20 && <span className="ml-1 text-[10px] text-ink-3">low n</span>}</span> },
+    { key: "conv", header: m.th.conv, align: "right", cell: (s) => <span className={cn(s.leads < 20 && "text-ink-2")}>{pct(s.leadToDemo, 0)}{s.leads < 20 && <span className="ms-1 text-[10px] text-ink-3">low n</span>}</span> },
     { key: "gap", header: <span title="Platform leads minus CRM leads (M13)">Gap</span>, align: "right", cell: (s) => <span className={cn(s.gap !== 0 && "text-warn-ink")} title="Platform-reported leads minus leads found in the CRM">{s.gap > 0 ? `+${s.gap}` : s.gap}</span> },
     { key: "open", header: <span className="sr-only">Open</span>, mobile: "action", className: "md:hidden", cell: (s) => <Link href={`/campaigns/${s.id}`} className="font-medium text-accent">Open</Link> },
   ];
@@ -192,7 +192,7 @@ export default async function Campaigns() {
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="mr-1.5" />{m.foot} · {num(days.length)} campaign-day rows. † CTR is clicks / impressions; for WhatsApp and email it is clicks / delivered.</p>
+      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="me-1.5" />{m.foot} · {num(days.length)} campaign-day rows. † CTR is clicks / impressions; for WhatsApp and email it is clicks / delivered.</p>
     </>
   );
 }

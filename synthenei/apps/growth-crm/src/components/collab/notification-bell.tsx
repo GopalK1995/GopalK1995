@@ -36,7 +36,7 @@ export function NotificationBell({ initialCount, userId, workspaceId, demo, s }:
       className="relative inline-grid size-8 place-items-center rounded-control text-ink-2 hover:bg-paper-2 hover:text-ink" data-testid="notification-bell">
       <Bell className="size-[17px]" strokeWidth={1.75} aria-hidden />
       {count > 0 && (
-        <span className="num absolute -right-0.5 -top-0.5 min-w-4 rounded-chip bg-danger px-1 text-center text-12 font-semibold leading-4 text-accent-ink" data-testid="unread-count" aria-live="polite">{label}</span>
+        <span className="num absolute -end-0.5 -top-0.5 min-w-4 rounded-chip bg-danger px-1 text-center text-12 font-semibold leading-4 text-accent-ink" data-testid="unread-count" aria-live="polite">{label}</span>
       )}
     </Link>
   );

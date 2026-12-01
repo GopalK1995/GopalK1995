@@ -73,8 +73,8 @@ export default async function Audience() {
     { key: "name", header: "Segment", mobile: "title", cell: (s) => <div className="min-w-0"><div className="truncate font-medium text-ink">{s.name}</div><div className="hidden truncate text-[11px] text-ink-3 md:block">{s.rule}</div></div> },
     { key: "size", header: a.colLeads, align: "right", mobile: "fact", cell: (s) => <span>{s.size}<span className="md:hidden">{a.mobileLeads}</span></span> },
     { key: "recent", header: a.colLeads30, align: "right", cell: (s) => s.recent },
-    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <span className="ml-1 text-[10px] text-ink-3">low n</span>}</span> },
-    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <span className="ml-1 text-[10px] text-ink-3">low n</span>}</span> },
+    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <span className="ms-1 text-[10px] text-ink-3">low n</span>}</span> },
+    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <span className="ms-1 text-[10px] text-ink-3">low n</span>}</span> },
   ];
 
   const options = {
@@ -154,7 +154,7 @@ export default async function Audience() {
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="mr-1.5" />{a.foot}</p>
+      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="me-1.5" />{a.foot}</p>
     </>
   );
 }

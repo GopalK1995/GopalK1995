@@ -20,14 +20,14 @@ export function ConflictBanner({ conflict, who, ago, fieldLabels = {}, onMerge, 
   return (
     <div role="alert" data-testid="conflict-banner" className="mb-3 rounded-control border px-3 py-2 text-[13px]" style={{ borderColor: "color-mix(in oklch, var(--warn) 50%, transparent)", background: "color-mix(in oklch, var(--warn) 12%, transparent)" }}>
       <p className="inline-flex items-start gap-2"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /><span><strong className="font-semibold">{title}</strong> <span className="text-ink-2">{labels.conflictBody}</span></span></p>
-      <table className="mt-2 w-full text-left text-12" data-testid="conflict-diff">
-        <thead className="text-ink-2"><tr><th className="py-1 pr-3 font-medium">{labels.colField}</th><th className="py-1 pr-3 font-medium">{labels.colTheirs}</th><th className="py-1 pr-3 font-medium">{labels.colMine}</th><th className="py-1 font-medium"><span className="sr-only">{labels.merge}</span></th></tr></thead>
+      <table className="mt-2 w-full text-start text-12" data-testid="conflict-diff">
+        <thead className="text-ink-2"><tr><th className="py-1 pe-3 font-medium">{labels.colField}</th><th className="py-1 pe-3 font-medium">{labels.colTheirs}</th><th className="py-1 pe-3 font-medium">{labels.colMine}</th><th className="py-1 font-medium"><span className="sr-only">{labels.merge}</span></th></tr></thead>
         <tbody>
           {conflict.diffs.map((d) => (
             <tr key={d.field} data-field={d.field} data-kind={d.kind} className="border-t border-line align-top">
-              <td className="py-1 pr-3 font-medium">{fieldLabels[d.field] ?? d.field}</td>
-              <td className="num py-1 pr-3">{show(d.theirs, labels.empty)}</td>
-              <td className="num py-1 pr-3">{show(d.mine, labels.empty)}</td>
+              <td className="py-1 pe-3 font-medium">{fieldLabels[d.field] ?? d.field}</td>
+              <td className="num py-1 pe-3">{show(d.theirs, labels.empty)}</td>
+              <td className="num py-1 pe-3">{show(d.mine, labels.empty)}</td>
               <td className="py-1">
                 {d.kind === "conflict" ? (
                   <fieldset className="flex gap-3" aria-label={fieldLabels[d.field] ?? d.field}>

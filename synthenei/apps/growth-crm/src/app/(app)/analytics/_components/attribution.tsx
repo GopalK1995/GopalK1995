@@ -25,7 +25,7 @@ export function AttributionPanel({ first, last }: { first: Row[]; last: Row[] })
         <table className="w-full border-collapse text-[12px]">
           <caption className="sr-only">{t.cap} {m}-touch attribution, with change vs the other model</caption>
           <thead><tr className="border-b border-line text-[11px] uppercase tracking-[0.05em] text-ink-3">
-            <th scope="col" className="py-1.5 text-left font-medium">Channel</th><th scope="col" className="py-1.5 text-right font-medium">{t.leads}</th><th scope="col" className="py-1.5 text-right font-medium">{t.demos}</th><th scope="col" className="py-1.5 text-right font-medium">{t.won}</th><th scope="col" className="py-1.5 pl-2 text-right font-medium">vs {m === "first" ? "last" : "first"}</th>
+            <th scope="col" className="py-1.5 text-start font-medium">Channel</th><th scope="col" className="py-1.5 text-end font-medium">{t.leads}</th><th scope="col" className="py-1.5 text-end font-medium">{t.demos}</th><th scope="col" className="py-1.5 text-end font-medium">{t.won}</th><th scope="col" className="py-1.5 ps-2 text-end font-medium">vs {m === "first" ? "last" : "first"}</th>
           </tr></thead>
           <tbody>
             {rows.map((r) => {
@@ -33,11 +33,11 @@ export function AttributionPanel({ first, last }: { first: Row[]; last: Row[] })
               const d = r.leads - o;
               return (
                 <tr key={r.ch} className="border-b border-line last:border-0">
-                  <th scope="row" className="py-1.5 text-left font-normal text-ink-2">{r.label}</th>
-                  <td className="py-1.5 text-right num text-ink">{r.leads}<span className="ml-1 text-ink-3">{pct(r.leads / (total || 1), 0)}</span></td>
-                  <td className="py-1.5 text-right num text-ink">{r.demos}</td>
-                  <td className="py-1.5 text-right num text-ink">{r.won}</td>
-                  <td className="py-1.5 pl-2 text-right num text-ink-3">{d === 0 ? "0" : d > 0 ? `+${d}` : `−${-d}`}</td>
+                  <th scope="row" className="py-1.5 text-start font-normal text-ink-2">{r.label}</th>
+                  <td className="py-1.5 text-end num text-ink">{r.leads}<span className="ms-1 text-ink-3">{pct(r.leads / (total || 1), 0)}</span></td>
+                  <td className="py-1.5 text-end num text-ink">{r.demos}</td>
+                  <td className="py-1.5 text-end num text-ink">{r.won}</td>
+                  <td className="py-1.5 ps-2 text-end num text-ink-3">{d === 0 ? "0" : d > 0 ? `+${d}` : `−${-d}`}</td>
                 </tr>
               );
             })}

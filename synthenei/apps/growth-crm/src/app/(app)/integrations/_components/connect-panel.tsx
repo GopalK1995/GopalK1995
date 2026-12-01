@@ -66,7 +66,7 @@ export function ConnectPanel(p: PanelProps) {
           <Button className={T} disabled={pending} disabledReason={p.manageBlocked ?? undefined} onClick={() => run(() => testConnector(p.connectionId!))}><RefreshCw />{p.labels.test}</Button>
           <Button className={T} disabled={pending} disabledReason={p.manageBlocked ?? undefined} onClick={() => run(() => runSyncConnector(p.connectionId!))}><Play />{p.labels.runNow}</Button>
           {/* Destructive: danger styling and pushed away from Test and Run so it is not hit by mistake. */}
-          <span className="ml-auto" />
+          <span className="ms-auto" />
           {p.manageBlocked ? (
             <Button variant="danger" className={T} disabledReason={p.manageBlocked}><Unplug />{p.labels.disconnect}</Button>
           ) : (

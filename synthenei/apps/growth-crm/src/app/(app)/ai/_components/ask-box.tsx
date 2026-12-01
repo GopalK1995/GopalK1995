@@ -28,7 +28,7 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
       <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Approved questions">
         {questions.map((q) => (
           <button key={q.id} onClick={() => run("", q.id)} disabled={pending}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-left text-[12px] text-ink-2 transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60">
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-start text-[12px] text-ink-2 transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60">
             {q.q}{q.metric && <span className="font-mono text-[10px] text-ink-3">{q.metric}</span>}
           </button>
         ))}
@@ -47,12 +47,12 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
               ) : (
                 <>
                   <p className="mt-1.5 text-[14px] font-medium leading-5 text-ink">{a.headline}</p>
-                  {a.bullets && a.bullets.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2 marker:text-ink-3">{a.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
+                  {a.bullets && a.bullets.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-[13px] leading-5 text-ink-2 marker:text-ink-3">{a.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
                   {a.table && a.table.rows.length > 0 && (
                     <div className="scrollbar-thin mt-3 overflow-x-auto">
                       <table className="w-full min-w-[320px] border-collapse text-[12px]">
-                        <thead><tr className="border-b border-line">{a.table.cols.map((c, j) => <th key={c} scope="col" className={cn("h-8 px-2 font-medium text-ink-3", a.table!.numeric[j] ? "text-right" : "text-left")}>{c}</th>)}</tr></thead>
-                        <tbody>{a.table.rows.map((r, k) => <tr key={k} className="border-b border-line last:border-0">{r.map((v, j) => <td key={j} className={cn("h-8 px-2 text-ink", a.table!.numeric[j] && "text-right num")}>{v}</td>)}</tr>)}</tbody>
+                        <thead><tr className="border-b border-line">{a.table.cols.map((c, j) => <th key={c} scope="col" className={cn("h-8 px-2 font-medium text-ink-3", a.table!.numeric[j] ? "text-end" : "text-start")}>{c}</th>)}</tr></thead>
+                        <tbody>{a.table.rows.map((r, k) => <tr key={k} className="border-b border-line last:border-0">{r.map((v, j) => <td key={j} className={cn("h-8 px-2 text-ink", a.table!.numeric[j] && "text-end num")}>{v}</td>)}</tr>)}</tbody>
                       </table>
                     </div>
                   )}

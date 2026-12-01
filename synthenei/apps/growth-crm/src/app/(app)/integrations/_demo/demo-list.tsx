@@ -56,7 +56,7 @@ export async function DemoIntegrationsList() {
           ["Not connected", String(notConf), "Not set up"],
           ["CSV import", "Live", "The one inbound path that works today"],
         ].map(([k, v, s]) => (
-          <div key={k} className="-mb-px -mr-px border-b border-r border-line p-4">
+          <div key={k} className="-mb-px -me-px border-b border-e border-line p-4">
             <dt className="text-[12px] font-medium text-ink-2">{k}</dt>
             <dd className="mt-1 text-[22px] font-semibold leading-7 num text-ink">{v}</dd>
             <dd className="mt-0.5 text-[12px] text-ink-3">{s}</dd>

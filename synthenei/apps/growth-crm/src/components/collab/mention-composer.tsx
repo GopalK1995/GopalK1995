@@ -69,12 +69,12 @@ export function MentionComposer({ objectType, objectId, s, value, onChange, onPi
         }}
       />
       {open && (
-        <ul id={listId} role="listbox" aria-label={s.mentionHint} className="absolute left-0 top-full z-30 mt-1 w-64 overflow-hidden rounded-control border border-line-strong bg-surface text-13 shadow-pop">
+        <ul id={listId} role="listbox" aria-label={s.mentionHint} className="absolute start-0 top-full z-30 mt-1 w-64 overflow-hidden rounded-control border border-line-strong bg-surface text-13 shadow-pop">
           {people.length === 0 ? (
             <li role="option" aria-selected={false} aria-disabled className="px-3 py-2 text-12 text-ink-3">{s.mentionNobody}</li>
           ) : people.map((p, i) => (
             <li key={p.id} id={optId(i)} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); choose(p); }} onMouseEnter={() => setActive(i)}
-              className={`flex h-8 w-full cursor-pointer items-center gap-2 px-3 text-left ${i === active ? "bg-paper-2" : ""}`}>
+              className={`flex h-8 w-full cursor-pointer items-center gap-2 px-3 text-start ${i === active ? "bg-paper-2" : ""}`}>
               <Avatar name={p.name} size={20} /><span className="truncate">{p.name}</span>
             </li>
           ))}

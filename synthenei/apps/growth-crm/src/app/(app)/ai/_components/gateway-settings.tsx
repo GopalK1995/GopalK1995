@@ -85,7 +85,7 @@ export function GatewaySettings({ vm }: { vm: SettingsVM }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[13px] font-medium text-ink">{p.label}</span>
                 {p.hasSecret ? <Badge tone="success">{t("settings.ownKey")}</Badge> : <Badge tone="outline">{t("settings.platformKey")}</Badge>}
-                <label className="ml-auto flex items-center gap-2 text-[12px] text-ink-2"><input type="checkbox" checked={p.enabled} onChange={(e) => patch(p.provider, { enabled: e.target.checked })} disabled={ro} className="size-4 accent-[var(--accent)]" />{t("settings.enabled")}</label>
+                <label className="ms-auto flex items-center gap-2 text-[12px] text-ink-2"><input type="checkbox" checked={p.enabled} onChange={(e) => patch(p.provider, { enabled: e.target.checked })} disabled={ro} className="size-4 accent-[var(--accent)]" />{t("settings.enabled")}</label>
               </div>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <label className="text-[12px] text-ink-2">{t("settings.model")}

@@ -11,7 +11,7 @@ export function PhoneCollapse({ title, hint, children }: { title: string; hint?:
   return (
     <div className="order-last flex flex-col gap-4 lg:contents">
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 text-left shadow-1 lg:hidden">
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 text-start shadow-1 lg:hidden">
         <span><span className="block text-[14px] font-semibold text-ink">{title}</span>{hint && <span className="block text-[12px] text-ink-3">{hint}</span>}</span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
       </button>

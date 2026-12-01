@@ -47,7 +47,7 @@ export function WizardShell(p: Props) {
           const s = status[d.id] ?? "todo";
           return (
             <button key={d.id} type="button" onClick={() => setOpen(d.id)} aria-current={open === d.id} data-status={s}
-              className="flex items-center gap-2 rounded-control px-2.5 py-2 text-left text-13 aria-current:bg-paper-2 aria-current:font-medium hover:bg-paper-2">
+              className="flex items-center gap-2 rounded-control px-2.5 py-2 text-start text-13 aria-current:bg-paper-2 aria-current:font-medium hover:bg-paper-2">
               {s === "done" ? <Check className="size-4 text-success" aria-hidden /> : s === "skipped" ? <Circle className="size-4 text-ink-3" aria-hidden /> : open === d.id ? <CircleDot className="size-4 text-accent" aria-hidden /> : <Circle className="size-4 text-ink-3" aria-hidden />}
               <span className="flex-1 text-ink">{LABEL[d.id]}</span>
               {d.optional && s === "todo" && <span className="text-12 text-ink-3">Optional</span>}
@@ -86,9 +86,9 @@ function TemplateStep({ current, pending, onPick }: { current: string; pending: 
       <CardBody className="grid gap-3 sm:grid-cols-3">
         {KITS.map((k) => (
           <button key={k.id} type="button" disabled={pending} onClick={() => onPick(k.id)}
-            className="flex flex-col gap-1 rounded-control border border-line-strong p-3 text-left hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-paper-2"
+            className="flex flex-col gap-1 rounded-control border border-line-strong p-3 text-start hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-paper-2"
             aria-pressed={current === k.id}>
-            <span className="text-13 font-medium text-ink">{k.name}{current === k.id && <span className="ml-2 text-12 font-normal text-accent">Current</span>}</span>
+            <span className="text-13 font-medium text-ink">{k.name}{current === k.id && <span className="ms-2 text-12 font-normal text-accent">Current</span>}</span>
             <span className="text-12 text-ink-2">{k.body}</span>
           </button>
         ))}
@@ -125,7 +125,7 @@ function BrandingStep({ initial, canBrand, pending, onSave }: { initial: Props["
         </div>
       </CardBody>
       <div className="flex justify-end gap-2 border-t border-line px-4 py-3">
-        {!canBrand && <span className="mr-auto text-12 text-ink-3">Only the primary owner can change branding -- you can skip this and come back.</span>}
+        {!canBrand && <span className="me-auto text-12 text-ink-3">Only the primary owner can change branding -- you can skip this and come back.</span>}
         <Button variant="primary" disabled={!canBrand || !passes || pending} onClick={() => onSave({ name, product, hue, heading: initial.heading, body: initial.body })}>Save branding</Button>
       </div>
     </>

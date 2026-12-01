@@ -52,7 +52,7 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
           const on = slot >= 0;
           return (
             <button key={c.id} type="button" onClick={() => toggle(c.id)} aria-pressed={on}
-              className={cn("inline-flex min-h-8 items-center gap-1.5 rounded-sm border px-2 text-left text-[12px] transition-colors duration-150", on ? "border-line-strong bg-surface text-ink shadow-1" : "border-transparent bg-paper-2 text-ink-3 hover:text-ink")}>
+              className={cn("inline-flex min-h-8 items-center gap-1.5 rounded-sm border px-2 text-start text-[12px] transition-colors duration-150", on ? "border-line-strong bg-surface text-ink shadow-1" : "border-transparent bg-paper-2 text-ink-3 hover:text-ink")}>
               <span className="size-2 shrink-0 rounded-[2px]" style={{ background: on ? series.find((s) => s.key === c.id)?.color : "var(--line-strong)" }} aria-hidden />{c.label}
             </button>
           );
@@ -65,9 +65,9 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
           <caption className="sr-only">Reach profile scores (0–100, position among campaigns; best = 100) with the underlying value</caption>
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className="py-1.5 pr-2 text-left text-[11px] font-medium uppercase tracking-[0.05em] text-ink-3">Axis</th>
+              <th scope="col" className="py-1.5 pe-2 text-start text-[11px] font-medium uppercase tracking-[0.05em] text-ink-3">Axis</th>
               {series.map((s) => (
-                <th key={s.key} scope="col" className="py-1.5 pl-2 text-right align-bottom text-[11px] font-medium text-ink-2">
+                <th key={s.key} scope="col" className="py-1.5 ps-2 text-end align-bottom text-[11px] font-medium text-ink-2">
                   <span className="inline-flex items-center justify-end gap-1.5"><svg className="shrink-0" width="14" height="8" aria-hidden><line x1="0" x2="14" y1="4" y2="4" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "3 2" : undefined} /></svg><span>{s.label}</span></span>
                 </th>
               ))}
@@ -76,10 +76,10 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
           <tbody>
             {AXES.map((a, i) => (
               <tr key={a} className="border-b border-line last:border-0">
-                <th scope="row" className="py-1.5 pr-2 text-left font-normal text-ink-2">{a}</th>
+                <th scope="row" className="py-1.5 pe-2 text-start font-normal text-ink-2">{a}</th>
                 {sel.map(({ c }) => (
-                  <td key={c.id} className="py-1.5 pl-2 text-right num">
-                    {c.scores[i] === null ? <span className="text-ink-3">No data</span> : <span className="font-semibold text-ink">{c.scores[i]}</span>}{c.scores[i] !== null && c.raw[i] && <span className="block text-[11px] text-ink-3 sm:ml-1.5 sm:inline sm:text-[12px]">{c.raw[i]}</span>}
+                  <td key={c.id} className="py-1.5 ps-2 text-end num">
+                    {c.scores[i] === null ? <span className="text-ink-3">No data</span> : <span className="font-semibold text-ink">{c.scores[i]}</span>}{c.scores[i] !== null && c.raw[i] && <span className="block text-[11px] text-ink-3 sm:ms-1.5 sm:inline sm:text-[12px]">{c.raw[i]}</span>}
                   </td>
                 ))}
               </tr>

@@ -12,7 +12,7 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
   return (
     <div role="status" aria-busy="true" aria-label="Loading rows" className={cn("divide-y divide-line", className)}>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-9 items-center gap-3 px-2"><Skeleton className="h-3 w-1/4" /><Skeleton className="h-3 w-1/3" /><Skeleton className="ml-auto h-3 w-16" /></div>
+        <div key={i} className="flex h-9 items-center gap-3 px-2"><Skeleton className="h-3 w-1/4" /><Skeleton className="h-3 w-1/3" /><Skeleton className="ms-auto h-3 w-16" /></div>
       ))}
     </div>
   );

@@ -45,10 +45,10 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return <div className="rounded-control border border-dashed border-line-strong px-4 py-8 text-center"><p className="text-[13px] font-medium text-ink">{title}</p>{children && <p className="mt-1 text-[12px] text-ink-3">{children}</p>}</div>;
 }
 
-export const th = "h-9 px-3 text-left text-12 font-medium uppercase tracking-[0.05em] text-ink-3 whitespace-nowrap";
-export const thNum = th + " text-right";
+export const th = "h-9 px-3 text-start text-12 font-medium uppercase tracking-[0.05em] text-ink-3 whitespace-nowrap";
+export const thNum = th + " text-end";
 export const td = "h-9 px-3 text-12 text-ink whitespace-nowrap";
-export const tdNum = td + " text-right num";
+export const tdNum = td + " text-end num";
 export function Table({ children, className, minWidth = 720 }: { children: ReactNode; className?: string; minWidth?: number }) {
   return (
     <div className={cn("scrollbar-thin relative overflow-x-auto", className)}>

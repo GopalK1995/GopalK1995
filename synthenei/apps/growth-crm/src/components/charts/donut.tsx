@@ -36,9 +36,9 @@ export function Donut({ data, label, centerLabel, centerValue, format: fKey = "n
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.key} className="border-b border-line last:border-0">
-              <td className="py-1.5 pr-2"><span className="flex items-center gap-2 text-ink-2"><span className="inline-block size-2.5 rounded-[2px]" style={{ background: color(r, i) }} />{r.label}</span></td>
-              <td className="py-1.5 text-right font-medium num text-ink">{format(r.n)}</td>
-              <td className="w-12 py-1.5 text-right num text-ink-3">{pct(r.n / total, 0)}</td>
+              <td className="py-1.5 pe-2"><span className="flex items-center gap-2 text-ink-2"><span className="inline-block size-2.5 rounded-[2px]" style={{ background: color(r, i) }} />{r.label}</span></td>
+              <td className="py-1.5 text-end font-medium num text-ink">{format(r.n)}</td>
+              <td className="w-12 py-1.5 text-end num text-ink-3">{pct(r.n / total, 0)}</td>
             </tr>
           ))}
         </tbody>

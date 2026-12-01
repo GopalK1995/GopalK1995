@@ -127,7 +127,7 @@ export default function ApiDocsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`num-mono rounded-chip px-2 py-0.5 text-12 font-semibold uppercase ${METHOD_TONE[op.method] ?? "bg-paper-2 text-ink-2"}`}>{op.method}</span>
                   <code className="num-mono text-13 text-ink">{op.path}</code>
-                  {op.scope && <span className="num-mono ml-auto rounded-chip border border-line bg-paper-2 px-2 py-0.5 text-12 text-ink-3">scope: {op.scope}</span>}
+                  {op.scope && <span className="num-mono ms-auto rounded-chip border border-line bg-paper-2 px-2 py-0.5 text-12 text-ink-3">scope: {op.scope}</span>}
                 </div>
                 {op.summary && <p className="text-14 text-ink-2">{op.summary}</p>}
                 {op.body && <p className="text-13 text-ink-3">Accepts a JSON request body.</p>}
@@ -135,17 +135,17 @@ export default function ApiDocsPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[460px] border-collapse text-13">
                       <thead>
-                        <tr className="text-left text-ink-3">
-                          <th className="label-caps py-1 pr-3 font-normal">Parameter</th>
-                          <th className="label-caps py-1 pr-3 font-normal">In</th>
+                        <tr className="text-start text-ink-3">
+                          <th className="label-caps py-1 pe-3 font-normal">Parameter</th>
+                          <th className="label-caps py-1 pe-3 font-normal">In</th>
                           <th className="label-caps py-1 font-normal">Notes</th>
                         </tr>
                       </thead>
                       <tbody>
                         {op.params.map((p) => (
                           <tr key={`${p.where}-${p.name}`} className="border-t border-line align-top">
-                            <td className="num-mono py-1.5 pr-3 text-ink">{p.name}{p.required && <span className="text-danger"> *</span>}</td>
-                            <td className="py-1.5 pr-3 text-ink-2">{p.where}</td>
+                            <td className="num-mono py-1.5 pe-3 text-ink">{p.name}{p.required && <span className="text-danger"> *</span>}</td>
+                            <td className="py-1.5 pe-3 text-ink-2">{p.where}</td>
                             <td className="py-1.5 text-ink-2">{p.desc}</td>
                           </tr>
                         ))}

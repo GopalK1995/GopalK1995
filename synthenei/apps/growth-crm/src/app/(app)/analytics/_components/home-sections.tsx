@@ -15,7 +15,7 @@ export function DecisionZone({ t, ruler, items, slaHours, links, settingsHref }:
   const met = ruler.gap === 0;
   return (
     <section aria-labelledby="dz-title" data-zone="decision" className="grid overflow-hidden rounded-control border border-line-strong bg-surface lg:grid-cols-12">
-      <div className="p-5 sm:p-6 lg:col-span-5 lg:border-r lg:border-line">
+      <div className="p-5 sm:p-6 lg:col-span-5 lg:border-e lg:border-line">
         {ruler.target === null ? (
           <>
             <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">{t("gapLabel")}</div>
@@ -80,7 +80,7 @@ export function StageFlow({ t, stages }: { t: T; stages: FlowStage[] }) {
               </div>
             )}
           </div>
-          <div className="text-right"><div className="num-mono text-[13px] font-semibold text-ink">{inrCompact(s.value)}</div>
+          <div className="text-end"><div className="num-mono text-[13px] font-semibold text-ink">{inrCompact(s.value)}</div>
             <div className="num-mono text-[12px] text-ink-3">{t("flowWeighted", { value: inrCompact(s.weighted) })}</div>
             {s.stale > 0 && <div className="text-[12px] font-medium text-danger">{t("flowStale", { count: s.stale })}</div>}
           </div>
@@ -99,16 +99,16 @@ export function PaidOrganicTable({ t, data }: { t: T; data: PaidOrganic }) {
     <table className="w-full border-collapse text-[12px]">
       <caption className="sr-only">{t("pvoTitle")}</caption>
       <thead><tr className="border-b border-line text-ink-3">
-        <th scope="col" className="h-8 text-left font-medium">{t("metric")}</th>
-        <th scope="col" className="h-8 text-right font-medium">{t("paid")}</th>
-        <th scope="col" className="h-8 text-right font-medium">{t("organic")}</th>
+        <th scope="col" className="h-8 text-start font-medium">{t("metric")}</th>
+        <th scope="col" className="h-8 text-end font-medium">{t("paid")}</th>
+        <th scope="col" className="h-8 text-end font-medium">{t("organic")}</th>
       </tr></thead>
       <tbody>
         {data.rows.map((r) => (
           <tr key={r.key} data-row={r.key} className="h-9 border-b border-line last:border-0">
-            <th scope="row" className="text-left font-normal text-ink-2">{t(`r_${r.key}`)}</th>
-            <td className="num-mono text-right text-ink" data-side="paid">{show(r.paid, r.format)}</td>
-            <td className="num-mono text-right text-ink" data-side="organic">{show(r.organic, r.format)}</td>
+            <th scope="row" className="text-start font-normal text-ink-2">{t(`r_${r.key}`)}</th>
+            <td className="num-mono text-end text-ink" data-side="paid">{show(r.paid, r.format)}</td>
+            <td className="num-mono text-end text-ink" data-side="organic">{show(r.organic, r.format)}</td>
           </tr>
         ))}
       </tbody>

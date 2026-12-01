@@ -56,7 +56,7 @@ export function LegalPage({ doc, cfg }: { doc: LegalDoc; cfg: LegalConfig }) {
           <section key={s.id} aria-labelledby={`h-${s.id}`} className="grid scroll-mt-6 gap-2" id={s.id}>
             <h2 id={`h-${s.id}`} className="text-[16px] font-semibold text-ink">{s.heading}</h2>
             {s.blocks.map((b, i) => Array.isArray(b)
-              ? <ul key={i} className="grid list-disc gap-1 pl-5 text-[14px] leading-6 text-ink-2">{b.map((li, j) => <li key={j}>{li}</li>)}</ul>
+              ? <ul key={i} className="grid list-disc gap-1 ps-5 text-[14px] leading-6 text-ink-2">{b.map((li, j) => <li key={j}>{li}</li>)}</ul>
               : <p key={i} className="text-[14px] leading-6 text-ink-2">{b}</p>)}
           </section>
         ))}

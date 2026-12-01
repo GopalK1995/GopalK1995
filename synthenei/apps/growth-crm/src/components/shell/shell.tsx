@@ -48,12 +48,12 @@ function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onN
                     active ? "text-navy-ink" : "text-navy-ink-2 hover:bg-navy-800/70 hover:text-navy-ink", collapsed && "justify-center px-0")}>
                   {active && (
                     <motion.span layoutId={`nav-active-${layoutKey}`} className="absolute inset-0 rounded-sm bg-navy-800" transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-                      <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent-on-navy" />
+                      <span className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />
                     </motion.span>
                   )}
                   <it.icon className={cn("relative size-4 shrink-0", active && "text-accent-on-navy")} aria-hidden />
                   {!collapsed && <span className="relative truncate">{navLabel(v, it, t)}</span>}
-                  {!collapsed && demo && it.badge && <span className="relative ml-auto rounded-[3px] border border-navy-line px-1 text-[10px] font-normal text-navy-ink-3">{navBadge(it.badge, t)}</span>}
+                  {!collapsed && demo && it.badge && <span className="relative ms-auto rounded-[3px] border border-navy-line px-1 text-[10px] font-normal text-navy-ink-3">{navBadge(it.badge, t)}</span>}
                 </Link>
               );
               return <li key={it.href}>{collapsed ? <Tip content={navLabel(v, it, t)} side="right">{link}</Tip> : link}</li>;
@@ -74,7 +74,7 @@ function SupportBanner() {
       <ShieldAlert className="size-4 shrink-0" aria-hidden />
       <span className="font-semibold">{t("support.banner", { admin: support.admin, mode: support.mode === "read_only" ? t("support.readOnly") : t("support.readWrite"), time: fmtTime(new Date(support.endsAt).toISOString()) })}</span>
       <span className="min-w-0 truncate">{t("support.reason", { reason: support.reason })}</span>
-      <form action={endSupport} className="ml-auto"><PendingButton className="h-7 rounded-sm border border-warn/50 bg-surface px-2.5 font-medium text-warn-ink hover:bg-warn-soft">{t("support.endNow")}</PendingButton></form>
+      <form action={endSupport} className="ms-auto"><PendingButton className="h-7 rounded-sm border border-warn/50 bg-surface px-2.5 font-medium text-warn-ink hover:bg-warn-soft">{t("support.endNow")}</PendingButton></form>
     </div>
   );
 }
@@ -102,9 +102,9 @@ function UserMenu() {
           with CSS content (pseudo) so they are not DOM text and the label need not start with them (A11Y-020); the
           separating spaces between the name and role spans keep them from fusing into one token for axe's
           label-content-name-mismatch check. */}
-      <MenuTrigger className="flex items-center gap-2 rounded-sm py-1 pl-1 pr-1.5 outline-none hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${t("userMenu")}, ${s.name}, ${v.role[s.role]}`}>
+      <MenuTrigger className="flex items-center gap-2 rounded-sm py-1 ps-1 pe-1.5 outline-none hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${t("userMenu")}, ${s.name}, ${v.role[s.role]}`}>
         <Avatar name={s.name} size={28} pseudo />{" "}
-        <span className="hidden text-left leading-tight md:block">
+        <span className="hidden text-start leading-tight md:block">
           <span className="block text-[12px] font-medium text-ink">{s.name}</span>{" "}
           <span className="block text-[11px] text-ink-3">{v.role[s.role]}</span>
         </span>
@@ -142,8 +142,8 @@ function CommandChip() {
     <button type="button" onClick={() => openCommandPalette()} aria-keyshortcuts="Meta+K Control+K" aria-label={`${v.search} ${keys}`}
       className="inline-flex h-8 items-center gap-2 rounded-control border border-line bg-paper px-2.5 text-[13px] text-ink-3 outline-none hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring sm:w-full sm:max-w-sm">
       <Search className="size-4 shrink-0" aria-hidden />
-      <span className="hidden min-w-0 flex-1 truncate text-left sm:block">{v.search}</span>{" "}
-      <Kbd className="ml-auto hidden sm:inline-flex [@media(hover:none)]:hidden" aria-hidden>{keys}</Kbd>
+      <span className="hidden min-w-0 flex-1 truncate text-start sm:block">{v.search}</span>{" "}
+      <Kbd className="ms-auto hidden sm:inline-flex [@media(hover:none)]:hidden" aria-hidden>{keys}</Kbd>
     </button>
   );
 }
@@ -183,7 +183,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
 
   return (
     <div className="flex min-h-dvh">
-      <a href="#main-content" className="sr-only rounded-control bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:left-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">{t("skipToContent")}</a>
+      <a href="#main-content" className="sr-only rounded-control bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:start-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">{t("skipToContent")}</a>
       <aside className={cn("hidden shrink-0 self-stretch bg-navy-900 transition-[width] duration-200 ease-out lg:block", collapsed ? "w-16" : "w-60")}>
         <div className="sticky top-0 flex h-dvh flex-col">
         <div className={cn("flex h-14 items-center border-b border-navy-line", collapsed ? "justify-center px-2" : "px-2.5")}><WorkspaceSwitcher collapsed={collapsed} /></div>
@@ -201,10 +201,10 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         {support && <SupportBanner />}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur-[2px] sm:px-6">
           <D.Root open={open} onOpenChange={setOpen}>
-            <D.Trigger className="-ml-1 rounded-sm p-1.5 text-ink-2 hover:bg-paper-2 lg:hidden" aria-label={t("openNavigation")}><MenuIcon className="size-5" /></D.Trigger>
+            <D.Trigger className="-ms-1 rounded-sm p-1.5 text-ink-2 hover:bg-paper-2 lg:hidden" aria-label={t("openNavigation")}><MenuIcon className="size-5" /></D.Trigger>
             <D.Portal>
               <D.Overlay className="fixed inset-0 z-50 bg-navy-950/50 lg:hidden" />
-              <D.Content className="fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-navy-900 shadow-pop outline-none data-[state=open]:animate-[fade_150ms_ease-out] lg:hidden">
+              <D.Content className="fixed inset-y-0 start-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-navy-900 shadow-pop outline-none data-[state=open]:animate-[fade_150ms_ease-out] lg:hidden">
                 <D.Title className="sr-only">{t("navigation")}</D.Title>
                 <div className="flex h-14 items-center justify-between gap-2 border-b border-navy-line px-2.5"><div className="min-w-0 flex-1"><WorkspaceSwitcher /></div><D.Close className="rounded-sm p-1 text-navy-ink-2 hover:bg-navy-800" aria-label={t("closeNavigation")}><X className="size-5" /></D.Close></div>
                 <div className="flex-1 overflow-y-auto px-2 py-4"><NavList collapsed={false} onNavigate={() => setOpen(false)} layoutKey="drawer" /></div>
@@ -215,7 +215,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
           <div className="min-w-0 max-w-[200px] lg:hidden"><WorkspaceSwitcher onNavy={false} /></div>
           <PageTitle />
           <CommandChip />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <span className="hidden items-center gap-1.5 rounded-chip border border-line px-2 py-1 text-[11px] text-ink-3 md:inline-flex" title={t("sampleDataTip")}>
               <Database className="size-3" aria-hidden />{t("sampleDataIst")}
             </span>

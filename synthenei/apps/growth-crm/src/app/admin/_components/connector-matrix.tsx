@@ -38,7 +38,7 @@ function Cell({ row, env, canEdit, action }: { row: ConnectorRow; env: Connector
 export function ConnectorMatrix({ rows, canEdit, action }: { rows: ConnectorRow[]; canEdit: boolean; action: (f: FormData) => Promise<ActionResult> }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-left text-[13px]">
+      <table className="w-full min-w-[820px] text-start text-[13px]">
         <caption className="sr-only">Connector availability by environment</caption>
         <thead><tr className="text-[12px] uppercase tracking-[0.08em] text-ink-3">
           <th scope="col" className="px-4 py-2 font-medium">Connector</th>

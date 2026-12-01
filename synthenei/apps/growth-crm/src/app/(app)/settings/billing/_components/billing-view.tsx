@@ -123,15 +123,15 @@ export function BillingView({ view: v, strings: s }: { view: OwnerView; strings:
         <CardBody>
           {!v.invoices.length ? <p className="text-[13px] text-ink-3">{t(s, "invoicesEmpty")}</p> : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]" data-testid="invoices">
-                <thead><tr className="text-ink-3"><th className="py-1 pr-3 font-medium">{t(s, "colNumber")}</th><th className="pr-3 font-medium">{t(s, "colPeriod")}</th><th className="pr-3 text-right font-medium">{t(s, "colAmount")}</th><th className="pr-3 text-right font-medium">{t(s, "colGst")}</th><th className="pr-3 font-medium">{t(s, "colStatus")}</th><th /></tr></thead>
+              <table className="w-full text-start text-[13px]" data-testid="invoices">
+                <thead><tr className="text-ink-3"><th className="py-1 pe-3 font-medium">{t(s, "colNumber")}</th><th className="pe-3 font-medium">{t(s, "colPeriod")}</th><th className="pe-3 text-end font-medium">{t(s, "colAmount")}</th><th className="pe-3 text-end font-medium">{t(s, "colGst")}</th><th className="pe-3 font-medium">{t(s, "colStatus")}</th><th /></tr></thead>
                 <tbody>
                   {v.invoices.map((i) => (
                     <tr key={i.id} className="border-t border-line">
-                      <td className="py-1.5 pr-3 font-medium text-ink">{i.number}</td><td className="pr-3 text-ink-2">{i.periodStart} to {i.periodEnd}</td>
-                      <td className="pr-3 text-right num">{fmtInr(i.amountPaise)}</td><td className="pr-3 text-right num">{fmtInr(i.gstPaise)}</td>
-                      <td className="pr-3"><Badge tone={i.status === "paid" ? "success" : i.status === "void" ? "neutral" : "accent"}>{t(s, `inv_${i.status}`)}</Badge></td>
-                      <td className="text-right">{!v.demo && <a className="text-accent underline underline-offset-4" href={`/settings/billing/invoice/${i.id}`}>{t(s, "downloadPdf")}</a>}</td>
+                      <td className="py-1.5 pe-3 font-medium text-ink">{i.number}</td><td className="pe-3 text-ink-2">{i.periodStart} to {i.periodEnd}</td>
+                      <td className="pe-3 text-end num">{fmtInr(i.amountPaise)}</td><td className="pe-3 text-end num">{fmtInr(i.gstPaise)}</td>
+                      <td className="pe-3"><Badge tone={i.status === "paid" ? "success" : i.status === "void" ? "neutral" : "accent"}>{t(s, `inv_${i.status}`)}</Badge></td>
+                      <td className="text-end">{!v.demo && <a className="text-accent underline underline-offset-4" href={`/settings/billing/invoice/${i.id}`}>{t(s, "downloadPdf")}</a>}</td>
                     </tr>
                   ))}
                 </tbody>

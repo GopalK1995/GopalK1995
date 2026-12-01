@@ -22,11 +22,11 @@ export function DayRuler({ now, tasks, holidays, t }: {
       <p className="mb-3 text-[12px] text-ink-3">{t("rulerSub")}</p>
       <div className="relative h-10 overflow-hidden rounded-bar border border-line bg-surface" role="img"
         aria-label={`${t("calBusinessHours")} ${BIZ_START}:00 to ${BIZ_END}:00${hol ? `, ${t("rulerHoliday", { name: hol.name })}` : ""}`}>
-        <div className="absolute inset-y-0 left-0 bg-paper-2" style={{ width: pct(BIZ_START * 60) }} />
-        <div className="absolute inset-y-0 right-0 bg-paper-2" style={{ width: `calc(100% - ${pct(BIZ_END * 60)})` }} />
+        <div className="absolute inset-y-0 start-0 bg-paper-2" style={{ width: pct(BIZ_START * 60) }} />
+        <div className="absolute inset-y-0 end-0 bg-paper-2" style={{ width: `calc(100% - ${pct(BIZ_END * 60)})` }} />
         {hol && <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,var(--paper-2)_0_6px,transparent_6px_12px)]" />}
-        {Array.from({ length: END - START + 1 }, (_, i) => <div key={i} className="absolute inset-y-0 border-l border-line/70" style={{ left: pct((START + i) * 60) }} />)}
-        {nowMin >= START * 60 && nowMin <= END * 60 && <div className="absolute inset-y-0 border-l-2 border-danger" style={{ left: pct(nowMin) }} />}
+        {Array.from({ length: END - START + 1 }, (_, i) => <div key={i} className="absolute inset-y-0 border-s border-line/70" style={{ left: pct((START + i) * 60) }} />)}
+        {nowMin >= START * 60 && nowMin <= END * 60 && <div className="absolute inset-y-0 border-s-2 border-danger" style={{ left: pct(nowMin) }} />}
         {todays.map((x) => <div key={x.id} className="absolute bottom-1 top-1 w-1 rounded-bar bg-navy-900" style={{ left: pct(istMin(x.dueAt)) }} title={`${fmtTime(x.dueAt)} ${x.title}`} />)}
       </div>
       <div className="mt-1 flex justify-between text-[12px] text-ink-3 num" aria-hidden><span>08:00</span><span>{BIZ_START}:00</span><span>{BIZ_END}:00</span><span>20:00</span></div>

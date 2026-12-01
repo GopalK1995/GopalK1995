@@ -101,7 +101,7 @@ export function RealList({ rows, now, t }: { rows: ConnectorRowView[]; now: stri
                   </span>
                 </td>
                 <td className={`${td} num`}>{showSync(r) ? <Freshness at={r.lastSyncAt} now={now} t={t} /> : <span className="text-ink-3">{t("never")}</span>}</td>
-                <td className={`${td} text-right`}><Link href={`/integrations/${r.id}`} aria-label={t("openFull", { name: r.name })} className="text-13 font-medium text-accent-strong hover:underline">{t("open")}</Link></td>
+                <td className={`${td} text-end`}><Link href={`/integrations/${r.id}`} aria-label={t("openFull", { name: r.name })} className="text-13 font-medium text-accent-strong hover:underline">{t("open")}</Link></td>
               </tr>
             ))}
           </tbody>

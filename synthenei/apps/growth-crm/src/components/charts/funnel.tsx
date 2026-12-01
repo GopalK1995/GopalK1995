@@ -22,11 +22,11 @@ export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: note
           <li key={s.key} className="grid grid-cols-[minmax(104px,132px)_1fr_auto] items-center gap-3">
             <span className="truncate text-[12px] text-ink-2">{s.label}</span>
             <div className="relative h-6 rounded-[4px] bg-paper-2">
-              <div className={cn("grow-x absolute inset-y-0 left-0 rounded-[4px]", i < mutedSteps ? "bg-seq-2" : "bg-accent")} style={{ width: `${w}%`, animationDelay: `${i * 30}ms` }} />
+              <div className={cn("grow-x absolute inset-y-0 start-0 rounded-[4px]", i < mutedSteps ? "bg-seq-2" : "bg-accent")} style={{ width: `${w}%`, animationDelay: `${i * 30}ms` }} />
               <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num text-ink" style={w > 30 ? { left: 8, color: i >= mutedSteps ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)` }}>{num(s.n)}</span>
             </div>
-            <span className={cn("w-[88px] text-right text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-              {i === 0 ? "—" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <span className="ml-1 text-[10px] text-ink-3">low n</span> : null}
+            <span className={cn("w-[88px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
+              {i === 0 ? "—" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <span className="ms-1 text-[10px] text-ink-3">low n</span> : null}
             </span>
           </li>
         );

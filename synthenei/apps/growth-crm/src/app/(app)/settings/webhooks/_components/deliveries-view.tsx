@@ -50,7 +50,7 @@ export function DeliveriesView({ demo, endpoint, deliveries, isOwner, current, s
                   <td className={tdNum}>{d.attempt}</td>
                   <td className={td}>
                     <Chip tone={TONE[d.status as keyof typeof TONE] ?? "neutral"}>{t(ST_KEY[d.status as keyof typeof ST_KEY] ?? "stPending")}</Chip>
-                    {d.responseStatus != null && <span className="ml-2 font-mono">{d.responseStatus}</span>}
+                    {d.responseStatus != null && <span className="ms-2 font-mono">{d.responseStatus}</span>}
                   </td>
                   <td className={tdNum}>{d.responseMs != null ? `${d.responseMs} ms` : ""}</td>
                   <td className={td + " font-mono"}>{d.nextAttemptAt ? stamp(d.nextAttemptAt) : ""}</td>

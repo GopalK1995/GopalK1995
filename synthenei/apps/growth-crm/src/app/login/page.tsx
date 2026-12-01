@@ -94,7 +94,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
                   return (
                     <form key={p.key} action={demoLogin}>
                       <input type="hidden" name="persona" value={p.key} /><input type="hidden" name="next" value={sp.next ?? ""} />
-                      <PendingButton data-persona={p.key} className="group flex h-full w-full items-start gap-3 rounded-md border border-line bg-surface p-3 text-left shadow-1 transition-[border-color,transform] duration-150 ease-out hover:-translate-y-px hover:border-accent focus-visible:border-accent">
+                      <PendingButton data-persona={p.key} className="group flex h-full w-full items-start gap-3 rounded-md border border-line bg-surface p-3 text-start shadow-1 transition-[border-color,transform] duration-150 ease-out hover:-translate-y-px hover:border-accent focus-visible:border-accent">
                         <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-paper-2 text-ink-2 group-hover:bg-accent-soft group-hover:text-accent"><I className="size-4" aria-hidden /></span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-ink">{p.label}</span><ArrowRight className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden /></span>

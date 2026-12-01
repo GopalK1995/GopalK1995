@@ -47,7 +47,7 @@ export function ConnectButton({ id, name, blockers }: { id: string; name: string
               {blockers.length > 0 && (
                 <div className="rounded-sm border border-line bg-paper px-3 py-2.5">
                   <div className="eyebrow mb-1">Needed before it can go live</div>
-                  <ul className="list-disc space-y-0.5 pl-4">{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
+                  <ul className="list-disc space-y-0.5 ps-4">{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
                 </div>
               )}
               <p>Going live also needs a secret in the server vault (never in the database) and a mapping review by the Data role.</p>

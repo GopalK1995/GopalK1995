@@ -52,7 +52,7 @@ export default async function PrivacyInboxPage() {
             <table className="w-full min-w-[720px] border-collapse text-13">
               <caption className="sr-only">{t("owner.title")}</caption>
               <thead>
-                <tr className="border-b border-line text-left text-12 text-ink-3">
+                <tr className="border-b border-line text-start text-12 text-ink-3">
                   <th scope="col" className="h-9 px-3 font-medium">{t("owner.col.kind")}</th>
                   <th scope="col" className="h-9 px-3 font-medium">{t("owner.col.subject")}</th>
                   <th scope="col" className="h-9 px-3 font-medium">{t("owner.col.received")}</th>
@@ -69,7 +69,7 @@ export default async function PrivacyInboxPage() {
                     <td className="num h-10 px-3 text-ink-2">{fmt(r.receivedAt)}</td>
                     <td className="h-10 px-3"><DueChip t={t} status={r.status} dueAt={r.dueAt} now={now} /></td>
                     <td className="h-10 px-3"><Chip tone={r.status === "completed" ? "success" : r.status === "rejected" ? "neutral" : r.status === "in_progress" ? "accent" : "warn"}>{t(`owner.status.${r.status}`)}</Chip></td>
-                    <td className="h-10 px-3 text-right"><Link href={`/settings/privacy/${r.id}`} className="text-13 font-medium text-accent underline">{t("owner.open")}</Link></td>
+                    <td className="h-10 px-3 text-end"><Link href={`/settings/privacy/${r.id}`} className="text-13 font-medium text-accent underline">{t("owner.open")}</Link></td>
                   </tr>
                 ))}
               </tbody>

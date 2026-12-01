@@ -28,7 +28,7 @@ export function ReplyDraft({ conversationId, onUse }: { conversationId: string; 
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-[13px] font-semibold text-ink">{t("replyDraft.title")}</h3>
         <Badge tone="accent">{t("panel.aiDraft")}</Badge>
-        <div role="radiogroup" aria-label={t("replyDraft.language")} className="ml-auto inline-flex rounded-sm border border-line-strong bg-surface p-0.5">
+        <div role="radiogroup" aria-label={t("replyDraft.language")} className="ms-auto inline-flex rounded-sm border border-line-strong bg-surface p-0.5">
           {(["en", "ta"] as const).map((l) => (
             <button key={l} type="button" role="radio" aria-checked={lang === l} data-cy={`draft-lang-${l}`} onClick={() => setLang(l)}
               className={cn("h-7 rounded-[3px] px-2.5 text-[12px]", lang === l ? "bg-accent text-accent-ink" : "text-ink-2 hover:text-ink")}>{l === "en" ? "English" : "தமிழ்"}</button>

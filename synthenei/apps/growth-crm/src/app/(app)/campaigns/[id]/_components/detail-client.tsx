@@ -59,12 +59,12 @@ export function CampaignFunnel({ steps }: { steps: { key: string; label: string;
             <li key={s.key} className="grid grid-cols-[minmax(92px,128px)_1fr_auto] items-center gap-3">
               <span className="truncate text-[12px] text-ink-2" title={s.note}>{s.label}</span>
               <div className="relative h-6 rounded-[4px] bg-paper-2">
-                <motion.div className={cn("absolute inset-y-0 left-0 rounded-[4px]", i < 3 ? "bg-seq-2" : "bg-accent")}
+                <motion.div className={cn("absolute inset-y-0 start-0 rounded-[4px]", i < 3 ? "bg-seq-2" : "bg-accent")}
                   initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={reduce ? { duration: 0 } : { duration: 0.26, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }} />
                 <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num" style={w > 30 ? { left: 8, color: i >= 3 ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)`, color: "var(--ink)" }}>{num(s.n)}</span>
               </div>
-              <span className={cn("w-[72px] text-right text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-                {i === 0 ? "—" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <span className="ml-1 text-[10px] font-normal text-ink-3">low n</span>}
+              <span className={cn("w-[72px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
+                {i === 0 ? "—" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <span className="ms-1 text-[10px] font-normal text-ink-3">low n</span>}
               </span>
             </li>
           );

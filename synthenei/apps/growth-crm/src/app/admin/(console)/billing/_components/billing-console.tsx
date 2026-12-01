@@ -47,16 +47,16 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
         <CardBody>
           {!v.subs.length ? <p className="text-[13px] text-ink-3">{t(s, "subsEmpty")}</p> : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]" data-testid="subscriptions">
-                <thead><tr className="text-ink-3"><th className="py-1 pr-3 font-medium">{t(s, "colTenant")}</th><th className="pr-3 font-medium">{t(s, "colPlan")}</th><th className="pr-3 font-medium">{t(s, "colStatus")}</th><th className="pr-3 font-medium">{t(s, "colSeats")}</th><th className="pr-3 font-medium">{t(s, "colTrialEnds")}</th><th className="pr-3 font-medium">{t(s, "colPeriodEnd")}</th><th className="pr-3 font-medium">{t(s, "colProvider")}</th><th /></tr></thead>
+              <table className="w-full text-start text-[13px]" data-testid="subscriptions">
+                <thead><tr className="text-ink-3"><th className="py-1 pe-3 font-medium">{t(s, "colTenant")}</th><th className="pe-3 font-medium">{t(s, "colPlan")}</th><th className="pe-3 font-medium">{t(s, "colStatus")}</th><th className="pe-3 font-medium">{t(s, "colSeats")}</th><th className="pe-3 font-medium">{t(s, "colTrialEnds")}</th><th className="pe-3 font-medium">{t(s, "colPeriodEnd")}</th><th className="pe-3 font-medium">{t(s, "colProvider")}</th><th /></tr></thead>
                 <tbody>
                   {v.subs.map((r) => (
                     <tr key={r.tenantId} className="border-t border-line align-top" data-testid={`sub-${r.tenantId}`}>
-                      <td className="py-1.5 pr-3 font-medium text-ink">{r.tenantName}{r.org.mode !== "ok" && <Badge tone="danger" className="ml-2">{r.org.mode === "suspended" ? "Suspended" : "Read-only"}</Badge>}</td>
-                      <td className="pr-3">{r.planName}</td><td className="pr-3">{t(s, `status_${r.sub.status}`)}</td>
-                      <td className="pr-3 num">{r.seats.limit == null ? `${r.seats.used} / ${t(s, "unlimited")}` : `${r.seats.used} / ${r.seats.limit}`}</td>
-                      <td className="pr-3">{r.sub.trialEndsAt?.slice(0, 10) ?? "-"}</td><td className="pr-3">{r.sub.currentPeriodEnd?.slice(0, 10) ?? "-"}</td><td className="pr-3">{r.sub.provider ?? t(s, "none")}</td>
-                      <td className="text-right"><Button size="sm" variant="quiet" disabled={ro} aria-label={`${t(s, "editSubscription")}: ${r.tenantName}`} onClick={() => setEditing(editing === r.tenantId ? null : r.tenantId)}>{t(s, "editSubscription")}</Button></td>
+                      <td className="py-1.5 pe-3 font-medium text-ink">{r.tenantName}{r.org.mode !== "ok" && <Badge tone="danger" className="ms-2">{r.org.mode === "suspended" ? "Suspended" : "Read-only"}</Badge>}</td>
+                      <td className="pe-3">{r.planName}</td><td className="pe-3">{t(s, `status_${r.sub.status}`)}</td>
+                      <td className="pe-3 num">{r.seats.limit == null ? `${r.seats.used} / ${t(s, "unlimited")}` : `${r.seats.used} / ${r.seats.limit}`}</td>
+                      <td className="pe-3">{r.sub.trialEndsAt?.slice(0, 10) ?? "-"}</td><td className="pe-3">{r.sub.currentPeriodEnd?.slice(0, 10) ?? "-"}</td><td className="pe-3">{r.sub.provider ?? t(s, "none")}</td>
+                      <td className="text-end"><Button size="sm" variant="quiet" disabled={ro} aria-label={`${t(s, "editSubscription")}: ${r.tenantName}`} onClick={() => setEditing(editing === r.tenantId ? null : r.tenantId)}>{t(s, "editSubscription")}</Button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -111,15 +111,15 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
           </form>
           {!v.invoices.length ? <p className="text-[13px] text-ink-3">{t(s, "invoicesEmpty")}</p> : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]" data-testid="invoices">
-                <thead><tr className="text-ink-3"><th className="py-1 pr-3 font-medium">{t(s, "colNumber")}</th><th className="pr-3 font-medium">{t(s, "colTenant")}</th><th className="pr-3 font-medium">{t(s, "colPeriod")}</th><th className="pr-3 text-right font-medium">{t(s, "colAmount")}</th><th className="pr-3 text-right font-medium">{t(s, "colGst")}</th><th className="pr-3 font-medium">{t(s, "colStatus")}</th><th /></tr></thead>
+              <table className="w-full text-start text-[13px]" data-testid="invoices">
+                <thead><tr className="text-ink-3"><th className="py-1 pe-3 font-medium">{t(s, "colNumber")}</th><th className="pe-3 font-medium">{t(s, "colTenant")}</th><th className="pe-3 font-medium">{t(s, "colPeriod")}</th><th className="pe-3 text-end font-medium">{t(s, "colAmount")}</th><th className="pe-3 text-end font-medium">{t(s, "colGst")}</th><th className="pe-3 font-medium">{t(s, "colStatus")}</th><th /></tr></thead>
                 <tbody>
                   {v.invoices.map((i) => (
                     <tr key={i.id} className="border-t border-line">
-                      <td className="py-1.5 pr-3 font-medium text-ink">{i.number}</td><td className="pr-3">{i.tenantName}</td><td className="pr-3 text-ink-2">{i.periodStart} to {i.periodEnd}</td>
-                      <td className="pr-3 text-right num">{fmtInr(i.amountPaise)}</td><td className="pr-3 text-right num">{fmtInr(i.gstPaise)}</td>
-                      <td className="pr-3" data-testid={`inv-status-${i.number}`}>{t(s, `inv_${i.status}`)}</td>
-                      <td className="space-x-1 text-right whitespace-nowrap">
+                      <td className="py-1.5 pe-3 font-medium text-ink">{i.number}</td><td className="pe-3">{i.tenantName}</td><td className="pe-3 text-ink-2">{i.periodStart} to {i.periodEnd}</td>
+                      <td className="pe-3 text-end num">{fmtInr(i.amountPaise)}</td><td className="pe-3 text-end num">{fmtInr(i.gstPaise)}</td>
+                      <td className="pe-3" data-testid={`inv-status-${i.number}`}>{t(s, `inv_${i.status}`)}</td>
+                      <td className="space-x-1 text-end whitespace-nowrap">
                         {i.status === "draft" && <Button size="sm" variant="quiet" disabled={ro || pending} onClick={() => run(() => invoiceStatus({ id: i.id, to: "issued" }))}>{t(s, "markIssued")}</Button>}
                         {i.status === "issued" && <Button size="sm" variant="quiet" disabled={ro || pending} onClick={() => run(() => invoiceStatus({ id: i.id, to: "paid" }))}>{t(s, "markPaid")}</Button>}
                         {i.status !== "void" && <Button size="sm" variant="danger" disabled={ro || pending} onClick={() => setVoiding({ id: i.id, number: i.number })}>{t(s, "markVoid")}</Button>}

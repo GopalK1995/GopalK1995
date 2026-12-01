@@ -142,7 +142,7 @@ export function CommandPalette({ fetcher = fetch as unknown as Fetcher, debounce
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-navy-950/45" />
-        <D.Content data-gcrm-palette="" className="fixed left-1/2 top-[12%] z-50 w-[calc(100vw-32px)] max-w-xl -translate-x-1/2 overflow-hidden rounded-control border border-line bg-surface shadow-pop focus:outline-none">
+        <D.Content data-gcrm-palette="" className="fixed start-1/2 top-[12%] z-50 w-[calc(100vw-32px)] max-w-xl -translate-x-1/2 overflow-hidden rounded-control border border-line bg-surface shadow-pop focus:outline-none">
           <D.Title className="sr-only">{t("title")}</D.Title>
           <D.Description className="sr-only">{t("description")}</D.Description>
           <C label={t("title")} shouldFilter={false} loop>

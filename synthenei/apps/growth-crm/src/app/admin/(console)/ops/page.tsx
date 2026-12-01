@@ -19,7 +19,7 @@ interface DeadMsg { msg_id: number; message: { kind?: string; dead_reason?: stri
 
 const age = (s: number | undefined) => (s === undefined ? "-" : s < 90 ? `${s}s` : s < 5400 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`);
 const tone = (s: string) => (s === "succeeded" ? "success" : s === "dead" || s === "failed" ? "danger" : "neutral");
-const th = "py-1.5 pr-3 font-medium";
+const th = "py-1.5 pe-3 font-medium";
 
 export default async function OpsPage() {
   const me = await requirePlatformAdmin();
@@ -60,13 +60,13 @@ export default async function OpsPage() {
           <CardBody className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-[13px]" data-testid="ops-queues">
               <caption className="sr-only">Queue depth and oldest message age</caption>
-              <thead><tr className="text-left text-ink-3"><th className={th}>Queue</th><th className={th}>Waiting</th><th className={th}>Oldest</th><th className="py-1.5 font-medium">Dead-lettered</th></tr></thead>
+              <thead><tr className="text-start text-ink-3"><th className={th}>Queue</th><th className={th}>Waiting</th><th className={th}>Oldest</th><th className="py-1.5 font-medium">Dead-lettered</th></tr></thead>
               <tbody>
                 {QUEUES.map((q) => (
                   <tr key={q} className="border-t border-line">
-                    <td className="py-1.5 pr-3 font-mono text-[12px]">{q}</td>
-                    <td className="num py-1.5 pr-3">{health.depth?.[q] ?? 0}</td>
-                    <td className="num py-1.5 pr-3">{age(health.oldest_age_s?.[q])}</td>
+                    <td className="py-1.5 pe-3 font-mono text-[12px]">{q}</td>
+                    <td className="num py-1.5 pe-3">{health.depth?.[q] ?? 0}</td>
+                    <td className="num py-1.5 pe-3">{age(health.oldest_age_s?.[q])}</td>
                     <td className="num py-1.5">{(health.depth?.[dlqName(q)] ?? 0) > 0 ? <Badge tone="danger">{health.depth?.[dlqName(q)]}</Badge> : 0}</td>
                   </tr>
                 ))}
@@ -87,7 +87,7 @@ export default async function OpsPage() {
                 <ul className="divide-y divide-line text-[13px]">
                   {msgs.map((m) => (
                     <li key={m.msg_id} className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="min-w-0 truncate"><span className="font-mono text-[12px]">{m.message.kind ?? "unknown"}</span><span className="ml-2 text-ink-3">{m.message.dead_reason ?? ""}</span></span>
+                      <span className="min-w-0 truncate"><span className="font-mono text-[12px]">{m.message.kind ?? "unknown"}</span><span className="ms-2 text-ink-3">{m.message.dead_reason ?? ""}</span></span>
                       <form action={requeueDead}><input type="hidden" name="queue" value={q} /><input type="hidden" name="msgId" value={m.msg_id} /><SubmitButton size="sm" variant="ghost" pendingLabel="Requeuing…">Requeue</SubmitButton></form>
                     </li>
                   ))}
@@ -102,16 +102,16 @@ export default async function OpsPage() {
           <CardBody className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-[13px]" data-testid="ops-runs">
               <caption className="sr-only">Recent job runs</caption>
-              <thead><tr className="text-left text-ink-3"><th className={th}>When (IST)</th><th className={th}>Queue</th><th className={th}>Kind</th><th className={th}>Status</th><th className={th}>Try</th><th className="py-1.5 font-medium">ms</th></tr></thead>
+              <thead><tr className="text-start text-ink-3"><th className={th}>When (IST)</th><th className={th}>Queue</th><th className={th}>Kind</th><th className={th}>Status</th><th className={th}>Try</th><th className="py-1.5 font-medium">ms</th></tr></thead>
               <tbody>
                 {runs.length === 0 && <tr><td colSpan={6} className="py-3 text-ink-2">No runs yet.</td></tr>}
                 {runs.map((r) => (
                   <tr key={r.id} className="border-t border-line" title={r.error ?? undefined}>
-                    <td className="num py-1.5 pr-3 text-ink-2">{fmtDateTime(r.started_at)}</td>
-                    <td className="py-1.5 pr-3 font-mono text-[12px]">{r.queue}</td>
-                    <td className="py-1.5 pr-3 font-mono text-[12px]">{r.kind}</td>
-                    <td className="py-1.5 pr-3"><Badge tone={tone(r.status)}>{r.status}</Badge></td>
-                    <td className="num py-1.5 pr-3">{r.attempt}</td>
+                    <td className="num py-1.5 pe-3 text-ink-2">{fmtDateTime(r.started_at)}</td>
+                    <td className="py-1.5 pe-3 font-mono text-[12px]">{r.queue}</td>
+                    <td className="py-1.5 pe-3 font-mono text-[12px]">{r.kind}</td>
+                    <td className="py-1.5 pe-3"><Badge tone={tone(r.status)}>{r.status}</Badge></td>
+                    <td className="num py-1.5 pe-3">{r.attempt}</td>
                     <td className="num py-1.5">{r.ms ?? "-"}</td>
                   </tr>
                 ))}

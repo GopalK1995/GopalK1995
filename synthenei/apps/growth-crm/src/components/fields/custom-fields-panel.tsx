@@ -105,7 +105,7 @@ export function CustomFieldsPanel(p: CustomFieldsPanelProps) {
         <div role="alert" className="state-warn flex items-start gap-2 rounded-control border px-3 py-2 text-13">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="grid gap-0.5"><strong className="font-semibold">{banner.text}</strong>{banner.sub && <span>{banner.sub}</span>}</div>
-          {banner.kind === "conflict" && <Button size="sm" variant="quiet" className="ml-auto" onClick={() => router.refresh()}>{t("reload")}</Button>}
+          {banner.kind === "conflict" && <Button size="sm" variant="quiet" className="ms-auto" onClick={() => router.refresh()}>{t("reload")}</Button>}
         </div>
       )}
       {groups.map((g) => (

@@ -12,7 +12,7 @@ export function SheetContent({ title, description, children, side = "right", cla
   return (
     <D.Portal>
       <D.Overlay className="fixed inset-0 z-50 bg-navy-950/45 data-[state=open]:animate-[fade_150ms_ease-out]" />
-      <D.Content className={cn("sheet-content fixed inset-y-0 z-50 flex w-[min(28rem,100vw)] flex-col border-line bg-surface shadow-pop focus:outline-none", side === "right" ? "right-0 border-l" : "left-0 border-r", className)} data-side={side}>
+      <D.Content className={cn("sheet-content fixed inset-y-0 z-50 flex w-[min(28rem,100vw)] flex-col border-line bg-surface shadow-pop focus:outline-none", side === "right" ? "end-0 border-s" : "start-0 border-e", className)} data-side={side}>
         <header className="zone-work flex items-start justify-between gap-4 border-b border-line">
           <div className="min-w-0">
             <D.Title className="text-15 font-bold tracking-[-0.015em] text-ink">{title}</D.Title>

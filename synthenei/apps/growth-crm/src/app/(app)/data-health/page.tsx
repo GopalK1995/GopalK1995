@@ -132,7 +132,7 @@ export default async function DataHealth() {
               { key: "c", header: "Now", align: "right", mobile: "fact", cell: (r) => (r.current === null ? <span className="text-ink-3">Not counted</span> : <>{num(r.current)}<span className="md:hidden"> rows</span></>) },
               { key: "x", header: "Change", align: "right", mobile: "action", cell: (r) => (r.change === null ? <span className="text-ink-3">–</span> : (
                 <span className={cn("num", r.flag ? "font-medium text-danger" : r.change > 0 ? "text-ink-2" : "text-ink-3")}>
-                  {r.flag && <CircleAlert className="mr-1 inline size-3.5 align-[-2px]" aria-label="Flagged" />}{r.change > 0 ? "+" : ""}{(r.change * 100).toFixed(1)}%
+                  {r.flag && <CircleAlert className="me-1 inline size-3.5 align-[-2px]" aria-label="Flagged" />}{r.change > 0 ? "+" : ""}{(r.change * 100).toFixed(1)}%
                 </span>)) },
             ]} />
         </Card>
@@ -151,7 +151,7 @@ export default async function DataHealth() {
                         {f.cadenceHours ? `Runs every ${f.cadenceHours} h` : "No fixed schedule"}{f.mode === "sandbox" ? " · Sandbox" : ""}{!f.alertable ? " · Not alerting" : ""}
                       </div>
                     </div>
-                    <span className={cn("text-right text-[12px] num", f.consecutiveFailures > 0 || f.state === "stale" ? "text-danger" : f.state === "late" ? "text-warn-ink" : "text-ink-2")}>
+                    <span className={cn("text-end text-[12px] num", f.consecutiveFailures > 0 || f.state === "stale" ? "text-danger" : f.state === "late" ? "text-warn-ink" : "text-ink-2")}>
                       <span className="sr-only">{FRESH_WORD[f.state]}. </span>{f.consecutiveFailures > 0 ? `Failed ${f.consecutiveFailures}x · ` : ""}{ageLabel(f.ageHours)}
                     </span>
                   </li>

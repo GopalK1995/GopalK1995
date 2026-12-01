@@ -79,14 +79,14 @@ function StageList({ kind, stages, onChange, ed, vocab }: { kind: StageKind; sta
           const s = stages[id], fixed = id === "won" || id === "lost";
           return (
             <li key={id} className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line px-3 py-2 last:border-b-0">
-              <span className="w-4 text-right text-[12px] text-ink-3 num">{i + 1}</span>
+              <span className="w-4 text-end text-[12px] text-ink-3 num">{i + 1}</span>
               <input aria-label={`${vocab} stage ${id} name`} value={s.label} maxLength={32} disabled={!ed} onChange={(e) => patch(id, { label: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-36")} />
-              <label className="flex items-center gap-1 text-[12px] text-ink-3"><input aria-label={`${s.label} probability percent`} type="number" min={0} max={100} value={s.probability} disabled={!ed || s.outcome !== "open"} onChange={(e) => patch(id, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-right num")} />%</label>
+              <label className="flex items-center gap-1 text-[12px] text-ink-3"><input aria-label={`${s.label} probability percent`} type="number" min={0} max={100} value={s.probability} disabled={!ed || s.outcome !== "open"} onChange={(e) => patch(id, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-end num")} />%</label>
               <select aria-label={`${s.label} colour`} value={s.color} disabled={!ed} onChange={(e) => patch(id, { color: e.target.value as StageColor })} className={cn(selectCls, "w-24")}>{STAGE_COLORS.map((c) => <option key={c} value={c}>{cap(c)}</option>)}</select>
               <select aria-label={`${s.label} counts as`} value={s.outcome} disabled={!ed || fixed} onChange={(e) => { const o = e.target.value as StageCfg["outcome"]; patch(id, { outcome: o, probability: o === "won" ? 100 : o === "lost" ? 0 : Math.min(s.probability, 99) }); }} className={cn(selectCls, "w-24")}>
                 <option value="open">Open</option><option value="won">Counts as won</option><option value="lost">Counts as lost</option>
               </select>
-              <span className="ml-auto flex">
+              <span className="ms-auto flex">
                 <Button size="icon" variant="ghost" aria-label={`Move ${s.label} up`} disabled={!ed || i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
                 <Button size="icon" variant="ghost" aria-label={`Move ${s.label} down`} disabled={!ed || i === ids.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
               </span>
@@ -150,7 +150,7 @@ export function CategoriesSection() {
                 <Button size="sm" variant="ghost" disabled={d.lost.length <= 1} aria-label={`Remove ${label}`} onClick={() => set((x) => { x.lost.splice(i, 1); })}>Remove</Button>
               </div>
             ))}
-            <div><Button size="sm" disabled={d.lost.length >= 12} onClick={() => set((x) => { x.lost.push([slug(`reason ${x.lost.length + 1}`, x.lost.map((r) => r[0])), `Reason ${x.lost.length + 1}`]); })}>Add reason</Button><span className="ml-2 text-[12px] text-ink-3">{d.lost.length} of 12</span></div>
+            <div><Button size="sm" disabled={d.lost.length >= 12} onClick={() => set((x) => { x.lost.push([slug(`reason ${x.lost.length + 1}`, x.lost.map((r) => r[0])), `Reason ${x.lost.length + 1}`]); })}>Add reason</Button><span className="ms-2 text-[12px] text-ink-3">{d.lost.length} of 12</span></div>
           </div>
         </div>
         <div><div className="eyebrow mb-2">Rooms or products ({base.vocabulary.n.deal.one} form)</div><ListEditor items={d.plans} onChange={(x) => set((y) => { y.plans = x; })} max={20} label="Room or product" disabled={!ed} /></div>
@@ -180,7 +180,7 @@ export function ModulesSection() {
           const off = !ed || (scope === "org" && (d.modulesLocked.includes(m) || turnOnBlocked));
           return (
             <li key={m} className="flex items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0">
-              <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-ink">{MODULE_LABEL[m][0]}{d.modulesLocked.includes(m) && <Badge tone="outline" className="ml-2">Locked</Badge>}</div><div className="text-[12px] text-ink-3">{scope === "org" && lock ? lock : MODULE_LABEL[m][1]}</div></div>
+              <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-ink">{MODULE_LABEL[m][0]}{d.modulesLocked.includes(m) && <Badge tone="outline" className="ms-2">Locked</Badge>}</div><div className="text-[12px] text-ink-3">{scope === "org" && lock ? lock : MODULE_LABEL[m][1]}</div></div>
               {scope === "platform" && <label className="flex items-center gap-1.5 text-[12px] text-ink-3"><input type="checkbox" checked={d.modulesLocked.includes(m)} disabled={!ed || la !== "edit"} onChange={(e) => s.setDraft((p) => ({ ...p, modulesLocked: e.target.checked ? [...p.modulesLocked, m] : p.modulesLocked.filter((x) => x !== m) }))} />Lock</label>}
               <Toggle checked={d.modules[m]} disabled={off} label={`${MODULE_LABEL[m][0]} module`} onChange={(v) => s.setDraft((p) => ({ ...p, modules: { ...p.modules, [m]: v } }))} />
             </li>
@@ -319,8 +319,8 @@ function ImportBlock({ kind, cfg, labels, mapping, editable, onMap }: { kind: Im
     <details className="rounded-sm border border-line">
       <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-[13px] font-medium text-ink">{labels[kind]}<span className="text-[12px] font-normal text-ink-3">{cols.length} columns</span></summary>
       <div className="border-t border-line px-3 py-3">
-        <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-[12px]"><caption className="sr-only">Columns for the {labels[kind]} CSV</caption><thead><tr className="text-ink-3"><th className="py-1 pr-3 font-medium">Column</th><th className="py-1 pr-3 font-medium">Required</th><th className="py-1 pr-3 font-medium">Contents</th><th className="py-1 font-medium">Example</th></tr></thead>
-          <tbody>{cols.map((c) => <tr key={c.name} className="border-t border-line align-top"><td className="py-1.5 pr-3 font-mono">{c.name}</td><td className="py-1.5 pr-3">{c.required ? "Yes" : "No"}</td><td className="py-1.5 pr-3 text-ink-2">{c.description}</td><td className="py-1.5 font-mono text-ink-3">{c.example}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-start text-[12px]"><caption className="sr-only">Columns for the {labels[kind]} CSV</caption><thead><tr className="text-ink-3"><th className="py-1 pe-3 font-medium">Column</th><th className="py-1 pe-3 font-medium">Required</th><th className="py-1 pe-3 font-medium">Contents</th><th className="py-1 font-medium">Example</th></tr></thead>
+          <tbody>{cols.map((c) => <tr key={c.name} className="border-t border-line align-top"><td className="py-1.5 pe-3 font-mono">{c.name}</td><td className="py-1.5 pe-3">{c.required ? "Yes" : "No"}</td><td className="py-1.5 pe-3 text-ink-2">{c.description}</td><td className="py-1.5 font-mono text-ink-3">{c.example}</td></tr>)}</tbody></table></div>
         <div className="mt-3 flex flex-wrap items-center gap-2"><Button size="sm" onClick={() => download(CSV_FILE[kind], csvTemplate(kind, cfg))}><Download />Download template</Button></div>
         <div className="mt-4"><div className="eyebrow mb-1">Saved column mapping</div>
           {rows.map(([h, f], i) => (

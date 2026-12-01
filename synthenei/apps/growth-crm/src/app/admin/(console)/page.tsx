@@ -64,10 +64,10 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
                   {ws.map((w) => (
                     <li key={w.ws.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)_48px]">
                       <span className="truncate text-[12px] text-ink-2">{wsLabelById(w.ws.id)}</span>
-                      <span className="order-3 col-span-2 h-[18px] rounded-r-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden>
-                        <span className="block h-full rounded-r-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} />
+                      <span className="order-3 col-span-2 h-[18px] rounded-e-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden>
+                        <span className="block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} />
                       </span>
-                      <span className="text-right text-[12px] font-semibold text-ink-2 num">{w.unavailable ? "—" : num(w.leads30d)}</span>
+                      <span className="text-end text-[12px] font-semibold text-ink-2 num">{w.unavailable ? "—" : num(w.leads30d)}</span>
                     </li>
                   ))}
                 </ul>
@@ -108,7 +108,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
                   <span className="font-medium text-ink">{wsLabelById(s.wsId)}</span>
                   <Badge tone="outline">{s.mode === "read_write" ? "read-write" : "read-only"}</Badge>
                   <SessionState state={s.state} />
-                  <span className="ml-auto text-[12px] text-ink-3 num">{fmtDateTime(s.startedAt)}</span>
+                  <span className="ms-auto text-[12px] text-ink-3 num">{fmtDateTime(s.startedAt)}</span>
                 </div>
                 <p className="mt-1 truncate text-[12px] text-ink-2">{s.admin} · “{s.reason}”</p>
               </li>
@@ -119,11 +119,11 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           <CardHeader title="Recent platform audit events" action={<Link href="/admin/audit" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">Audit log<ArrowRight className="size-3.5" aria-hidden /></Link>} />
           <ul className="divide-y divide-line border-t border-line">
             {audit.map((a) => (
-              <li key={a.id} className={a.supportSessionId ? "border-l-2 border-l-warn px-4 py-2.5 sm:px-5" : "px-4 py-2.5 sm:px-5"}>
+              <li key={a.id} className={a.supportSessionId ? "border-s-2 border-s-warn px-4 py-2.5 sm:px-5" : "px-4 py-2.5 sm:px-5"}>
                 <div className="flex items-center gap-2 text-[13px]">
                   <span className="min-w-0 truncate font-medium text-ink">{ACTION_LABEL[a.action] ?? a.action}</span>
                   {a.supportSessionId && <Badge tone="warn">{a.supportSessionId}</Badge>}
-                  <span className="ml-auto shrink-0 text-[12px] text-ink-3 num">{relTime(a.at, adminNow())}</span>
+                  <span className="ms-auto shrink-0 text-[12px] text-ink-3 num">{relTime(a.at, adminNow())}</span>
                 </div>
                 <p className="truncate text-[12px] text-ink-3">{a.actor} · {a.wsId ? wsLabelById(a.wsId) : "Platform"} · {a.target}</p>
               </li>

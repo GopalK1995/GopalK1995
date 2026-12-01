@@ -33,22 +33,22 @@ export function WeightsEditor({ factors, points, scores, edit }: { factors: Fact
         <table className="w-full min-w-[480px] border-collapse text-[13px]">
           <caption className="sr-only">{L("Lead score factors and weights")}</caption>
           <thead><tr className="border-y border-line bg-paper/60 text-[11px] uppercase tracking-[0.05em] text-ink-3">
-            <th scope="col" className="h-9 px-3 text-left font-medium">Factor</th>
-            <th scope="col" className="h-9 px-3 text-right font-medium">Max points</th>
-            <th scope="col" className="h-9 px-3 text-right font-medium">Avg earned</th>
-            <th scope="col" className="h-9 px-3 text-right font-medium">{L("Leads earning")}</th>
+            <th scope="col" className="h-9 px-3 text-start font-medium">Factor</th>
+            <th scope="col" className="h-9 px-3 text-end font-medium">Max points</th>
+            <th scope="col" className="h-9 px-3 text-end font-medium">Avg earned</th>
+            <th scope="col" className="h-9 px-3 text-end font-medium">{L("Leads earning")}</th>
           </tr></thead>
           <tbody>{factors.map((f, i) => (
             <tr key={f.label} className="border-b border-line last:border-0">
               <td className="px-3 py-2"><div className="font-medium text-ink">{f.label}</div><div className="text-[12px] text-ink-3">{f.example}</div></td>
-              <td className="px-3 py-2 text-right">
+              <td className="px-3 py-2 text-end">
                 {edit.ok ? (
                   <input type="number" min={-40} max={40} value={w[i]} aria-label={`${f.label} max points`} onChange={(e) => setW((x) => x.map((v, j) => (j === i ? Math.max(-40, Math.min(40, Number(e.target.value) || 0)) : v)))}
-                    className={cn("h-8 w-16 rounded-sm border bg-surface px-2 text-right text-[13px] focus-ring num focus:border-ring", w[i] !== f.weight ? "border-accent" : "border-field-line")} />
+                    className={cn("h-8 w-16 rounded-sm border bg-surface px-2 text-end text-[13px] focus-ring num focus:border-ring", w[i] !== f.weight ? "border-accent" : "border-field-line")} />
                 ) : <span className="num font-medium">{f.weight > 0 ? "+" : ""}{f.weight}</span>}
               </td>
-              <td className="px-3 py-2 text-right num text-ink-2">{f.avg.toFixed(1)}</td>
-              <td className="px-3 py-2 text-right num text-ink-2">{Math.round(f.share * 100)}%</td>
+              <td className="px-3 py-2 text-end num text-ink-2">{f.avg.toFixed(1)}</td>
+              <td className="px-3 py-2 text-end num text-ink-2">{Math.round(f.share * 100)}%</td>
             </tr>
           ))}</tbody>
         </table>

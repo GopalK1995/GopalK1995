@@ -64,7 +64,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
         {free.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="seg-add">Add rule</label>
-            <select id="seg-add" value={adding} onChange={(e) => setAdding(e.target.value as FieldKey)} className="h-8 rounded-sm border border-field-line bg-surface pl-2.5 pr-7 text-[12px] text-ink-2">
+            <select id="seg-add" value={adding} onChange={(e) => setAdding(e.target.value as FieldKey)} className="h-8 rounded-sm border border-field-line bg-surface ps-2.5 pe-7 text-[12px] text-ink-2">
               <option value="">Add a rule…</option>
               {free.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
             </select>
@@ -75,10 +75,10 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
 
       <aside className="rounded-md border border-line bg-paper p-4" aria-live="polite">
         <div className="text-[12px] text-ink-3">{a.matching}</div>
-        <div className="text-[28px] font-semibold leading-9 text-ink num">{num(match.length)}<span className="ml-1 text-[13px] font-normal text-ink-3">of {num(leads.length)}</span></div>
+        <div className="text-[28px] font-semibold leading-9 text-ink num">{num(match.length)}<span className="ms-1 text-[13px] font-normal text-ink-3">of {num(leads.length)}</span></div>
         <dl className="mt-3 space-y-1.5 text-[12px]">
-          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <span className="ml-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
-          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <span className="ml-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <span className="ms-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <span className="ms-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-3">Marketing consent</dt><dd className="font-medium text-ink num">{consented} <span className="font-normal text-ink-3">exportable</span></dd></div>
         </dl>
         <div className="mt-4 space-y-2 border-t border-line pt-4">

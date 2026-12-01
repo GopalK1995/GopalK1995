@@ -30,7 +30,7 @@ export const ConfigProvider = ({ value, children }: { value: EditorCtx; children
 export const useCfg = () => { const c = useContext(Ctx); if (!c) throw new Error("outside ConfigProvider"); return c; };
 
 export const inputCls = "h-8 rounded-sm border border-field-line bg-surface px-2 text-[13px] text-ink focus-ring focus:border-ring disabled:border-line disabled:bg-paper-2 disabled:text-ink-2";
-export const selectCls = inputCls + " pr-6";
+export const selectCls = inputCls + " pe-6";
 
 export function Field({ label, children, hint, className }: { label: string; children: ReactNode; hint?: string; className?: string }) {
   return (
@@ -41,7 +41,7 @@ export function Toggle({ checked, onChange, disabled, label }: { checked: boolea
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
       className={cn("relative h-5 w-9 shrink-0 rounded-full border transition-colors focus-ring disabled:opacity-50", checked ? "border-accent bg-accent" : "border-field-line bg-paper-2")}>
-      <span className={cn("absolute top-0.5 size-3.5 rounded-full bg-surface shadow-1 transition-[left]", checked ? "left-[18px]" : "left-0.5")} />
+      <span className={cn("absolute top-0.5 size-3.5 rounded-full bg-surface shadow-1 transition-[left]", checked ? "start-[18px]" : "start-0.5")} />
     </button>
   );
 }
@@ -113,7 +113,7 @@ export function ListEditor({ items, onChange, max, label, disabled, placeholder 
         </div>
       ))}
       {!items.length && <p className="text-[12px] text-ink-3">{placeholder ?? "None yet."}</p>}
-      <div><Button size="sm" disabled={disabled || items.length >= max} onClick={() => onChange([...items, ""])}>Add</Button> <span className="ml-2 text-[12px] text-ink-3">{items.length} of {max}</span></div>
+      <div><Button size="sm" disabled={disabled || items.length >= max} onClick={() => onChange([...items, ""])}>Add</Button> <span className="ms-2 text-[12px] text-ink-3">{items.length} of {max}</span></div>
     </div>
   );
 }
