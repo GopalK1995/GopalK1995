@@ -160,9 +160,9 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
         </section>
 
         {/* Context (xl) */}
-        <aside aria-label="Lead context" className="hidden min-h-0 overflow-y-auto border-s border-line xl:block">
+        <div role="region" aria-label="Lead context" className="hidden min-h-0 overflow-y-auto border-s border-line xl:block">
           {cur && <ContextPanel c={cur} env={env} status={statusOfConv(env, cur, !!closed[cur.id])} linkable={linkable} reps={reps} assign={assign} onClosed={() => onClosed(cur.id)} />}
-        </aside>
+        </div>
       </div>
     </div>
   );

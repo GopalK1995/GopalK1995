@@ -32,7 +32,7 @@ export function EmailSettings(p: { s: S; demo: boolean; email: ConnView | null; 
   const { s } = p;
   if (!p.email && !p.mailchimp) {
     return (
-      <main className="grid gap-6" data-testid="email-settings">
+      <div className="grid gap-6" data-testid="email-settings">
         <section className="rounded-card border border-line bg-surface p-4">
           <h2 className="text-15 font-semibold text-ink">{s.notConnectedTitle}</h2>
           <p className="mt-1 text-13 text-ink-2">{s.notConnectedBody}</p>
@@ -42,18 +42,18 @@ export function EmailSettings(p: { s: S; demo: boolean; email: ConnView | null; 
             <Link className="text-13 font-medium text-accent underline" href="/integrations/mailchimp">{s["mailchimp.connect"]}</Link>
           </div>
         </section>
-      </main>
+      </div>
     );
   }
   return (
-    <main className="grid gap-8" data-testid="email-settings">
+    <div className="grid gap-8" data-testid="email-settings">
       {p.email && <Identity s={s} c={p.email} demo={p.demo} />}
       {p.email && <Domain s={s} c={p.email} />}
       {p.email?.connectorId === "resend" && <Webhook s={s} c={p.email} url={p.webhookUrl} />}
       {p.email?.connectorId === "email-smtp" && <p className="text-13 text-ink-2">{s.webhookSmtpNote}</p>}
       <Suppressions s={s} rows={p.suppressions} missing={p.suppressionMissing} />
       <Mailchimp s={s} m={p.mailchimp} audiences={p.audiences} segments={p.segments} demo={p.demo} />
-    </main>
+    </div>
   );
 }
 

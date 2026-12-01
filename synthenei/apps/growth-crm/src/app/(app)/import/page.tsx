@@ -23,12 +23,12 @@ export default async function ImportPage() {
   const canImport = can(p, "leads.import");
   const canExport = can(p, "leads.export") && !active.support;
   if (!canImport && !canExport) {
-    return <main>{header}<EmptyState title={t("deniedTitle")} body={active.support ? t("deniedSupport") : t("deniedBody", { role: active.role.replace("_", " ") })} /></main>;
+    return <div>{header}<EmptyState title={t("deniedTitle")} body={active.support ? t("deniedSupport") : t("deniedBody", { role: active.role.replace("_", " ") })} /></div>;
   }
   const objects = await objectOptions(t);
   const hist = canImport ? await listImportJobs() : null;
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       {header}
       {canImport && (
         <section className={section} aria-labelledby="imp-h"><h2 id="imp-h" className="mb-3 text-15 font-semibold text-ink">{t("tabImport")}</h2>
@@ -40,6 +40,6 @@ export default async function ImportPage() {
       )}
       <section className={section} aria-labelledby="exp-h"><h2 id="exp-h" className="mb-3 text-15 font-semibold text-ink">{t("exportTitle")}</h2>
         {canExport ? <ExportPanel objects={objects} /> : <p className="text-13 text-ink-3" data-testid="export-denied">{active.support ? t("exportSupport") : t("exportDenied")}</p>}</section>
-    </main>
+    </div>
   );
 }

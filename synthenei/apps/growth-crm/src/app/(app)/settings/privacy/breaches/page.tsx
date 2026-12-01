@@ -20,11 +20,11 @@ export default async function BreachesPage() {
   if (res.status === "denied") return <>{header}<EmptyState title={t("owner.deniedTitle")} body={res.reason === "support" ? t("owner.deniedSupport") : t("owner.deniedBody", { role: res.roleLabel.replace("_", " ") })} /></>;
   if (res.status === "error") return <>{header}<ErrorState source={t("breach.title")} message={t("owner.loadErrorBody")} retry={<Link href="/settings/privacy/breaches"><Button>{t("owner.retry")}</Button></Link>} /></>;
   return (
-    <main data-testid="privacy-breaches">
+    <div data-testid="privacy-breaches">
       {header}
       <PrivacyNav t={t} current="breaches" owner={true} />
       {res.status === "setup" ? <EmptyState title={t("breach.title")} body={t("breach.setup")} />
         : <>{res.demo && <p className="mb-3 text-13 text-ink-3" role="note">{t("owner.demoNotice")}</p>}<BreachPanel s={prAll(locale)} rows={res.rows} now={res.now} /></>}
-    </main>
+    </div>
   );
 }

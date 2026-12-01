@@ -151,7 +151,7 @@ export async function DemoIntegrationDetail({ id }: { id: string }) {
           </Card>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
           <Card>
             <CardHeader title="Flow" sub="Where data enters, where it lands" />
             <CardBody className="flex justify-center"><FlowDiagram source={m.flow.source} ingest={m.flow.ingest} outbound={m.flow.outbound} direction={m.direction} trigger={m.trigger.kind} tables={m.tables} /></CardBody>
@@ -178,7 +178,7 @@ export async function DemoIntegrationDetail({ id }: { id: string }) {
               </CardBody>
             </Card>
           )}
-        </aside>
+        </div>
       </div>
     </>
   );

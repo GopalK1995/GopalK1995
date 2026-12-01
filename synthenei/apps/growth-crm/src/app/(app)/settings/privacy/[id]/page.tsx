@@ -26,7 +26,7 @@ export default async function PrivacyRequestPage({ params }: { params: Promise<{
   const { req, now } = res;
   const fmt = fmtIstDateTimeZ; // received/due moments start legal clocks: show the time and say IST
   return (
-    <main className="grid gap-4" data-testid="privacy-request">
+    <div className="grid gap-4" data-testid="privacy-request">
       <PageHeader title={t(`kind.${req.kind}`)} sub={<Link href="/settings/privacy" className="text-accent underline">{t("detail.back")}</Link>} />
       {res.demo && <p className="text-13 text-ink-3" role="note">{t("owner.demoNotice")}</p>}
       <section className="grid gap-2 rounded-card border border-line bg-surface p-4" aria-labelledby="facts-h">
@@ -43,6 +43,6 @@ export default async function PrivacyRequestPage({ params }: { params: Promise<{
         {req.notes ? <p className="whitespace-pre-line text-13 text-ink-2" data-testid="request-notes">{req.notes}</p> : <p className="text-13 text-ink-3">{t("detail.noNotes")}</p>}
       </section>
       <RequestActions s={prAll(locale)} id={req.id} kind={req.kind} status={req.status} leadId={req.leadId} subject={req.leadLabel ?? t("owner.noLead")} canErase={res.canErase} demo={res.demo} />
-    </main>
+    </div>
   );
 }

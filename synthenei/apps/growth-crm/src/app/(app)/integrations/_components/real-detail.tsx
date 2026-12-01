@@ -167,7 +167,7 @@ export function RealDetail({ v, t, now, ws, failed, manageBlocked }: DetailProps
           </Card>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
           <Card>
             <CardHeader title={t("sectionAbout")} />
             <CardBody>
@@ -180,7 +180,7 @@ export function RealDetail({ v, t, now, ws, failed, manageBlocked }: DetailProps
               ]} />
             </CardBody>
           </Card>
-        </aside>
+        </div>
       </div>
     </>
   );

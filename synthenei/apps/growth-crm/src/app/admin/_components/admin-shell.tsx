@@ -34,6 +34,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
   useEffect(() => { document.querySelector<HTMLElement>('nav[aria-label="Platform admin"] a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
   return (
     <div className="flex min-h-dvh flex-col">
+      <a href="#admin-main" className="sr-only rounded-sm bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:start-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">Skip to content</a>
       <header className="bg-navy-950 text-navy-ink">
         <div className="mx-auto flex h-12 max-w-page items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/admin" className="flex min-w-0 items-center gap-2 rounded-sm text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -84,7 +85,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
         </ul>
       </nav>
       <Toaster />
-      <main className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
+      <main id="admin-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-page flex-1 outline-none px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

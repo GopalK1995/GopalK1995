@@ -107,7 +107,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
         {conflict && <p role="alert" className="rounded-sm border border-warn px-3 py-2 text-[12px] text-warn-ink">Someone else changed this segment. Reload the page to see their version, then apply your change again.</p>}
       </div>
 
-      <aside className="rounded-md border border-line bg-paper p-4" aria-live="polite" aria-busy={state === "loading"}>
+      <div className="rounded-md border border-line bg-paper p-4" aria-live="polite" aria-busy={state === "loading"}>
         {state === "error" ? <p role="alert" className="text-[12px] text-danger">The size could not be calculated. Your rules were not changed.</p> : (
           <dl className="space-y-3">
             <div><dt className="text-[12px] text-ink-3">{labels.total}</dt><dd className="text-[26px] font-semibold leading-8 text-ink num">{size ? num(size.total) : "–"}</dd></div>
@@ -131,7 +131,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
           <MktGate can="exportCsv"><Button variant="ghost" className="w-full" disabled={pending || !size || size.consented === 0} onClick={exportCsv}><Download />Export {size ? size.consented : 0} consented</Button></MktGate>
           <p className="text-[12px] leading-4 text-ink-3">Export leaves out contacts without consent for this channel and is recorded in the audit trail.</p>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }

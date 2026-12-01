@@ -37,7 +37,7 @@ export default async function PrivacyInboxPage() {
   const soon = open.filter((r) => dueState(r.status, r.dueAt, now) === "due_soon").length;
   const fmt = fmtIstDate; // IST, whatever the server zone is
   return (
-    <main data-testid="privacy-inbox">
+    <div data-testid="privacy-inbox">
       {header}
       <PrivacyNav t={t} current="requests" owner={res.owner} />
       {res.demo && <p className="mb-3 text-13 text-ink-3" role="note">{t("owner.demoNotice")}</p>}
@@ -77,6 +77,6 @@ export default async function PrivacyInboxPage() {
           </div>
         </>
       )}
-    </main>
+    </div>
   );
 }
