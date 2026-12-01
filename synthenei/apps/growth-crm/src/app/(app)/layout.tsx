@@ -1,3 +1,4 @@
+import { BrandTheme } from "@/components/brand/brand-theme";
 import { requireActive } from "@/lib/auth/server";
 import { Providers, type ShellCtx } from "@/components/shell/providers";
 import { BellSlot } from "@/components/collab/bell-slot";
@@ -32,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const fonts = `${FONT_STACKS[f.body] ? `--font-ui:${FONT_STACKS[f.body]};` : ""}${FONT_STACKS[f.heading] ? `--font-heading:${FONT_STACKS[f.heading]};` : ""}`;
   return (
     <>
-      <style>{`:root{--brand-h:${active.tenant.hue};${fonts}}`}</style>
+      <BrandTheme hue={active.tenant.hue} extra={fonts} />
       <NamespaceProvider ns={APP_NS}><Providers session={ctx}><AppShell bell={<BellSlot />}>{children}</AppShell></Providers></NamespaceProvider>
     </>
   );

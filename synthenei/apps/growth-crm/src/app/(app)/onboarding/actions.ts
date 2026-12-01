@@ -11,7 +11,7 @@ import { assertCan } from "@/lib/authz/load";
 import { AuthzError } from "@/lib/authz/engine";
 import { saveConfig } from "../settings/_components/config-actions";
 import { inviteMember } from "../settings/_components/actions";
-import { contrastChecks } from "../settings/_components/contrast";
+import { resolveBrandHue } from "@/lib/brand/palette";
 import { isStepId, stepDef } from "./_lib/steps";
 import { finish, markStep, setKit } from "./_lib/progress";
 import type { KitId, OnboardingState, StepId } from "./_lib/types";
@@ -57,19 +57,19 @@ const brandingSchema = z.object({ name: z.string().trim().min(1).max(40), produc
 export async function saveBranding(raw: unknown): Promise<ActionResult> {
   const v = brandingSchema.safeParse(raw);
   if (!v.success) return fail("Check the branding fields.");
-  // Recomputed here, never trusted from the client -- same gate settings/_components/actions.ts's saveBranding uses.
-  if (contrastChecks(v.data.hue).some((check) => check.value < check.min)) return fail("Text contrast is below 4.5:1. Pick another hue.", "hue");
+  // Recomputed here, never trusted from the client: the same resolver every branding save uses (auto-adjust and warn, AUD-178).
+  const rh = resolveBrandHue(v.data.hue);
   const denied = await gateStep("branding");
   if (denied) return denied;
   const c = await ctx();
   if (!c.demo) {
-    const r = await saveConfig(c.tenantId, { branding: { name: v.data.name, product: v.data.product, hue: v.data.hue, fonts: { heading: v.data.heading, body: v.data.body } } });
+    const r = await saveConfig(c.tenantId, { branding: { name: v.data.name, product: v.data.product, hue: rh.hue, fonts: { heading: v.data.heading, body: v.data.body } } });
     if (!r.ok) return fail(r.message);
   }
   const s = markStep(await loadOnboardingState(c.tenantId), "branding", "done");
   await saveOnboardingState(c.tenantId, s);
   afterWrite();
-  return ok("Branding saved.", { sub: c.demo ? DEMO_NOTE : undefined });
+  return ok(rh.warning ? `Branding saved. ${rh.warning}` : "Branding saved.", { sub: c.demo ? DEMO_NOTE : undefined });
 }
 
 const modulesSchema = z.record(z.string(), z.boolean());

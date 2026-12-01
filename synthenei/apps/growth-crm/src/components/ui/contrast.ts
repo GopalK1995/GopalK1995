@@ -44,7 +44,7 @@ export function tokenRgb(value: string, brandH = 245): Rgb {
 /** Read `--name: value;` custom properties from a CSS string (first definition wins). */
 export function readTokens(css: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) if (!(m[1] in out)) out[m[1]] = m[2].replace(/\/\*.*?\*\//g, "").trim();
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) if (!(m[1] in out)) out[m[1]] = m[2].replace(/\/\*.*?\*\//g, "").trim();
   // Resolve semantic aliases (a role token that points at a primitive) so callers see the underlying oklch value (AUD-108 tiers).
   for (const k of Object.keys(out)) {
     for (let i = 0; i < 4; i++) {

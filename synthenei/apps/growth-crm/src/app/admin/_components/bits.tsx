@@ -1,4 +1,5 @@
 // Small server-compatible pieces shared by admin pages.
+import { TenantMonogram } from "@/components/brand/tenant-monogram";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import type { Role } from "@/lib/data/types";
@@ -7,12 +8,7 @@ import { cn } from "@/lib/utils";
 
 /** Tenant monogram in the tenant's own hue (the console itself stays on the platform hue). */
 export function TenantMark({ tenant, size = 28, className }: { tenant: Pick<Tenant, "hue" | "monogram" | "name">; size?: number; className?: string }) {
-  return (
-    <span aria-hidden className={cn("inline-grid shrink-0 place-items-center rounded-[6px] font-semibold", className)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.46), background: `oklch(0.52 0.15 ${tenant.hue})`, color: `oklch(0.99 0.005 ${tenant.hue})` }}>
-      {tenant.monogram}
-    </span>
-  );
+  return <TenantMonogram letter={tenant.monogram} hue={tenant.hue} size={size} className={className} />;
 }
 export function TenantStatus({ status }: { status: Tenant["status"] }) {
   return status === "active" ? <Badge tone="success">Active</Badge> : status === "trial" ? <Badge tone="accent">Trial</Badge> : <Badge tone="danger">Suspended</Badge>;

@@ -9,7 +9,10 @@ import { Field, Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
 import { Meter } from "@/components/ui/misc";
 import { toastResult } from "@/components/ui/toast";
-import { contrastChecks } from "../../settings/_components/contrast";
+import { brandContrastChecks } from "@/lib/brand/palette";
+import { HueNotice } from "@/components/brand/hue-notice";
+import { TenantMonogram } from "@/components/brand/tenant-monogram";
+import { brandScope } from "@/components/brand/scope";
 import { chooseKit, finishOnboarding, inviteTeammate, markStepAction, saveBranding, saveModules, type ActionResult } from "../actions";
 import type { StepDef, StepId } from "../_lib/types";
 
@@ -102,8 +105,7 @@ function BrandingStep({ initial, canBrand, pending, onSave }: { initial: Props["
   const [name, setName] = useState(initial.brandName);
   const [product, setProduct] = useState(initial.product);
   const [hue, setHue] = useState(initial.hue);
-  const checks = contrastChecks(hue);
-  const passes = checks.every((c) => c.value >= c.min);
+  const checks = brandContrastChecks(hue);
   const monogram = (name.trim()[0] ?? "?").toUpperCase();
   return (
     <>
@@ -119,15 +121,16 @@ function BrandingStep({ initial, canBrand, pending, onSave }: { initial: Props["
           <ul className="flex flex-col gap-1 rounded-control border border-line bg-paper px-3 py-2 text-12" aria-live="polite">
             {checks.map((c) => <li key={c.key} className={c.value >= c.min ? "text-success" : "text-danger"}>{c.label}: {c.value.toFixed(2)}:1 {c.value >= c.min ? "pass" : "fail"}</li>)}
           </ul>
+          <HueNotice hue={hue} />
         </div>
         <div className="flex flex-col items-center gap-2 justify-self-center">
-          <span className="grid size-16 place-items-center rounded-control text-24 font-semibold" style={{ background: `oklch(0.52 0.15 ${hue})`, color: `oklch(0.99 0.005 ${hue})` }} aria-hidden>{monogram}</span>
+          <span {...brandScope(hue)}><TenantMonogram letter={monogram} size={64} radius={8} /></span>
           <span className="text-12 text-ink-3">Monogram (from the first letter)</span>
         </div>
       </CardBody>
       <div className="flex justify-end gap-2 border-t border-line px-4 py-3">
         {!canBrand && <span className="me-auto text-12 text-ink-3">Only the primary owner can change branding -- you can skip this and come back.</span>}
-        <Button variant="primary" disabled={!canBrand || !passes || pending} onClick={() => onSave({ name, product, hue, heading: initial.heading, body: initial.body })}>Save branding</Button>
+        <Button variant="primary" disabled={!canBrand || pending} onClick={() => onSave({ name, product, hue, heading: initial.heading, body: initial.body })}>Save branding</Button>
       </div>
     </>
   );

@@ -5,6 +5,7 @@ import { DEAL_STAGES } from "@/lib/data/metrics";
 import { RealtimeProvider } from "@/components/realtime";
 import type { NavObject } from "./nav";
 import { TipProvider } from "@/components/ui/tooltip";
+import { applyBrandHue, DEFAULT_HUE } from "@/lib/brand/palette";
 import { MotionConfig } from "motion/react";
 import { MotionFeatures } from "@/components/ui/lazy-motion";
 import { FONT_STACKS, fontsFor, vocabFor, type TenantConfigOverrides, type Vertical, type Vocab } from "@/lib/vertical";
@@ -32,18 +33,15 @@ export const useVocab = (): Vocab => vocabFor(useSession().tenant);
 
 /** White-label branding. Stored per browser for the demo (a real tenant stores it in `tenants.brand_*`). */
 export type Brand = { name: string; product: string; hue: number; /** Keys into FONT_STACKS (allow-list); "default" = built-in fonts. */ fonts?: { heading: string; body: string } };
-export const DEFAULT_BRAND: Brand = { name: "", product: "", hue: 245 };
+export const DEFAULT_BRAND: Brand = { name: "", product: "", hue: DEFAULT_HUE };
 export const BRAND_KEY = "gcrm-brand"; // per tenant: `${BRAND_KEY}:${tenantId}`
 const BrandCtx = createContext<{ brand: Brand; setBrand: (b: Partial<Brand>) => void; reset: () => void }>({ brand: DEFAULT_BRAND, setBrand: () => {}, reset: () => {} });
 export const useBrand = () => useContext(BrandCtx);
 
-/** Brand now comes from the tenant config (server-rendered), so there is nothing to restore before paint. */
-export const brandBootScript = "";
-
 export function Providers({ session, children }: { session: ShellCtx; children: ReactNode }) {
   const f = fontsFor(session.tenant);
   const brand = useMemo<Brand>(() => ({ name: session.tenant.name, product: session.tenant.product, hue: session.tenant.hue, fonts: f }), [session.tenant.name, session.tenant.product, session.tenant.hue, f.heading, f.body]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { document.documentElement.style.setProperty("--brand-h", String(brand.hue)); }, [brand.hue]);
+  useEffect(() => { applyBrandHue(brand.hue); }, [brand.hue]);
   const fh = brand.fonts?.heading ?? "default", fb = brand.fonts?.body ?? "default";
   useEffect(() => {
     const r = document.documentElement.style;

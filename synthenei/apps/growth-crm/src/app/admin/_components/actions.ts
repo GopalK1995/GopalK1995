@@ -17,6 +17,7 @@ import { assertPlatform, type PlatformCtx } from "../_lib/platform-session";
 import type { PlatformPerm } from "../_lib/platform-authz";
 import { checkPolicyPatch, diffPolicy } from "../_lib/policy";
 import * as repo from "../_lib/repo";
+import { accentCss, resolveBrandHue } from "@/lib/brand/palette";
 import { at } from "../_lib/strings";
 
 export type ActionResult = { ok: boolean; message: string; sub?: string; field?: string };
@@ -59,7 +60,7 @@ export async function createTenant(f: FormData): Promise<ActionResult> {
     const db = await realDb();
     if (!db) return noDb();
     if (await repo.getTenantBySlug(db, slug)) return { ok: false, field: "slug", message: at("slugTaken", { slug }) };
-    await repo.createTenant(db, { name, slug, branding: { brand_name: brand, brand_primary: `oklch(0.52 0.15 ${hue})` }, ownerEmail: owner, workspaceName: ws });
+    await repo.createTenant(db, { name, slug, branding: { brand_name: brand, brand_primary: accentCss(resolveBrandHue(hue).hue) }, ownerEmail: owner, workspaceName: ws });
     revalidatePath("/admin/tenants");
     return { ok: true, message: at("tenantCreated", { name, ws, owner }) };
   });
@@ -141,9 +142,10 @@ export async function saveBranding(f: FormData): Promise<ActionResult> {
     if (!db) return noDb();
     const t = await repo.getTenantBySlug(db, slug);
     if (!t) return { ok: false, message: "Unknown tenant." };
-    await repo.setBranding(db, t.id, name, `oklch(0.52 0.15 ${hue})`);
+    const rh = resolveBrandHue(hue);
+    await repo.setBranding(db, t.id, name, accentCss(rh.hue));
     revalidatePath("/admin", "layout");
-    return { ok: true, message: `Re-themed every ${t.name} workspace: ${name}, hue ${hue}.` };
+    return { ok: true, message: `Re-themed every ${t.name} workspace: ${name}, hue ${rh.hue}.${rh.warning ? ` ${rh.warning}` : ""}` };
   });
 }
 

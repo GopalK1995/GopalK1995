@@ -1,6 +1,8 @@
 // Branded, public sign-in link per client: /g/<slug>. Lists only the personas of that tenant and themes the page with
 // that tenant's hue. No session is needed; signing in goes through the same server actions as /login.
 import { Callout } from "@/components/ui/callout";
+import { BrandTheme } from "@/components/brand/brand-theme";
+import { TenantMonogram } from "@/components/brand/tenant-monogram";
 import { notFound } from "next/navigation";
 import { ArrowRight, BarChart3, Briefcase, Eye, Megaphone, UserRound, Database, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -43,11 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: { absolute: title }, description, openGraph: { title, description, type: "website" }, robots: { index: false, follow: false } };
 }
 
-function Mono({ letter, logoUrl, size = 32 }: { letter: string; logoUrl?: string | null; size?: number }) {
-  // eslint-disable-next-line @next/next/no-img-element -- tenant logo from a validated https URL, decorative (the name sits beside it)
-  if (logoUrl) return <img src={logoUrl} alt="" width={size} height={size} className="shrink-0 rounded-[6px] object-contain" />;
-  return <span aria-hidden className="grid shrink-0 place-items-center rounded-[6px] bg-accent font-semibold text-accent-ink" style={{ width: size, height: size, fontSize: size * 0.46 }}>{letter}</span>;
-}
+const Mono = ({ letter, logoUrl, size = 32 }: { letter: string; logoUrl?: string | null; size?: number }) => <TenantMonogram letter={letter} logoUrl={logoUrl} size={size} />;
 
 export default async function ClientSignIn({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string; next?: string; signed_out?: string }> }) {
   const { slug } = await params;
@@ -64,7 +62,7 @@ export default async function ClientSignIn({ params, searchParams }: { params: P
   const live = supabaseConfigured(), demo = demoModeOn();
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(420px,5fr)_7fr]">
-      <style>{`:root{--brand-h:${brand.hue}}`}</style>
+      <BrandTheme hue={brand.hue} />
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-900 p-10 text-navy-ink lg:flex">
         <div className="flex items-center gap-3"><Mono letter={brand.monogram} logoUrl={brand.logoUrl} /><div><div className="text-[15px] font-semibold tracking-[0.02em]">{brand.name}</div>{tenant && <div className="text-[12px] text-navy-ink-3">{tenant.product}</div>}</div></div>
         {tenant && ws && d && lv ? (

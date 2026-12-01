@@ -2,7 +2,7 @@
 //   candidate -> validate -> cross-field rules -> authorize(actor, tenant, before, after) -> sparse diff -> store.write
 // so permissions are checked on the actual CHANGE, whatever the client sent.
 import { TENANTS } from "../tenancy";
-import { contrastChecks } from "../../app/(app)/settings/_components/contrast";
+import { resolveBrandHue } from "../brand/palette";
 import { deepMerge, diffOverrides } from "./merge";
 import type { Actor } from "./permissions";
 import { authorize, SECTION_LABEL } from "./permissions";
@@ -19,17 +19,19 @@ const issueText = (i: Issue[]) => i.map((x) => x.message).slice(0, 3).join(" ");
 /** Sections whose preset values are replaced when the preset changes; branding, data and locks are kept. */
 const PRESET_OWNED = ["vocabulary", "stages", "taxonomies", "modules", "features", "dashboard"] as const;
 
-/** Branding check, recomputed on the server (never trusted from the client): unsafe hues are refused. */
-const checkHue = (before: TenantConfig, after: TenantConfig) =>
-  before.branding.hue !== after.branding.hue && contrastChecks(after.branding.hue).some((c) => c.value < c.min) ? "Text contrast is below 4.5:1 for that hue. Pick another hue." : null;
+/** Branding hue, recomputed on the server (never trusted from the client). Owner decision (AUD-178): a hue that collides with a status colour or is unreadable is moved to the nearest readable one, not refused, and the owner is told. */
+function settleHue(before: TenantConfig, after: TenantConfig): { after: TenantConfig; warning: string | null } {
+  if (before.branding.hue === after.branding.hue) return { after, warning: null };
+  const r = resolveBrandHue(after.branding.hue);
+  return r.adjusted ? { after: { ...after, branding: { ...after.branding, hue: r.hue } }, warning: r.warning } : { after, warning: null };
+}
 
-async function commit(actor: Actor, tenantId: string, before: TenantConfig, after: TenantConfig, reason: string | undefined, expectedVersion: number): Promise<ApplyResult> {
+async function commit(actor: Actor, tenantId: string, before: TenantConfig, proposed: TenantConfig, reason: string | undefined, expectedVersion: number): Promise<ApplyResult> {
+  const { after, warning } = settleHue(before, proposed);
   if (!TENANTS.some((t) => t.id === tenantId)) return fail("Unknown tenant.");
   const eff = validateEffective(after);
   if (eff.length) return fail(issueText(eff), eff);
   const brand = brandDefaults(tenantId);
-  const hue = checkHue(before, after);
-  if (hue) return fail(hue);
   const d = authorize(actor, tenantId, before, after, brand);
   if (!d.ok) return fail(d.message);
   if (!d.sections.length) return fail("Nothing changed.");
@@ -45,7 +47,7 @@ async function commit(actor: Actor, tenantId: string, before: TenantConfig, afte
   const r = await store.write(tenantId, v.value, { actor, reason: reason?.trim(), sections: d.sections, expectedVersion });
   if (!r.ok) return fail(r.message);
   const names = d.sections.map((s) => SECTION_LABEL[s]).join(", ");
-  return { ok: true, message: `${names} saved`, detail: store.savedCopy, version: r.version, sections: d.sections };
+  return { ok: true, message: warning ? `${names} saved. ${warning}` : `${names} saved`, detail: store.savedCopy, version: r.version, sections: d.sections };
 }
 
 async function current(tenantId: string) {

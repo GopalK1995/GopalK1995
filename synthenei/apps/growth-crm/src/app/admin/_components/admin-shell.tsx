@@ -11,6 +11,7 @@ import { Menu, MenuContent, MenuItem, MenuLabel, MenuSep, MenuTrigger } from "@/
 import { Toaster } from "@/components/ui/toast";
 import { MotionFeatures } from "@/components/ui/lazy-motion";
 import { PendingButton } from "@/components/ui/submit-button";
+import { applyBrandHue, DEFAULT_HUE } from "@/lib/brand/palette";
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: Gauge },
@@ -30,7 +31,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
   const path = usePathname();
   const reduce = useReducedMotion();
   // The console is never tenant-branded: pin the platform hue even if a tenant hue was applied earlier in this tab.
-  useEffect(() => { document.documentElement.style.setProperty("--brand-h", "245"); }, []);
+  useEffect(() => { applyBrandHue(DEFAULT_HUE); }, []);
   // On a narrow screen the section strip scrolls: keep the current section in view so the last items are never stranded off screen.
   useEffect(() => { document.querySelector<HTMLElement>('nav[aria-label="Platform admin"] a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
   return (

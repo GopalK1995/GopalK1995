@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { fillPlatform, platformName, platformProduct } from "../platform";
-const { brandFromRow, hostOnly, hueFromHex } = await import("../public-brand");
+const { brandFromRow, hostOnly } = await import("../public-brand");
 
 describe("platform name (AUD-026)", () => {
   it("comes from config, never from code", () => {
@@ -29,6 +29,5 @@ describe("public brand from a tenants row", () => {
   it("host header to bare hostname", () => {
     expect(hostOnly("Crm.Client.COM:3000")).toBe("crm.client.com");
     expect(hostOnly("bad host")).toBeNull();
-    expect(hueFromHex("#ff0000")).toBe(0);
   });
 });

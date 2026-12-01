@@ -4,6 +4,7 @@ import { dbForRequest, type Db } from "@/lib/db/client";
 import type { Tenant, Workspace } from "@/lib/tenancy";
 import { allTenants, type TenantSummary, type WorkspaceStats } from "../_components/data";
 import * as repo from "./repo";
+import { hueOf } from "@/lib/brand/palette";
 import { billingDeps } from "@/lib/billing/runtime";
 import { snapshot } from "@/lib/billing/service";
 import { SUB_LABEL } from "./billing-truth";
@@ -15,11 +16,6 @@ export async function realDb(): Promise<Db | null> {
   try { return await dbForRequest(); } catch { return null; }
 }
 
-/** oklch(0.52 0.15 245) -> 245; anything else -> the platform hue. */
-export const hueOf = (brandPrimary: string): number => {
-  const m = /oklch\(\s*[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(brandPrimary);
-  return m ? Math.round(Number(m[1])) % 360 : 245;
-};
 const PLAN: Record<string, Tenant["plan"]> = { demo: "Pilot", starter: "Pilot", growth: "Growth", enterprise: "Scale" };
 
 export function tenantFromRow(r: repo.TenantRow, seats: number | null): Tenant {

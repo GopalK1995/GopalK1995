@@ -13,7 +13,7 @@ import { act, customRolesBlocked, loadWorld, refOf, roleOfMember, rpc, verdict }
 import { attributesSchema, changeRoleSchema, inviteSchema, memberIdSchema } from "../roles/_lib/schemas";
 import { activeOwnerCount, setMemberActive, setMemberAttributes, setMemberRole } from "../roles/_lib/store";
 import { sa } from "../roles/_lib/strings";
-import { contrastChecks } from "./contrast";
+import { resolveBrandHue } from "@/lib/brand/palette";
 
 const DEMO = "Demo: nothing was saved or sent.";
 const SUPPORT = failResult("denied", "Not available in a support session.");
@@ -125,7 +125,7 @@ export async function setMemberTerritory(userId: string, districts: string[], re
   });
 }
 
-export async function saveBranding(input: { name: string; product: string; hue: number }): Promise<ActionResult> {
+export async function saveBranding(input: { name: string; product: string; hue: number }): Promise<ActionResult<{ hue: number }>> {
   const { session, active } = await requireActive();
   if (active.support) return SUPPORT;
   if (!can("branding", { role: active.role, support: active.support }) || active.tenant.primaryOwnerId !== session.uid)
@@ -133,9 +133,9 @@ export async function saveBranding(input: { name: string; product: string; hue: 
   const hue = Math.round(Number(input.hue));
   if (!Number.isFinite(hue) || hue < 0 || hue > 359) return failResult("invalid", "Hue must be 0 to 359.");
   if (!input.name.trim() || input.name.length > 40 || input.product.length > 40) return failResult("invalid", "Name and product name: 1 to 40 characters.");
-  // Recomputed here from the hue (never trusted from the client).
-  if (contrastChecks(hue).some((c) => c.value < c.min)) return failResult("invalid", "Text contrast is below 4.5:1. Pick another hue.");
-  return okResult(`Branding saved for ${active.tenant.name}`, { sub: `Hue ${hue} applies to all workspaces of ${active.tenant.name}. Demo: stored in this browser only.` });
+  // Recomputed here from the hue (never trusted from the client). A colliding or unreadable hue is auto-adjusted and reported (AUD-178).
+  const r = resolveBrandHue(hue);
+  return okResult(r.warning ? `Branding saved for ${active.tenant.name}. ${r.warning}` : `Branding saved for ${active.tenant.name}`, { sub: `Hue ${r.hue} applies to all workspaces of ${active.tenant.name}. Demo: stored in this browser only.`, data: { hue: r.hue } });
 }
 
 export async function savePipeline(stages: { key: string; label: string; probability: number }[]): Promise<ActionResult> {

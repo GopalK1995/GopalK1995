@@ -15,6 +15,7 @@ import { getStored } from "@/lib/config/resolve";
 import { PRESET_IDS, type PresetId, type TenantConfig } from "@/lib/config/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TENANTS } from "@/lib/tenancy";
+import { accentCss, resolveBrandHue } from "@/lib/brand/palette";
 
 export type ConfigActionResult = ActionResult;
 type FormResult = { ok: boolean; message: string; sub?: string; field?: string };
@@ -86,7 +87,7 @@ export async function createTenantFromTemplate(f: FormData): Promise<FormResult>
   if (demo) return { ok: true, message: `Would create tenant ${name} (${slug}) from the ${TEMPLATE_LABEL[template]} template and invite ${owner} as Owner.`, sub: `${summary}. Demo: nothing was saved or sent.` };
   const sb = await createSupabaseServerClient();
   if (!sb) return { ok: false, message: "Supabase is not configured on this deployment." };
-  const created = await sb.rpc("admin_create_tenant", { p_name: name, p_slug: slug, p_branding: { brand_name: name, brand_primary: `oklch(0.52 0.15 ${hue})` }, p_owner_email: owner, p_workspace_name: ws });
+  const created = await sb.rpc("admin_create_tenant", { p_name: name, p_slug: slug, p_branding: { brand_name: name, brand_primary: accentCss(resolveBrandHue(hue).hue) }, p_owner_email: owner, p_workspace_name: ws });
   if (created.error) return { ok: false, message: `admin_create_tenant failed: ${created.error.message}` };
   const set = await sb.rpc("admin_set_tenant_config", { p_tenant: slug, p_config: { v: 1, preset: template }, p_reason: `Created from ${TEMPLATE_LABEL[template]} template: ${reason}` });
   void a;

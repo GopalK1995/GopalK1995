@@ -1,7 +1,7 @@
 "use client";
 // The seven editors. Each one edits a draft of its slice of the effective config, previews it live, and saves a
 // patch of that slice only. Wording, Stages, Categories, Modules, Dashboard, Branding and fonts, Data and import.
-import { useEffect, useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo } from "react";
 import { ArrowDown, ArrowUp, Check, Download, Info, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,10 @@ import {
   CHANNEL_FAMILY_IDS, CHART_CATALOGUE, FIRM_SIZE_IDS, FONT_KEYS, FUNNEL_IDS, IMPORT_KINDS, MODULE_IDS, STAGE_COLORS, TILE_CATALOGUE, VIEW_IDS,
   validateEffective, stageList, type FontKey, type ImportKind, type ModuleId, type StageCfg, type StageColor, type StageKind, type TenantConfig,
 } from "@/lib/config/types";
-import { contrastChecks } from "./contrast";
+import { applyBrandHue, brandContrastChecks } from "@/lib/brand/palette";
+import { brandScope } from "@/components/brand/scope";
+import { HueNotice } from "@/components/brand/hue-notice";
+import { TenantMonogram } from "@/components/brand/tenant-monogram";
 import { Field, ListEditor, SaveBar, SectionLayout, Toggle, inputCls, lockedWhy, selectCls, useCfg, useSection } from "./config-shared";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -235,21 +238,20 @@ export function DashboardSection() {
 }
 
 // ------------------------------------------------------------------------------------------------ branding & fonts
-const previewVars = (h: number) => ({ "--accent": `oklch(0.52 0.15 ${h})`, "--accent-ink": `oklch(0.99 0.005 ${h})`, "--navy-900": `oklch(0.22 0.045 ${h})`, "--navy-ink": `oklch(0.96 0.01 ${h})` }) as CSSProperties;
 export function BrandingSection() {
   const { access, base } = useCfg(); const a = access.branding, ed = a === "edit";
   const s = useSection((c) => c.branding, (d) => ({ branding: d }), ["branding"]);
   const d = s.draft;
-  const checks = useMemo(() => contrastChecks(d.hue), [d.hue]);
+  const checks = useMemo(() => brandContrastChecks(d.hue), [d.hue]);
   const passes = checks.every((c) => c.value >= c.min);
-  useEffect(() => { document.documentElement.style.setProperty("--brand-h", String(d.hue)); return () => { document.documentElement.style.setProperty("--brand-h", String(base.branding.hue)); }; }, [d.hue, base.branding.hue]);
+  useEffect(() => { applyBrandHue(d.hue); return () => { applyBrandHue(base.branding.hue); }; }, [d.hue, base.branding.hue]);
   const fontSelect = (which: "heading" | "body", label: string) => (
     <Field label={label}><select value={d.fonts[which]} onChange={(e) => s.setDraft((p) => ({ ...p, fonts: { ...p.fonts, [which]: e.target.value as FontKey } }))} className={cn(selectCls, "w-full")}>{FONT_KEYS.map((k) => <option key={k} value={k}>{FONT_LABEL[k]}</option>)}</select></Field>
   );
   return (
     <SectionLayout title="Branding and fonts" sub="Name, accent colour and the two fonts used across the app" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
-      preview={<div style={previewVars(d.hue)} className="overflow-hidden rounded-md border border-line">
-        <div className="flex items-center gap-2 bg-navy-900 p-3"><span className="grid size-6 place-items-center rounded-[4px] bg-accent text-12 font-semibold text-accent-ink">{d.name.trim()[0]?.toUpperCase()}</span><div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{d.name}</div><div className="truncate text-12 text-navy-ink">{d.product}</div></div></div>
+      preview={<div {...brandScope(d.hue)} className="overflow-hidden rounded-md border border-line">
+        <div className="flex items-center gap-2 bg-navy-900 p-3"><TenantMonogram letter={d.name.trim()[0]?.toUpperCase() ?? "?"} size={24} radius={4} /><div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{d.name}</div><div className="truncate text-12 text-navy-ink">{d.product}</div></div></div>
         <div className="p-4"><div className="text-[18px] font-semibold leading-6 text-ink" style={{ fontFamily: FONT_STACKS[d.fonts.heading] || "var(--font-ui)" }}>Headings look like this</div>
           <p className="mt-1 text-[13px] leading-5 text-ink-2" style={{ fontFamily: FONT_STACKS[d.fonts.body] || "var(--font-ui)" }}>Body text, tables and forms use the body font. 1,248 enquiries, ₹4,20,000.</p>
           <span className="mt-3 inline-flex h-8 items-center rounded-sm bg-accent px-3 text-[13px] font-medium text-accent-ink">Primary action</span></div>
@@ -269,9 +271,9 @@ export function BrandingSection() {
         <h3 id="cfg-contrast" className="eyebrow mb-2">Contrast check (WCAG AA, 4.5:1)</h3>
         <ul className="flex flex-col gap-1.5" aria-live="polite">{checks.map((c) => { const ok = c.value >= c.min; return (
           <li key={c.key} className="flex items-center justify-between gap-3 text-[12px]"><span className="text-ink-2">{c.label}</span><span className={cn("inline-flex items-center gap-1 font-medium num", ok ? "text-success" : "text-danger")}>{ok ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}{c.value.toFixed(2)}:1 {ok ? "pass" : "fail"}</span></li>); })}</ul>
-        {!passes && <p className="mt-2 text-[12px] text-danger">Save is blocked until every pair reaches 4.5:1.</p>}
+        <HueNotice hue={d.hue} />
       </section>
-      <SaveBar s={{ ...s, save: passes ? s.save : () => s.setError("Text contrast is below 4.5:1. Pick another hue.") }} editable={ed} why={lockedWhy(a)} resetLabel="Reset to tenant default" />
+      <SaveBar s={{ ...s, save: s.save }} editable={ed} why={lockedWhy(a)} resetLabel="Reset to tenant default" />
     </SectionLayout>
   );
 }

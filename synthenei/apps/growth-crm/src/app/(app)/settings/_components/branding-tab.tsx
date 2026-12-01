@@ -2,7 +2,7 @@
 // White-label branding (tenant-wide). Dragging the hue re-tints the whole app live via --brand-h on <html>;
 // Save commits through the server action (primary owner only, never in a support session) and the shared
 // useBrand() setter. Leaving the tab without saving restores the saved hue.
-import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Check, ImageUp, Info, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -12,14 +12,10 @@ import { useBrand, useSession, useVocab } from "@/components/shell/providers";
 import { can } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { saveBranding } from "./actions";
-import { contrastChecks } from "./contrast";
-
-/** Token overrides for a preview wrapper (derived tokens are computed on :root, so they must be restated). */
-const previewVars = (h: number) => ({
-  "--accent": `oklch(0.52 0.15 ${h})`, "--accent-ink": `oklch(0.99 0.005 ${h})`, "--accent-on-navy": `oklch(0.74 0.13 ${h})`,
-  "--navy-900": `oklch(0.22 0.045 ${h})`, "--navy-800": `oklch(0.27 0.05 ${h})`, "--navy-ink": `oklch(0.96 0.01 ${h})`,
-  "--navy-ink-2": `oklch(0.76 0.03 ${h})`, "--chart-1": `oklch(0.52 0.15 ${h})`,
-}) as CSSProperties;
+import { applyBrandHue, brandContrastChecks } from "@/lib/brand/palette";
+import { TenantMonogram } from "@/components/brand/tenant-monogram";
+import { brandScope } from "@/components/brand/scope";
+import { HueNotice } from "@/components/brand/hue-notice";
 
 export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defaultHue }: { tenantName: string; workspaceCount: number; primaryOwnerName: string; defaultHue: number }) {
   const { role, support, tenant } = useSession();
@@ -36,10 +32,10 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
   // Sync form when the stored brand loads from localStorage after mount.
   useEffect(() => { setName(brand.name); setProduct(brand.product); setHue(brand.hue); }, [brand.name, brand.product, brand.hue]);
   // Live re-tint of the whole app while editing.
-  useEffect(() => { document.documentElement.style.setProperty("--brand-h", String(hue)); }, [hue]);
-  useEffect(() => () => { document.documentElement.style.setProperty("--brand-h", String(saved.current)); }, []);
+  useEffect(() => { applyBrandHue(hue); }, [hue]);
+  useEffect(() => () => { applyBrandHue(saved.current); }, []);
 
-  const checks = useMemo(() => contrastChecks(hue), [hue]);
+  const checks = useMemo(() => brandContrastChecks(hue), [hue]);
   const minRatio = Math.min(...checks.map((c) => c.value));
   const passes = checks.every((c) => c.value >= c.min);
   const dirty = name !== brand.name || product !== brand.product || hue !== brand.hue;
@@ -47,7 +43,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
 
   const save = () => start(async () => {
     const r = await saveBranding({ name, product, hue });
-    if (r.ok) setBrand({ name: name.trim(), product: product.trim(), hue });
+    if (r.ok) { const final = r.data?.hue ?? hue; setHue(final); setBrand({ name: name.trim(), product: product.trim(), hue: final }); }
     toastResult(r);
   });
   const resetToTenant = () => { setHue(defaultHue); setName(tenantName); setProduct(tenant.product); };
@@ -75,7 +71,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
             <div>
               <div className="mb-1 text-[12px] font-medium text-ink-2">Logo</div>
               <div className="flex items-center gap-3 rounded-sm border border-dashed border-line-strong px-3 py-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-accent text-[16px] font-semibold text-accent-ink" aria-hidden>{(name || "?").trim()[0]?.toUpperCase()}</span>
+                <TenantMonogram letter={(name || "?").trim()[0]?.toUpperCase() ?? "?"} size={40} radius={6} />
                 <div className="min-w-0 flex-1 text-[12px] leading-[18px] text-ink-3">SVG or PNG, light and dark versions. Upload needs Supabase Storage, which this demo does not use; the monogram stands in.</div>
                 <Tip content="Upload is off in this demo (no Storage bucket)."><span tabIndex={0} className="inline-flex"><Button size="sm" disabled><ImageUp />Upload</Button></span></Tip>
               </div>
@@ -113,14 +109,14 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
                 );
               })}
             </ul>
-            {!passes && <p className="mt-2 text-[12px] text-danger">Save is blocked until every pair reaches 4.5:1.</p>}
+            <HueNotice hue={hue} />
           </section>
 
           <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
             {editable ? (
               <>
                 <Button variant="ghost" onClick={resetToTenant}><RotateCcw />Reset to tenant default</Button>
-                <Button variant="primary" disabled={!dirty || !passes || pending} onClick={save}>{pending ? "Saving" : "Save branding"}</Button>
+                <Button variant="primary" disabled={!dirty || pending} onClick={save}>{pending ? "Saving" : "Save branding"}</Button>
               </>
             ) : (
               <Tip content={reason}><span tabIndex={0} className="inline-flex"><Button variant="primary" disabled>Save branding</Button></span></Tip>
@@ -152,10 +148,10 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
 function BrandPreview({ hue, name, product }: { hue: number; name: string; product: string }) {
   const vv = useVocab(), st = vv.st;
   return (
-    <div style={previewVars(hue)} className="grid h-[200px] w-full grid-cols-[30%_1fr] overflow-hidden rounded-md border border-line" aria-label={`Preview of ${name} with hue ${hue}`} role="img">
+    <div {...brandScope(hue)} className="grid h-[200px] w-full grid-cols-[30%_1fr] overflow-hidden rounded-md border border-line" aria-label={`Preview of ${name} with hue ${hue}`} role="img">
       <div className="flex min-w-0 flex-col gap-3 bg-navy-900 p-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="grid size-6 shrink-0 place-items-center rounded-[4px] bg-accent text-12 font-semibold text-accent-ink">{name.trim()[0]?.toUpperCase()}</span>
+          <TenantMonogram letter={name.trim()[0]?.toUpperCase() ?? "?"} size={24} radius={4} />
           <div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{name}</div><div className="truncate text-12 text-navy-ink-2">{product}</div></div>
         </div>
         <div className="flex flex-col gap-1">
