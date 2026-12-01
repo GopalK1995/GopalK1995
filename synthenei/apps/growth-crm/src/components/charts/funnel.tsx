@@ -26,12 +26,12 @@ export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: note
               <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num text-ink" style={w > 30 ? { left: 8, color: i >= mutedSteps ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)` }}>{num(s.n)}</span>
             </div>
             <span className={cn("w-[88px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-              {i === 0 ? "—" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <span className="ms-1 text-[10px] text-ink-3">low n</span> : null}
+              {i === 0 ? "—" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <span className="ms-1 text-12 text-ink-3">low n</span> : null}
             </span>
           </li>
         );
       })}
-      {note !== null && <li className="pt-1 text-[11px] text-ink-3">{note}</li>}
+      {note !== null && <li className="pt-1 text-12 text-ink-3">{note}</li>}
     </ol>
   );
 }

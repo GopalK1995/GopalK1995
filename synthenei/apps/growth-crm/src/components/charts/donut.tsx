@@ -29,7 +29,7 @@ export function Donut({ data, label, centerLabel, centerValue, format: fKey = "n
           </ResponsiveContainer>
         </ChartFrame>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-          <div><div className="text-[20px] font-semibold leading-6 num text-ink">{centerValue}</div><div className="text-[11px] text-ink-3">{centerLabel}</div></div>
+          <div><div className="text-[20px] font-semibold leading-6 num text-ink">{centerValue}</div><div className="text-12 text-ink-3">{centerLabel}</div></div>
         </div>
       </div>
       <table className="w-full text-[12px]">

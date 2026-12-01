@@ -28,7 +28,7 @@ export function LineTrend({ data, series, height = 240, label, yFormat: yKey = "
             {series.filter((s) => !s.bar).map((s) => (
               <Line key={s.key} dataKey={s.key} name={s.label} type="monotone" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? "5 4" : undefined} dot={false}
                 activeDot={{ r: 4, stroke: "var(--surface)", strokeWidth: 2 }} {...anim}
-                label={endLabel ? ((p: { index?: number; x?: number | string; y?: number | string; value?: number | string }) => p.index === data.length - 1 ? <text x={Number(p.x) + 6} y={Number(p.y) + 4} fontSize={11} fontWeight={600} fill="var(--ink-2)" className="num">{yFormat(Number(p.value))}</text> : <g />) as never : undefined} />
+                label={endLabel ? ((p: { index?: number; x?: number | string; y?: number | string; value?: number | string }) => p.index === data.length - 1 ? <text x={Number(p.x) + 6} y={Number(p.y) + 4} fontSize={12} fontWeight={600} fill="var(--ink-2)" className="num">{yFormat(Number(p.value))}</text> : <g />) as never : undefined} />
             ))}
           </ComposedChart>
         </ResponsiveContainer>

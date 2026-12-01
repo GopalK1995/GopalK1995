@@ -47,9 +47,9 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
                 readers reading raw text content) -- a real literal space is needed, not just visual gap. */}
             <span className="min-w-0 flex-1 leading-tight">
               <span className={cn("block truncate text-[13px] font-semibold", onNavy ? "text-navy-ink" : "text-ink")}>{s.tenant.name}</span>{" "}
-              <span className={cn("flex items-center gap-1.5 truncate text-[11px]", onNavy ? "text-navy-ink-3" : "text-ink-3")}>
+              <span className={cn("flex items-center gap-1.5 truncate text-12", onNavy ? "text-navy-ink-3" : "text-ink-3")}>
                 <span className="truncate">{s.ws.name}</span>{" "}
-                <span className={cn("shrink-0 rounded-[3px] px-1 text-[10px]", onNavy ? "bg-navy-800 text-navy-ink-2" : "bg-paper-2 text-ink-2")}>{vv.role[s.role]}</span>
+                <span className={cn("shrink-0 rounded-[3px] px-1 text-12", onNavy ? "bg-navy-800 text-navy-ink-2" : "bg-paper-2 text-ink-2")}>{vv.role[s.role]}</span>
               </span>
             </span>
             {!s.support && <ChevronsUpDown className={cn("size-4 shrink-0", onNavy ? "text-navy-ink-3" : "text-ink-3")} aria-hidden />}
@@ -66,12 +66,12 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           )}
           {groups.map((g) => (
             <M.Group key={g.key} data-tenant={g.key}>
-              <M.Label className="px-2 pb-1 pt-2 text-[10.5px] font-medium uppercase tracking-[0.08em] text-ink-3">{g.tenant}</M.Label>
+              <M.Label className="px-2 pb-1 pt-2 text-12 font-medium uppercase tracking-[0.08em] text-ink-3">{g.tenant}</M.Label>
               {g.items.map((w) => (
                 <M.Item key={w.id} data-ws={w.id} onSelect={() => { if (w.id !== s.ws.id) start(() => switchWorkspace(w.id)); }}
                   className="flex h-10 cursor-default items-center gap-2.5 rounded-sm px-2 text-[13px] outline-none data-[highlighted]:bg-paper-2">
                   <Monogram letter={w.monogram} size={22} onNavy={false} />
-                  <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{w.name}</span><span className="block text-[11px] text-ink-3">{vv.role[w.role]}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{w.name}</span><span className="block text-12 text-ink-3">{vv.role[w.role]}</span></span>
                   {w.id === s.ws.id && <Check className="size-4 text-accent" aria-label={t("workspaceSwitcher.current")} />}
                 </M.Item>
               ))}
@@ -81,7 +81,7 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           <M.Separator className="my-1 h-px bg-line" />
           <M.Item disabled={!can("createWorkspace", { role: s.role, support: s.support })} onSelect={() => toast(`New workspace in ${s.tenant.name}`, "Demo: create_workspace() would run here; nothing was created.")}
             className="flex h-9 cursor-default items-center gap-2 rounded-sm px-2 text-[13px] text-ink-2 outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
-            <Plus className="size-4 text-ink-3" aria-hidden />{t("workspaceSwitcher.create")}{s.role !== "owner" && <span className="ms-auto text-[11px] text-ink-3">{t("workspaceSwitcher.ownerOnly")}</span>}
+            <Plus className="size-4 text-ink-3" aria-hidden />{t("workspaceSwitcher.create")}{s.role !== "owner" && <span className="ms-auto text-12 text-ink-3">{t("workspaceSwitcher.ownerOnly")}</span>}
           </M.Item>
         </M.Content>
       </M.Portal>

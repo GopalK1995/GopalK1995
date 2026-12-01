@@ -15,7 +15,7 @@ export function ChannelMark({ channel, withLabel = false, className }: { channel
   const Icon = channel === "whatsapp" ? MessageCircle : channel === "email" ? Mail : channel === "organic" ? Search : channel === "referral" ? UserRoundPlus : channel === "event" ? CalendarDays : Globe;
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-[12px] text-ink-2", className)} title={CHANNEL_LABEL[channel]}>
-      <span className="grid size-5 shrink-0 place-items-center rounded-[4px] border border-line bg-surface text-[10px] font-bold text-ink-2" aria-hidden>
+      <span className="grid size-5 shrink-0 place-items-center rounded-[4px] border border-line bg-surface text-12 font-bold text-ink-2" aria-hidden>
         {mono[channel] ?? <Icon className="size-3" />}
       </span>
       {withLabel && CHANNEL_LABEL[channel]}

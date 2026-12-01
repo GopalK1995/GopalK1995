@@ -22,7 +22,7 @@ export function HBar({ data, label, format: fKey = "num", height, highlight, col
           ) : null} />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={18} {...anim}>
             {data.map((d) => <Cell key={d.label} fill={d.color ?? (highlight === "all" || !highlight || d.label === highlight ? color : muted)} />)}
-            <LabelList dataKey="value" position="right" formatter={(v: unknown) => format(Number(v))} style={{ fontSize: 11, fill: "var(--ink-2)", fontWeight: 600, fontVariantNumeric: "tabular-nums" }} />
+            <LabelList dataKey="value" position="right" formatter={(v: unknown) => format(Number(v))} style={{ fontSize: 12, fill: "var(--ink-2)", fontWeight: 600, fontVariantNumeric: "tabular-nums" }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

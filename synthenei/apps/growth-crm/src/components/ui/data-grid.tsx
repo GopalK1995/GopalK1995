@@ -219,7 +219,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                   <div className="flex flex-col gap-1">
                     {columns.filter((c) => !c.alwaysVisible).map((c) => (
                       <label key={c.id} className="flex items-center gap-2 text-13 text-ink">
-                        <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={!hidden.has(c.id)}
+                        <input type="checkbox" className="size-6 accent-[var(--accent)]" checked={!hidden.has(c.id)}
                           onChange={() => setHidden((h) => { const n = new Set(h); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} />
                         {textLabel(c)}
                       </label>
@@ -251,7 +251,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
               <tr className="border-y border-line" {...(stackCls ? { role: "row" } : {})}>
                 {selectable && (
                   <th scope="col" className={cn("w-10 bg-paper-2", stickyHeader && "sticky top-0 z-10")}>
-                    <input ref={selectAllRef} type="checkbox" aria-label="Select all rows on this page" checked={allOnPage} onChange={toggleAll} className="size-4 accent-[var(--accent)]" />
+                    <input ref={selectAllRef} type="checkbox" aria-label="Select all rows on this page" checked={allOnPage} onChange={toggleAll} className="size-6 accent-[var(--accent)]" />
                   </th>
                 )}
                 {visible.map((c) => {
@@ -297,7 +297,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                     )}>
                     {selectable && (
                       <td className={cn("w-10", stack && "max-md:flex max-md:px-0")} {...(stackCls ? { role: "cell" } : {})}>
-                        <input type="checkbox" aria-label={`Select ${labelOf(row)}`} checked={isSel} onChange={() => toggleOne(id)} className="size-4 accent-[var(--accent)]" />
+                        <input type="checkbox" aria-label={`Select ${labelOf(row)}`} checked={isSel} onChange={() => toggleOne(id)} className="size-6 accent-[var(--accent)]" />
                       </td>
                     )}
                     {visible.map((c) => {

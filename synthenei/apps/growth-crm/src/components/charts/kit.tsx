@@ -11,7 +11,7 @@ export function useChartAnim() {
   const reduce = useReducedMotion();
   return { isAnimationActive: !reduce, animationDuration: ANIM_MS, animationEasing: "ease-out" as const };
 }
-export const axisProps = { tickLine: false, axisLine: false, tick: { fontSize: 11, fill: "var(--ink-3)" } } as const;
+export const axisProps = { tickLine: false, axisLine: false, tick: { fontSize: 12, fill: "var(--ink-3)" } } as const;
 
 type Row = { name: ReactNode; value: ReactNode; color?: string; dash?: boolean };
 export function TooltipBox({ title, rows }: { title?: ReactNode; rows: Row[] }) {
