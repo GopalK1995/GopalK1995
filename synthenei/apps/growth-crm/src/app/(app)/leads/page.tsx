@@ -9,10 +9,13 @@ import type { Channel, Lead, LeadStage } from "@/lib/data/types";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
-import { BAND_LABEL, VIEWS, bandOf, defaultView, isOpenLead, shortCity, type Band, type ViewKey } from "./_lib/sales";
+import { BAND_LABEL, VIEWS, bandOf, defaultView, matchesView, shortCity, type Band, type ViewKey } from "./_lib/sales";
+import { pickNextLead } from "./_lib/work-next";
 import { fieldFilterDefs } from "@/components/fields/field-column";
 import { loadListFields } from "@/lib/metadata/list-server";
 import { loadListCustom } from "@/lib/metadata/list-custom";
@@ -51,18 +54,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const slaBreached = (l: Lead) => leadSlaBreached(l, nowMs, slaHours, slaMins);
 
   const view = (VIEWS.some((v) => v.key === sp.view) ? sp.view : defaultView(role)) as ViewKey;
-  const inView = (l: Lead) =>
-    view === "mine" ? l.ownerId === session.uid && isOpenLead(l)
-    : view === "unassigned" ? !l.ownerId
-    : view === "today" ? dayKey(l.createdAt) === dayKey(now)
-    : view === "sla" ? slaBreached(l)
-    : view === "hot" ? l.score >= 70 && isOpenLead(l)
-    : true;
+  const vctx = { uid: session.uid, nowMs, isToday: (l: Lead) => dayKey(l.createdAt) === dayKey(now), slaBreached };
+  const inView = (l: Lead) => matchesView(view, l, vctx);
   const counts = Object.fromEntries(VIEWS.map((v) => [v.key, 0])) as Record<ViewKey, number>;
-  for (const v of VIEWS) counts[v.key] = visible.filter((l) => {
-    const k = v.key;
-    return k === "mine" ? l.ownerId === session.uid && isOpenLead(l) : k === "unassigned" ? !l.ownerId : k === "today" ? dayKey(l.createdAt) === dayKey(now) : k === "sla" ? slaBreached(l) : k === "hot" ? l.score >= 70 && isOpenLead(l) : true;
-  }).length;
+  for (const v of VIEWS) counts[v.key] = visible.filter((l) => matchesView(v.key, l, vctx)).length;
+  const viewName = (k: ViewKey) => vc.views[k] ?? VIEWS.find((v) => v.key === k)!.label;
 
   const q = (sp.q ?? "").trim().toLowerCase();
   const filtered = visible.filter(inView).filter((l) => {
@@ -113,6 +109,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     };
   });
 
+  const cityOptions = [...new Set(visible.map((l) => l.city).filter(Boolean))].sort();
   const districts = [...new Set(visible.map((l) => acc.get(l.accountId)?.district).filter(Boolean) as string[])].sort();
   const channels = [...new Set(visible.map((l) => l.channel))] as Channel[];
   const filters = [
@@ -138,12 +135,15 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     assign: can("assignLeads", { role, support }), exportCsv: can("exportCsv", { role, support }),
     importCsv: can("importCsv", { role, support }), work: can("workLeads", { role, support }),
   };
-  const viewLabel = vc.views[view];
+  // One click to the lead this person should handle now (overdue follow-up, then SLA breach, then untouched). Hidden when they cannot work leads or nothing is left.
+  const nextLeadId = perms.work && !masked ? pickNextLead(visible, session.uid, nowMs, slaBreached) : null;
+  const viewLabel = viewName(view);
   const emptyMsg =
     view === "mine" ? { t: t.emptyMine, h: t.emptyMineHint(counts.unassigned) }
     : view === "unassigned" ? { t: t.emptyUnassigned, h: t.emptyUnassignedHint }
     : view === "today" ? { t: t.emptyToday, h: t.emptyTodayHint }
     : view === "sla" ? { t: t.emptySla, h: t.emptySlaHint }
+    : view === "overdue" ? { t: "No follow-ups are overdue.", h: "Every planned next step is still in the future. Open All to plan the next one." }
     : { t: t.emptyFilter, h: t.emptyFilterHint };
 
   return (
@@ -151,13 +151,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <PageHeader eyebrow={role === "sales_rep" ? t.eyebrowRep : masked ? t.eyebrowMasked(vc.role[role]) : t.eyebrowAll(num(visible.length))}
         title={t.title}
         sub={t.sub(viewLabel, num(filtered.length), filtered.length, filtered.length > PAGE ? `, showing ${(page - 1) * PAGE + 1}–${Math.min(page * PAGE, filtered.length)}` : "")}
-        actions={<div className="flex items-center gap-2"><CreateLead owners={owners.map((o) => ({ id: o.id, name: o.name }))} /><ImportDialog /></div>} />
+        actions={<div className="flex items-center gap-2">{nextLeadId && <Link href={`/leads/${nextLeadId}`} data-cy="work-next-lead" className={buttonVariants({ variant: "primary" })}><ArrowRight />Work next lead</Link>}<CreateLead owners={owners.map((o) => ({ id: o.id, name: o.name }))} cities={cityOptions} /><ImportDialog /></div>} />
 
       <nav aria-label="Saved views" className="scrollbar-thin -mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
         {VIEWS.filter((v) => !(v.key === "mine" && role !== "sales_rep" && role !== "sales_manager")).map((v) => (
           <Link key={v.key} href={viewHref(v.key)} aria-current={v.key === view ? "page" : undefined}
             className={cn("relative inline-flex h-10 shrink-0 items-center gap-1.5 px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", v.key === view ? "text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent" : "text-ink-3 hover:text-ink")}>
-            {vc.views[v.key]}<span className={cn("num text-12", v.key === "sla" && counts.sla ? "text-danger" : "text-ink-3")}>{counts[v.key]}</span>
+            {viewName(v.key)}<span className={cn("num text-12", v.key === "sla" && counts.sla ? "text-danger" : "text-ink-3")}>{counts[v.key]}</span>
           </Link>
         ))}
       </nav>
@@ -165,7 +165,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
       <Card>
         <div className="flex flex-col gap-3 p-3 sm:p-4">
-          <FilterBar search={masked ? t.searchMasked : t.search} filters={filters} />
+          <FilterBar search={masked ? t.searchMasked : t.search} filters={filters} collapseAfter={2} />
         </div>
         <LeadsTable rows={rows} owners={owners.map((o) => ({ id: o.id, name: o.name }))} perms={perms} masked={masked} sort={{ key: sort, dir: sortDir }} customCols={customCols} locale={flocale}
           allIds={ordered.map((l) => l.id)} empty={emptyMsg} />

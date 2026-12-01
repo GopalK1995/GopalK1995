@@ -18,11 +18,28 @@ export const VIEWS = [
   { key: "mine", label: "My open leads" },
   { key: "unassigned", label: "Unassigned" },
   { key: "today", label: "New today" },
+  { key: "overdue", label: "Follow-up overdue" },
   { key: "sla", label: "SLA breached" },
   { key: "hot", label: "Hot (70+)" },
   { key: "all", label: "All" },
 ] as const;
 export type ViewKey = (typeof VIEWS)[number]["key"];
+/** A planned next step whose time has passed, on a lead that is still open. */
+export const isFollowUpOverdue = (l: Pick<Lead, "stage" | "nextActionAt">, nowMs: number) =>
+  l.stage !== "won" && l.stage !== "lost" && !!l.nextActionAt && Date.parse(l.nextActionAt) < nowMs;
+
+/** One definition of every saved view, used for the list, the tab counts and tests. */
+export function matchesView(key: ViewKey, l: Lead, ctx: { uid: string; nowMs: number; isToday: (l: Lead) => boolean; slaBreached: (l: Lead) => boolean }): boolean {
+  switch (key) {
+    case "mine": return l.ownerId === ctx.uid && isOpenLead(l);
+    case "unassigned": return !l.ownerId;
+    case "today": return ctx.isToday(l);
+    case "overdue": return isFollowUpOverdue(l, ctx.nowMs);
+    case "sla": return ctx.slaBreached(l);
+    case "hot": return l.score >= 70 && isOpenLead(l);
+    default: return true;
+  }
+}
 export const defaultView = (role: Role): ViewKey => (role === "sales_rep" ? "mine" : "all");
 
 /** Ownership rule for "O" actions (spec 10.3): reps act on their own records only. */

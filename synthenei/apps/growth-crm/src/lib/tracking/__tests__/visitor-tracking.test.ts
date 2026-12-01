@@ -6,8 +6,8 @@ import { memoryStore, rateLimit } from "../../security/rate-limit";
 const ID = "abcdef0123456789";
 function deps(over: Partial<TrackingDeps> = {}) {
   const store = memoryStore();
-  const rpc = vi.fn(async () => ({ error: null }));
-  const publicRpc = vi.fn(async () => ({ error: null }));
+  const rpc = vi.fn(async (_fn: string, _args: Record<string, unknown>) => ({ error: null as { code?: string } | null }));
+  const publicRpc = vi.fn(async (_fn: string, _args: Record<string, unknown>) => ({ error: null as { code?: string } | null }));
   const d: TrackingDeps = { rpc, publicRpc, limit: (sc, id, cfg) => rateLimit(sc, id, cfg, { store, now: 0 }), evidenceSecret: "s", log: () => undefined, ...over };
   return { d, rpc, publicRpc };
 }
@@ -18,7 +18,7 @@ describe("handleConsent", () => {
     const { d, rpc } = deps();
     const r = await handleConsent(req({ workspace: "ws", anon_id: ID, granted: true }), d);
     expect(r.status).toBe(200);
-    const args = (rpc.mock.calls[0] as unknown as [string, Record<string, unknown>])[1];
+    const args = rpc.mock.calls[0][1];
     expect(args).toMatchObject({ p_workspace: "ws", p_anon_id: ID, p_granted: true, p_ua_class: "desktop" });
     expect(String(args.p_ip_hash)).toMatch(/^[a-f0-9]{64}$/);
     expect(JSON.stringify(args)).not.toContain("1.2.3.4");
@@ -26,7 +26,7 @@ describe("handleConsent", () => {
   it("records a withdrawal", async () => {
     const { d, rpc } = deps();
     expect((await handleConsent(req({ workspace: "ws", anon_id: ID, granted: false }), d)).status).toBe(200);
-    expect((rpc.mock.calls[0] as unknown as [string, Record<string, unknown>])[1].p_granted).toBe(false);
+    expect(rpc.mock.calls[0][1].p_granted).toBe(false);
   });
   it("never infers consent: a missing or non-boolean answer is refused and nothing is written", async () => {
     const { d, rpc } = deps();
@@ -85,7 +85,7 @@ function mem(): TrackerStorage & { data: Map<string, string> } {
 describe("client tracker (consent first)", () => {
   const mk = (ok = true) => {
     const storage = mem();
-    const f = vi.fn(async () => ({ ok }) as Response);
+    const f = vi.fn(async (_u: string, _i?: unknown) => ({ ok }) as Response);
     return { storage, f, t: createTracker({ workspace: "ws", baseUrl: "https://crm.test/", storage, fetch: f as unknown as typeof fetch, newId: () => ID }) };
   };
   it("sends nothing and stores nothing before consent", async () => {
