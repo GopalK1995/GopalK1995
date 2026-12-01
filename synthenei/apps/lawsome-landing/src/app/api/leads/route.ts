@@ -1,5 +1,26 @@
 import { NextResponse } from "next/server";
 import { FORM_ID, clientIp, ipHash, uaClass } from "@/lib/evidence";
+import { verifyCaptcha } from "@/lib/turnstile";
+
+// Per-address throttle (AUD-151). Shared counter public.rate_limit_hit (service role only) when the service key is set, else a local bucket.
+// Keyed by IP, never by workspace: one flood cannot lock the form for everyone.
+const local = new Map<string, { n: number; reset: number }>();
+async function ipAllowed(ip: string): Promise<boolean> {
+  const LIMIT = 10, WINDOW_S = 600, now = Date.now();
+  const b = local.get(ip) ?? { n: 0, reset: now + WINDOW_S * 1000 };
+  if (b.reset <= now) { b.n = 0; b.reset = now + WINDOW_S * 1000; }
+  b.n += 1; local.set(ip, b);
+  if (local.size > 5000) for (const [k, v] of local) if (v.reset <= now) local.delete(k);
+  if (b.n > LIMIT) return false;
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const sk = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !sk) return true;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/rate_limit_hit`, { method: "POST", headers: { apikey: sk, Authorization: `Bearer ${sk}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_bucket: `leadip:${ip}`, p_limit: LIMIT, p_window_s: WINDOW_S }), cache: "no-store" });
+    if (r.ok) return (await r.json().catch(() => true)) !== false;
+  } catch { /* the local bucket above already applied */ }
+  return true;
+}
 
 const ROLES = ["Managing partner / owner", "Senior advocate / practice head", "Associate / lawyer", "Legal operations / admin", "Other"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -47,7 +68,14 @@ async function submitToSupabase(lead: SbLead, path: string, ev: Evidence) {
     p_utm: lead.utm,
     p_landing_path: path,
   };
-  const call = (body: Record<string, unknown>) => fetch(`${url}/rest/v1/rpc/submit_lead`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" }).catch(() => null);
+  // After migration 0046 only service_role may call submit_lead: when the anon key is refused (401/403 or 42501) the same call goes with the server-only service key.
+  const sk = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const call = async (body: Record<string, unknown>) => {
+    const go = (h: Record<string, string>) => fetch(`${url}/rest/v1/rpc/submit_lead`, { method: "POST", headers: h, body: JSON.stringify(body), cache: "no-store" }).catch(() => null);
+    const r = await go(headers);
+    if (r && sk && (r.status === 401 || r.status === 403)) return go({ apikey: sk, Authorization: `Bearer ${sk}`, "Content-Type": "application/json" });
+    return r;
+  };
   // Evidence parameters exist once migration 0032 is applied. Until then PostgREST answers PGRST202 and the same call goes without them.
   let r = await call({ ...base, p_form_id: ev.formId, p_ip_hash: ev.ipHash, p_ua_class: ev.uaClass });
   if (r && r.status === 404) {
@@ -65,6 +93,8 @@ export async function POST(req: Request) {
   let b: Body;
   try { b = await req.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
   if (s(b.website)) return NextResponse.json({ ok: true }); // honeypot: pretend success
+  const ip = clientIp(req.headers);
+  if (!(await ipAllowed(ip || "unknown"))) return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429, headers: { "Retry-After": "600" } });
 
   const lead = {
     name: s(b.name, 120), email: s(b.email, 160).toLowerCase(), organisation: s(b.firm, 160),
@@ -81,6 +111,9 @@ export async function POST(req: Request) {
   if (lead.phone && !/^[+\d][\d\s-]{7,18}$/.test(lead.phone)) errors.phone = "Please enter a valid phone number.";
   if (!lead.followup) errors.consent = "Please tick the box that lets us contact you about the demo, or leave the form.";
   if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 });
+
+  const cap = await verifyCaptcha(b.turnstileToken ?? b["cf-turnstile-response"], ip);
+  if (!cap.ok) return cap.reason === "unavailable" ? NextResponse.json({ error: "Verification is unavailable. Please try again." }, { status: 503 }) : NextResponse.json({ errors: { captcha: "Please complete the verification and try again." } }, { status: 422 });
 
   const record = { ...lead, personal_email: free.test(lead.email), created_at: new Date().toISOString() };
   let path = "/";

@@ -4,13 +4,24 @@
 // anon/publishable key — the RPC is SECURITY DEFINER, validates, throttles and returns only the lead id.
 // Same payload mapping as src/app/api/leads/route.ts.
 
-export type LeadInput = { name: string; email: string; firm: string; role: string; phone: string; website: string; consent_followup: boolean; consent_marketing: boolean; utm: Record<string, string> };
+export type LeadInput = { name: string; email: string; firm: string; role: string; phone: string; website: string; consent_followup: boolean; consent_marketing: boolean; utm: Record<string, string>; turnstileToken?: string };
 export type LeadResult = { ok: true } | { ok: false; status: number; errors?: Record<string, string> };
 
 const STATIC = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
 
+// Static export: no server of its own. When NEXT_PUBLIC_LEAD_INTAKE_URL points at the CRM (POST /api/public/leads) the form posts there
+// (Turnstile + per-IP limit run server side). Without it the old direct RPC is used, which stops working once migration 0046 is applied.
+const INTAKE_URL = process.env.NEXT_PUBLIC_LEAD_INTAKE_URL || "";
+async function viaCrm(b: LeadInput): Promise<LeadResult> {
+  const r = await fetch(INTAKE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, workspace: process.env.NEXT_PUBLIC_LEAD_WORKSPACE || "lawsome-tn", notice_version: process.env.NEXT_PUBLIC_PRIVACY_NOTICE_VERSION || "v1" }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return { ok: true };
+  return { ok: false, status: r.status, errors: r.status === 422 ? j.errors : undefined };
+}
+
 async function viaRpc(b: LeadInput): Promise<LeadResult> {
+  if (INTAKE_URL) return viaCrm(b);
   if (b.website.trim()) return { ok: true }; // honeypot
   if (b.consent_followup !== true) return { ok: false, status: 422, errors: { consent: "Please tick the box that lets us contact you about the demo, or leave the form." } };
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
