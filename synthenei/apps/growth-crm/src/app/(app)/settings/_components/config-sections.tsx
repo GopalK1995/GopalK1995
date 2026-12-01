@@ -213,7 +213,7 @@ export function DashboardSection() {
   if (new Set(d.kpiTiles).size !== d.kpiTiles.length) issues.push("Each headline tile can appear once.");
   return (
     <SectionLayout title="Dashboard" sub="The four headline tiles and the charts on Home" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
-      preview={<div className="flex flex-col gap-3"><div className="grid grid-cols-2 gap-2">{d.kpiTiles.map((id, i) => <div key={i} className="rounded-sm border border-line px-3 py-2"><div className="truncate text-[11px] text-ink-3">{tileLabel(id)}</div><div className="mt-1 text-[18px] font-semibold text-ink num">{["₹4.2L", "38", "21%", "₹1,950"][i]}</div></div>)}</div>
+      preview={<div className="flex flex-col gap-3"><div className="grid grid-cols-2 gap-2">{d.kpiTiles.map((id, i) => <div key={i} className="rounded-sm border border-line px-3 py-2"><div className="truncate text-12 text-ink-3">{tileLabel(id)}</div><div className="mt-1 text-[18px] font-semibold text-ink num">{["₹4.2L", "38", "21%", "₹1,950"][i]}</div></div>)}</div>
         <div className="text-[12px] text-ink-2">{CHART_CATALOGUE.filter((c) => d.charts.includes(c.id)).map((c) => c.label).join(" · ") || "No charts"}</div></div>}>
       <fieldset disabled={!ed} className="flex flex-col gap-5 disabled:opacity-100">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -249,7 +249,7 @@ export function BrandingSection() {
   return (
     <SectionLayout title="Branding and fonts" sub="Name, accent colour and the two fonts used across the app" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
       preview={<div style={previewVars(d.hue)} className="overflow-hidden rounded-md border border-line">
-        <div className="flex items-center gap-2 bg-navy-900 p-3"><span className="grid size-6 place-items-center rounded-[4px] bg-accent text-[11px] font-semibold text-accent-ink">{d.name.trim()[0]?.toUpperCase()}</span><div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{d.name}</div><div className="truncate text-[11px] text-navy-ink">{d.product}</div></div></div>
+        <div className="flex items-center gap-2 bg-navy-900 p-3"><span className="grid size-6 place-items-center rounded-[4px] bg-accent text-12 font-semibold text-accent-ink">{d.name.trim()[0]?.toUpperCase()}</span><div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{d.name}</div><div className="truncate text-12 text-navy-ink">{d.product}</div></div></div>
         <div className="p-4"><div className="text-[18px] font-semibold leading-6 text-ink" style={{ fontFamily: FONT_STACKS[d.fonts.heading] || "var(--font-ui)" }}>Headings look like this</div>
           <p className="mt-1 text-[13px] leading-5 text-ink-2" style={{ fontFamily: FONT_STACKS[d.fonts.body] || "var(--font-ui)" }}>Body text, tables and forms use the body font. 1,248 enquiries, ₹4,20,000.</p>
           <span className="mt-3 inline-flex h-8 items-center rounded-sm bg-accent px-3 text-[13px] font-medium text-accent-ink">Primary action</span></div>

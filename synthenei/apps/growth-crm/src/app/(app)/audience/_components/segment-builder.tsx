@@ -47,7 +47,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
           <fieldset key={r.field} className="rounded-sm border border-line p-3">
             <legend className="sr-only">{FIELDS.find((f) => f.key === r.field)!.label}</legend>
             <div className="mb-2 flex items-center justify-between gap-2 text-[12px]">
-              <span><span className="font-mono text-[11px] text-ink-3">{i === 0 ? "WHERE" : "AND"}</span> <span className="font-medium text-ink">{FIELDS.find((f) => f.key === r.field)!.label}</span> <span className="text-ink-3">is any of</span></span>
+              <span><span className="font-mono text-12 text-ink-3">{i === 0 ? "WHERE" : "AND"}</span> <span className="font-medium text-ink">{FIELDS.find((f) => f.key === r.field)!.label}</span> <span className="text-ink-3">is any of</span></span>
               <button type="button" onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))} className="grid size-7 place-items-center rounded-sm text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label={`Remove ${FIELDS.find((f) => f.key === r.field)!.label} rule`}><X className="size-3.5" /></button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -79,8 +79,8 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
         <div className="text-[12px] text-ink-3">{a.matching}</div>
         <div className="text-[28px] font-semibold leading-9 text-ink num">{num(match.length)}<span className="ms-1 text-[13px] font-normal text-ink-3">of {num(leads.length)}</span></div>
         <dl className="mt-3 space-y-1.5 text-[12px]">
-          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <span className="ms-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
-          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <span className="ms-1 text-[10px] font-normal text-ink-3">low n</span>}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <span className="ms-1 text-12 font-normal text-ink-3">low n</span>}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <span className="ms-1 text-12 font-normal text-ink-3">low n</span>}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-3">Marketing consent</dt><dd className="font-medium text-ink num">{consented} <span className="font-normal text-ink-3">exportable</span></dd></div>
         </dl>
         <div className="mt-4 space-y-2 border-t border-line pt-4">
@@ -98,7 +98,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
           <MktGate can="exportCsv">
             <Button variant="ghost" className="w-full" disabled={pending || !consented} onClick={() => start(async () => notify(await exportSegment(name, consented)))}><Download />Export {consented} for platform upload</Button>
           </MktGate>
-          <p className="text-[11px] leading-4 text-ink-3">Export leaves out contacts without marketing consent and is audit-logged.</p>
+          <p className="text-12 leading-4 text-ink-3">Export leaves out contacts without marketing consent and is audit-logged.</p>
         </div>
       </div>
     </div>

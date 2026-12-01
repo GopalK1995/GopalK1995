@@ -94,7 +94,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
                   aria-valuetext={`Hue ${hue} degrees, contrast ${minRatio.toFixed(1)} to 1, ${passes ? "passes" : "fails"} WCAG AA`}
                   className="relative h-8 w-full cursor-pointer appearance-none bg-transparent focus-ring disabled:cursor-not-allowed [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-surface [&::-moz-range-thumb]:bg-accent [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-surface [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--ink-3)] focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--ring)]" />
               </div>
-              <div className="mt-1 flex justify-between text-[11px] text-ink-3 num"><span>0</span><span>Tenant default {defaultHue}</span><span>359</span></div>
+              <div className="mt-1 flex justify-between text-12 text-ink-3 num"><span>0</span><span>Tenant default {defaultHue}</span><span>359</span></div>
             </div>
           </fieldset>
 
@@ -137,7 +137,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
             {[["Accent", "oklch(0.52 0.15 h)"], ["Navy", "oklch(0.22 0.045 h)"], ["On navy", "oklch(0.74 0.13 h)"], ["Paper", "fixed, hue 90"]].map(([k, v], i) => (
               <div key={k} className="flex items-center gap-2">
                 <span className="size-5 shrink-0 rounded-[4px] border border-line" style={{ background: i === 3 ? "var(--paper)" : `oklch(${["0.52 0.15", "0.22 0.045", "0.74 0.13"][i]} ${hue})` }} aria-hidden />
-                <div className="min-w-0"><dt className="text-ink-2">{k}</dt><dd className="truncate font-mono text-[10.5px] text-ink-3">{v}</dd></div>
+                <div className="min-w-0"><dt className="text-ink-2">{k}</dt><dd className="truncate font-mono text-12 text-ink-3">{v}</dd></div>
               </div>
             ))}
           </dl>
@@ -155,12 +155,12 @@ function BrandPreview({ hue, name, product }: { hue: number; name: string; produ
     <div style={previewVars(hue)} className="grid h-[200px] w-full grid-cols-[30%_1fr] overflow-hidden rounded-md border border-line" aria-label={`Preview of ${name} with hue ${hue}`} role="img">
       <div className="flex min-w-0 flex-col gap-3 bg-navy-900 p-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="grid size-6 shrink-0 place-items-center rounded-[4px] bg-accent text-[11px] font-semibold text-accent-ink">{name.trim()[0]?.toUpperCase()}</span>
-          <div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{name}</div><div className="truncate text-[11px] text-navy-ink-2">{product}</div></div>
+          <span className="grid size-6 shrink-0 place-items-center rounded-[4px] bg-accent text-12 font-semibold text-accent-ink">{name.trim()[0]?.toUpperCase()}</span>
+          <div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{name}</div><div className="truncate text-12 text-navy-ink-2">{product}</div></div>
         </div>
         <div className="flex flex-col gap-1">
           {["Home", "Leads", "Pipeline"].map((l, i) => (
-            <div key={l} className={cn("relative flex h-7 items-center truncate rounded-[4px] px-2.5 text-[11px]", i === 1 ? "bg-navy-800 text-navy-ink" : "text-navy-ink-2")}>
+            <div key={l} className={cn("relative flex h-7 items-center truncate rounded-[4px] px-2.5 text-12", i === 1 ? "bg-navy-800 text-navy-ink" : "text-navy-ink-2")}>
               {i === 1 && <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />}{l}
             </div>
           ))}
@@ -169,7 +169,7 @@ function BrandPreview({ hue, name, product }: { hue: number; name: string; produ
       <div className="flex min-w-0 flex-col justify-between bg-paper p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[12px] font-semibold text-ink">{vv.n.lead.many.charAt(0).toUpperCase() + vv.n.lead.many.slice(1)} this week</span>
-          <span className="inline-flex h-7 shrink-0 items-center rounded-sm bg-accent px-3 text-[11px] font-medium text-accent-ink">{st.newBtn}</span>
+          <span className="inline-flex h-7 shrink-0 items-center rounded-sm bg-accent px-3 text-12 font-medium text-accent-ink">{st.newBtn}</span>
         </div>
         <div className="flex h-[96px] items-end gap-3 border-b border-line">
           {[40, 65, 50, 85].map((v, i) => <span key={i} className="flex-1 rounded-t-[3px] bg-chart-1" style={{ height: `${v}%`, opacity: i === 3 ? 1 : 0.55 }} />)}

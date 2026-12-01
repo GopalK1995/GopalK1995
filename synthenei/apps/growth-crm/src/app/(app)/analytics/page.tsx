@@ -46,7 +46,7 @@ export default async function Analytics() {
   const src = panelSources({ demo: session.demo, ga4Connected: connected });
   const ga4On = src.ga4 !== "none";
   const ga4 = ga4On ? ga4All : [], pages = ga4On ? pagesAll : [];
-  const srcTag = (s: PanelSource, id?: string) => <span className="font-mono text-[10px] text-ink-3">{id ? `${id} · ` : ""}{SOURCE_LABEL[s]}</span>;
+  const srcTag = (s: PanelSource, id?: string) => <span className="font-mono text-12 text-ink-3">{id ? `${id} · ` : ""}{SOURCE_LABEL[s]}</span>;
   const notConnected = (what: string) => <EmptyState title="GA4 not connected" body={<>{what} comes from GA4. <Link href="/integrations/ga4" className="font-medium text-accent hover:underline">Connect GA4</Link> to see it.</>} />;
   const nowMs = new Date(now).getTime();
   const today = dayKey(now);
@@ -91,7 +91,7 @@ export default async function Analytics() {
   const untouched = first.find((r) => r.ch === UNKNOWN_TOUCH)?.leads ?? 0;
 
   const pageCols: Column<Ga4Page>[] = [
-    { key: "path", header: "Landing page", mobile: "title", cell: (p) => <div className="min-w-0"><div className="truncate font-mono text-[12px] text-ink">{p.path}</div><div className="hidden truncate text-[11px] text-ink-3 md:block">{p.title}</div></div> },
+    { key: "path", header: "Landing page", mobile: "title", cell: (p) => <div className="min-w-0"><div className="truncate font-mono text-[12px] text-ink">{p.path}</div><div className="hidden truncate text-12 text-ink-3 md:block">{p.title}</div></div> },
     { key: "s", header: "Sessions", align: "right", mobile: "fact", cell: (p) => <span>{num(p.sessions)}<span className="md:hidden"> sessions</span></span> },
     { key: "er", header: "Engaged", align: "right", cell: (p) => pct(p.engagementRate, 0) },
     { key: "t", header: "Avg time", align: "right", cell: (p) => secsToHuman(p.avgSecs) },
@@ -119,7 +119,7 @@ export default async function Analytics() {
           <Kpi label="Engagement rate" metric="M21" value={er} format="pct" delta={er - erPrev} deltaLabel="" foot={<>points vs prior 30 days · engaged ÷ sessions</>} />
           <Kpi label="Avg engagement time · seconds" metric="M22" value={Number.isFinite(avgSecs) ? Math.round(avgSecs) : null} delta={deltaOf(avgSecs, avgPrev)} deltaLabel="" foot={<>vs prior 30 days · {secsToHuman(avgSecs)} per session</>} />
           <div className={cn("flex min-w-0 flex-col justify-between gap-3 rounded-md border bg-surface p-4 shadow-1", Math.abs(gap) > 0.25 ? "border-warn/50" : "border-line")}>
-            <div className="flex items-start justify-between gap-2"><span className="text-[12px] font-medium leading-4 text-ink-2">{a.formsKpi}</span><span className="font-mono text-[10px] text-ink-3">M23</span></div>
+            <div className="flex items-start justify-between gap-2"><span className="text-[12px] font-medium leading-4 text-ink-2">{a.formsKpi}</span><span className="font-mono text-12 text-ink-3">M23</span></div>
             <div>
               <div className="text-[26px] font-semibold leading-8 tracking-[-0.02em] num">{Number.isFinite(gap) ? `${gap > 0 ? "+" : "−"}${Math.abs(gap * 100).toFixed(0)}%` : "No data"}</div>
               <div className="mt-1 text-[12px] text-ink-2 num">{ga4On ? `${keyEv} GA4 key events` : "GA4 not connected"} · {crmSubmits} {a.crmSubmits}</div>
@@ -155,7 +155,7 @@ export default async function Analytics() {
             <CardHeader title={a.weeklyTitle} sub={a.weeklySub(demoTotal)} action={srcTag(src.crm, "M10")} />
             <CardBody>
               {bookedActs.length === 0 ? <EmptyState title="No demos booked yet" body="No demo-booked activity is recorded in the CRM for this workspace." /> : <><Columns label={`${a.weeklyAria} ${demoWeeks.map((w) => `${w.week}: ${STACK.reduce((a, o) => a + Number(w[o.key]), 0)}`).join(", ")}`} data={demoWeeks} xKey="week" series={colSeries} height={240} />
-              <p className="mt-2 text-[11px] text-ink-3">{a.weeklyNote}</p></>}
+              <p className="mt-2 text-12 text-ink-3">{a.weeklyNote}</p></>}
             </CardBody>
           </Card>
         </StaggerItem>
@@ -173,7 +173,7 @@ export default async function Analytics() {
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-[11px] text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="me-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Only {pct(CONSENT_RATE, 0)} of visitors accept analytics cookies, so CRM funnels count fewer visitors than GA4.</p>
+      <p className="mt-6 text-12 text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="me-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Only {pct(CONSENT_RATE, 0)} of visitors accept analytics cookies, so CRM funnels count fewer visitors than GA4.</p>
     </>
   );
 }

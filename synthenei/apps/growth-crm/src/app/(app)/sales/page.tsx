@@ -191,10 +191,10 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                   const ds_ = demos.filter((t) => (hosp ? t.dueAt.slice(0, 10) : dayKey(t.dueAt)) === d); const isToday = d === today;
                   return (
                     <div key={d} className={cn("min-h-[104px] rounded-sm border p-2", isToday ? "border-accent bg-accent-soft/50" : d < today ? "border-line bg-paper/60" : "border-line")}>
-                      <div className={cn("text-[11px] font-medium", isToday ? "text-accent" : "text-ink-3")}>{fmtWeekday(d + "T06:00:00Z")} {Number(d.slice(8))}</div>
+                      <div className={cn("text-12 font-medium", isToday ? "text-accent" : "text-ink-3")}>{fmtWeekday(d + "T06:00:00Z")} {Number(d.slice(8))}</div>
                       <div className="mt-1.5 space-y-1">
-                        {ds_.map((t) => <Link key={t.id} href={`/leads/${t.leadId}`} className="block rounded-[4px] bg-navy-900 px-1.5 py-1 text-[11px] leading-4 text-navy-ink hover:bg-navy-800">{!hosp && <span className="num text-accent-on-navy">{fmtTime(t.dueAt)}</span>}<span className="block truncate">{t.title.replace("Demo: ", "")}</span></Link>)}
-                        {!ds_.length && <span className="text-[11px] text-ink-3">—</span>}
+                        {ds_.map((t) => <Link key={t.id} href={`/leads/${t.leadId}`} className="block rounded-[4px] bg-navy-900 px-1.5 py-1 text-12 leading-4 text-navy-ink hover:bg-navy-800">{!hosp && <span className="num text-accent-on-navy">{fmtTime(t.dueAt)}</span>}<span className="block truncate">{t.title.replace("Demo: ", "")}</span></Link>)}
+                        {!ds_.length && <span className="text-12 text-ink-3">—</span>}
                       </div>
                     </div>
                   );
@@ -218,7 +218,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
             <CardBody className="space-y-5">
               <TargetBar label={m.won} value={wonM} target={rep.monthlyTarget} pace={pace} format="inrCompact" />
               <TargetBar label={m.done} value={demosDoneM} target={DEMOS_DONE_TARGET} pace={pace} format="num" />
-              <p className="text-[11px] text-ink-3">Targets set by your manager in Settings → Pipeline. Team median attainment shown on Home.</p>
+              <p className="text-12 text-ink-3">Targets set by your manager in Settings → Pipeline. Team median attainment shown on Home.</p>
             </CardBody>
           </Card>
         </StaggerItem>
@@ -230,8 +230,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                 {conv.map(([label, n], i) => (
                   <li key={label} className="grid grid-cols-[88px_1fr_64px] items-center gap-2 text-[12px]">
                     <span className="text-ink-2">{label}</span>
-                    <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-3 px-1.5 text-[11px] font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
-                    <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "—"}{i && conv[i - 1][1] < 20 ? <span className="block text-[10px]">low n</span> : null}</span>
+                    <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-3 px-1.5 text-12 font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
+                    <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "—"}{i && conv[i - 1][1] < 20 ? <span className="block text-12">low n</span> : null}</span>
                   </li>
                 ))}
               </ol>
@@ -309,7 +309,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
           </>
         )}
       </Stagger>
-      <p className="mt-6 flex items-center gap-1.5 text-[11px] text-ink-3"><CalendarDays className="size-3.5" aria-hidden />{m.foot}</p>
+      <p className="mt-6 flex items-center gap-1.5 text-12 text-ink-3"><CalendarDays className="size-3.5" aria-hidden />{m.foot}</p>
       <div className="h-16 lg:hidden" aria-hidden />
       <StickyLogCall />
     </>

@@ -26,7 +26,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
         {sp.error === "throttled" && <p role="alert" className="mt-4 rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-danger">Too many attempts. Wait 15 minutes, then try again.</p>}
         {sp.error === "not_admin" && <p role="alert" className="mt-4 rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-danger">Not a platform admin. You have been signed out.</p>}
         <AdminLoginForm startOnCode={sp.step === "code"} codeError={sp.error === "code"} next={next} demo={demo} />
-        <p className="mt-8 border-t border-line pt-4 text-[12px] text-ink-3">Tenant user? <Link href="/login" className="font-medium text-accent hover:underline">Workspace sign-in</Link>. Platform admin accounts are separate from workspace accounts.</p>
+        <p className="mt-8 border-t border-line pt-4 text-[12px] text-ink-3">Tenant user? <Link href="/login" className="touch-target-y font-medium text-accent hover:underline">Workspace sign-in</Link>. Platform admin accounts are separate from workspace accounts.</p>
         <LegalFooter className="mt-3" />
       </main>
     </div>

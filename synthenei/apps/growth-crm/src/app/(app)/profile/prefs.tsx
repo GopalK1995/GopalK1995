@@ -23,7 +23,7 @@ export function Prefs({ name, email }: { name: string; email: string }) {
         <legend className="px-1 text-[12px] font-medium text-ink-2">Notify me</legend>
         {([["sla", nt.sla], ["demo", nt.demo], ["digest", nt.digest]] as const).map(([k, label]) => (
           <label key={k} className="flex items-center gap-2.5 py-1.5 text-[13px] text-ink">
-            <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={notify[k]} onChange={(e) => setNotify((n) => ({ ...n, [k]: e.target.checked }))} />{label}
+            <input type="checkbox" className="size-6 accent-[var(--accent)]" checked={notify[k]} onChange={(e) => setNotify((n) => ({ ...n, [k]: e.target.checked }))} />{label}
           </label>
         ))}
       </fieldset>

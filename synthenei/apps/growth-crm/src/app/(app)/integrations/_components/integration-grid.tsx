@@ -40,7 +40,7 @@ export function IntegrationGrid({ items, categories }: { items: GridItem[]; cate
             <button key={c} type="button" aria-pressed={on} onClick={() => set(c)}
               className={cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm border px-3 text-[12px] font-medium transition-colors duration-150",
                 on ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-line-strong bg-surface text-ink-2 hover:bg-paper-2 hover:text-ink")}>
-              {c}<span className={cn("num text-[11px]", on ? "text-navy-ink-3" : "text-ink-3")}>{c === "All" ? items.length : counts[c]}</span>
+              {c}<span className={cn("num text-12", on ? "text-navy-ink-3" : "text-ink-3")}>{c === "All" ? items.length : counts[c]}</span>
             </button>
           );
         })}

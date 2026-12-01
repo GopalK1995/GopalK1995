@@ -26,7 +26,7 @@ export function UserStatus({ status }: { status: string }) {
 /** "Tamil Nadu · Owner" chip; owner gets the navy tone so it is findable at a glance. */
 export function RoleChip({ ws, role }: { ws: string; role: Role }) {
   return (
-    <span className={cn("inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-[4px] px-1.5 text-[11px] font-medium ring-1 ring-inset", role === "owner" ? "bg-navy-900 text-navy-ink ring-navy-900" : "bg-paper-2 text-ink-2 ring-line")}>
+    <span className={cn("inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-[4px] px-1.5 text-12 font-medium ring-1 ring-inset", role === "owner" ? "bg-navy-900 text-navy-ink ring-navy-900" : "bg-paper-2 text-ink-2 ring-line")}>
       <span className={role === "owner" ? "text-navy-ink-2" : "text-ink-3"}>{ws}</span>{ROLE_LABEL[role]}
     </span>
   );

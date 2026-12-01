@@ -54,7 +54,7 @@ export function SupportForm({ options, initialWs, error, blocked }: { options: O
           {([["read_only", "Read-only", "Acts as Viewer. Pages a Viewer cannot open stay closed."], ["read_write", "Read-write", "Acts as Owner minus the never-list. Needs a second reason."]] as const).map(([v, l, d]) => (
             <label key={v} className={cn("flex cursor-pointer gap-2.5 rounded-sm border p-3 transition-colors duration-150", mode === v ? "border-accent bg-accent-soft/60" : "border-line-strong bg-surface hover:bg-paper")}>
               <input type="radio" name="mode" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-[var(--accent)]" />
-              <span><span className="block text-[13px] font-medium text-ink">{l}{v === "read_only" && <span className="ms-1.5 text-[11px] font-normal text-ink-3">default</span>}</span><span className="block text-[12px] text-ink-3">{d}</span></span>
+              <span><span className="block text-[13px] font-medium text-ink">{l}{v === "read_only" && <span className="ms-1.5 text-12 font-normal text-ink-3">default</span>}</span><span className="block text-[12px] text-ink-3">{d}</span></span>
             </label>
           ))}
         </div>

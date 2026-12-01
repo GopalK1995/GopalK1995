@@ -146,7 +146,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
   const leadCols: Column<Lead>[] = [
     { key: "name", header: d_.colLead, mobile: "title", cell: (l) => {
       const nm = masked ? maskName(l.name) : l.name;
-      return <div className="min-w-0"><Link href={`/leads/${l.id}`} className="block truncate font-medium text-ink hover:text-accent">{nm}</Link><span className="hidden text-[11px] text-ink-3 md:inline">{l.title}</span></div>;
+      return <div className="min-w-0"><Link href={`/leads/${l.id}`} className="block truncate font-medium text-ink hover:text-accent">{nm}</Link><span className="hidden text-12 text-ink-3 md:inline">{l.title}</span></div>;
     } },
     { key: "firm", header: d_.colFirm, cell: (l) => <span className="block max-w-[220px] truncate">{acc.get(l.accountId)?.name ?? "Unknown"}</span> },
     { key: "district", header: d_.colDistrict, mobile: "fact", cell: (l) => acc.get(l.accountId)?.district ?? "Unknown" },
@@ -189,7 +189,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
           <Card>
             <dl className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
               {([["Reach", numCompact(s.reach), "M8"], ["Impressions", numCompact(s.impressions), ""], ["CTR", pct(s.ctr, 2), "M7"], ["Engagement rate", pct(s.engagementRate, 1), "M46"]] as const).map(([k, v, m]) => (
-                <div key={k} className="px-4 py-3"><dt className="flex justify-between text-[12px] text-ink-3">{k}<span className="font-mono text-[10px]">{m}</span></dt><dd className="mt-0.5 text-[18px] font-semibold text-ink num">{v}</dd></div>
+                <div key={k} className="px-4 py-3"><dt className="flex justify-between text-[12px] text-ink-3">{k}<span className="font-mono text-12">{m}</span></dt><dd className="mt-0.5 text-[18px] font-semibold text-ink num">{v}</dd></div>
               ))}
             </dl>
           </Card>
@@ -221,7 +221,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         </StaggerItem>
         <StaggerItem className="lg:col-span-6">
           <Card className="h-full">
-            <CardHeader title="How does it compare?" sub={`This campaign vs ${avgLabel === "All-campaign average" ? "the all-campaign average" : `the ${avgLabel}`} vs the strongest other campaign`} action={<span className="font-mono text-[10px] text-ink-3">M45</span>} />
+            <CardHeader title="How does it compare?" sub={`This campaign vs ${avgLabel === "All-campaign average" ? "the all-campaign average" : `the ${avgLabel}`} vs the strongest other campaign`} action={<span className="font-mono text-12 text-ink-3">M45</span>} />
             <CardBody><RadarPicker campaigns={radar} initial={radar.map((r) => r.id)} total={stats.length} height={320} /></CardBody>
           </Card>
         </StaggerItem>
@@ -259,7 +259,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
               <div className="scrollbar-thin overflow-x-auto">
                 <table className="w-full min-w-[400px] border-collapse text-[13px]">
                   <caption className="sr-only">Leads by UTM source, medium and campaign</caption>
-                  <thead><tr className="border-y border-line bg-paper/60 text-[11px] uppercase tracking-[0.05em] text-ink-3">
+                  <thead><tr className="border-y border-line bg-paper/60 text-12 uppercase tracking-[0.05em] text-ink-3">
                     <th scope="col" className="h-9 px-4 text-start font-medium sm:px-5">utm_source / medium</th><th scope="col" className="px-3 text-start font-medium">utm_campaign</th><th scope="col" className="px-3 text-end font-medium">{d_.utmLeads}</th><th scope="col" className="px-4 text-end font-medium sm:px-5">{d_.utmDemos}</th>
                   </tr></thead>
                   <tbody>
@@ -275,7 +275,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
               </div>
               <p className={cn("mx-4 mt-3 rounded-sm px-3 py-2 text-[12px] leading-5 sm:mx-5", conventionOk ? "bg-success-soft text-ink-2" : "bg-warn-soft text-ink-2")}>
                 {conventionOk ? "Follows the naming convention." : <>
-                  <span className="font-medium text-warn-ink">Off convention.</span> <span className="font-mono text-[11px]">{c.utmCampaign}</span> predates the rule <span className="font-mono text-[11px]">{"{channel}_{district|statewide}_{theme}_{yyyymm}"}</span>. Keep it for this campaign so attribution stays intact; new campaigns get it generated.
+                  <span className="font-medium text-warn-ink">Off convention.</span> <span className="font-mono text-12">{c.utmCampaign}</span> predates the rule <span className="font-mono text-12">{"{channel}_{district|statewide}_{theme}_{yyyymm}"}</span>. Keep it for this campaign so attribution stays intact; new campaigns get it generated.
                 </>}
               </p>
             </CardBody>
@@ -292,7 +292,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         </StaggerItem>
       </Stagger>
       <div className="mt-6"><RecordCollab objectType="campaign" objectId={c.id} /></div>
-      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="me-1.5" />Spend, impressions and clicks are sample rows shaped like a {CHANNEL_CHIP[c.channel]} export. {d_.foot(v.leadStage.demo_booked)}</p>
+      <p className="mt-6 text-12 text-ink-3"><StatusChip status="sample" className="me-1.5" />Spend, impressions and clicks are sample rows shaped like a {CHANNEL_CHIP[c.channel]} export. {d_.foot(v.leadStage.demo_booked)}</p>
     </>
   );
 }

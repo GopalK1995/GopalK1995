@@ -45,7 +45,7 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
             <div><label className={lbl} htmlFor="nc-t">Theme</label><Input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
             <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><Input id="nc-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
           </div>
-          <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-[11px] text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
+          <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-12 text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
           <div className="flex justify-end gap-2 pt-1">
             <DialogClose asChild><Button type="button" variant="ghost">Cancel</Button></DialogClose>
             <Button type="submit" variant="primary" disabled={pending}>Create campaign</Button>

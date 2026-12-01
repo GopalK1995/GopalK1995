@@ -52,7 +52,7 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
   ];
   const sortBtn = (key: SortKey, label: string) => (
     <button type="button" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : -1 }))} className="inline-flex items-center gap-1 hover:text-ink">
-      {label}<span aria-hidden className="text-[10px]">{sort.key === key ? (sort.dir === 1 ? "▲" : "▼") : ""}</span>
+      {label}<span aria-hidden className="text-12">{sort.key === key ? (sort.dir === 1 ? "▲" : "▼") : ""}</span>
     </button>
   );
   const ariaSort = (key: SortKey) => (sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : "none");
@@ -189,7 +189,7 @@ function Timeline({ posts, onOpen, kindLabel, label }: { posts: SocialPostView[]
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label(posts.length, fmtDate(new Date(min).toISOString()), fmtDate(new Date(max).toISOString()))} className="h-auto w-full">
         <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} stroke="var(--line-strong)" />
-        {ticks.map((tk, i) => <text key={i} x={x(tk)} y={H - 8} fontSize={11} fill="var(--ink-3)" textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}>{fmtDate(new Date(tk).toISOString())}</text>)}
+        {ticks.map((tk, i) => <text key={i} x={x(tk)} y={H - 8} fontSize={12} fill="var(--ink-3)" textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}>{fmtDate(new Date(tk).toISOString())}</text>)}
         {posts.map((p) => {
           const h = p.metrics.reach === null ? 2 : Math.max(3, (p.metrics.reach / maxReach) * ih), cx = x(Date.parse(p.postedAt)), y = H - PAD.b - h;
           return (
@@ -197,7 +197,7 @@ function Timeline({ posts, onOpen, kindLabel, label }: { posts: SocialPostView[]
               onClick={() => onOpen(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(p); } }} className="cursor-pointer focus-ring" data-cy="social-mark">
               <rect x={cx - 8} y={PAD.t} width={16} height={ih} fill="transparent" />
               <rect x={cx - 4} y={y} width={8} height={h} rx={2} fill={KIND_COLOR[p.kind]} opacity={p.metrics.reach === null ? 0.5 : 1} />
-              {top.has(p.id) && <text x={cx} y={y - 6} fontSize={11} fontWeight={600} fill="var(--ink-2)" textAnchor="middle" className="num">{num(p.metrics.reach ?? 0)}</text>}
+              {top.has(p.id) && <text x={cx} y={y - 6} fontSize={12} fontWeight={600} fill="var(--ink-2)" textAnchor="middle" className="num">{num(p.metrics.reach ?? 0)}</text>}
             </g>
           );
         })}

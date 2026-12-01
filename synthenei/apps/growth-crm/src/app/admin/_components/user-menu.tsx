@@ -12,7 +12,7 @@ export function UserRowMenu({ userId, name, invited, memberships }: { userId: st
   };
   return (
     <Menu>
-      <MenuTrigger className="rounded-sm p-1.5 text-ink-3 outline-none hover:bg-paper-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Actions for ${name}`}><Ellipsis className="size-4" /></MenuTrigger>
+      <MenuTrigger className="touch-target rounded-sm p-1.5 text-ink-3 outline-none hover:bg-paper-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Actions for ${name}`}><Ellipsis className="size-4" /></MenuTrigger>
       <MenuContent className="w-64">
         <MenuLabel>{name}</MenuLabel>
         {invited && <MenuItem onSelect={() => void run("resend_invite")}><Mail />Resend invitation</MenuItem>}
@@ -20,7 +20,7 @@ export function UserRowMenu({ userId, name, invited, memberships }: { userId: st
         <MenuItem onSelect={() => void run("deactivate")} className="text-danger"><UserX />Deactivate platform-wide</MenuItem>
         <MenuSep />
         <MenuItem disabled><ShieldOff />Make platform admin</MenuItem>
-        <p className="px-2 pb-1.5 text-[11px] leading-4 text-ink-3">Not allowed: {memberships} workspace membership{memberships === 1 ? "" : "s"}. Platform admins are separate identities.</p>
+        <p className="px-2 pb-1.5 text-12 leading-4 text-ink-3">Not allowed: {memberships} workspace membership{memberships === 1 ? "" : "s"}. Platform admins are separate identities.</p>
       </MenuContent>
     </Menu>
   );

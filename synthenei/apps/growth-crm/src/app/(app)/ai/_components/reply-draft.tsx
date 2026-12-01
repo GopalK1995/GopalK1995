@@ -42,7 +42,7 @@ export function ReplyDraft({ conversationId, onUse }: { conversationId: string; 
         <div className="mt-2" data-cy="draft-result">
           {draft.review && <Badge tone="warn">{t("replyDraft.checkTranslation")}</Badge>}
           <p lang={draft.lang} className="mt-1.5 max-h-32 overflow-y-auto whitespace-pre-wrap text-[13px] leading-5 text-ink" data-cy="draft-body">{draft.body}</p>
-          <p className="mt-1.5 text-[11px] text-ink-3">{t("replyDraft.disclosure")}</p>
+          <p className="mt-1.5 text-12 text-ink-3">{t("replyDraft.disclosure")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" variant="primary" onClick={() => { onUse(draft.body, draft.lang); setDraft(null); }} data-cy="draft-use">{t("replyDraft.use")}</Button>
             <Button size="sm" variant="ghost" onClick={() => setDraft(null)}><X />{t("replyDraft.dismiss")}</Button>

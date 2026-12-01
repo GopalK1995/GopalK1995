@@ -185,7 +185,7 @@ export default async function Copilot() {
 
         <StaggerItem className="lg:col-span-12">
           <Card>
-            <CardHeader title={a_.scoreTitle} sub={a_.scoreSub(leads.length, rep)} action={<span className="font-mono text-[10px] text-ink-3">M32 · M51</span>} />
+            <CardHeader title={a_.scoreTitle} sub={a_.scoreSub(leads.length, rep)} action={<span className="font-mono text-12 text-ink-3">M32 · M51</span>} />
             <CardBody className="space-y-6">
               <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
                 {hot ? (
@@ -198,7 +198,7 @@ export default async function Copilot() {
                       {[...hot.scoreFactors].sort((a, b) => b.points - a.points).map((f) => (
                         <li key={f.label} className="grid grid-cols-[112px_1fr_36px] items-center gap-3 text-[12px] sm:grid-cols-[168px_1fr_40px]">
                           <span className="text-ink-2">{f.label}</span>
-                          <span className="min-w-0"><span className="block h-2 rounded-full bg-paper-2"><span className={`block h-full rounded-full ${f.points < 0 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.min(100, (Math.abs(f.points) / 30) * 100)}%` }} /></span><span className="mt-0.5 block truncate text-[11px] text-ink-3">{f.detail}</span></span>
+                          <span className="min-w-0"><span className="block h-2 rounded-full bg-paper-2"><span className={`block h-full rounded-full ${f.points < 0 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.min(100, (Math.abs(f.points) / 30) * 100)}%` }} /></span><span className="mt-0.5 block truncate text-12 text-ink-3">{f.detail}</span></span>
                           <span className="text-end font-semibold num">{f.points > 0 ? "+" : ""}{f.points}</span>
                         </li>
                       ))}
@@ -212,7 +212,7 @@ export default async function Copilot() {
                   <ul className="mt-2 space-y-1 text-[12px]">
                     {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ms-1.5">low n</Badge>}</span></li>)}
                   </ul>
-                  <p className="mt-2 text-[11px] text-ink-3">{a_.needs30}</p>
+                  <p className="mt-2 text-12 text-ink-3">{a_.needs30}</p>
                 </div>
               </div>
               <WeightsEditor factors={order.map((j) => factors[j])} points={points.map((p) => order.map((j) => p[j]))} scores={leads.map((l) => l.score)} edit={verdict("editScoreWeights", ctx)} />
@@ -228,12 +228,12 @@ export default async function Copilot() {
                 <ol className="space-y-2.5">
                   {digest.map((b, i) => (
                     <li key={i} className="flex gap-3 text-[13px] leading-5 text-ink">
-                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-paper-2 text-[11px] font-semibold text-ink-2 num">{i + 1}</span>
-                      <span className="min-w-0 flex-1 [&_b]:font-semibold">{b.text} <Link href={b.href} className="font-mono text-[10px] text-accent hover:underline">{b.m}</Link></span>
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-paper-2 text-12 font-semibold text-ink-2 num">{i + 1}</span>
+                      <span className="min-w-0 flex-1 [&_b]:font-semibold">{b.text} <Link href={b.href} className="font-mono text-12 text-accent hover:underline">{b.m}</Link></span>
                     </li>
                   ))}
                 </ol>
-                <p className="mt-4 border-t border-line pt-2 text-[11px] text-ink-3">{a_.digestBased(campaigns.length, weekLabel)}</p>
+                <p className="mt-4 border-t border-line pt-2 text-12 text-ink-3">{a_.digestBased(campaigns.length, weekLabel)}</p>
               </CardBody>
             </Card>
           </StaggerItem>
@@ -241,7 +241,7 @@ export default async function Copilot() {
         {canLog && (
           <StaggerItem className={canCampaigns ? "lg:col-span-6" : "lg:col-span-12"}>
             <Card className="h-full">
-              <CardHeader title="Activity log" sub="Who generated what, and what happened to it" action={<span className="font-mono text-[10px] text-ink-3">ai_insights</span>} />
+              <CardHeader title="Activity log" sub="Who generated what, and what happened to it" action={<span className="font-mono text-12 text-ink-3">ai_insights</span>} />
               <ul className="divide-y divide-line border-t border-line">
                 {log.map((r) => (
                   <li key={r.object} className="px-4 py-2.5 sm:px-5">

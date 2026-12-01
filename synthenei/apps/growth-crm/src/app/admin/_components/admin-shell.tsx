@@ -43,7 +43,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
             <span className="truncate font-semibold">Platform admin</span>
             <span className="hidden text-navy-ink-3 sm:inline">· Synthan</span>
           </Link>
-          {demo && <span className="hidden rounded-[3px] border border-navy-line px-1.5 py-0.5 text-[11px] text-navy-ink-3 md:inline">Demo · MFA simulated · nothing persists</span>}
+          {demo && <span className="hidden rounded-[3px] border border-navy-line px-1.5 py-0.5 text-12 text-navy-ink-3 md:inline">Demo · MFA simulated · nothing persists</span>}
           <div className="ms-auto flex min-w-0 items-center gap-2">
             {support && (
               <form action={endSupport} className="flex min-w-0 items-center gap-2 rounded-sm bg-warn-soft py-1 ps-2 pe-1 text-[12px] text-warn-ink">

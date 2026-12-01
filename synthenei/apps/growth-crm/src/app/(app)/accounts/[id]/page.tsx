@@ -182,7 +182,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
                     <div className="flex flex-wrap items-center gap-2"><span className="truncate text-[13px] font-medium">{d_.dealLine(d.plan, d.seats, d.stay?.room ?? null)}</span><DealStageBadge stage={d.stage} /></div>
                     <div className="mt-0.5 text-[12px] text-ink-3 num">{d.id} · {nameOf(d.ownerId)} · {d.stage === "won" ? `won ${fmtDate(d.wonAt ?? d.stageEnteredAt)}` : d.stage === "lost" ? d.lostReason ?? "lost" : `expected close ${fmtDate(d.expectedClose)}`}</div>
                   </div>
-                  <div className="text-end"><div className="text-[13px] font-semibold num">{inr(d.value)}</div><div className="text-[11px] text-ink-3 num">{Math.round(d.probability * 100)}% likely</div></div>
+                  <div className="text-end"><div className="text-[13px] font-semibold num">{inr(d.value)}</div><div className="text-12 text-ink-3 num">{Math.round(d.probability * 100)}% likely</div></div>
                 </li>))}
               </ul>
             )}
@@ -214,15 +214,15 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
 
         <StaggerItem className="order-first grid content-start gap-4 lg:order-none lg:col-span-4">
           <NavyPanel className="p-5">
-            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-navy-ink-3">{hosp ? d_.fitTitle : `${active.tenant.name} plan fit`}</div>
+            <div className="text-12 font-medium uppercase tracking-[0.06em] text-navy-ink-3">{hosp ? d_.fitTitle : `${active.tenant.name} plan fit`}</div>
             <div className="mt-2 flex items-end justify-between gap-3">
               <div><div className="text-[22px] font-semibold leading-7">{plan}</div><div className="text-[12px] text-navy-ink-2 num">{d_.fitSub(acc.lawyers)}</div></div>
-              <div className="text-end"><div className="text-[18px] font-semibold num">{inrCompact(estimate)}</div><div className="text-[11px] text-navy-ink-3">{d_.fitPer}</div></div>
+              <div className="text-end"><div className="text-[18px] font-semibold num">{inrCompact(estimate)}</div><div className="text-12 text-navy-ink-3">{d_.fitPer}</div></div>
             </div>
             <ul className="mt-4 space-y-2 border-t border-navy-line pt-3 text-[13px] leading-5 text-navy-ink-2">
               {(hosp ? hospNotes : fitNotes(acc)).map((n) => <li key={n} className="flex gap-2"><span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-accent-on-navy" />{n}</li>)}
             </ul>
-            <p className="mt-3 text-[11px] text-navy-ink-3 num">{hosp ? d_.fitFoot(inr(nightly), plan) : d_.fitFoot(inr(prices[planFor(acc.lawyers)]), planFor(acc.lawyers))}</p>
+            <p className="mt-3 text-12 text-navy-ink-3 num">{hosp ? d_.fitFoot(inr(nightly), plan) : d_.fitFoot(inr(prices[planFor(acc.lawyers)]), planFor(acc.lawyers))}</p>
           </NavyPanel>
 
           <Card>

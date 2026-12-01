@@ -89,7 +89,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
                     <span className="shrink-0 num text-ink-2">{sv.label}</span>
                   </div>
                   <Meter value={sv.used} max={sv.limit ?? Math.max(sv.used, 1)} tone={ratio >= 0.9 ? "warn" : "accent"} />
-                  <div className="mt-1 text-[11px] text-ink-3">{sv.plan} plan · {sv.status}{sv.free == null ? "" : ` · ${sv.free} free`}</div>
+                  <div className="mt-1 text-12 text-ink-3">{sv.plan} plan · {sv.status}{sv.free == null ? "" : ` · ${sv.free} free`}</div>
                 </div>
               );
             })}

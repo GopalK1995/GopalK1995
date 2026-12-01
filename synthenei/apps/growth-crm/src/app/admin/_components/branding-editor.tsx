@@ -72,10 +72,10 @@ export function BrandingEditor({ tenantId, initial }: { tenantId: string; initia
         <div className="flex min-w-0 flex-col gap-2 bg-navy-900 p-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid size-6 shrink-0 place-items-center rounded-[5px] bg-accent text-[12px] font-semibold text-accent-ink">{initial.monogram}</span>
-            <div className="min-w-0 leading-tight"><div className="truncate text-[12px] font-semibold text-navy-ink">{name || "Brand"}</div><div className="truncate text-[11px] text-navy-ink-2">{product}</div></div>
+            <div className="min-w-0 leading-tight"><div className="truncate text-[12px] font-semibold text-navy-ink">{name || "Brand"}</div><div className="truncate text-12 text-navy-ink-2">{product}</div></div>
           </div>
           {["Pipeline", "Leads", "Campaigns"].map((n, i) => (
-            <div key={n} className={cn("relative flex h-7 items-center rounded-[4px] px-2 text-[11px]", i === 0 ? "bg-navy-800 text-navy-ink" : "text-navy-ink-2")}>
+            <div key={n} className={cn("relative flex h-7 items-center rounded-[4px] px-2 text-12", i === 0 ? "bg-navy-800 text-navy-ink" : "text-navy-ink-2")}>
               {i === 0 && <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />}<span className="truncate">{n}</span>
             </div>
           ))}

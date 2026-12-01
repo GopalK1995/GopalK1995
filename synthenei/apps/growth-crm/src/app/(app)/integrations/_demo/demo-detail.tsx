@@ -124,7 +124,7 @@ export async function DemoIntegrationDetail({ id }: { id: string }) {
           </Card>
 
           <Card>
-            <CardHeader title="Field mapping" sub="Their field to our column. Sample values come from this workspace's sample data; personal data is masked." action={<span className="font-mono text-[10px] text-ink-3">integration_field_maps</span>} />
+            <CardHeader title="Field mapping" sub="Their field to our column. Sample values come from this workspace's sample data; personal data is masked." action={<span className="font-mono text-12 text-ink-3">integration_field_maps</span>} />
             <DataTable rows={it.fieldMap.map((f, i) => ({ ...f, i }))} rowKey={(r) => String(r.i)} minWidth={600} caption="Field mapping"
               columns={[
                 { key: "src", header: "Their field", mobile: "title", cell: (r) => <span className="font-mono text-[12px]">{r.source}</span> },

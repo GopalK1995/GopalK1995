@@ -59,15 +59,15 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
         })}
       </div>
       {plotted.length >= 3 ? <div className="[&_svg]:overflow-visible"><RadarCompare label={`Reach profile radar, 0 to 100 per axis. ${summary}`} data={data} series={series} height={height} /></div> : <p className="rounded-sm bg-paper-2 px-3 py-6 text-center text-[13px] text-ink-3">No data to draw a profile. The values table below shows what exists.</p>}
-      {hidden.length > 0 && plotted.length >= 3 && <p className="mt-1 text-[11px] text-ink-3">Not plotted, no data: {hidden.join(", ")}.</p>}
+      {hidden.length > 0 && plotted.length >= 3 && <p className="mt-1 text-12 text-ink-3">Not plotted, no data: {hidden.join(", ")}.</p>}
       <div className="scrollbar-thin mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-[12px]">
           <caption className="sr-only">Reach profile scores (0–100, position among campaigns; best = 100) with the underlying value</caption>
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className="py-1.5 pe-2 text-start text-[11px] font-medium uppercase tracking-[0.05em] text-ink-3">Axis</th>
+              <th scope="col" className="py-1.5 pe-2 text-start text-12 font-medium uppercase tracking-[0.05em] text-ink-3">Axis</th>
               {series.map((s) => (
-                <th key={s.key} scope="col" className="py-1.5 ps-2 text-end align-bottom text-[11px] font-medium text-ink-2">
+                <th key={s.key} scope="col" className="py-1.5 ps-2 text-end align-bottom text-12 font-medium text-ink-2">
                   <span className="inline-flex items-center justify-end gap-1.5"><svg className="shrink-0" width="14" height="8" aria-hidden><line x1="0" x2="14" y1="4" y2="4" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "3 2" : undefined} /></svg><span>{s.label}</span></span>
                 </th>
               ))}
@@ -79,7 +79,7 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
                 <th scope="row" className="py-1.5 pe-2 text-start font-normal text-ink-2">{a}</th>
                 {sel.map(({ c }) => (
                   <td key={c.id} className="py-1.5 ps-2 text-end num">
-                    {c.scores[i] === null ? <span className="text-ink-3">No data</span> : <span className="font-semibold text-ink">{c.scores[i]}</span>}{c.scores[i] !== null && c.raw[i] && <span className="block text-[11px] text-ink-3 sm:ms-1.5 sm:inline sm:text-[12px]">{c.raw[i]}</span>}
+                    {c.scores[i] === null ? <span className="text-ink-3">No data</span> : <span className="font-semibold text-ink">{c.scores[i]}</span>}{c.scores[i] !== null && c.raw[i] && <span className="block text-12 text-ink-3 sm:ms-1.5 sm:inline sm:text-[12px]">{c.raw[i]}</span>}
                   </td>
                 ))}
               </tr>
@@ -87,7 +87,7 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[11px] leading-4 text-ink-3">Score = position among {campaignCount} campaigns in this workspace over the period (best = 100). Grey figures are the real values. {vv.cd.radarFoot}</p>
+      <p className="mt-2 text-12 leading-4 text-ink-3">Score = position among {campaignCount} campaigns in this workspace over the period (best = 100). Grey figures are the real values. {vv.cd.radarFoot}</p>
     </div>
   );
 }

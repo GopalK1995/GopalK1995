@@ -76,7 +76,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     { key: "court", header: ac.colCourt, cell: (r) => (
       <div className="flex items-center gap-1" title={(hosp ? r.focus : r.courts).join(" · ")}>
         {r.focus.slice(0, 2).map((c) => <Badge key={c} tone={!hosp && (c.includes("HC") || c === "Madurai Bench") ? "accent" : "neutral"}>{hosp ? c : c.replace(" courts", "").replace(" Court", "")}</Badge>)}
-        {r.focus.length > 2 && <span className="text-[11px] text-ink-3 num">+{r.focus.length - 2}</span>}
+        {r.focus.length > 2 && <span className="text-12 text-ink-3 num">+{r.focus.length - 2}</span>}
       </div>
     ) },
     { key: "areas", header: ac.colAreas, className: "hidden 2xl:table-cell", cell: (r) => { const t = (hosp ? r.interests ?? [] : r.practiceAreas).join(", "); return <span className="block max-w-[132px] truncate text-[12px] text-ink-2" title={t}>{t}</span>; } },
@@ -123,14 +123,14 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
 
         <StaggerItem className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader title={ac.chartA} sub={ac.chartASub(rep)} action={<span className="font-mono text-[10px] text-ink-3">M34 · M54</span>} />
+            <CardHeader title={ac.chartA} sub={ac.chartASub(rep)} action={<span className="font-mono text-12 text-ink-3">M34 · M54</span>} />
             <CardBody>
               {byDistrict.length ? <BarList rows={byDistrict} format="inrCompact" label={ac.chartAria} />
                 : <p className="py-6 text-center text-[13px] text-ink-3">{ac.chartAEmpty}</p>}
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title={ac.chartB} sub={ac.chartBSub(rep)} action={<span className="font-mono text-[10px] text-ink-3">M54</span>} />
+            <CardHeader title={ac.chartB} sub={ac.chartBSub(rep)} action={<span className="font-mono text-12 text-ink-3">M54</span>} />
             <CardBody><BarList rows={leadsByDistrict} format="num" label={ac.chartBAria} /></CardBody>
             <p className="border-t border-line px-4 py-2.5 text-[12px] text-ink-3 sm:px-5">{ac.chartBFoot(pct(ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length), 0))}</p>
           </Card>

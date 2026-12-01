@@ -27,7 +27,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
             <button key={c.key} type="button" role="radio" aria-checked={cat === c.key} onClick={() => setCat(c.key)} disabled={!n && c.key !== "all"}
               className={cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-sm border px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40",
                 cat === c.key ? "border-accent bg-accent-soft text-accent-strong" : "border-line-strong bg-surface text-ink-2 hover:text-ink")}>
-              {c.label}<span className="num text-[11px] opacity-70">{n}</span>
+              {c.label}<span className="num text-12 opacity-70">{n}</span>
             </button>
           );
         })}

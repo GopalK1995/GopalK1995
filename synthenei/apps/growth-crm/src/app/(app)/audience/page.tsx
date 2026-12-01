@@ -70,11 +70,11 @@ export default async function Audience() {
     return { ...s, size: xs.length, recent: xs.filter((l) => l.recent).length, l2d: ratio(xs.filter((l) => l.demo).length, xs.length), win: ratio(xs.filter((l) => l.won).length, closed), closed };
   });
   const segCols: Column<(typeof segRows)[number]>[] = [
-    { key: "name", header: "Segment", mobile: "title", cell: (s) => <div className="min-w-0"><div className="truncate font-medium text-ink">{s.name}</div><div className="hidden truncate text-[11px] text-ink-3 md:block">{s.rule}</div></div> },
+    { key: "name", header: "Segment", mobile: "title", cell: (s) => <div className="min-w-0"><div className="truncate font-medium text-ink">{s.name}</div><div className="hidden truncate text-12 text-ink-3 md:block">{s.rule}</div></div> },
     { key: "size", header: a.colLeads, align: "right", mobile: "fact", cell: (s) => <span>{s.size}<span className="md:hidden">{a.mobileLeads}</span></span> },
     { key: "recent", header: a.colLeads30, align: "right", cell: (s) => s.recent },
-    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <span className="ms-1 text-[10px] text-ink-3">low n</span>}</span> },
-    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <span className="ms-1 text-[10px] text-ink-3">low n</span>}</span> },
+    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <span className="ms-1 text-12 text-ink-3">low n</span>}</span> },
+    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <span className="ms-1 text-12 text-ink-3">low n</span>}</span> },
   ];
 
   const options = {
@@ -99,7 +99,7 @@ export default async function Audience() {
                 <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.02em] num">{pct(icp.length / (n || 1), 0)}</div>
                 <div className="text-[12px] text-navy-ink-3 num">{a.icpFoot(icp.length, n)}</div>
               </div>
-              <span className="font-mono text-[10px] text-navy-ink-3">M15</span>
+              <span className="font-mono text-12 text-navy-ink-3">M15</span>
             </div>
             <ul className="mt-4 space-y-1.5 text-[13px] text-navy-ink-2">
               {a.icpLines.map(([k, t]) => <li key={k}><span className="text-navy-ink-3">{k}</span> {t}</li>)}
@@ -112,7 +112,7 @@ export default async function Audience() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
-            <CardHeader title={a.distTitle} sub={topDistrict ? a.distSub(topDistrict.label, topDistrict.value, n) : a.distSubNone} action={<span className="font-mono text-[10px] text-ink-3">M54</span>} />
+            <CardHeader title={a.distTitle} sub={topDistrict ? a.distSub(topDistrict.label, topDistrict.value, n) : a.distSubNone} action={<span className="font-mono text-12 text-ink-3">M54</span>} />
             <CardBody>
               <HBar label={`${a.distAria} ${districtRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={districtRows} highlight={topDistrict?.label} labelWidth={112} valueLabel={a.colLeads} />
             </CardBody>
@@ -154,7 +154,7 @@ export default async function Audience() {
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-[11px] text-ink-3"><StatusChip status="sample" className="me-1.5" />{a.foot}</p>
+      <p className="mt-6 text-12 text-ink-3"><StatusChip status="sample" className="me-1.5" />{a.foot}</p>
     </>
   );
 }

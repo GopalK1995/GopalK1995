@@ -62,7 +62,7 @@ export function GatewaySettings({ vm }: { vm: SettingsVM }) {
           <label className="text-[12px] text-ink-2">{t("settings.tokenCap")}<Input data-cy="cap-tokens" className={cn(field, "mt-1")} inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
           <label className="text-[12px] text-ink-2">{t("settings.userCap")}<Input data-cy="cap-user" className={cn(field, "mt-1")} inputMode="numeric" value={perUser} onChange={(e) => setPerUser(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
         </div>
-        {vm.usage?.planCalls != null && <p className="mt-2 text-[11px] text-ink-3">{t("settings.planLimit", { n: vm.usage.planCalls.toLocaleString("en-IN") })}</p>}
+        {vm.usage?.planCalls != null && <p className="mt-2 text-12 text-ink-3">{t("settings.planLimit", { n: vm.usage.planCalls.toLocaleString("en-IN") })}</p>}
       </section>
 
       <section aria-labelledby="ai-privacy">

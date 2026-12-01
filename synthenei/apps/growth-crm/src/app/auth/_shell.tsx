@@ -14,7 +14,7 @@ export function AuthShell({ title, lead, back, children }: { title: string; lead
       <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
       {lead && <p className="mt-1 text-[13px] text-ink-2">{lead}</p>}
       <div className="mt-6">{children}</div>
-      <p className="mt-8 border-t border-line pt-4 text-[12px] text-ink-3"><Link href="/login" className="font-medium text-accent hover:underline">{back}</Link></p>
+      <p className="mt-8 border-t border-line pt-4 text-[12px] text-ink-3"><Link href="/login" className="touch-target-y font-medium text-accent hover:underline">{back}</Link></p>
       <LegalFooter className="mt-3" />
     </main>
   );

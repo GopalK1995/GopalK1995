@@ -56,9 +56,9 @@ export function FeatureCards({ features, toggle }: { features: Feature[]; toggle
                 <dt className="text-ink-3">Sends</dt><dd className="text-ink">{f.sends}</dd>
                 <dt className="text-ink-3">Shows in</dt><dd className="text-ink">{f.where}</dd>
                 <dt className="text-ink-3">Last run</dt><dd className="text-ink num">{f.lastRun}</dd>
-                <dt className="text-ink-3">Accepted</dt><dd className="text-ink num">{f.acceptance} <span className="font-mono text-[10px] text-ink-3">M52</span></dd>
+                <dt className="text-ink-3">Accepted</dt><dd className="text-ink num">{f.acceptance} <span className="font-mono text-12 text-ink-3">M52</span></dd>
               </dl>
-              {f.note && <p className="mt-2 text-[11px] text-ink-3">{f.note}</p>}
+              {f.note && <p className="mt-2 text-12 text-ink-3">{f.note}</p>}
             </li>
           );
         })}

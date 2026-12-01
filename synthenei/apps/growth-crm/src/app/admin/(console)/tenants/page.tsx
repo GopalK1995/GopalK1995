@@ -34,7 +34,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
       <Link href={`/admin/tenants/${t.tenant.id}`} className="inline-flex items-center gap-2 font-medium text-ink hover:underline"><TenantMark tenant={t.tenant} size={22} />{t.tenant.name}</Link>
     ) },
     { key: "slug", header: "Slug", cell: (t) => <span className="font-mono text-[12px] text-ink-2">{t.tenant.id}</span> },
-    { key: "plan", header: "Plan", mobile: "fact", cell: (t) => { const sv = seatView(t); return <span>{sv.plan}<span className="block text-[11px] text-ink-3">{sv.status}</span></span>; } },
+    { key: "plan", header: "Plan", mobile: "fact", cell: (t) => { const sv = seatView(t); return <span>{sv.plan}<span className="block text-12 text-ink-3">{sv.status}</span></span>; } },
     { key: "status", header: "Status", mobile: "fact", cell: (t) => <TenantStatus status={t.tenant.status} /> },
     { key: "seats", header: "Seats", align: "right", cell: (t) => seatView(t).label.replace(" seats", "").replace(" seat", "") },
     { key: "ws", header: "Workspaces", align: "right", cell: (t) => num(t.workspaces.length) },

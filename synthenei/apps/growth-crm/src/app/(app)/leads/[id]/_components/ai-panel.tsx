@@ -57,7 +57,7 @@ export function AiPanel({ leadId, summary, suggestion, basedOn, real = false, en
       </div>}
       <div className="rounded-sm border border-line bg-paper p-3" hidden={real && !enabled?.next}>
         <h3 className="text-[12px] font-medium text-ink-2">Next best action</h3>
-        <p className="mb-1.5 text-[11px] font-medium text-warn-ink">Suggested — review before acting</p>
+        <p className="mb-1.5 text-12 font-medium text-warn-ink">Suggested — review before acting</p>
         {!suggestion ? <p className="text-[13px] text-ink-3">{real ? t("panel.noneYet") : "No suggestion for this lead right now."}</p> : (
           <>
             <p className="text-[14px] font-medium text-ink">{suggestion.action}</p>

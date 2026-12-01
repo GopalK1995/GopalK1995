@@ -157,7 +157,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         {VIEWS.filter((v) => !(v.key === "mine" && role !== "sales_rep" && role !== "sales_manager")).map((v) => (
           <Link key={v.key} href={viewHref(v.key)} aria-current={v.key === view ? "page" : undefined}
             className={cn("relative inline-flex h-10 shrink-0 items-center gap-1.5 px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", v.key === view ? "text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent" : "text-ink-3 hover:text-ink")}>
-            {vc.views[v.key]}<span className={cn("num text-[11px]", v.key === "sla" && counts.sla ? "text-danger" : "text-ink-3")}>{counts[v.key]}</span>
+            {vc.views[v.key]}<span className={cn("num text-12", v.key === "sla" && counts.sla ? "text-danger" : "text-ink-3")}>{counts[v.key]}</span>
           </Link>
         ))}
       </nav>

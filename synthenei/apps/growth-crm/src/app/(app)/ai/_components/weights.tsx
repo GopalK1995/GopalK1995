@@ -33,7 +33,7 @@ export function WeightsEditor({ factors, points, scores, edit }: { factors: Fact
       <div className="scrollbar-thin overflow-x-auto">
         <table className="w-full min-w-[480px] border-collapse text-[13px]">
           <caption className="sr-only">{L("Lead score factors and weights")}</caption>
-          <thead><tr className="border-y border-line bg-paper/60 text-[11px] uppercase tracking-[0.05em] text-ink-3">
+          <thead><tr className="border-y border-line bg-paper/60 text-12 uppercase tracking-[0.05em] text-ink-3">
             <th scope="col" className="h-9 px-3 text-start font-medium">Factor</th>
             <th scope="col" className="h-9 px-3 text-end font-medium">Max points</th>
             <th scope="col" className="h-9 px-3 text-end font-medium">Avg earned</th>
@@ -70,7 +70,7 @@ export function WeightsEditor({ factors, points, scores, edit }: { factors: Fact
             </li>
           ))}
         </ul>
-        <div className="mt-2 flex gap-3 text-[11px] text-ink-3"><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-seq-2" />Current</span><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-accent" />If saved</span></div>
+        <div className="mt-2 flex gap-3 text-12 text-ink-3"><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-seq-2" />Current</span><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-accent" />If saved</span></div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Gated v={edit}><Button size="sm" variant="primary" disabled={!dirty || pending} onClick={() => start(async () => { const r = await saveWeights(factors.map((f, i) => ({ label: f.label, from: f.weight, to: w[i] }))); toastResult(r); })}>Save weights</Button></Gated>
           {dirty && <Button size="sm" variant="ghost" onClick={() => setW(factors.map((f) => f.weight))}>Reset</Button>}

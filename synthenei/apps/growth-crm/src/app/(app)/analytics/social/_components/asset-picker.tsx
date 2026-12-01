@@ -81,7 +81,7 @@ export function AssetPicker({ connectionId, embedded = false }: { connectionId: 
           <legend className="text-13 font-semibold text-ink">{mine.length ? t("pickAddHeading") : t("pickPage")}</legend>
           {addable.map((p) => (
             <label key={p.id} className="flex min-h-11 cursor-pointer items-start gap-2 text-13 text-ink-2 md:min-h-8">
-              <input type="checkbox" className="mt-0.5 size-4" checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
+              <input type="checkbox" className="mt-0.5 size-6" checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
               <span><span className="font-medium text-ink">{p.name}</span><span className="block text-12 text-ink-3">{p.igUsername ? t("pickWithIg", { name: p.igUsername }) : t("pickNoIg")}</span></span>
             </label>
           ))}

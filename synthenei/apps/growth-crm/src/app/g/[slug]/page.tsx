@@ -70,14 +70,14 @@ export default async function ClientSignIn({ params, searchParams }: { params: P
           <>
             <div className="max-w-sm">
               <p className="text-[24px] font-semibold leading-8 tracking-[-0.02em]">{lv.line}</p>
-              <div className="mt-8 mb-2 text-[11px] uppercase tracking-[0.08em] text-navy-ink-3">{ws.name} · sample data</div>
+              <div className="mt-8 mb-2 text-12 uppercase tracking-[0.08em] text-navy-ink-3">{ws.name} · sample data</div>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-navy-line bg-navy-line text-[12px]">
                 {lv.facts(d.leads.length, d.accounts.length, d.deals.filter((x) => x.stage !== "won" && x.stage !== "lost").length, `${towns} · ${ws.region.split(" · ").slice(0, 3).join(", ")}`).map(([k, val]) => (
                   <div key={k} className="bg-navy-900 p-3"><dt className="text-navy-ink-3">{k}</dt><dd className="mt-1 font-medium text-navy-ink num">{val}</dd></div>
                 ))}
               </dl>
             </div>
-            <p className="text-[11px] leading-4 text-navy-ink-3">{lv.foot}</p>
+            <p className="text-12 leading-4 text-navy-ink-3">{lv.foot}</p>
           </>
         ) : <div aria-hidden />}
       </aside>
@@ -113,7 +113,7 @@ export default async function ClientSignIn({ params, searchParams }: { params: P
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-ink">{p.label}</span><ArrowRight className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden /></span>
                           <span className="block text-[12px] leading-4 text-ink-3">{p.detail}</span>
-                          <span className="mt-1 block text-[11px] text-ink-3">as {userById(p.userId)?.name}</span>
+                          <span className="mt-1 block text-12 text-ink-3">as {userById(p.userId)?.name}</span>
                         </span>
                       </PendingButton>
                     </form>

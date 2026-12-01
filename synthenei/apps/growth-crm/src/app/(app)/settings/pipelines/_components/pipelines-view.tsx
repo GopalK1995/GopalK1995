@@ -108,7 +108,7 @@ export function PipelinesView(p: PipelinesViewProps) {
             <legend className="sr-only">Required fields for {s.name || "new stage"}</legend>
             {fieldOptions.map((f) => (
               <label key={f.key} className="inline-flex items-center gap-1.5">
-                <input type="checkbox" checked={s.requiredFields.includes(f.key)} disabled={pending} onChange={() => toggleField(i, f.key)} className="size-4 accent-[var(--accent)]" />{f.label}
+                <input type="checkbox" checked={s.requiredFields.includes(f.key)} disabled={pending} onChange={() => toggleField(i, f.key)} className="size-6 accent-[var(--accent)]" />{f.label}
               </label>
             ))}
           </fieldset>
@@ -133,7 +133,7 @@ export function PipelinesView(p: PipelinesViewProps) {
               {list.map((x) => (
                 <button key={x.key} type="button" aria-pressed={x.key === current?.key} onClick={() => setKey(x.key)}
                   className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring", x.key === current?.key ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-field-line bg-surface text-ink-2", x.archived && "opacity-60")}>
-                  {x.name.en}{x.isDefault && <span className="text-[11px] opacity-75">default</span>}{x.archived && <span className="text-[11px] opacity-75">archived</span>}
+                  {x.name.en}{x.isDefault && <span className="text-12 opacity-75">default</span>}{x.archived && <span className="text-12 opacity-75">archived</span>}
                 </button>
               ))}
             </div>

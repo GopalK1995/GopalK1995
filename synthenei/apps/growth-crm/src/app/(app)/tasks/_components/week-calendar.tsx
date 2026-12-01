@@ -118,7 +118,7 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
         onKeyDown={(e) => onKey(e, r)} onPointerDown={(e) => onDown(e, r)} onPointerMove={onMoveP} onPointerUp={() => onUp(r)}
         onClick={() => { if (justDragged.current) { justDragged.current = false; return; } onOpen(r); }}
         aria-label={`${KIND_LABEL[r.kind]}: ${r.title}, ${fmtWeekday(r.due)} ${fmtTime(r.due)}${late ? ", overdue" : ""}. ${canEdit ? "Press Enter to reschedule." : ""}`}
-        className={cn("absolute overflow-hidden rounded-[4px] border px-1.5 py-1 text-start text-[11px] leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className={cn("absolute overflow-hidden rounded-[4px] border px-1.5 py-1 text-start text-12 leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",
           TONE[r.kind], canEdit && "cursor-grab active:cursor-grabbing", late && "ring-1 ring-danger", drag?.id === r.id && "opacity-40")}
         style={{ top: ((clamped - START * 60) / 60) * HOUR + 1, height: Math.max(22, (dur(r) / 60) * HOUR - 2), left: `calc(${((pos?.lane ?? 0) / (pos?.of ?? 1)) * 100}% + 2px)`, width: `calc(${100 / (pos?.of ?? 1)}% - 4px)` }}>
         <span className="flex items-center gap-1 font-medium num"><I className="size-3 shrink-0" aria-hidden />{fmtTime(r.due)}</span>
@@ -136,11 +136,11 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
         <div className="absolute inset-x-0 bg-paper-2/70" style={{ top: 0, height: (BIZ_START - START) * HOUR }} aria-hidden title={t.calOutsideHours} />
         <div className="absolute inset-x-0 bg-paper-2/70" style={{ top: (BIZ_END - START) * HOUR, height: (END - BIZ_END) * HOUR }} aria-hidden title={t.calOutsideHours} />
         {Array.from({ length: END - START }, (_, i) => <div key={i} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR }} aria-hidden />)}
-        {hol && <div className="absolute inset-x-1 top-1 z-10 rounded-[4px] bg-surface/90 px-1.5 py-0.5 text-[10px] font-medium text-ink-2">{hol.name}</div>}
+        {hol && <div className="absolute inset-x-1 top-1 z-10 rounded-[4px] bg-surface/90 px-1.5 py-0.5 text-12 font-medium text-ink-2">{hol.name}</div>}
         {d === today && nowMin >= START * 60 && nowMin < END * 60 && <div aria-hidden className="absolute inset-x-0 z-10 border-t-2 border-danger" style={{ top: ((nowMin - START * 60) / 60) * HOUR }} />}
         {dayRows.map((r) => block(r, pos.get(r.id)))}
         {drag?.day === d && (
-          <div aria-hidden className="pointer-events-none absolute inset-x-1 z-20 rounded-[4px] border-2 border-dashed border-accent bg-accent-soft/60 px-1.5 text-[11px] font-medium text-accent-strong num"
+          <div aria-hidden className="pointer-events-none absolute inset-x-1 z-20 rounded-[4px] border-2 border-dashed border-accent bg-accent-soft/60 px-1.5 text-12 font-medium text-accent-strong num"
             style={{ top: ((drag.min - START * 60) / 60) * HOUR, height: HOUR / 2 }}>{pad(Math.floor(drag.min / 60))}:{pad(drag.min % 60)}</div>
         )}
       </div>
@@ -148,7 +148,7 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
   };
   const gutter = (
     <div className="relative" style={{ height: (END - START) * HOUR }} aria-hidden>
-      {Array.from({ length: END - START }, (_, i) => <span key={i} className="absolute end-2 -translate-y-1/2 text-[11px] text-ink-3 num" style={{ top: i * HOUR }}>{i ? `${pad(START + i)}:00` : ""}</span>)}
+      {Array.from({ length: END - START }, (_, i) => <span key={i} className="absolute end-2 -translate-y-1/2 text-12 text-ink-3 num" style={{ top: i * HOUR }}>{i ? `${pad(START + i)}:00` : ""}</span>)}
     </div>
   );
   const dayHead = (d: string) => {
@@ -165,7 +165,7 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
           <span className="ms-2 text-[13px] font-medium text-ink num">{fmtDate(days[0] + "T06:00:00Z")} – {fmtDate(days[5] + "T06:00:00Z")}</span>
           {weekOffset !== 0 && <Link href={href(0)} scroll={false} className="ms-2 text-[12px] font-medium text-accent hover:underline">{t.calThisWeek}</Link>}
         </div>
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-3" aria-label={t.calLegend}>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-12 text-ink-3" aria-label={t.calLegend}>
           {(["demo", "call", "whatsapp", "proposal", "follow_up", "email"] as const).map((k) => (
             <li key={k} className="inline-flex items-center gap-1"><span className={cn("size-2.5 rounded-[2px] border", TONE[k])} aria-hidden />{KIND_LABEL[k]}</li>
           ))}
@@ -180,7 +180,7 @@ export function WeekCalendar({ rows, now, weekOffset, holidays, canEdit, onMove,
       <div className="md:hidden">
         <TabList label="Day" variant="plain" idPrefix="cal-day" panelId="cal-day-panel" className="mb-3 grid grid-cols-6 gap-1" value={mDay} onChange={setMDay}
           tabs={days.map((d) => ({ value: d, label: <><span>{fmtWeekday(d + "T06:00:00Z")}</span><span className="text-[13px] font-semibold num">{Number(d.slice(8))}</span></> }))}
-          tabClass={(on, t) => cn("flex h-12 flex-col items-center justify-center rounded-sm border text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          tabClass={(on, t) => cn("flex h-12 flex-col items-center justify-center rounded-sm border text-12 outline-none focus-visible:ring-2 focus-visible:ring-ring",
             on ? "border-navy-900 bg-navy-900 text-navy-ink" : "border-line-strong bg-surface text-ink-2", holidays.some((h) => h.date === t.value) && !on && "border-dashed")} />
         <div role="tabpanel" id="cal-day-panel" aria-labelledby={`cal-day-${mDay}`} className="rounded-md border border-line bg-surface">
           <div className="grid grid-cols-[48px_minmax(0,1fr)] pt-2">{gutter}{column(mDay, true)}</div>

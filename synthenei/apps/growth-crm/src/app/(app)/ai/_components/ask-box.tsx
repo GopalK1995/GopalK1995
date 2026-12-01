@@ -30,7 +30,7 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
         {questions.map((q) => (
           <button key={q.id} onClick={() => run("", q.id)} disabled={pending}
             className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-start text-[12px] text-ink-2 transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60">
-            {q.q}{q.metric && <span className="font-mono text-[10px] text-ink-3">{q.metric}</span>}
+            {q.q}{q.metric && <span className="font-mono text-12 text-ink-3">{q.metric}</span>}
           </button>
         ))}
       </div>
@@ -57,7 +57,7 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
                       </table>
                     </div>
                   )}
-                  <dl className="mt-3 grid gap-1 border-t border-line pt-2 text-[11px] text-ink-3 sm:grid-cols-[auto_1fr] sm:gap-x-3">
+                  <dl className="mt-3 grid gap-1 border-t border-line pt-2 text-12 text-ink-3 sm:grid-cols-[auto_1fr] sm:gap-x-3">
                     <dt className="font-medium">Filters</dt><dd>{a.filters?.join(" · ")}</dd>
                     <dt className="font-medium">Source</dt><dd className="flex items-center gap-1"><Database className="size-3" aria-hidden /><span className="font-mono">{a.sources?.join(", ")}</span></dd>
                     <dt className="font-medium">Access</dt><dd>{a.scopeNote}</dd>

@@ -94,12 +94,12 @@ export default async function DataHealth() {
                 <span className="text-[13px] text-navy-ink-2">since last heartbeat</span>
               </div>
             </div>
-            <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium", stale ? "bg-danger text-accent-ink" : "bg-navy-800 text-navy-ink")}>
+            <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-12 font-medium", stale ? "bg-danger text-accent-ink" : "bg-navy-800 text-navy-ink")}>
               {stale ? <CircleX className="size-3" aria-hidden /> : <CircleCheck className="size-3 text-success-on-navy" aria-hidden />}{stale ? "Stale" : "Within threshold"}
             </span>
           </div>
           <div className="mt-4">
-            <div className="mb-1 flex justify-between text-[11px] text-navy-ink-3 num"><span>0 h</span><span>alert at {snap.staleAfterHours} h</span></div>
+            <div className="mb-1 flex justify-between text-12 text-navy-ink-3 num"><span>0 h</span><span>alert at {snap.staleAfterHours} h</span></div>
             <div className="h-1.5 overflow-hidden rounded-full bg-navy-800" role="meter" aria-valuemin={0} aria-valuemax={snap.staleAfterHours} aria-valuenow={Math.min(snap.staleAfterHours, Number.isFinite(beatAge) ? Math.round(beatAge / H) : snap.staleAfterHours)} aria-label="Hours since last heartbeat">
               <div className={cn("h-full rounded-full", stale ? "bg-danger" : "bg-accent-on-navy")} style={{ width: `${Math.min(100, (beatAge / (snap.staleAfterHours * H)) * 100)}%` }} />
             </div>
@@ -147,7 +147,7 @@ export default async function DataHealth() {
                     <span className={cn("size-2 shrink-0 rounded-full", f.consecutiveFailures > 0 ? "bg-danger" : FRESH_DOT[f.state])} aria-hidden />
                     <div className="min-w-0 flex-1">
                       <Link href={`/integrations/${f.integrationId}`} className="block truncate text-[13px] font-medium text-ink hover:text-accent">{f.label}</Link>
-                      <div className="text-[11px] text-ink-3">
+                      <div className="text-12 text-ink-3">
                         {f.cadenceHours ? `Runs every ${f.cadenceHours} h` : "No fixed schedule"}{f.mode === "sandbox" ? " · Sandbox" : ""}{!f.alertable ? " · Not alerting" : ""}
                       </div>
                     </div>

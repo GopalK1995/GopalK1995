@@ -24,7 +24,7 @@ export function AttributionPanel({ first, last }: { first: Row[]; last: Row[] })
       <div className="scrollbar-thin mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-[12px]">
           <caption className="sr-only">{t.cap} {m}-touch attribution, with change vs the other model</caption>
-          <thead><tr className="border-b border-line text-[11px] uppercase tracking-[0.05em] text-ink-3">
+          <thead><tr className="border-b border-line text-12 uppercase tracking-[0.05em] text-ink-3">
             <th scope="col" className="py-1.5 text-start font-medium">Channel</th><th scope="col" className="py-1.5 text-end font-medium">{t.leads}</th><th scope="col" className="py-1.5 text-end font-medium">{t.demos}</th><th scope="col" className="py-1.5 text-end font-medium">{t.won}</th><th scope="col" className="py-1.5 ps-2 text-end font-medium">vs {m === "first" ? "last" : "first"}</th>
           </tr></thead>
           <tbody>
