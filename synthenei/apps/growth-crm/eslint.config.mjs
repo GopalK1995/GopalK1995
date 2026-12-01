@@ -64,6 +64,15 @@ const config = [
     ignores: ["src/**/__tests__/**"],
     rules: { "no-restricted-syntax": syntax("error", slugRule(), hexRule, serviceRule) },
   },
+  // Guard (AUD-130): the raw service-role client is not importable from request-facing code. Use serviceAs / serviceForSystem from
+  // src/lib/db/service-access.ts (named purpose, verified actor, one log line). Tests may mock the raw module.
+  {
+    files: ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+    ignores: ["src/**/__tests__/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["@/lib/db/service", "**/lib/db/service"], message: "Import serviceAs or serviceForSystem from @/lib/db/service-access instead of the raw service-role client (AUD-130)." }] }],
+    },
+  },
   // Guard: service_role everywhere in src except the single allowed module.
   {
     files: ["src/**/*.{ts,tsx}"],

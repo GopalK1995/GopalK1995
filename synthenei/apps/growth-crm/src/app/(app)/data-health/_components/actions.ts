@@ -8,7 +8,7 @@ import { failResult, okResult, runAction, type ActionResult } from "@/lib/action
 import { requireActive } from "@/lib/auth/server";
 import { assertCan } from "@/lib/authz/load";
 import { dbForRequest } from "@/lib/db/client";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { evaluateWorkspace } from "@/lib/backups/evaluate";
 import { runHeartbeat } from "@/lib/backups/heartbeat";
 import { DEFAULT_RULE_LIST } from "@/lib/backups/rules";
@@ -27,7 +27,7 @@ export async function runHealthCheck(): Promise<ActionResult<{ findings: number 
     const c = await ctx();
     await assertCan("data_health.manage");
     if (c.demo) return okResult("Check passed on sample values", { sub: DEMO_NOTE, data: { findings: 0 } });
-    const r = await evaluateWorkspace(supabaseBackupStore(serviceDb()), { id: c.ws, tenantId: c.tenant });
+    const r = await evaluateWorkspace(supabaseBackupStore(serviceAs({ tenantId: c.tenant, workspaceId: c.ws }, "backup-checks")), { id: c.ws, tenantId: c.tenant });
     const sub = [r.createdDefaults && "Default alert rules were created.", r.health.bootstrapped && "A first heartbeat was recorded.", r.notified > 0 && `${r.notified} notifications sent.`].filter(Boolean).join(" ") || undefined;
     return okResult(r.findings ? `${r.findings} alert${r.findings === 1 ? " is" : "s are"} firing` : "Check passed: nothing is firing", { sub, data: { findings: r.findings } });
   });
@@ -39,7 +39,7 @@ export async function recordHeartbeatNow(): Promise<ActionResult> {
     const c = await ctx();
     await assertCan("data_health.manage");
     if (c.demo) return okResult("Heartbeat recorded", { sub: DEMO_NOTE });
-    const r = await runHeartbeat(supabaseBackupStore(serviceDb()), { workspaceId: c.ws });
+    const r = await runHeartbeat(supabaseBackupStore(serviceAs({ tenantId: c.tenant, workspaceId: c.ws }, "backup-checks")), { workspaceId: c.ws });
     return r.written ? okResult("Heartbeat recorded", { sub: "Row counts saved; this is now the baseline for the row-drop rule." }) : failResult("error", "Heartbeat could not be recorded");
   });
 }
@@ -79,7 +79,7 @@ export async function logRestoreDrill(input: DrillInput): Promise<ActionResult> 
     const p = await assertCan("data_health.manage");
     const v = drillInput.parse(input);
     if (c.demo) return okResult(`Restore drill recorded as ${v.result}`, { sub: DEMO_NOTE });
-    const id = await supabaseBackupStore(serviceDb()).insertCheck({
+    const id = await supabaseBackupStore(serviceAs({ tenantId: c.tenant, workspaceId: c.ws }, "backup-checks")).insertCheck({
       workspaceId: c.ws, tenantId: c.tenant, kind: "restore_drill", status: v.result === "pass" ? "success" : "failed", takenAt: new Date().toISOString(),
       location: "scratch database", detail: JSON.stringify({ durationMin: v.durationMin, notes: v.notes }),
     });

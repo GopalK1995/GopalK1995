@@ -10,7 +10,7 @@ import { actorFromPrincipal, audit } from "@/lib/audit/record";
 import { requestRuntime } from "@/lib/connectors/core/runtime";
 import { isRunnable } from "@/lib/connectors/core/sync";
 import { connectMetaPages, listMetaAssets, removeMetaPage, retryWebhookSubscription, supabaseMetaStore, type AssetFail } from "@/lib/connectors/meta-ads";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { getT } from "@/i18n/server";
 import { enqueue } from "@/lib/jobs/registry";
 import { manageCtx, type IntCtx } from "../../integrations/_lib/ctx";
@@ -51,7 +51,7 @@ export async function selectSocialAssets(connectionId: string, pageIds: string[]
     const c = await manageCtx(), t = await getT("social");
     if (c.demo) return okResult(t("pickDone", { name: "Sample studio" }), { data: { pageName: "Sample studio", results: [{ id: "demo-page", name: "Sample studio", ok: true, message: "" }] } });
     // meta_assets is written by the service role only; the caller was authorised by manageCtx and the connection check inside connectMetaPages.
-    const r = await connectMetaPages(await rt(c), supabaseMetaStore(serviceDb()), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, i.cid, { pageIds: i.pageIds, adAccountId: i.ad });
+    const r = await connectMetaPages(await rt(c), supabaseMetaStore(serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "meta-connect")), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, i.cid, { pageIds: i.pageIds, adAccountId: i.ad });
     if (!r.ok) return failResult(r.code === "page_taken" || r.code === "ig_taken" ? "conflict" : "invalid", t(FAIL[r.code]));
     const names = new Map(r.value.pages.map((p) => [p.id, p.name ?? p.id]));
     const results: PageResult[] = r.value.results.map((x) => ({ id: x.pageId, name: x.ok ? x.pageName : names.get(x.pageId) ?? x.pageId, ok: x.ok, message: x.ok ? "" : t(FAIL[x.code]) }));
@@ -70,7 +70,7 @@ export async function removeSocialAccount(connectionId: string, pageId: string):
     const i = z.object({ cid: id, pageId: id }).parse({ cid: connectionId, pageId });
     const c = await manageCtx(), t = await getT("social");
     if (c.demo) return okResult(t("pickRemoved"), { data: { remaining: 0 } });
-    const r = await removeMetaPage(await rt(c), supabaseMetaStore(serviceDb()), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, i.cid, i.pageId);
+    const r = await removeMetaPage(await rt(c), supabaseMetaStore(serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "meta-connect")), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, i.cid, i.pageId);
     if (!r.ok) return failResult(r.code === "not_found" ? "not_found" : "invalid", t(FAIL[r.code]));
     revalidatePath("/analytics/social");
     revalidatePath("/integrations/meta-ads");
@@ -96,7 +96,7 @@ export async function retryMetaWebhook(connectionId: string): Promise<ActionResu
   return runAction(async () => {
     const cid = id.parse(connectionId), c = await manageCtx(), t = await getIntT();
     if (c.demo) return okResult(t("metaHealth.retryOk"), { data: { subscribed: true } });
-    const r = await retryWebhookSubscription(await rt(c), supabaseMetaStore(serviceDb()), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, cid);
+    const r = await retryWebhookSubscription(await rt(c), supabaseMetaStore(serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "meta-connect")), { uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, cid);
     if (!r.ok) return failResult("not_found", (await getT("social"))(FAIL[r.code]));
     revalidatePath("/integrations/meta-ads");
     if (!r.value.subscribed) return failResult("error", t("metaHealth.retryStill"));

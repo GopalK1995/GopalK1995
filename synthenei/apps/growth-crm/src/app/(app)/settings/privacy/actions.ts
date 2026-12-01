@@ -112,9 +112,9 @@ export async function completeErasure(requestId: string): Promise<ActionResult<E
     if (req.status === "completed" || req.status === "rejected") return failResult("conflict", t("detail.closed"));
     if (!req.leadId) return failResult("invalid", t("detail.erasure.needLead"));
     if (req.status === "received") await repo.setStatus(id, "in_progress");
-    const { serviceDb } = await import("@/lib/db/service");
+    const { serviceAs } = await import("@/lib/db/service-access");
     const report = await runErasure({
-      user: c.db, svc: serviceDb(), workspaceId: c.ws,
+      user: c.db, svc: serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "privacy-fulfilment"), workspaceId: c.ws,
       audit: async (action, summary, detail) => { await audit(act(c), { action, summary, object: { table: "privacy_requests", id }, detail }); },
     }, { requestId: id, leadId: req.leadId });
     if (report.complete) await repo.setStatus(id, "completed", reportNote(report)); else await repo.appendNote(id, reportNote(report));
@@ -133,9 +133,9 @@ export async function captureConsentAction(input: z.input<typeof consentSchema>)
     if (c.demo || !c.db) return demoDone();
     uuid.parse(v.leadId);
     // The row cites the text of the notice the workspace publishes now (version + hash). If it cannot be resolved the label is all we keep.
-    const { serviceDb } = await import("@/lib/db/service");
+    const { serviceAs } = await import("@/lib/db/service-access");
     const { currentNotice } = await import("@/lib/privacy/notice-registry");
-    const notice = await currentNotice(serviceDb(), c.ws);
+    const notice = await currentNotice(serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "privacy-fulfilment"), c.ws);
     await captureConsent(c.db, c.ws, c.uid, { leadId: v.leadId, purpose: v.purpose, action: v.action, via: v.via, noticeVersion: v.noticeVersion ?? notice?.version ?? "v1", note: v.note, evidence: { noticeSha256: v.noticeVersion ? null : (notice?.sha256 ?? null) } });
     await audit(act(c), { action: "privacy.consent_captured", summary: `Consent ${v.action} recorded by a team member`, object: { table: "leads", id: v.leadId }, detail: { purpose: v.purpose, via: v.via } });
     revalidatePath("/settings/privacy");
@@ -175,8 +175,8 @@ export async function planRetention(): Promise<ActionResult<PolicyOutcome[]>> {
   return runAction<PolicyOutcome[]>(async () => {
     const c = await fulfilCtx(), { t } = await getPrT();
     if (c.demo || !c.db) return okResult<PolicyOutcome[]>(t("result.demo"), { data: [{ objectType: "lead", tenantId: "demo", kind: "anonymise", cutoff: new Date().toISOString(), matched: 12, changed: 0, capped: false }] });
-    const { serviceDb } = await import("@/lib/db/service");
-    const out = await runRetention(supabaseRetentionPort(serviceDb()), { mode: "plan", tenantId: c.tenant, now: Date.now(), deadline: Date.now() + 20_000 });
+    const { serviceAs } = await import("@/lib/db/service-access");
+    const out = await runRetention(supabaseRetentionPort(serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "privacy-fulfilment")), { mode: "plan", tenantId: c.tenant, now: Date.now(), deadline: Date.now() + 20_000 });
     await audit(act(c), { action: "privacy.retention_plan_run", summary: "Retention dry run", detail: { policies: out.length, matched: out.reduce((n, o) => n + o.matched, 0) } });
     return okResult<PolicyOutcome[]>(t("result.saved"), { data: out });
   });

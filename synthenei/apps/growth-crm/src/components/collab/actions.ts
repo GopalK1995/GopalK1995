@@ -6,7 +6,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { failResult, okResult, runAction, type ActionResult } from "@/lib/actions/result";
 import { assertCan } from "@/lib/authz/load";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { DbError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
 import { canDeleteComment, canEditComment, commentLockReason } from "@/lib/notify/comment-policy";
@@ -40,7 +40,7 @@ async function real<T>(fn: () => Promise<ActionResult<T>>): Promise<ActionResult
 /** Every mentioned user (except the author) must be able to read the record. Returns a failure or null. */
 async function mentionFailure(ws: string, type: string, id: string, authorId: string, ids: string[]): Promise<ActionResult<never> | null> {
   if (ids.length === 0) return null;
-  const db = serviceDb();
+  const db = serviceAs({ uid: authorId, workspaceId: ws }, "record-collab-read-check");
   const readable = new Set<string>();
   for (const u of ids.slice(0, MAX_MENTIONS + 1)) if (u === authorId || (await canUserRead(db, u, ws, type, id))) readable.add(u);
   const chk = checkMentions(ids, readable, authorId);
@@ -51,7 +51,7 @@ async function mentionFailure(ws: string, type: string, id: string, authorId: st
     { issues: chk.rejected.map((r) => ({ path: "mentions", message: `no_access:${r}` })) });
 }
 async function listMentionableNames(ws: string, ids: string[]): Promise<Mentionable[]> {
-  const { data } = await from(serviceDb(), "profiles").select("id, full_name").in("id", ids);
+  const { data } = await from(serviceAs({ workspaceId: ws }, "record-collab-read-check"), "profiles").select("id, full_name").in("id", ids);
   return ((data as { id: string; full_name: string }[] | null) ?? []).map((r) => ({ id: r.id, name: r.full_name }));
 }
 
@@ -64,7 +64,7 @@ export async function postComment(input: { objectType: string; objectId: string;
   return real(async () => {
     // Own scope here means "my own comment": the record's read access is enforced by RLS and the self read check below.
     await assertCan("comments.write", { type: objectType as ObjectType, id: objectId, workspaceId: c.wsKey, ownerId: c.uid });
-    if (!(await canUserRead(serviceDb(), c.uid, c.ws, objectType, objectId))) return failResult("denied", ct("denied"));
+    if (!(await canUserRead(serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check"), c.uid, c.ws, objectType, objectId))) return failResult("denied", ct("denied"));
     const mentions = extractMentionIds(body);
     const bad = await mentionFailure(c.ws, objectType, objectId, c.uid, mentions);
     if (bad) return bad;
@@ -123,7 +123,7 @@ export async function setFollow(input: { objectType: string; objectId: string; f
   if (c.demo) return okResult(p.data.follow ? ct("followed") : ct("unfollowed"), { sub: ct("followDemo"), data: { following: p.data.follow } });
   return real(async () => {
     await assertCan("comments.write", undefined, c.wsKey);
-    if (!(await canUserRead(serviceDb(), c.uid, c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
+    if (!(await canUserRead(serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check"), c.uid, c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
     if (p.data.follow) await notifyRepos.follows.follow(c.uid, p.data.objectType, p.data.objectId);
     else await notifyRepos.follows.unfollow(c.uid, p.data.objectType, p.data.objectId);
     return okResult(p.data.follow ? ct("followed") : ct("unfollowed"), { data: { following: p.data.follow } });
@@ -138,7 +138,7 @@ export async function searchMentionable(input: { objectType: string; objectId: s
   if (c.demo) return okResult("", { data: { people: [] } });
   return real(async () => {
     await assertCan("comments.write", undefined, c.wsKey);
-    const db = serviceDb();
+    const db = serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check");
     if (!(await canUserRead(db, c.uid, c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
     const people = (await listMentionable(db, c.ws, p.data.objectType, p.data.objectId, p.data.q)).filter((m) => m.id !== c.uid);
     return okResult("", { data: { people } });

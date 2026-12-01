@@ -14,7 +14,7 @@ import { supabaseStore } from "@/lib/connectors/core/store-supabase";
 import { deriveChip } from "@/lib/connectors/core/status";
 import { envConfigured, getConnector, isUsableIn } from "@/lib/connectors/registry";
 import { dbForRequest } from "@/lib/db/client";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { from } from "@/lib/db/query";
 import { env } from "@/lib/env";
 
@@ -55,12 +55,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ connector: 
   let spec = def.oauth;
   if (connector === "gmail") {
     const q = req.nextUrl.searchParams;
-    const rt = { ...runtimeFromDb(serviceDb()), audit: async (e: { action: string; summary: string; connectionId: string; detail?: Record<string, unknown> }) => { await audit(actorFromPrincipal(principal), { action: e.action, summary: e.summary, object: { table: "integrations", id: e.connectionId }, detail: e.detail }); } };
+    const rt = { ...runtimeFromDb(serviceAs({ uid: session.uid, tenantId, workspaceId: active.ws.uuid }, "oauth-start")), audit: async (e: { action: string; summary: string; connectionId: string; detail?: Record<string, unknown> }) => { await audit(actorFromPrincipal(principal), { action: e.action, summary: e.summary, object: { table: "integrations", id: e.connectionId }, detail: e.detail }); } };
     const g = await startGmailConnect(rt, { uid: session.uid, tenantId, workspaceId: active.ws.uuid }, { restrictedScopes: q.get("ack_restricted") === "1", testUserListed: q.get("ack_test_user") === "1" });
     if (!g.ok) return back(req, connector, g.code);
     spec = { ...def.oauth, scopes: g.scopes };
   }
-  const stored = await from(serviceDb(), "oauth_states").insert({ state_hash: stateHash(state), tenant_id: tenantId, workspace_id: active.ws.uuid, connector_id: connector, user_id: session.uid, redirect_to: `/integrations/${connector}`, expires_at: new Date(Date.now() + OAUTH_COOKIE_TTL_S * 1000).toISOString() });
+  const stored = await from(serviceAs({ uid: session.uid, tenantId, workspaceId: active.ws.uuid }, "oauth-start"), "oauth_states").insert({ state_hash: stateHash(state), tenant_id: tenantId, workspace_id: active.ws.uuid, connector_id: connector, user_id: session.uid, redirect_to: `/integrations/${connector}`, expires_at: new Date(Date.now() + OAUTH_COOKIE_TTL_S * 1000).toISOString() });
   if (stored.error) return back(req, connector, "oauth_failed");
 
   const clientId = vEnv[def.oauth.clientIdEnv] ?? "";

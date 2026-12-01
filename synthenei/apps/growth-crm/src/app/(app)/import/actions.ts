@@ -10,7 +10,7 @@ import { decide } from "@/lib/authz";
 import { actorFromPrincipal, audit } from "@/lib/audit/record";
 import { failResult, okResult, runAction, type ActionResult } from "@/lib/actions/result";
 import { dbForRequest } from "@/lib/db/client";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { from } from "@/lib/db/query";
 import { getEffectiveConfig } from "@/lib/config/resolve";
 import { applyPatch } from "@/lib/config/apply";
@@ -135,7 +135,7 @@ export async function previewImport(input: { jobId: string; object: string; mapp
     const chk = checkMapping(m.data, targets, object);
     if (!chk.ok) return failResult("invalid", chk.duplicates.length ? t("duplicateTargets", { fields: chk.duplicates.join(", ") }) : t("missingRequired", { fields: chk.missingRequired.join(", ") }));
     // existing keys come from the whole workspace (not only what this user may see), so duplicates are never missed; only counts leave the server
-    const existing = session.demo ? demoExisting(object) : await loadExistingIndex(serviceDb(), active.ws.uuid, object);
+    const existing = session.demo ? demoExisting(object) : await loadExistingIndex(serviceAs({ uid: session.uid, tenantId: active.tenant.id, workspaceId: active.ws.uuid }, "import-dedupe-index"), active.ws.uuid, object);
     const { rows, summary } = planImport({ object, rows: sheet.rows, mapping: m.data, targets, existing });
     const problems = rows.filter((r) => r.issues.length).slice(0, 5).map((r) => ({ rowNo: r.rowNo, field: r.issues[0].field, message: t(`reasons.${r.issues[0].reason}`) }));
     return okResult("", { data: { summary, problems } });

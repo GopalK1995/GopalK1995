@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { serviceDb } from "@/lib/db/service";
+import { serviceForSystem } from "@/lib/db/service-access";
 import { summarize, type Check, type QueueCheck } from "@/lib/obs/health";
 import { REQUEST_ID_HEADER, requestIdFrom } from "@/lib/obs/request-id";
 
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   let db: Check = { status: "skipped", detail: "no database configured (demo)" };
   let queues: QueueCheck = { status: "skipped", detail: "no database configured" };
   if (configured) {
-    const client = serviceDb() as unknown as Probe;
+    const client = serviceForSystem("health-probe") as unknown as Probe;
     const d = await timed(async () => {
       const r = await client.from("accounts").select("id", { head: true, count: "exact" }).limit(1);
       if (r.error) throw new Error(r.error.message);

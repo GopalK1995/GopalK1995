@@ -213,7 +213,10 @@ PII tables (base SELECT also requires `pii.read`): `leads`, `contacts`, `activit
 // src/lib/db/client.ts
 export async function dbForRequest(): Promise<SupabaseClient<Database>>;   // user JWT via @supabase/ssr; throws in demo
 // src/lib/db/service.ts  (import "server-only")
-export function serviceDb(): SupabaseClient<Database>;                     // service role; only jobs, vault, inbound webhooks, bot-user minting
+export function serviceDb(): SupabaseClient<Database>;                     // service role; only jobs, vault, inbound webhooks, bot-user minting. NOT importable under src/app or src/components (eslint, AUD-130)
+// src/lib/db/service-access.ts  (import "server-only")  the audited facade request-facing code uses instead
+export function serviceAs(actor: { uid?; tenantId?; workspaceId? }, purpose: ServicePurpose): SupabaseClient<Database>;   // verified actor + named purpose; one log line per use
+export function serviceForSystem(purpose: "cron-tick" | "health-probe"): SupabaseClient<Database>;                      // callers with no user
 // src/lib/db/errors.ts
 export type DbErrorCode = "denied" | "not_found" | "conflict" | "invalid" | "unique" | "error";
 export class DbError extends Error { code: DbErrorCode; detail?: string; current?: unknown }

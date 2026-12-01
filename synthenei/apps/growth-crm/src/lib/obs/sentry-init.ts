@@ -10,6 +10,7 @@ export function sentryOptions(dsn: string | undefined) {
     replaysOnErrorSampleRate: 0,
     sendDefaultPii: false,
     beforeSend: sentryBeforeSend,
+    beforeSendTransaction: sentryBeforeSend,   // transactions carry request URLs too
   };
 }
 

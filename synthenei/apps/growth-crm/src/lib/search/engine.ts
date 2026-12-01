@@ -51,9 +51,9 @@ export async function searchLeads(d: RealDeps, q: string): Promise<SourceResult>
     const pat = likePattern(q);
     const pii = piiOk(d.principal);
     const b = from(await d.db(), pii ? "leads" : "v_leads_masked")
-      .select(pii ? "id,full_name,role_title,firm_name,city,owner_id" : "id,display_name,role_title,firm_name,city,owner_id")
+      .select(pii ? "id,full_name,role_title,firm_name,city,owner_id" : "id,display_name,city,owner_id")
       .eq("workspace_id", d.ws.uuid);
-    const r = await (pii ? b.is("deleted_at", null).or(`full_name.ilike.${pat},firm_name.ilike.${pat},role_title.ilike.${pat}`) : b.or(`display_name.ilike.${pat},firm_name.ilike.${pat}`)).limit(HIT_LIMIT);
+    const r = await (pii ? b.is("deleted_at", null).or(`full_name.ilike.${pat},firm_name.ilike.${pat},role_title.ilike.${pat}`) : b.or(`display_name.ilike.${pat}`)).limit(HIT_LIMIT);
     if (r.error) throw new Error("leads");
     return ((r.data ?? []) as Row[]).filter((x) => can(d.principal, "leads.read", ref("lead", d, x.owner_id))).map((x): SearchHit => ({
       key: `lead:${str(x.id)}`, type: "lead", title: str(pii ? x.full_name : x.display_name), subtitle: [x.role_title, x.firm_name].map(str).filter(Boolean).join(" · ") || undefined,
@@ -79,8 +79,8 @@ export async function searchContacts(d: RealDeps, q: string): Promise<SourceResu
     const pat = likePattern(q);
     const pii = piiOk(d.principal);
     const b = from(await d.db(), pii ? "contacts" : "v_contacts_masked")
-      .select(pii ? "id,full_name,role_title,account_id,owner_id" : "id,display_name,role_title,account_id,owner_id").eq("workspace_id", d.ws.uuid);
-    const r = await (pii ? b.is("deleted_at", null).or(`full_name.ilike.${pat},role_title.ilike.${pat}`) : b.or(`display_name.ilike.${pat},role_title.ilike.${pat}`)).limit(HIT_LIMIT);
+      .select(pii ? "id,full_name,role_title,account_id,owner_id" : "id,display_name,account_id,owner_id").eq("workspace_id", d.ws.uuid);
+    const r = await (pii ? b.is("deleted_at", null).or(`full_name.ilike.${pat},role_title.ilike.${pat}`) : b.or(`display_name.ilike.${pat}`)).limit(HIT_LIMIT);
     if (r.error) throw new Error("contacts");
     return ((r.data ?? []) as Row[]).filter((x) => can(d.principal, "contacts.read", ref("contact", d, x.owner_id))).map((x): SearchHit => ({
       key: `contact:${str(x.id)}`, type: "contact", title: str(pii ? x.full_name : x.display_name), subtitle: str(x.role_title) || undefined,

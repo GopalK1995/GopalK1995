@@ -5,7 +5,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { demoComments, demoFeed, DEMO_PEOPLE } from "@/lib/notify/demo";
 import { canUserRead, notifyRepos } from "@/lib/notify/repo";
 import { canDo, collabCtx } from "@/lib/notify/session";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { ctAll } from "@/lib/notify/strings";
 import type { CommentRow, FeedItem } from "@/lib/notify/types";
 import { ActivityFeed, type FeedState } from "./activity-feed";
@@ -30,7 +30,7 @@ export async function RecordCollab({ objectType, objectId }: { objectType: strin
   }
 
   let readable = false;
-  try { readable = await canUserRead(serviceDb(), c.uid, c.ws, objectType, objectId); } catch { /* treated as an error below */ }
+  try { readable = await canUserRead(serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check"), c.uid, c.ws, objectType, objectId); } catch { /* treated as an error below */ }
   let comments: CommentRow[] = [];
   let feed: FeedState;
   let names: Record<string, string> = {};

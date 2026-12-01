@@ -41,19 +41,19 @@ export async function inviteMember(input: { email: string; roleId: string; fullN
     if (res?.status === "member_added") {
       if (!role.isSystem && res.user_id) await setMemberRole(db, c.ws, res.user_id, role.id);
     } else {
-      await sendInviteEmail(v.email, v.fullName); // best effort: an address with an account has no invite email, and the answer must not say so
+      await sendInviteEmail(v.email, { uid: c.actor.uid, workspaceId: c.ws }, v.fullName); // best effort: an address with an account has no invite email, and the answer must not say so
     }
     const sub = [sa("inviteNeutral"), role.isSystem ? "" : sa("inviteCustomLater")].filter(Boolean).join(" ");
     return okResult(sa("inviteDone", { email: v.email, role: role.name }), { sub });
   });
 }
 
-async function sendInviteEmail(email: string, fullName?: string): Promise<boolean> {
+async function sendInviteEmail(email: string, actor: { uid?: string; workspaceId?: string }, fullName?: string): Promise<boolean> {
   try {
-    const [{ serviceDb }, { headers }, { authRedirectBase }] = await Promise.all([import("@/lib/db/service"), import("next/headers"), import("@/lib/security/origin")]);
+    const [{ serviceAs }, { headers }, { authRedirectBase }] = await Promise.all([import("@/lib/db/service-access"), import("next/headers"), import("@/lib/security/origin")]);
     // AUD-070 (SEC-033): invite links point at APP_BASE_URL, never at a request header.
     const origin = authRedirectBase(process.env, (await headers()).get("host")) ?? undefined;
-    const { error } = await serviceDb().auth.admin.inviteUserByEmail(email, {
+    const { error } = await serviceAs(actor, "member-invite-email").auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : undefined,
       redirectTo: origin ? `${origin}/auth/callback?next=/auth/accept-invite` : undefined,
     });

@@ -1,5 +1,5 @@
 import { requirePlatformAdmin } from "@/lib/auth/server";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { loadEnv } from "@/lib/env";
 import { supabaseQueuePort } from "@/lib/jobs/ports";
 import { QUEUES, dlqName, type QueueName } from "@/lib/jobs/queues";
@@ -36,7 +36,7 @@ export default async function OpsPage() {
     );
   }
 
-  const db = serviceDb();
+  const db = serviceAs({ uid: me.uid }, "admin-ops");
   const port = supabaseQueuePort(db);
   const [healthRes, runsRes] = await Promise.all([
     rpcCall(db, "queue_health"),

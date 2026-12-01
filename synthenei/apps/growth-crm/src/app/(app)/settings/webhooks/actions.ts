@@ -10,7 +10,7 @@ import { assertCan } from "@/lib/authz/load";
 import { dbForRequest } from "@/lib/db/client";
 import { DbError, throwIfError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { createEndpoint, deleteEndpoint, getEndpoint, pingEndpoint, replayDelivery, rotateSecret, updateEndpoint } from "@/lib/webhooks/admin";
 import { splitEventTypes } from "@/lib/webhooks/options";
 import { checkUrl, endpointInput, endpointPatch, filterError, idInput, isDemoId, optionsOf, replayInput } from "@/lib/webhooks/schemas";
@@ -59,7 +59,7 @@ export async function createEndpointAction(raw: unknown): Promise<ActionResult<I
     if (ue) return failResult("invalid", wh(ue), { issues: [{ path: "url", message: wh(ue) }] });
     if (c.demo) return okResult<IssuedSecret>(wh("created"), { sub: wh("demoNotSaved") });
     try {
-      const { endpoint, secret } = await createEndpoint(await dbForRequest(), serviceDb(), {
+      const { endpoint, secret } = await createEndpoint(await dbForRequest(), serviceAs({ uid: c.uid, tenantId: c.tenantUuid, workspaceId: c.wsUuid }, "webhook-endpoints"), {
         tenantId: c.tenantUuid, workspaceId: c.wsUuid, createdBy: c.uid, url: p.data.url, description: p.data.description?.trim() || null, eventTypes: p.data.eventTypes, options: optionsOf(p.data),
       });
       await record(c, "webhook.endpoint_created", `Added webhook endpoint ${hostOf(endpoint.url)}`, endpoint.id, { events: p.data.eventTypes.length, pii: p.data.includePii });
@@ -106,7 +106,7 @@ export async function deleteEndpointAction(raw: unknown): Promise<ActionResult> 
     const req = await dbForRequest();
     const cur = await getEndpoint(req, c.wsUuid, p.data.id);
     if (!cur) return failResult("not_found", wh("notFound"));
-    await deleteEndpoint(req, serviceDb(), c.wsUuid, cur);
+    await deleteEndpoint(req, serviceAs({ uid: c.uid, tenantId: c.tenantUuid, workspaceId: c.wsUuid }, "webhook-endpoints"), c.wsUuid, cur);
     await record(c, "webhook.endpoint_deleted", `Deleted webhook endpoint ${hostOf(cur.url)}`, cur.id);
     return okResult(wh("deleted"));
   });
@@ -123,7 +123,7 @@ export async function rotateSecretAction(raw: unknown): Promise<ActionResult<Iss
     const req = await dbForRequest();
     const cur = await getEndpoint(req, c.wsUuid, p.data.id);
     if (!cur) return failResult("not_found", wh("notFound"));
-    const out = await rotateSecret(req, serviceDb(), c.wsUuid, cur);
+    const out = await rotateSecret(req, serviceAs({ uid: c.uid, tenantId: c.tenantUuid, workspaceId: c.wsUuid }, "webhook-endpoints"), c.wsUuid, cur);
     await record(c, "webhook.secret_rotated", `Rotated the signing secret for ${hostOf(cur.url)}`, cur.id, { grace_until: out.graceUntil });
     return okResult<IssuedSecret>(wh("rotated"), { data: { id: cur.id, secret: out.secret, graceUntil: out.graceUntil } });
   });
@@ -138,7 +138,7 @@ export async function testEndpointAction(raw: unknown): Promise<ActionResult<Tes
     if (c.demo) return okResult<TestOutcome>(wh("testSimulated"), { data: { ok: true, status: 200, ms: 0, why: null, simulated: true } });
     const cur = await getEndpoint(await dbForRequest(), c.wsUuid, p.data.id);
     if (!cur) return failResult("not_found", wh("notFound"));
-    const r = await pingEndpoint(serviceDb(), cur);
+    const r = await pingEndpoint(serviceAs({ uid: c.uid, tenantId: c.tenantUuid, workspaceId: c.wsUuid }, "webhook-endpoints"), cur);
     const why = r.ok ? null : wh(`why_${r.kind ?? "connection"}`, { status: r.status ?? "" });
     return okResult<TestOutcome>(r.ok ? wh("testOk", { status: r.status ?? 200, ms: r.ms }) : wh("testFail", { why: why ?? "" }), { data: { ok: r.ok, status: r.status, ms: r.ms, why, simulated: false } });
   });
@@ -156,7 +156,7 @@ export async function replayDeliveryAction(raw: unknown): Promise<ActionResult> 
     if (!cur) return failResult("not_found", wh("notFound"));
     // Audit first and let a failure stop the replay: an unaudited replay must not happen.
     await audit(actorFromPrincipal(c.principal), { action: "webhook.delivery_replayed", summary: `Replayed a delivery to ${hostOf(cur.url)}`, object: { table: "webhook_endpoints", id: cur.id }, detail: { delivery_id: p.data.deliveryId } });
-    const r = await replayDelivery(req, serviceDb(), cur, p.data.deliveryId);
+    const r = await replayDelivery(req, serviceAs({ uid: c.uid, tenantId: c.tenantUuid, workspaceId: c.wsUuid }, "webhook-endpoints"), cur, p.data.deliveryId);
     if (!r.ok) return failResult(r.reason === "not_found" ? "not_found" : "invalid", wh(`replay_${r.reason}`));
     return okResult(wh("replayed"));
   });

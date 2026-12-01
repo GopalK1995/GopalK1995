@@ -1,7 +1,7 @@
 // POST/GET /api/jobs/tick: drains the pgmq queues (BUILD-PLAN 1.6, CONTRACTS C8.2).
 // Called by pg_cron through pg_net (JOBS_TICK_SECRET) and by Vercel Cron (CRON_SECRET, GET).
 import { NextResponse } from "next/server";
-import { serviceDb } from "@/lib/db/service";
+import { serviceForSystem } from "@/lib/db/service-access";
 import { loadEnv } from "@/lib/env";
 import { tickAuthorized } from "@/lib/jobs/auth";
 import { jobLogger, runTick } from "@/lib/jobs/tick";
@@ -22,7 +22,7 @@ async function handle(req: Request): Promise<NextResponse> {
   }
   const requestId = requestIdFrom(req.headers);
   try {
-    const r = await runTick(serviceDb(), requestId);
+    const r = await runTick(serviceForSystem("cron-tick"), requestId);
     return NextResponse.json({ processed: r.processed, failed: r.failed, dead: r.dead, deferred: r.deferred, ms: r.ms, stoppedBy: r.stoppedBy, scheduled: r.scheduled }, { headers });
   } catch (e) {
     jobLogger({ request_id: requestId }).error("tick failed", { error: e instanceof Error ? e.message.slice(0, 200) : "error" });

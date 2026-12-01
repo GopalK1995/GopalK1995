@@ -54,6 +54,7 @@ describe("searchReal: permissions and masking", () => {
     expect(tables).toContain("v_leads_masked"); expect(tables).not.toContain("leads"); expect(tables).not.toContain("contacts");
     const lead = calls.find((c) => c.table === "v_leads_masked")!;
     expect(lead.or[0]).not.toContain("full_name"); expect(lead.select).not.toMatch(/full_name|email|phone/);
+    expect(lead.or[0]).not.toMatch(/firm_name|role_title/); expect(lead.select).not.toMatch(/firm_name|role_title/);   // AUD-085: firm and role are not masked-view columns
     expect(r.hits.find((h) => h.type === "lead")).toMatchObject({ title: "K. R.", masked: true });
   });
   it("an owner reads the base tables, scoped to the workspace uuid and live rows", async () => {

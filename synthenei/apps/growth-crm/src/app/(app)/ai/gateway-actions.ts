@@ -10,7 +10,7 @@ import { failResult, okResult, runAction, type ActionResult } from "@/lib/action
 import { actorFromPrincipal, audit } from "@/lib/audit/record";
 import { from } from "@/lib/db/query";
 import { throwIfError } from "@/lib/db/errors";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { supabaseVault } from "@/lib/connectors/core/vault";
 import { modelDef } from "@/lib/ai/models";
 import { AiError, PROVIDER_IDS, isFeature } from "@/lib/ai/types";
@@ -161,7 +161,7 @@ export async function saveByok(provider: string, apiKey: string): Promise<Action
     const exists = await from(c.db, "ai_providers").select("id").eq("tenant_id", c.tenantId).eq("provider", p.data.provider).maybeSingle();
     throwIfError(exists.error);
     if (!exists.data) { const ins = await from(c.db, "ai_providers").insert({ tenant_id: c.tenantId, provider: p.data.provider, enabled: true, allowed_models: [] }); throwIfError(ins.error); }
-    const admin = serviceDb();
+    const admin = serviceAs({ uid: c.uid, tenantId: c.tenantId, workspaceId: c.wsId }, "ai-byok-vault");
     const prev = await from(admin, "ai_providers").select("secret_id").eq("tenant_id", c.tenantId).eq("provider", p.data.provider).maybeSingle();
     const vault = supabaseVault(admin);
     const id = await vault.putSecret(`ai:${c.tenantId}:${p.data.provider}:${Date.now().toString(36)}`, p.data.key);
@@ -178,7 +178,7 @@ export async function saveByok(provider: string, apiKey: string): Promise<Action
 export async function removeByok(provider: string): Promise<ActionResult> {
   return run("ai.toggle", async (c, t) => {
     const p = z.enum(PROVIDER_IDS as unknown as [string, ...string[]]).parse(provider);
-    const admin = serviceDb();
+    const admin = serviceAs({ uid: c.uid, tenantId: c.tenantId, workspaceId: c.wsId }, "ai-byok-vault");
     const prev = await from(admin, "ai_providers").select("secret_id").eq("tenant_id", c.tenantId).eq("provider", p).maybeSingle();
     const sid = (prev.data as { secret_id?: string | null } | null)?.secret_id;
     if (!sid) return okResult(t("keyRemoved"));

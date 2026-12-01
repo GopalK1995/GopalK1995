@@ -24,6 +24,12 @@ describe("mapper", () => {
     const l = parseGraphLead(F.graphLead({ field_data: [{ name: "email", values: ["a@b.co"] }, { name: "city", values: ["X"] }, { name: "budget", values: ["High"] }] }))!;
     expect(mapLead(l, tenant).row).toEqual({ email: "a@b.co", district: "X", practice_area: "High" });
   });
+  it("stores only declared fields: an undeclared form answer never reaches the lead row (PRIV-051)", () => {
+    const l = parseGraphLead(F.graphLead({ field_data: [{ name: "email", values: ["a@b.co"] }, { name: "health_condition", values: ["diabetes"] }, { name: "date_of_birth", values: ["2012-01-01"] }] }))!;
+    const row = mapLead(l, []).row;
+    expect(row).toEqual({ email: "a@b.co" });
+    expect(JSON.stringify(row)).not.toMatch(/diabetes|2012/);
+  });
   it("composes the name from first and last, and reports a bad phone instead of storing it", () => {
     const l = parseGraphLead(F.graphLead({ field_data: [{ name: "first_name", values: ["A"] }, { name: "last_name", values: ["B"] }, { name: "phone_number", values: ["12"] }] }))!;
     const m = mapLead(l, []);

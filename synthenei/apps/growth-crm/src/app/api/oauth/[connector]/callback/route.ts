@@ -17,7 +17,7 @@ import { CredentialError, TransientError } from "@/lib/connectors/core/types";
 import { runtimeFromDb, vendorEnv } from "@/lib/connectors/core/runtime";
 import { getConnector, isUsableIn } from "@/lib/connectors/registry";
 import { dbForRequest } from "@/lib/db/client";
-import { serviceDb } from "@/lib/db/service";
+import { serviceAs } from "@/lib/db/service-access";
 import { from } from "@/lib/db/query";
 import { env } from "@/lib/env";
 
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ connector: 
   if (!def?.oauth || def.auth !== "oauth2" || !isUsableIn(def, env.appEnv) || !secret) return fail(req, connector, "unknown_connector");
 
   const sp = req.nextUrl.searchParams;
-  const svc = serviceDb();
+  const svc = serviceAs({ uid: session.uid, workspaceId: active.ws.uuid }, "oauth-callback");
   const check = await checkCallback({
     connector, query: { code: sp.get("code"), state: sp.get("state"), error: sp.get("error") }, cookieToken: req.cookies.get(cookieName(connector))?.value, secret,
     uid: session.uid, activeWs: active.ws.uuid,
