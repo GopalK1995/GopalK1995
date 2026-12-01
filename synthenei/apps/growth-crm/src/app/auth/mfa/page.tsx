@@ -29,7 +29,7 @@ export default async function Mfa({ searchParams }: { searchParams: Promise<{ en
   }
   return (
     <AuthShell back={t("shell.backToSignIn")} title={enrol ? t("mfa.setupTitle") : t("mfa.enterCode")} lead={enrol ? t("mfa.requiredLead") : t("mfa.codeLead")}>
-      {sp.error && <AuthAlert id="mfa-error">{t("mfa.badCode")}</AuthAlert>}
+      {sp.error && <AuthAlert id="mfa-error">{t(sp.error === "throttled" ? "mfa.locked" : "mfa.badCode")}</AuthAlert>}
       {enrol && (
         <div className="mb-4 rounded-md border border-line bg-surface p-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- data: SVG from Supabase */}

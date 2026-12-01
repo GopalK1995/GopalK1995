@@ -4,9 +4,15 @@
 // visitor can still be throttled without being able to address a bucket.
 //
 // Works before and after migration 0025: if the new function (or the service key) is missing it falls back to the legacy call
-// through the request client, and if that is refused too it fails OPEN (the throttle must never block sign-in on an infra error)
-// and logs a warning.
+// through the request client, and if that is refused too it FAILS CLOSED after a local ceiling (AUD-113): a per-instance counter
+// with the same limit decides, so an attacker cannot turn off the throttle by making the database call fail, while a database
+// outage still lets the first few honest attempts through. A warning is logged.
 import { throttleBucket } from "./session";
+import { memoryStore } from "../security/rate-limit";
+
+const local = memoryStore();
+/** Test hook: forget the local fallback counters. */
+export function resetLocalThrottle() { local.reset(); }
 
 type Rpc = { rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }> };
 export interface ThrottleDeps { service?: () => Rpc; log?: (m: string) => void }
@@ -34,9 +40,9 @@ export async function throttleHit(
   try {
     const { data, error } = await sb.rpc("rate_limit_hit", { p_bucket: throttleBucket(kind, dim, value), p_limit: limit, p_window_s: windowS });
     if (!error) return data !== false;
-    log(`rate_limit_hit refused (${error.code ?? "error"}); throttle is failing open`);
-  } catch { log("throttle failing open"); }
-  return true;
+    log(`rate_limit_hit refused (${error.code ?? "error"}); enforcing the local ceiling`);
+  } catch { log("legacy bucket unavailable; enforcing the local ceiling"); }
+  return (await local.hit(`${kind}:${dim}:${value.trim().toLowerCase().slice(0, 320)}`, limit, windowS * 1000, Date.now())).ok;
 }
 
 /** True when the attempt must be refused (either the e-mail or the address is over its limit). */

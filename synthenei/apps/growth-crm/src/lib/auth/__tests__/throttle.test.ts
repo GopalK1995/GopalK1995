@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { throttleHit, throttled } from "../throttle";
+import { resetLocalThrottle, throttleHit, throttled } from "../throttle";
 import { buildAuthEventArgs, emailTag, recordAuthEvent } from "../audit-events";
 
 type Call = { fn: string; args: Record<string, unknown> };
@@ -36,11 +36,16 @@ describe("throttle: service-role call first, never a client-chosen bucket", () =
     expect(log).toHaveBeenCalled();
   });
 
-  it("fails open (and says so) when both paths are refused, as after the migration without a service key", async () => {
+  it("fails closed after a local ceiling when both paths are refused (AUD-113): the RPC failure no longer opens throttling", async () => {
+    resetLocalThrottle();
     const log = vi.fn();
     const sb = client(() => ({ error: { code: "42501" } }));
-    expect(await throttleHit(sb, "login", "ip", "1.2.3.4", 3, 900, { service: () => client(() => ({ error: { code: "42501" } })), log })).toBe(true);
-    expect(log.mock.calls.some((c) => String(c[0]).includes("failing open"))).toBe(true);
+    const deps = { service: () => client(() => ({ error: { code: "42501" } })), log };
+    const verdicts: boolean[] = [];
+    for (let i = 0; i < 5; i++) verdicts.push(await throttleHit(sb, "login", "ip", "1.2.3.4", 3, 900, deps));
+    expect(verdicts).toEqual([true, true, true, false, false]);
+    expect(await throttleHit(sb, "login", "ip", "9.9.9.9", 3, 900, deps)).toBe(true); // another address is unaffected
+    expect(log.mock.calls.some((c) => String(c[0]).includes("local ceiling"))).toBe(true);
   });
 
   it("refuses when either the e-mail or the address is over its limit", async () => {

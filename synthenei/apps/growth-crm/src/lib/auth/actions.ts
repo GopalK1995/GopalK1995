@@ -5,6 +5,7 @@ import { HOME_FOR } from "./roles";
 import { GENERIC_AUTH_ERROR, LOGIN_LIMIT, RESET_LIMIT, SESSION_COOKIE, SUPPORT_COOKIE, TOTP_RE, WS_COOKIE, buildLiveSession, clientIp, isAppCookie, passwordProblem, reSign, sign, signSession, verifySession, verifySupport, type Session } from "./session";
 import { createSupabaseServerClient } from "../supabase/server";
 import { throttled as throttledBy } from "./throttle";
+import { totpAttemptAllowed } from "./totp-throttle";
 import { mfaGate, type GateClient } from "./mfa-gate";
 import { recordAuthEvent, type AuthEvent } from "./audit-events";
 import { PERSONAS, membershipsFor, tenantOf, userById, workspaceById } from "../tenancy";
@@ -128,6 +129,7 @@ export async function adminLogin(formData: FormData) {
   const { data: factors } = await sb.auth.mfa.listFactors();
   const totp = factors?.totp?.find((f) => f.status === "verified");
   if (!totp) redirect(`/auth/mfa${qs({ enrol: "1", next })}`);
+  if (!(await totpAttemptAllowed(totp.id))) { await authEvent("auth.mfa.failure", { uid: data.user.id, email, via: "admin" }); await sb.auth.signOut(); redirect("/admin/login?error=throttled"); }
   const { error: mfaErr } = await sb.auth.mfa.challengeAndVerify({ factorId: totp.id, code });
   if (mfaErr) { await authEvent("auth.mfa.failure", { uid: data.user.id, email, via: "admin" }); await sb.auth.signOut(); redirect("/admin/login?step=code&error=code"); }
   await authEvent("auth.login.success", { uid: data.user.id, email, via: "admin" });
@@ -142,6 +144,7 @@ export async function verifyMfa(formData: FormData) {
   const sb = await createSupabaseServerClient();
   if (!sb) redirect("/login?error=no_backend");
   if (!factorId || !TOTP_RE.test(code)) redirect(back("code"));
+  if (!(await totpAttemptAllowed(factorId))) { await authEvent("auth.mfa.failure"); redirect(back("throttled")); }
   const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) { await authEvent("auth.mfa.failure"); redirect(back("code")); }
   await authEvent("auth.mfa.success");
