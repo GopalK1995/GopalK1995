@@ -28,13 +28,16 @@ import { DAY_MS, ga4Weekly, inBucket, outcomeOf, weekBuckets } from "../campaign
 import { attributionFromTouches, UNKNOWN_TOUCH } from "./_lib/touches";
 import { loadTouches } from "./_lib/load-touches";
 import { AttributionPanel } from "./_components/attribution";
+import { parseRange } from "@/lib/date-range";
+import { DateRangeControl } from "@/components/ui/date-range";
 
 export const generateMetadata = pageTitle("webAnalytics");
 // Four outcomes, each clearly separable: Won = accent, open after the demo = ochre, upcoming = light cobalt, Lost = grey.
 const STACK_COLOR = { won: "var(--chart-1)", open: "var(--chart-2)", booked: "var(--chart-4)", lost: OTHER } as const;
 const stackKey = (o: string) => (o === "proposal" || o === "done" ? "open" : o);
 
-export default async function Analytics() {
+export default async function Analytics({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = (await searchParams) ?? {};
   const { ds, now, active, session } = await pageCtx();
   const dt = await getT("dashboard");
   const v = vocabFor(active.tenant), a = v.an;
@@ -50,19 +53,21 @@ export default async function Analytics() {
   const srcTag = (s: PanelSource) => <span className="font-mono text-12 text-ink-3">{SOURCE_LABEL[s]}</span>;
   const notConnected = (what: string) => <EmptyState title="GA4 not connected" body={<>{what} comes from GA4. <Link href="/integrations/ga4" className="font-medium text-accent hover:underline">Connect GA4</Link> to see it.</>} />;
   const nowMs = new Date(now).getTime();
+  const range = parseRange(sp.range, now); // AUD-165: one window for every number on this page (same control as Home and Campaigns)
+  const R = range.days;
   const today = dayKey(now);
   const back = (n: number) => new Date(new Date(today + "T12:00:00Z").getTime() - n * DAY_MS).toISOString().slice(0, 10);
   const win = (from: number, to: number) => ga4.filter((g) => g.date > back(to) && g.date <= back(from));
-  const g30 = win(0, 30), gPrev = win(30, 60);
+  const g30 = win(0, R), gPrev = win(R, R * 2); // g30 = the range (name kept)
   const sum = (xs: typeof ga4, k: "sessions" | "engagedSessions" | "keyEvents") => xs.reduce((a, g) => a + g[k], 0);
   const er = ratio(sum(g30, "engagedSessions"), sum(g30, "sessions")), erPrev = ratio(sum(gPrev, "engagedSessions"), sum(gPrev, "sessions"));
   const avgSecs = ratio(g30.reduce((a, g) => a + g.avgEngagementSecs * g.sessions, 0), sum(g30, "sessions"));
   const avgPrev = ratio(gPrev.reduce((a, g) => a + g.avgEngagementSecs * g.sessions, 0), sum(gPrev, "sessions"));
-  // M23: GA4 key events (form_submit) vs CRM form submits, last 30 days. Paid-social lead forms never hit the site.
-  const crmSubmits = leadsInWindow(leads, now, { days: 30 }).filter((l) => l.channel !== "meta" && l.channel !== "linkedin").length;
+  // M23: GA4 key events (form_submit) vs CRM form submits, the range. Paid-social lead forms never hit the site.
+  const crmSubmits = leadsInWindow(leads, now, { days: R }).filter((l) => l.channel !== "meta" && l.channel !== "linkedin").length;
   const keyEv = sum(g30, "keyEvents");
   const gap = ga4On ? ratio(keyEv - crmSubmits, crmSubmits) : NaN;
-  const l90 = leadsInWindow(leads, now, { days: 90 }); // all leads, last 90 IST days (AUD-091)
+  const l90 = leadsInWindow(leads, now, { days: R }); // all leads in the range, IST days (AUD-091, AUD-165)
 
   const weeksG = ga4Weekly(ga4, now);
   const wSpark = weeksG.map((w) => w.sessions);
@@ -86,7 +91,7 @@ export default async function Analytics() {
   // Attribution reads the touches the CRM recorded. Demo sessions use the sample leads; real sessions read first/last touch from the
   // lead rows and keep a missing touch as its own row instead of crediting Organic.
   let touches: Awaited<ReturnType<typeof loadTouches>> | undefined, touchError = false;
-  if (!session.demo) { try { touches = await loadTouches(active.ws.uuid, new Date(nowMs - 90 * DAY_MS).toISOString()); } catch { touchError = true; } }
+  if (!session.demo) { try { touches = await loadTouches(active.ws.uuid, new Date(range.from + "T00:00:00+05:30").toISOString()); } catch { touchError = true; } }
   const attOpts = { touches, unknownLabel: dt("attUnknown"), isDemo, isWon: (l: (typeof l90)[number]) => l.stage === "won" };
   const first = attributionFromTouches(l90, "first", attOpts), last = attributionFromTouches(l90, "last", attOpts);
   const untouched = first.find((r) => r.ch === UNKNOWN_TOUCH)?.leads ?? 0;
@@ -106,6 +111,8 @@ export default async function Analytics() {
         sub={a.sub(active.tenant.name)}
         actions={<><Link href="/analytics/social" className="text-[13px] font-medium text-accent hover:underline">{dt("attSocialLink")}</Link><Gate can="connectIntegrations" reason="Only the Owner connects integrations."><Button variant="primary"><PlugZap />Connect GA4</Button></Gate></>} />
 
+      <DateRangeControl range={range} basePath="/analytics" params={sp} className="mb-4" />
+
       {banner && (
         <Callout tone="note" icon={false} className="mb-4" action={<Link href="/integrations/ga4" className="font-medium text-accent hover:underline">{src.ga4 === "sample" ? "See what connecting needs" : "Connect GA4"}</Link>}>
           <span className="flex flex-wrap items-center gap-3">{src.ga4 === "sample" && <StatusChip status="sample" />}<span>{banner}</span></span>
@@ -114,9 +121,9 @@ export default async function Analytics() {
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <StaggerItem className="grid gap-4 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">
-          <Kpi label="Sessions · 30 days" metric="M20" value={ga4On ? sum(g30, "sessions") : null} spark={wSpark} delta={deltaOf(sum(g30, "sessions"), sum(gPrev, "sessions"))} deltaLabel="" foot={<>vs prior 30 days · {num(Math.round(sum(g30, "sessions") / 30))} a day</>} />
-          <Kpi label="Engagement rate" metric="M21" value={er} format="pct" delta={er - erPrev} deltaLabel="" foot={<>points vs prior 30 days · engaged ÷ sessions</>} />
-          <Kpi label="Avg engagement time · seconds" metric="M22" value={Number.isFinite(avgSecs) ? Math.round(avgSecs) : null} delta={deltaOf(avgSecs, avgPrev)} deltaLabel="" foot={<>vs prior 30 days · {secsToHuman(avgSecs)} per session</>} />
+          <Kpi label={`Sessions · ${range.short}`} metric="M20" value={ga4On ? sum(g30, "sessions") : null} spark={wSpark} delta={deltaOf(sum(g30, "sessions"), sum(gPrev, "sessions"))} deltaLabel="" foot={<>vs {range.prior} · {num(Math.round(sum(g30, "sessions") / R))} a day</>} />
+          <Kpi label="Engagement rate" metric="M21" value={er} format="pct" delta={er - erPrev} deltaLabel="" foot={<>points vs {range.prior} · engaged ÷ sessions</>} />
+          <Kpi label="Avg engagement time · seconds" metric="M22" value={Number.isFinite(avgSecs) ? Math.round(avgSecs) : null} delta={deltaOf(avgSecs, avgPrev)} deltaLabel="" foot={<>vs {range.prior} · {secsToHuman(avgSecs)} per session</>} />
           <div className={cn("flex min-w-0 flex-col justify-between gap-3 rounded-md border bg-surface p-4 shadow-1", Math.abs(gap) > 0.25 ? "border-warn/50" : "border-line")}>
             <div className="flex items-start justify-between gap-2"><span className="text-[12px] font-medium leading-4 text-ink-2">{a.formsKpi}</span></div>
             <div>
@@ -138,14 +145,14 @@ export default async function Analytics() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
-            <CardHeader title="What device are they on?" sub="Sessions, last 30 days" action={srcTag(src.ga4)} />
+            <CardHeader title="What device are they on?" sub={`Sessions, ${range.short}`} action={srcTag(src.ga4)} />
             <CardBody>{!ga4On ? notConnected("Device split") : <Donut label={`Sessions by device. ${devRows.map((d) => `${d.label} ${d.n}`).join(", ")}`} data={devRows} centerLabel="sessions" centerValue={numCompact(sum(g30, "sessions"))} size={148} />}</CardBody>
           </Card>
         </StaggerItem>
 
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
-            <CardHeader title="Where do visitors come from?" sub="GA4 default channel group, sessions in the last 30 days" action={srcTag(src.ga4)} />
+            <CardHeader title="Where do visitors come from?" sub={`GA4 default channel group, sessions, ${range.short}`} action={srcTag(src.ga4)} />
             <CardBody>{!ga4On ? notConnected("Traffic by channel") : <HBar label={`Sessions by channel group. ${chTotals.map((c) => `${c.label} ${c.value}`).join(", ")}`} data={chTotals} format="num" highlight={chTotals[0]?.label} labelWidth={112} valueLabel="Sessions" />}</CardBody>
           </Card>
         </StaggerItem>
@@ -167,7 +174,7 @@ export default async function Analytics() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full" id="attribution">
-            <CardHeader title={dt("attTitle")} sub={touchError ? dt("partialFailed") + ": " + dt("attSource") : dt("attSub", { n: l90.length, unknown: untouched })} action={srcTag(src.crm)} />
+            <CardHeader title={dt("attTitle")} sub={touchError ? dt("partialFailed") + ": " + dt("attSource") : dt("attSub", { n: l90.length, unknown: untouched, window: range.short })} action={srcTag(src.crm)} />
             <CardBody><AttributionPanel first={first} last={last} /></CardBody>
           </Card>
         </StaggerItem>

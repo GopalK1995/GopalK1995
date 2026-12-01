@@ -23,12 +23,15 @@ import { EmptyState } from "@/components/ui/states";
 import { tc } from "./_lib/strings";
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { pageTitle } from "@/i18n/server";
+import { parseRange } from "@/lib/date-range";
+import { DateRangeControl } from "@/components/ui/date-range";
 
 export const generateMetadata = pageTitle("campaigns");
 const STATUS_TONE = { live: "success", paused: "warn", ended: "neutral" } as const;
 const STATUS_LABEL = { live: "Live", paused: "Paused", ended: "Ended" } as const;
 
-export default async function Campaigns() {
+export default async function Campaigns({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = (await searchParams) ?? {};
   const ctx = await pageCtx();
   const { inr, inrCompact, number: num, numberCompact: numCompact, percent: pct, dateShort: fmtDate, dateTime: fmtDateTime } = await getFormatters();
   const money = inr;
@@ -47,10 +50,12 @@ export default async function Campaigns() {
       </>
     );
   }
-  const leads90 = leadsInWindow(leads, now, { days: 90 }); // same window as Home: last 90 IST days (AUD-091)
-  const stats = allStats(campaigns, days, leads90, deals).map((s) => (hosp ? { ...s, demos: s.won, costPerDemo: ratio(s.spend, s.won), leadToDemo: ratio(s.won, s.leads) } : s));
+  const range = parseRange(sp.range, now); // AUD-165: one window for every number on this page (same control as Home and Analytics)
+  const leads90 = leadsInWindow(leads, now, { days: range.days }); // shared IST window (AUD-091); the range's leads
+  const rangeDays = days.filter((d) => d.date >= range.from && d.date <= range.to);
+  const stats = allStats(campaigns, rangeDays, leads90, deals).map((s) => (hosp ? { ...s, demos: s.won, costPerDemo: ratio(s.spend, s.won), leadToDemo: ratio(s.won, s.leads) } : s));
   const src = sourceState(integrations, CHANNELS);
-  const k = kpiSeries(days, leads, acts, now, hosp ? deals : undefined);
+  const k = kpiSeries(days, leads, acts, now, hosp ? deals : undefined, range.days);
   const tot = stats.reduce((a, s) => ({ spend: a.spend + s.spend, leads: a.leads + s.leads, demos: a.demos + s.demos }), { spend: 0, leads: 0, demos: 0 });
   const ranked = [...stats].sort((a, b) => b.leads - a.leads);
 
@@ -111,17 +116,19 @@ export default async function Campaigns() {
 
   return (
     <>
-      <PageHeader eyebrow="Marketing · 30-day tiles · 90-day charts and tables · windows end today, IST" title="Campaigns"
+      <PageHeader eyebrow="Marketing" title="Campaigns"
         sub={m.sub}
         actions={<><ImportCsvDialog campaigns={campaigns.map((c) => ({ id: c.id, name: c.name, channel: c.channel }))} /><NewCampaignDialog districts={districts} yyyymm={yyyymm} /></>} />
 
+      <DateRangeControl range={range} basePath="/campaigns" params={sp} className="mb-4" />
+
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <StaggerItem className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
-          <Kpi label="Spend · 30 days" metric="M8" value={k.cur.spend} format="inrCompact" spark={k.spendW} foot={<>{Number.isFinite(k.d.spend) ? `${k.d.spend >= 0 ? "+" : "−"}${pct(Math.abs(k.d.spend), 1)} vs prior 30d` : "no prior period"} · {inrCompact(tot.spend)} in 90d</>} />
-          <Kpi label={m.kLeads} metric="M9" value={k.cur.leads} spark={k.leadsW} delta={k.d.leads} deltaLabel="" foot={<>vs prior 30d · {tot.leads} in 90d · campaign-attributed, of {leads90.length} leads in total (IST)</>} />
-          <Kpi label={m.kCpl} metric="M9" value={k.cur.cpl} format="inr" spark={k.cplW} delta={k.d.cpl} deltaLabel="" goodWhen="down" foot={<>vs prior 30d · first touch</>} />
+          <Kpi label={`Spend · ${range.short}`} metric="M8" value={k.cur.spend} format="inrCompact" spark={k.spendW} foot={<>{Number.isFinite(k.d.spend) ? `${k.d.spend >= 0 ? "+" : "−"}${pct(Math.abs(k.d.spend), 1)} vs ${range.prior}` : "no prior period"} · {inrCompact(tot.spend)} in {range.short}</>} />
+          <Kpi label={m.kLeads} metric="M9" value={k.cur.leads} spark={k.leadsW} delta={k.d.leads} deltaLabel="" foot={<>vs {range.prior} · {tot.leads} in {range.short} · campaign-attributed, of {leads90.length} leads in total (IST)</>} />
+          <Kpi label={m.kCpl} metric="M9" value={k.cur.cpl} format="inr" spark={k.cplW} delta={k.d.cpl} deltaLabel="" goodWhen="down" foot={<>vs {range.prior} · first touch</>} />
           <Kpi label={m.kDemos} metric="M10" value={k.cur.demos} spark={k.demosW} delta={k.d.demos} deltaLabel="" foot={<>{m.kDemosFoot}</>} />
-          <Kpi label={m.kCpd} metric="M11" value={k.cur.cpd} format="inr" spark={k.cpdW} delta={k.d.cpd} deltaLabel="" goodWhen="down" className="col-span-2 lg:col-span-1" foot={<>vs prior 30d · {inrCompact(ratio(tot.spend, tot.demos))} over 90d</>} />
+          <Kpi label={m.kCpd} metric="M11" value={k.cur.cpd} format="inr" spark={k.cpdW} delta={k.d.cpd} deltaLabel="" goodWhen="down" className="col-span-2 lg:col-span-1" foot={<>vs {range.prior} · {inrCompact(ratio(tot.spend, tot.demos))} over {range.short}</>} />
         </StaggerItem>
 
         <StaggerItem className="lg:col-span-7">
@@ -135,7 +142,7 @@ export default async function Campaigns() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
-            <CardHeader title="Where did the spend go?" sub="Share of 90-day spend by channel" />
+            <CardHeader title="Where did the spend go?" sub={`Share of spend by channel, ${range.short}`} />
             <CardBody>
               <Donut label={`Spend share by channel. ${donut.map((d) => `${d.label} ${inrCompact(d.n)}`).join(", ")}`} data={donut} format="inrCompact" centerLabel="total spend" centerValue={inrCompact(tot.spend)} size={152} />
               <ul className="mt-4 space-y-1.5 border-t border-line pt-3 text-[12px]">
@@ -154,7 +161,7 @@ export default async function Campaigns() {
 
         <StaggerItem className="lg:col-span-12">
           <Card>
-            <CardHeader title="All campaigns" sub={`${campaigns.filter((c) => c.status === "live").length} live of ${campaigns.length}. Sorted by CRM leads, last 90 days (IST).`} />
+            <CardHeader title="All campaigns" sub={`${campaigns.filter((c) => c.status === "live").length} live of ${campaigns.length}. Sorted by CRM leads, ${range.label}.`} />
             <DataTable rows={ranked} columns={cols} rowKey={(s) => s.id} minWidth={1060} caption={m.tableCaption} />
           </Card>
         </StaggerItem>

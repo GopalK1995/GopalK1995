@@ -45,10 +45,10 @@ export function allStats(campaigns: Campaign[], days: CampaignDay[], leads: Lead
   return campaigns.map((c) => campaignStats(c, days, leads, deals));
 }
 
-/** KPI series for the last 30 days vs the prior 30, plus 12 weekly buckets for sparklines.
+/** KPI series for the last `rangeDays` days (default 30) vs the same length before, plus 12 weekly buckets for sparklines.
  *  Same windows and definitions as Home: spend by campaign-day (IST), leads by created time,
  *  demos by the date the demo was BOOKED (demo_booked activity) for campaign-sourced leads (M10/M11). */
-export function kpiSeries(days: CampaignDay[], leads: Lead[], acts: Activity[], nowIso: string, bookingDeals?: Deal[]) {
+export function kpiSeries(days: CampaignDay[], leads: Lead[], acts: Activity[], nowIso: string, bookingDeals?: Deal[], rangeDays = 30) {
   const nowMs = new Date(nowIso).getTime();
   const weeks = weekBuckets(nowIso, 12);
   const cLeads = leads.filter((l) => l.campaignId);
@@ -69,7 +69,7 @@ export function kpiSeries(days: CampaignDay[], leads: Lead[], acts: Activity[], 
   const spendW = weeks.map((w) => days.filter((d) => inBucket(d.date, w)).reduce((a, d) => a + d.spend, 0));
   const leadsW = weeks.map((w) => cLeads.filter((l) => inBucket(leadDay(l), w)).length);
   const demosW = weeks.map((w) => booked.filter((a) => inBucket(dayKey(a.at), w)).length);
-  const a = win(0, 30), b = win(30, 60);
+  const a = win(0, rangeDays), b = win(rangeDays, rangeDays * 2); // AUD-165: the page range vs the same length before it
   const delta = (x: number, y: number) => deltaOf(x, y);
   return {
     weeks, spendW, leadsW, demosW,

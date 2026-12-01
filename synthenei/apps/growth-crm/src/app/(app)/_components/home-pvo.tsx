@@ -8,6 +8,7 @@ import { PartialState } from "@/components/ui/states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaidOrganicTable } from "../analytics/_components/home-sections";
 import { PairedChart } from "../analytics/_components/home-charts";
+import type { DateRange } from "@/lib/date-range";
 import { paidVsOrganic } from "../analytics/_lib/home";
 
 type T = Parameters<typeof PaidOrganicTable>[0]["t"];
@@ -19,11 +20,11 @@ export function PvoFallback() {
   return <div role="status" aria-busy="true" aria-label="Loading paid and organic" className={section}><Skeleton className="mb-2 h-5 w-56" /><Skeleton className="h-48 w-full" /></div>;
 }
 
-export async function PvoSection({ t, campaigns, days, leads, now, tableLabels, fallbackSource }: {
-  t: T; campaigns: Campaign[]; days: CampaignDay[]; leads: Lead[]; now: string; tableLabels: { chart: string; table: string; toggle: string; noData: string }; fallbackSource: string;
+export async function PvoSection({ t, campaigns, days, leads, now, range, tableLabels, fallbackSource }: {
+  t: T; campaigns: Campaign[]; days: CampaignDay[]; leads: Lead[]; now: string; range: DateRange; tableLabels: { chart: string; table: string; toggle: string; noData: string }; fallbackSource: string;
 }) {
   const social: SocialView = await loadSocialView();
-  const pvo = paidVsOrganic({ campaigns, days, leads, social, now });
+  const pvo = paidVsOrganic({ campaigns, days, leads, social, now, rangeDays: range.days });
   const orgNote = ({
     not_connected: [t("orgNotConnected"), "/integrations/meta-ads", t("orgConnect")], needs_vendor_approval: [t("orgApproval"), "/analytics/social", t("pvoOpen")],
     needs_attention: [t("orgAttention"), "/integrations/meta-ads", t("orgConnect")], empty: [t("orgEmpty"), null, null], error: [t("orgError"), null, null],
@@ -34,7 +35,7 @@ export async function PvoSection({ t, campaigns, days, leads, now, tableLabels, 
       {social.state === "error" && <PartialState done={0} total={1} noun={t("partialNoun")} items={[{ label: social.errorSource ?? fallbackSource, status: "failed" as const, detail: t("partialFailed") }]} />}
       <section aria-labelledby="pvo-title" className={section}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h2 id="pvo-title" className={h2}>{t("pvoTitle")}</h2><p className={sub}>{t("pvoSub")}</p></div>
+          <div><h2 id="pvo-title" className={h2}>{t("pvoTitle")}</h2><p className={sub}>{t("pvoSub", { window: range.label })}</p></div>
           <Link href="/analytics/social" className="text-[12px] font-medium text-accent hover:underline">{t("pvoOpen")}</Link>
         </div>
         {(orgNote || !pvo.paidConnected) && (

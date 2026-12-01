@@ -4,7 +4,7 @@
 import type { Campaign, CampaignDay, Deal, Lead, Task, TeamMember } from "@/lib/data/types";
 import type { SocialView } from "@/lib/connectors/meta/organic/view";
 import { dayKey, deltaOf } from "@/lib/format";
-import { leadsInWindow } from "@/lib/data/lead-window";
+import { leadsInWindow, windowBounds } from "@/lib/data/lead-window";
 
 export const DAY_MS = 86400e3;
 type Outcome = "open" | "won" | "lost";
@@ -98,17 +98,19 @@ export interface TileInput {
   leads: Lead[]; deals: Deal[]; days: CampaignDay[]; stages: StageMap; now: string; slaHours: number;
   /** Tenant meaning of "converted" (a booked demo, a confirmed stay...). */
   converted: (l: Lead) => boolean; rooms: number | null;
+  /** AUD-165: length of the page date range in IST days (default 30). The lead and spend tiles read this window; "won this month" stays a month. */
+  rangeDays?: number;
 }
 const rel = (cur: number | null, prev: number | null, minBase = 0): number | undefined => (Number.isFinite(deltaOf(cur, prev, minBase)) ? deltaOf(cur, prev, minBase) : undefined);
 export function tiles(ids: string[], x: TileInput): Tile[] {
-  const { leads, deals, stages, now } = x, nowMs = new Date(now).getTime(), month = monthOf(now);
+  const { leads, deals, stages, now } = x, nowMs = new Date(now).getTime(), month = monthOf(now), R = x.rangeDays ?? 30;
   const win = (from: number, to: number) => leadsInWindow(leads, now, { days: to - from, offsetDays: from }); // shared IST definition (AUD-091)
-  const l30 = win(0, 30), lPrev = win(30, 60);
+  const l30 = win(0, R), lPrev = win(R, R * 2); // l30 = the range (name kept)
   const wonIn = (m: string) => deals.filter((d) => outcomeOf(stages, d.stage) === "won" && d.wonAt && monthOf(d.wonAt) === m);
   const sum = (xs: Deal[]) => xs.reduce((a, d) => a + d.value, 0);
   const open = deals.filter((d) => isOpenDeal(stages, d));
   const wonAll = deals.filter((d) => outcomeOf(stages, d.stage) === "won").length, lostAll = deals.filter((d) => outcomeOf(stages, d.stage) === "lost").length;
-  const inWin = x.days.filter((d) => nowMs - new Date(d.date + "T12:00:00+05:30").getTime() < 30 * DAY_MS);
+  const inWin = x.days.filter((d) => nowMs - new Date(d.date + "T12:00:00+05:30").getTime() < R * DAY_MS);
   const spend30 = inWin.length ? inWin.reduce((a, d) => a + d.spend, 0) : null;
   const paidConv = l30.filter((l) => l.campaignId && x.converted(l)).length;
   const answered = l30.filter((l) => l.firstResponseMins !== null).map((l) => l.firstResponseMins!).sort((a, b) => a - b);
@@ -188,8 +190,8 @@ export interface PaidOrganic {
   weekly: { week: string; a: number | null; b: number | null }[];
 }
 const sumNN = (xs: (number | null)[]): number | null => { const v = xs.filter((x): x is number => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
-export function paidVsOrganic(i: { campaigns: Campaign[]; days: CampaignDay[]; leads: Lead[]; social: SocialView; now: string; weeks?: number }): PaidOrganic {
-  const nowMs = new Date(i.now).getTime(), cut = nowMs - 30 * DAY_MS, today = dayKey(i.now);
+export function paidVsOrganic(i: { campaigns: Campaign[]; days: CampaignDay[]; leads: Lead[]; social: SocialView; now: string; weeks?: number; rangeDays?: number }): PaidOrganic {
+  const today = dayKey(i.now), cut = windowBounds(i.now, i.rangeDays ?? 30).startMs; // IST day start of the range (AUD-165)
   const paidIds = new Set(i.campaigns.filter((c) => PAID_SOCIAL.has(c.channel)).map((c) => c.id));
   const pd = i.days.filter((d) => paidIds.has(d.campaignId));
   const pd30 = pd.filter((d) => new Date(d.date + "T12:00:00+05:30").getTime() >= cut);

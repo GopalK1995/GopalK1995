@@ -25,6 +25,8 @@ import { ErrorState } from "@/components/ui/states";
 import { DecisionZone, StageFlow } from "./analytics/_components/home-sections";
 import { CostChart, FunnelChart, MixChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
 import { leadsInWindow } from "@/lib/data/lead-window";
+import { parseRange, relabelWindow } from "@/lib/date-range";
+import { DateRangeControl } from "@/components/ui/date-range";
 import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
 import { accessFor } from "@/lib/auth/roles";
 
@@ -35,7 +37,8 @@ const section = "border-t border-line pt-5";
 const h2 = "text-[15px] font-bold tracking-[-0.015em] text-ink";
 const sub = "mt-0.5 text-[12px] leading-4 text-ink-3";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = (await searchParams) ?? {};
   const [t, ctx, principal, f] = await Promise.all([getT("dashboard"), pageCtx(), loadPrincipal(), getFormatters()]);
   const { inr, number: num, percent: pct, dateShort: fmtDate, weekday: fmtWeekday } = f;
   const { ds, now, masked, active, cfg, scope, session } = ctx;
@@ -67,8 +70,9 @@ export default async function Home() {
   const todo = decisions({ leads, deals, tasks: myTasks, stages, now, slaHours });
   const rooms = vocabFor(active.tenant).rooms || null;
   const ids = cfg.dashboard.kpiTiles;
-  const tileLabel = (id: string) => TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id;
-  const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
+  const range = parseRange(sp.range, now); // AUD-165: one window for the lead tiles, funnel, mix and paid vs organic (same control as Campaigns and Analytics)
+  const tileLabel = (id: string) => relabelWindow(TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id, range);
+  const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms, rangeDays: range.days }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
 
   const month = f.monthYear(ruler.month + "-01T12:00:00Z");
   const tableLabels = { chart: t("chart"), table: t("table"), toggle: t("showAs"), noData: t("noData") };
@@ -92,7 +96,7 @@ export default async function Home() {
     },
   };
   const paceWaiting = ruler.target === null && ruler.won === 0;
-  const l90 = leadsInWindow(leads, now, { days: 90 }); // all leads, last 90 IST days (AUD-091)
+  const l90 = leadsInWindow(leads, now, { days: range.days }); // all leads in the range, IST days (AUD-091)
   const chartIds = cfg.dashboard.charts;
   const funnelSteps = leadFunnel(l90, leadStages, t("funnelFirst"));
   const mix = channelMix(l90, 4, cfg.taxonomies.channelFamily);
@@ -112,6 +116,8 @@ export default async function Home() {
         {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
 
         <DecisionZone t={t} ruler={ruler} items={todo} slaHours={slaHours} links={!masked} canOpen={(href) => accessFor(ctx.role, href.split("?")[0]) !== null} settingsHref={canSettings ? "/settings" : null} />
+
+        <DateRangeControl range={range} basePath="/" params={sp} />
 
         <KpiLedger label={t("tilesAria")} noData={t("noData")} tiles={ledger} />
 
@@ -135,7 +141,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {canAnalytics && <Suspense fallback={<PvoFallback />}><PvoSection t={t} campaigns={campaigns} days={days} leads={leads} now={now} tableLabels={tableLabels} fallbackSource={t("pvoSource")} /></Suspense>}
+        {canAnalytics && <Suspense fallback={<PvoFallback />}><PvoSection t={t} campaigns={campaigns} days={days} leads={leads} now={now} range={range} tableLabels={tableLabels} fallbackSource={t("pvoSource")} /></Suspense>}
 
         {chartIds.length > 0 && (
           <section aria-labelledby="charts-title" className={section}>
@@ -147,8 +153,8 @@ export default async function Home() {
                 return (
                   <div key={id} data-chart={id} className={wide ? "min-w-0 lg:col-span-12" : "min-w-0 lg:col-span-6"}>
                     {id === "perDay" && <>{head(t("perDayTitle"), t("perDaySub"))}<div className="mt-3"><PerDayChart data={leadsPerDay(leads, now, 60)} aria={t("perDayAria")} caption={t("perDayTitle")} labels={{ bar: t("perDayBar"), avg: t("perDayAvg") }} dateHeader={t("colDate")} tableLabels={tableLabels} /></div></>}
-                    {id === "mix" && <>{head(t("mixTitle"), t("mixSub"))}<div className="mt-3">{mix.length ? <MixChart data={mix} aria={t("mixAria")} caption={t("mixTitle")} center={{ value: num(l90.length), label: t("mixCenter") }} header={t("mixTitle")} countHeader={t("colCount")} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
-                    {id === "funnel" && <>{head(t("funnelTitle"), t("funnelSub"))}<div className="mt-3">{funnelSteps[0].n ? <FunnelChart steps={funnelSteps} caption={t("funnelCaption")} headers={{ step: t("colStep"), count: t("colCount"), rate: t("colStepRate") }} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
+                    {id === "mix" && <>{head(t("mixTitle"), t("mixSub", { window: range.label }))}<div className="mt-3">{mix.length ? <MixChart data={mix} aria={t("mixAria")} caption={t("mixTitle")} center={{ value: num(l90.length), label: t("mixCenter") }} header={t("mixTitle")} countHeader={t("colCount")} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
+                    {id === "funnel" && <>{head(t("funnelTitle"), t("funnelSub", { window: range.label }))}<div className="mt-3">{funnelSteps[0].n ? <FunnelChart steps={funnelSteps} caption={t("funnelCaption")} headers={{ step: t("colStep"), count: t("colCount"), rate: t("colStepRate") }} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
                     {id === "cpd" && <>{head(t("cpdTitle"), t("cpdSub"))}<div className="mt-3">{cpc.length ? <CostChart data={cpc} aria={t("cpdAria")} caption={t("cpdTitle")} headers={{ campaign: t("colCampaign"), cost: t("colCost") }} valueLabel={t("cpdValue")} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("cpdEmpty")}</p>}</div></>}
                     {id === "accounts" && <>{head(t("accountsTitle"), t("accountsSub"))}<div className="mt-3">{accRows.length ? (
                       <table className="w-full border-collapse text-[12px]"><caption className="sr-only">{t("accountsTitle")}</caption>
