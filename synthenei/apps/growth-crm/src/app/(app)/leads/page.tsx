@@ -31,12 +31,18 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const vc = vocabFor(active.tenant), t = vc.ls;
   const { number: num, relTime } = await getFormatters();
   const sp = await searchParams;
-  const [all, accounts, team, campaigns] = await Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns()]);
-  const visible = scope.leads(all);
+  // One wave: the four reads and the custom-field definitions are independent (AUD-105).
   // Custom fields: columns and filters for what this viewer may see; values are masked server-side before they reach the table.
-  const flocale = (await getLocale()) === "ta" ? "ta" : "en";
-  const cf = await loadListFields("lead").catch((e) => { console.error("[leads] custom fields unavailable", e); return null; });
-  const customDocs = cf && cf.fields.length ? await loadListCustom("lead", visible.map((l) => l.id)) : new Map<string, Record<string, unknown>>();
+  const [[all, accounts, team, campaigns], cf, loc] = await Promise.all([
+    Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns()]),
+    loadListFields("lead").catch((e) => { console.error("[leads] custom fields unavailable", e); return null; }),
+    getLocale(),
+  ]);
+  const visible = scope.leads(all);
+  const flocale = loc === "ta" ? "ta" : "en";
+  // Custom values are only needed for every lead when a custom filter is active; otherwise load them for the 40 visible rows.
+  const customFiltering = !!cf && cf.fields.some((f) => !!sp[`custom.${f.key}`]);
+  let customDocs = customFiltering && cf!.fields.length ? await loadListCustom("lead", visible.map((l) => l.id)) : new Map<string, Record<string, unknown>>();
   const customFilterDefs = cf ? fieldFilterDefs(cf.fields, flocale) : [];
   const customCols = cf ? cf.fields.slice(0, 3) : [];
   const acc = new Map(accounts.map((a) => [a.id, a]));
@@ -85,6 +91,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
   const slice = filtered.slice((page - 1) * PAGE, page * PAGE);
 
+  if (!customFiltering && cf && cf.fields.length) customDocs = await loadListCustom("lead", slice.map((l) => l.id));
   const owners = team.filter((t) => t.role === "sales_rep" || t.role === "sales_manager");
   const rows: LeadRow[] = slice.map((l) => {
     const a = acc.get(l.accountId);
