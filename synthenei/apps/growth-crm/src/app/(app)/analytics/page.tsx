@@ -31,7 +31,7 @@ import { AttributionPanel } from "./_components/attribution";
 
 export const generateMetadata = pageTitle("webAnalytics");
 // Four outcomes, each clearly separable: Won = accent, open after the demo = ochre, upcoming = light cobalt, Lost = grey.
-const STACK_COLOR = { won: "var(--chart-1)", open: "var(--chart-2)", booked: "var(--seq-2)", lost: OTHER } as const;
+const STACK_COLOR = { won: "var(--chart-1)", open: "var(--chart-2)", booked: "var(--chart-4)", lost: OTHER } as const;
 const stackKey = (o: string) => (o === "proposal" || o === "done" ? "open" : o);
 
 export default async function Analytics() {

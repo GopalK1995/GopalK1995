@@ -38,7 +38,7 @@ export function TrendPanel({ days, name }: { days: Day[]; name: string }) {
         <div>
           <h3 className="mb-2 text-[12px] font-medium text-ink-2">CRM {L("leads")} per day</h3>
           <LineTrend label={`${name}: CRM ${L("leads")} per day and 7-day average over the last ${p} days`} data={withAvg}
-            series={[{ key: "leads", label: L("Leads"), color: "var(--seq-3)", bar: true }, { key: "avg", label: "7-day average", color: "var(--chart-1)" }]} yFormat="num" height={200} />
+            series={[{ key: "leads", label: L("Leads"), color: "var(--seq-1)", bar: true }, { key: "avg", label: "7-day average", color: "var(--chart-1)" }]} yFormat="num" height={200} />
         </div>
       </div>
     </div>
@@ -60,18 +60,18 @@ export function CampaignFunnel({ steps }: { steps: { key: string; label: string;
             <li key={s.key} className="grid grid-cols-[minmax(92px,128px)_1fr_auto] items-center gap-3">
               <span className="truncate text-[12px] text-ink-2" title={s.note}>{s.label}</span>
               <div className="relative h-6 rounded-[4px] bg-paper-2">
-                <motion.div className={cn("absolute inset-y-0 start-0 rounded-[4px]", i < 3 ? "bg-seq-2" : "bg-accent")}
+                <motion.div className={cn("absolute inset-y-0 start-0 rounded-[4px]", i < 3 ? "bg-chart-muted" : "bg-accent")}
                   initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={reduce ? { duration: 0 } : { duration: 0.26, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }} />
                 <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num" style={w > 30 ? { left: 8, color: i >= 3 ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)`, color: "var(--ink)" }}>{num(s.n)}</span>
               </div>
-              <span className={cn("w-[72px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-                {i === 0 ? "n/a" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <SmallSample className="ms-1 font-normal" />}
+              <span className={cn("w-[72px] text-end text-[12px] num", worst === i ? "font-semibold text-ink" : "text-ink-3")}>
+                {worst === i && <><span aria-hidden className="me-1">▼</span><span className="sr-only">Weakest step: </span></>}{i === 0 ? "n/a" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <SmallSample className="ms-1 font-normal" />}
               </span>
             </li>
           );
         })}
       </ol>
-      <figcaption className="mt-2 text-12 leading-4 text-ink-3">{localize(useVocab(), "Grey steps come from the platform export and GA4 (sample); blue steps are counted in the CRM. Right column: conversion from the previous step; red marks the weakest step after lead capture.")}</figcaption>
+      <figcaption className="mt-2 text-12 leading-4 text-ink-3">{localize(useVocab(), "Grey steps come from the platform export and GA4 (sample); blue steps are counted in the CRM. Right column: conversion from the previous step; the weakest step after lead capture is bold with a down arrow.")}</figcaption>
     </figure>
   );
 }

@@ -4,7 +4,7 @@ import { useFmt, type Fmt, ChartFrame, TooltipBox, axisProps, useChartAnim } fro
 
 export type HBarRow = { label: string; value: number; color?: string; note?: string };
 /** Horizontal bar for comparisons. Value at the tip; highlight one bar with the accent, the rest recede. */
-export function HBar({ data, label, format: fKey = "num", height, highlight, color = "var(--chart-1)", muted = "var(--seq-2)", labelWidth = 128, valueLabel = "Value" }: {
+export function HBar({ data, label, format: fKey = "num", height, highlight, color = "var(--chart-1)", muted = "var(--chart-muted)", labelWidth = 128, valueLabel = "Value" }: {
   data: HBarRow[]; label: string; format?: Fmt; height?: number; highlight?: string | "all"; color?: string; muted?: string; labelWidth?: number; valueLabel?: string;
 }) {
   const anim = useChartAnim();

@@ -7,7 +7,7 @@ import { useVocab } from "@/components/shell/providers";
 import { localize } from "@/lib/vertical";
 
 /** Horizontal funnel: bar width = share of step 1, step conversion beside each bar; biggest drop flagged. */
-const DEFAULT_NOTE = "Grey steps are consented web visitors (under-count vs GA4). Right column: conversion from the previous step; red marks the biggest drop after lead capture.";
+const DEFAULT_NOTE = "Grey steps are consented web visitors (under-count vs GA4). Right column: conversion from the previous step; the biggest drop after lead capture is bold with a down arrow.";
 /** mutedSteps: how many leading steps render grey (pre-lead). note: footer text; null hides it. */
 export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: noteProp }: { steps: { key: string; label: string; n: number; step: number; cum: number }[]; className?: string; lowN?: number; mutedSteps?: number; note?: ReactNode | null }) {
   const vv = useVocab();
@@ -23,11 +23,11 @@ export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: note
           <li key={s.key} className="grid grid-cols-[minmax(104px,132px)_1fr_auto] items-center gap-3">
             <span className="truncate text-[12px] text-ink-2">{s.label}</span>
             <div className="relative h-6 rounded-[4px] bg-paper-2">
-              <div className={cn("grow-x absolute inset-y-0 start-0 rounded-[4px]", i < mutedSteps ? "bg-seq-2" : "bg-accent")} style={{ width: `${w}%`, animationDelay: `${i * 30}ms` }} />
+              <div className={cn("grow-x absolute inset-y-0 start-0 rounded-[4px]", i < mutedSteps ? "bg-chart-muted" : "bg-accent")} style={{ width: `${w}%`, animationDelay: `${i * 30}ms` }} />
               <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num text-ink" style={w > 30 ? { left: 8, color: i >= mutedSteps ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)` }}>{num(s.n)}</span>
             </div>
-            <span className={cn("w-[88px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-              {i === 0 ? "n/a" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <SmallSample className="ms-1" threshold={lowN} /> : null}
+            <span className={cn("w-[88px] text-end text-[12px] num", worst === i ? "font-semibold text-ink" : "text-ink-3")}>
+              {worst === i && <><span aria-hidden className="me-1">▼</span><span className="sr-only">Biggest drop: </span></>}{i === 0 ? "n/a" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <SmallSample className="ms-1" threshold={lowN} /> : null}
             </span>
           </li>
         );

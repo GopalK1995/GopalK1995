@@ -230,7 +230,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                 {conv.map(([label, n], i) => (
                   <li key={label} className="grid grid-cols-[88px_1fr_64px] items-center gap-2 text-[12px]">
                     <span className="text-ink-2">{label}</span>
-                    <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-3 px-1.5 text-12 font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
+                    <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-1 px-1.5 text-12 font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
                     <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "n/a"}{i && conv[i - 1][1] < 20 ? <SmallSample className="block" /> : null}</span>
                   </li>
                 ))}

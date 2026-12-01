@@ -133,7 +133,7 @@ export default async function Audience() {
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={a.roleTitle} sub={a.roleSub} />
-            <CardBody><HBar label={`${a.roleAria} ${roleRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={roleRows.map((r) => ({ ...r, color: a.roleHi(r.label) ? "var(--chart-1)" : "var(--seq-2)" }))} labelWidth={124} valueLabel={a.colLeads} /></CardBody>
+            <CardBody><HBar label={`${a.roleAria} ${roleRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={roleRows.map((r) => ({ ...r, color: a.roleHi(r.label) ? "var(--chart-1)" : "var(--chart-muted)" }))} labelWidth={124} valueLabel={a.colLeads} /></CardBody>
           </Card>
         </StaggerItem>
 

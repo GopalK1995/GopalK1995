@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LineTrend } from "@/components/charts/lazy";
+import { Marker, markerPath, type MarkerShape } from "@/components/charts/marker";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -15,6 +16,8 @@ import type { SocialPostView, SocialView } from "@/lib/connectors/meta/organic/v
 import { refreshSocialNow } from "../actions";
 
 const KIND_COLOR: Record<PostKind, string> = { feed: "var(--chart-1)", reel: "var(--chart-2)", story: "var(--chart-3)", carousel: "var(--chart-4)", video: "var(--chart-5)" };
+// Colour is never the only cue for a post kind: each kind also has its own shape (legend, table and timeline).
+const KIND_SHAPE: Record<PostKind, MarkerShape> = { feed: "circle", reel: "square", story: "diamond", carousel: "triangle", video: "plus" };
 type SortKey = "postedAt" | "reach" | "impressions" | "likes" | "comments" | "shares" | "saves" | "engagement";
 const valueOf = (p: SocialPostView, k: SortKey): number | string | null => (k === "postedAt" ? p.postedAt : k === "engagement" ? p.engagement : p.metrics[k]);
 
@@ -129,7 +132,7 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
                     <button type="button" onClick={() => setOpen(p)} className="block w-full truncate text-start font-medium text-ink hover:underline" data-cy="social-post">{p.caption || `${kindLabel(p.kind)} · ${fmtDate(p.postedAt)}`}</button>
                     <span className="text-12 text-ink-3">{platformLabel(p.platform)} · {p.accountName}{p.status === "expired" && p.kind === "story" ? ` · ${t("statusExpired")}` : ""}</span>
                   </td>
-                  <td className="px-3"><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ background: KIND_COLOR[p.kind] }} />{kindLabel(p.kind)}</span></td>
+                  <td className="px-3"><span className="inline-flex items-center gap-1.5"><Marker shape={KIND_SHAPE[p.kind]} color={KIND_COLOR[p.kind]} />{kindLabel(p.kind)}</span></td>
                   <td className="whitespace-nowrap px-3">{fmtDate(p.postedAt)}</td>
                   <td className="px-3 text-end num">{n(p.metrics.reach)}</td>
                   <td className="px-3 text-end num">{n(p.metrics.impressions)}</td>
@@ -185,7 +188,7 @@ function Timeline({ posts, onOpen, kindLabel, label }: { posts: SocialPostView[]
   return (
     <div>
       <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-12 text-ink-2">
-        {kinds.map((k) => <li key={k} className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ background: KIND_COLOR[k] }} />{kindLabel(k)}</li>)}
+        {kinds.map((k) => <li key={k} className="inline-flex items-center gap-1.5"><Marker shape={KIND_SHAPE[k]} color={KIND_COLOR[k]} />{kindLabel(k)}</li>)}
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label(posts.length, fmtDate(new Date(min).toISOString()), fmtDate(new Date(max).toISOString()))} className="h-auto w-full">
         <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} stroke="var(--line-strong)" />
@@ -197,7 +200,8 @@ function Timeline({ posts, onOpen, kindLabel, label }: { posts: SocialPostView[]
               onClick={() => onOpen(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(p); } }} className="cursor-pointer focus-ring" data-cy="social-mark">
               <rect x={cx - 8} y={PAD.t} width={16} height={ih} fill="transparent" />
               <rect x={cx - 4} y={y} width={8} height={h} rx={2} fill={KIND_COLOR[p.kind]} opacity={p.metrics.reach === null ? 0.5 : 1} />
-              {top.has(p.id) && <text x={cx} y={y - 6} fontSize={12} fontWeight={600} fill="var(--ink-2)" textAnchor="middle" className="num">{num(p.metrics.reach ?? 0)}</text>}
+              <path transform={`translate(${cx} ${y})`} d={markerPath(KIND_SHAPE[p.kind], 11)} fill={KIND_COLOR[p.kind]} stroke="var(--surface)" strokeWidth={1.5} opacity={p.metrics.reach === null ? 0.5 : 1} />
+              {top.has(p.id) && <text x={cx} y={y - 11} fontSize={12} fontWeight={600} fill="var(--ink-2)" textAnchor="middle" className="num">{num(p.metrics.reach ?? 0)}</text>}
             </g>
           );
         })}

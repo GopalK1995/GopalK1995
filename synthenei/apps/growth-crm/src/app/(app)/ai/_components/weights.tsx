@@ -64,13 +64,13 @@ export function WeightsEditor({ factors, points, scores, edit }: { factors: Fact
             <li key={b.k}>
               <div className="mb-1 flex justify-between text-[12px]"><span className="text-ink-2">Score {b.k}</span><span className="num text-ink">{cur[i]} → <strong className={cn("font-semibold", nxt[i] !== cur[i] && "text-accent")}>{nxt[i]}</strong></span></div>
               <div className="space-y-1" aria-hidden>
-                <div className="h-2 rounded-full bg-paper-2"><div className="h-full rounded-full bg-seq-2 transition-[width] duration-200 ease-out" style={{ width: `${(cur[i] / max) * 100}%` }} /></div>
+                <div className="h-2 rounded-full bg-paper-2"><div className="h-full rounded-full bg-chart-muted transition-[width] duration-200 ease-out" style={{ width: `${(cur[i] / max) * 100}%` }} /></div>
                 <div className="h-2 rounded-full bg-paper-2"><div className="h-full rounded-full bg-accent transition-[width] duration-200 ease-out" style={{ width: `${(nxt[i] / max) * 100}%` }} /></div>
               </div>
             </li>
           ))}
         </ul>
-        <div className="mt-2 flex gap-3 text-12 text-ink-3"><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-seq-2" />Current</span><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-accent" />If saved</span></div>
+        <div className="mt-2 flex gap-3 text-12 text-ink-3"><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-chart-muted" />Current</span><span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-accent" />If saved</span></div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Gated v={edit}><Button size="sm" variant="primary" disabled={!dirty || pending} onClick={() => start(async () => { const r = await saveWeights(factors.map((f, i) => ({ label: f.label, from: f.weight, to: w[i] }))); toastResult(r); })}>Save weights</Button></Gated>
           {dirty && <Button size="sm" variant="ghost" onClick={() => setW(factors.map((f) => f.weight))}>Reset</Button>}
