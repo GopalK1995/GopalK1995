@@ -66,6 +66,21 @@ export async function connectConnector(connectorId: string, credentials: Record<
   });
 }
 
+/**
+ * "Request access" on a connector that cannot be connected yet (code not built, or switched off for this environment). It connects nothing and calls no vendor:
+ * it writes one audit row ("integration.access_requested") the platform team can read. No credentials, no connection row.
+ */
+export async function requestConnectorAccess(connectorId: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const id = z.string().regex(/^[a-z][a-z0-9-]{1,40}$/).parse(connectorId);
+    const c = await manageCtx();
+    const t = await getIntT();
+    if (c.demo) return demoDone();
+    await audit(actorFromPrincipal(c.principal), { action: "integration.access_requested", summary: `Requested access to the ${id} connector`, object: { table: "connector_catalog", id }, detail: { connector: id } });
+    return okResult(t("action.requestedNote"));
+  });
+}
+
 async function connectionOf(c: IntCtx, connectionId: string) {
   const rt = await runtimeFor(c);
   const conn = await rt.store.getConnection(connectionId);

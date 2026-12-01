@@ -15,6 +15,7 @@ import type { ConnectionFacts } from "@/lib/connectors/core/status";
 import type { FieldMapSpec, IntegrationStatus } from "@/lib/connectors/core/types";
 import { daysLeft, effectiveExpiry, expiringSoon, readMetaHealth } from "@/lib/connectors/meta-ads/health";
 import { effectiveScopes } from "@/lib/connectors/meta-ads/constants";
+import { plannedRows } from "./catalog";
 import type { ConnectorRowView, DetailView, MapRowView, MetaConnectView, MetaHealthView } from "./types";
 
 type R = Record<string, unknown>;
@@ -68,6 +69,8 @@ export async function loadList(ws: string, vertical: string): Promise<ListResult
   const extra: Catalog[] = listConnectors().filter((d) => !known.has(d.id) && isUsableIn(d, env.appEnv)).map((d) => ({ id: d.id, name: d.name, category: d.category, authKind: d.auth, verticals: [vertical], sandboxSupported: d.sandbox.supported }));
   // Instagram and Facebook (the meta-ads connector) is listed for every vertical: the social data has no other front door (UXA-016).
   const rows = [...l.catalog.filter((c) => c.verticals.includes(vertical) || l!.conns.has(c.id) || c.id === META_ID), ...extra].map((c) => rowFor(c, l!));
+  // Catalogue entries with no connector code yet (Swiggy, EazyDiner): listed as Not connected with a request action, see catalog.ts.
+  rows.push(...plannedRows(vertical, new Set(rows.map((r) => r.id))));
   const ORDER: Record<string, number> = { needs_attention: 0, error: 1, connected: 2, sandbox: 3, available: 4, disconnected: 5, needs_vendor_approval: 6, needs_client_credentials: 7, not_configured: 8, not_available: 9 };
   rows.sort((a, b) => (ORDER[a.chip] ?? 9) - (ORDER[b.chip] ?? 9) || a.name.localeCompare(b.name));
   const mi = rows.findIndex((r) => r.id === META_ID);

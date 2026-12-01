@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ConnectorChip } from "./connector-chip";
+import { ConnectorBrowser, type ConnectorItem } from "./connector-browser";
+import { actionOf, statusOf, summarize, chipForStatus } from "../_lib/catalog";
 import { relTime } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
-import { Table, th, td } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 import type { ConnectorRowView } from "../_lib/types";
 import type { T } from "../_lib/strings";
@@ -22,7 +23,6 @@ export function Freshness({ at, now, t }: { at: string | null; now: string; t: T
   return <span className={stale ? "text-warn-ink" : "text-ink-2"} data-stale={stale ? "true" : "false"}>{t(stale ? "freshness.stale" : "freshness.fresh", { when: relTime(at, now) })}</span>;
 }
 
-const hint = (r: ConnectorRowView) => (r.chip === "sandbox" ? "chipHint.sandbox" : r.chip === "connected" ? "chipHint.connected" : r.chip === "needs_attention" ? "chipHint.needs_attention" : null);
 const showSync = (r: ConnectorRowView) => !!r.connectionId && SYNCING.has(r.chip);
 
 /** Plain-language state of the Instagram and Facebook entry, so the list says what to do next, not just a chip. */
@@ -44,7 +44,8 @@ export function MetaFeatured({ r, now, t }: { r: ConnectorRowView; now: string; 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 className="text-[16px] font-semibold leading-6 text-ink">{t("meta-ads.name")}</h2>
-            <ConnectorChip state={r.chip} label={t(`chip.${r.chip}`)} />
+            <ConnectorChip state={chipForStatus(statusOf(r.chip))} label={t(`status.${statusOf(r.chip)}`)} />
+            {r.chip === "sandbox" && <span className="text-12 text-ink-3">{t("sandboxTag")}</span>}
           </div>
           <p className="mt-1 max-w-2xl text-13 text-ink-2">{t("meta-ads.blurb")}</p>
           <p className="mt-1 text-13 font-medium text-ink" data-testid="meta-need">{t(metaNeed(r))}</p>
@@ -58,55 +59,28 @@ export function MetaFeatured({ r, now, t }: { r: ConnectorRowView; now: string; 
   );
 }
 
+function itemFor(r: ConnectorRowView, now: string, t: T): ConnectorItem {
+  const status = statusOf(r.chip), action = actionOf(r);
+  const stale = showSync(r) && !!r.lastSyncAt && Date.parse(now) - new Date(r.lastSyncAt).getTime() > STALE_MS;
+  const note = r.chip === "sandbox" ? t("sandboxTag") : showSync(r) ? (r.lastSyncAt ? t(stale ? "freshness.stale" : "freshness.fresh", { when: relTime(r.lastSyncAt, now) }) : t("never")) : "";
+  return { id: r.id, name: r.name, category: r.category, categoryLabel: categoryLabel(r.category, t), status, statusLabel: t(`status.${status}`), action, actionLabel: t(`action.${action}`), note, stale, hint: action === "request" ? t("action.requestHint") : null };
+}
+const categoryLabel = (c: string, t: T) => { const k = `category.${c}`; const v = t(k); return v === k ? c : v; };
+
+/** Instagram and Facebook first, then the whole catalogue as one browsable list: summary strip, search, status and category filters, grouped by category. */
 export function RealList({ rows, now, t }: { rows: ConnectorRowView[]; now: string; t: T }) {
   const meta = rows.find((r) => r.id === META);
   const rest = rows.filter((r) => r.id !== META);
+  const items = rest.map((r) => itemFor(r, now, t));
+  const counts = summarize(rows);
+  const statusLabels = { connected: t("status.connected"), attention: t("status.attention"), not_connected: t("status.not_connected") };
+  const categories = [...new Set(rest.map((r) => r.category))].map((c) => ({ value: c, label: categoryLabel(c, t) })).sort((a, b) => a.label.localeCompare(b.label));
   return (
     <>
       {meta && <MetaFeatured r={meta} now={now} t={t} />}
-      {/* Phone: one card per connector (no sideways scrolling, 44 px open button). From md up: the table. */}
-      <ul className="grid gap-3 md:hidden" data-testid="list-cards">
-        {rest.map((r) => (
-          <li key={r.id} data-connector={r.id} className="rounded-control border border-line bg-surface p-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-13 font-medium text-ink">{r.name}</p>
-                <p className="text-12 text-ink-3">{t(`category.${r.category}`)}</p>
-              </div>
-              <ConnectorChip state={r.chip} label={t(`chip.${r.chip}`)} />
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="min-w-0 text-12 text-ink-2">{showSync(r) ? <><span className="text-ink-3">{t("colLastSync")}: </span><Freshness at={r.lastSyncAt} now={now} t={t} /></> : <span className="text-ink-3">{t("never")}</span>}</span>
-              <Link href={`/integrations/${r.id}`} aria-label={t("openFull", { name: r.name })} className={cn(buttonVariants({ variant: "quiet" }), tall, "shrink-0")}>{t("open")}</Link>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="hidden md:block" data-testid="list-table">
-        <Table minWidth={760}>
-          <caption className="sr-only">{t("title")}</caption>
-          <thead><tr className="border-b border-line">
-            <th className={th} scope="col">{t("colConnector")}</th><th className={th} scope="col">{t("colCategory")}</th>
-            <th className={th} scope="col">{t("colState")}</th><th className={th} scope="col">{t("colLastSync")}</th><th className={th} scope="col"><span className="sr-only">{t("colAction")}</span></th>
-          </tr></thead>
-          <tbody>
-            {rest.map((r) => (
-              <tr key={r.id} className="border-b border-line" data-connector={r.id}>
-                <td className={`${td} font-medium`}>{r.name}</td>
-                <td className={`${td} text-ink-2`}>{t(`category.${r.category}`)}</td>
-                <td className={td}>
-                  <span className="inline-flex items-center gap-2">
-                    <ConnectorChip state={r.chip} label={t(`chip.${r.chip}`)} />
-                    {hint(r) && <span className="text-12 text-ink-3">{t(hint(r)!)}</span>}
-                  </span>
-                </td>
-                <td className={`${td} num`}>{showSync(r) ? <Freshness at={r.lastSyncAt} now={now} t={t} /> : <span className="text-ink-3">{t("never")}</span>}</td>
-                <td className={`${td} text-end`}><Link href={`/integrations/${r.id}`} aria-label={t("openFull", { name: r.name })} className="text-13 font-medium text-accent-strong hover:underline">{t("open")}</Link></td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
+      <p className="sr-only">{t("browse.summary", { total: counts.total, connected: counts.connected, attention: counts.attention, notConnected: counts.not_connected })}</p>
+      <ConnectorBrowser items={items} categories={categories}
+        labels={{ search: t("browse.search"), category: t("browse.category"), all: t("browse.all"), clear: t("browse.clear"), none: t("browse.none"), summaryLabel: t("browse.summaryLabel"), requested: t("action.requested"), requestFailed: t("action.requestFailed"), count: t("browse.count", { n: "{n}" }), filterBy: t("browse.filterBy", { status: "{status}" }), counts: { connected: counts.connected, attention: counts.attention, not_connected: counts.not_connected }, statusLabels }} />
     </>
   );
 }
