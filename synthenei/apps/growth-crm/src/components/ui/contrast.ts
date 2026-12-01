@@ -45,5 +45,13 @@ export function tokenRgb(value: string, brandH = 245): Rgb {
 export function readTokens(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) if (!(m[1] in out)) out[m[1]] = m[2].replace(/\/\*.*?\*\//g, "").trim();
+  // Resolve semantic aliases (a role token that points at a primitive) so callers see the underlying oklch value (AUD-108 tiers).
+  for (const k of Object.keys(out)) {
+    for (let i = 0; i < 4; i++) {
+      const m = /^var\((--[\w-]+)\)$/.exec(out[k]);
+      if (!m || !(m[1] in out)) break;
+      out[k] = out[m[1]];
+    }
+  }
   return out;
 }

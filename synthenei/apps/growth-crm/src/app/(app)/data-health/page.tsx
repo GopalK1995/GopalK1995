@@ -94,8 +94,8 @@ export default async function DataHealth() {
                 <span className="text-[13px] text-navy-ink-2">since last heartbeat</span>
               </div>
             </div>
-            <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium", stale ? "bg-danger text-white" : "bg-navy-800 text-navy-ink")}>
-              {stale ? <CircleX className="size-3" aria-hidden /> : <CircleCheck className="size-3 text-[oklch(0.8_0.12_155)]" aria-hidden />}{stale ? "Stale" : "Within threshold"}
+            <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium", stale ? "bg-danger text-accent-ink" : "bg-navy-800 text-navy-ink")}>
+              {stale ? <CircleX className="size-3" aria-hidden /> : <CircleCheck className="size-3 text-success-on-navy" aria-hidden />}{stale ? "Stale" : "Within threshold"}
             </span>
           </div>
           <div className="mt-4">

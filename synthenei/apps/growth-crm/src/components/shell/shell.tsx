@@ -228,7 +228,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         <Toaster />
         <CommandPalette />
         <ShortcutHelp />
-        <main id="main-content" tabIndex={-1} key={path} className="mx-auto w-full max-w-[1400px] flex-1 scroll-mt-16 px-4 pb-24 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+        <main id="main-content" tabIndex={-1} key={path} className="mx-auto w-full max-w-page flex-1 scroll-mt-16 px-4 pb-24 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-10">{children}</main>
       </div>
 
       <nav aria-label={t("quickNav")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-navy-line bg-navy-900 pb-[env(safe-area-inset-bottom)] lg:hidden">

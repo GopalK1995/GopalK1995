@@ -13,7 +13,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   return (
     <div className="min-h-dvh bg-paper">
       <div className="bg-navy-950 text-navy-ink">
-        <div className="mx-auto flex h-12 max-w-[1400px] items-center gap-2 px-4 text-[13px] sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-12 max-w-page items-center gap-2 px-4 text-[13px] sm:px-6 lg:px-8">
           <ShieldCheck className="size-4 text-accent-on-navy" aria-hidden /><span className="font-semibold">Platform admin</span><span className="text-navy-ink-3">· Synthan</span>
         </div>
       </div>

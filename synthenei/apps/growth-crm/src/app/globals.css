@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* AUD-108: reset the Tailwind default theme so the stock palette, type ramp, radii and shadows no longer compile.
+   Only the namespaces below are reset; spacing, font weights, containers (max-w-xl ...) and easing keep their defaults.
+   Breakpoints are restated so they are tokens, not magic numbers (values equal the Tailwind defaults). */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --container-page: var(--page-max);
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -36,6 +53,9 @@
   --color-seq-4: var(--seq-4);
   --color-seq-5: var(--seq-5);
   --color-success: var(--success);
+  --color-success-on-navy: var(--success-on-navy);
+  --color-warn-on-navy: var(--warn-on-navy);
+  --color-danger-on-navy: var(--danger-on-navy);
   --color-success-soft: var(--success-soft);
   --color-warn: var(--warn);
   --color-warn-ink: var(--warn-ink);
@@ -49,22 +69,22 @@
   --radius-bar: var(--r-bar);
   --radius-chip: var(--r-chip);
   --radius-control: var(--r-control);
-  --radius-card: var(--r-card);
+  --radius-card: var(--card-radius);
   --radius-round: var(--r-round);
   --radius-sm: var(--r-chip);
   --radius-md: var(--r-control);
-  --text-12: var(--text-12);
-  --text-13: var(--text-13);
-  --text-14: var(--text-14);
-  --text-15: var(--text-15);
-  --text-19: var(--text-19);
-  --text-20: var(--text-20);
-  --text-22: var(--text-22);
-  --text-24: var(--text-24);
-  --text-26: var(--text-26);
-  --shadow-1: var(--shadow-1);
-  --shadow-2: var(--shadow-2);
-  --shadow-pop: var(--shadow-pop);
+  --text-12: var(--size-12);
+  --text-13: var(--size-13);
+  --text-14: var(--size-14);
+  --text-15: var(--size-15);
+  --text-19: var(--size-19);
+  --text-20: var(--size-20);
+  --text-22: var(--size-22);
+  --text-24: var(--size-24);
+  --text-26: var(--size-26);
+  --shadow-1: var(--elev-none);
+  --shadow-2: var(--elev-low);
+  --shadow-pop: var(--elev-pop);
 }
 
 @layer base {

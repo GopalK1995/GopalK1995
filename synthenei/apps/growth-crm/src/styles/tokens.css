@@ -2,6 +2,13 @@
  * Growth CRM design tokens. Change values here, never in components.
  * Tailwind reads these through the @theme block in app/globals.css.
  *
+ * THREE TIERS (AUD-108, W3C DTCG naming: primitive -> semantic -> component)
+ *   1. PRIMITIVE  --prim-*, --size-*, --radius-scale-*, --elev-*, --dur-*: raw values. Defined here, read ONLY by tier 2.
+ *   2. SEMANTIC   --paper, --ink, --accent, --success, --text-14, --r-control ...: roles. These are the Tailwind utility
+ *                 names (bg-paper, text-ink, rounded-control) and the only tokens feature code may use.
+ *   3. COMPONENT  --button-*, --input-*, --card-*, --chip-*, --table-*, --page-*: per-component decisions built from tier 2.
+ * Components never reference tier 1 (enforced by src/styles/__tests__/theme-utilities.test.ts).
+ *
  * HUE DECISION
  * LAWSOME's landing site uses navy #0f1b3f and blue #2547d0 (OKLCH hue ~267, an indigo-leaning blue that
  * every SaaS template also defaults to). For the CRM we keep the navy/blue/white family but rotate the hue
@@ -19,113 +26,232 @@
  *   10%  accent cobalt: primary buttons, active nav, focus rings, the one series a chart is about.
  */
 :root {
+  /* ===================================================================== */
+  /* TIER 1: PRIMITIVES. Raw values, no meaning. Do not use outside tokens.css. */
+  /* ===================================================================== */
   --brand-h: 245;
 
-  /* 60: paper neutrals (warm off-white, deliberately not the brand hue) */
-  --paper: oklch(0.975 0.006 90);
-  --paper-2: oklch(0.955 0.008 90);
-  --surface: oklch(0.995 0.002 90);
-  --line: oklch(0.905 0.009 90);
-  --line-strong: oklch(0.84 0.011 90);
-  /* form-control border (WCAG 1.4.11, 3:1 non-text): 3.89 on --surface, 3.67 on --paper, 3.46 on --paper-2. --line and --line-strong stay decorative dividers. */
-  --field-line: oklch(0.6 0.011 90);
-  --ink: oklch(0.2 0.02 var(--brand-h));
-  --ink-2: oklch(0.42 0.018 var(--brand-h));
-  --ink-3: oklch(0.52 0.014 var(--brand-h));
+  --prim-paper: oklch(0.975 0.006 90);
+  --prim-paper-2: oklch(0.955 0.008 90);
+  --prim-surface: oklch(0.995 0.002 90);
+  --prim-line: oklch(0.905 0.009 90);
+  --prim-line-strong: oklch(0.84 0.011 90);
+  --prim-field-line: oklch(0.6 0.011 90);
+  --prim-ink: oklch(0.2 0.02 var(--brand-h));
+  --prim-ink-2: oklch(0.42 0.018 var(--brand-h));
+  --prim-ink-3: oklch(0.52 0.014 var(--brand-h));
+  --prim-navy-950: oklch(0.19 0.042 var(--brand-h));
+  --prim-navy-900: oklch(0.22 0.045 var(--brand-h));
+  --prim-navy-800: oklch(0.27 0.05 var(--brand-h));
+  --prim-navy-700: oklch(0.33 0.055 var(--brand-h));
+  --prim-navy-line: oklch(0.32 0.04 var(--brand-h));
+  --prim-navy-ink: oklch(0.96 0.01 var(--brand-h));
+  --prim-navy-ink-2: oklch(0.76 0.03 var(--brand-h));
+  --prim-navy-ink-3: oklch(0.67 0.035 var(--brand-h));
+  --prim-accent: oklch(0.52 0.15 var(--brand-h));
+  --prim-accent-strong: oklch(0.46 0.15 var(--brand-h));
+  --prim-accent-soft: oklch(0.95 0.03 var(--brand-h));
+  --prim-accent-ink: oklch(0.99 0.005 var(--brand-h));
+  --prim-accent-on-navy: oklch(0.74 0.13 var(--brand-h));
+  --prim-ring: oklch(0.6 0.15 var(--brand-h));
+  --prim-chart-1: oklch(0.52 0.15 var(--brand-h)); /* accent cobalt */
+  --prim-chart-2: oklch(0.7 0.15 calc(var(--brand-h) - 175)); /* ochre */
+  --prim-chart-3: oklch(0.64 0.11 calc(var(--brand-h) - 60)); /* teal */
+  --prim-chart-4: oklch(0.5 0.12 calc(var(--brand-h) - 200)); /* terracotta (not violet: reads as a distinct earthy hue) */
+  --prim-chart-5: oklch(0.74 0.1 calc(var(--brand-h) - 15)); /* sky */
+  --prim-chart-other: oklch(0.78 0.01 90);
+  --prim-chart-grid: oklch(0.92 0.006 90);
+  --prim-chart-axis: oklch(0.6 0.012 var(--brand-h));
+  --prim-seq-1: oklch(0.93 0.035 var(--brand-h));
+  --prim-seq-2: oklch(0.82 0.07 var(--brand-h));
+  --prim-seq-3: oklch(0.7 0.11 var(--brand-h));
+  --prim-seq-4: oklch(0.58 0.14 var(--brand-h));
+  --prim-seq-5: oklch(0.45 0.13 var(--brand-h));
+  --prim-success: oklch(0.47 0.12 155);
+  --prim-success-on-navy: oklch(0.8 0.12 155);
+  --prim-warn-on-navy: oklch(0.82 0.12 75);
+  --prim-danger-on-navy: oklch(0.78 0.13 30);
+  --prim-success-soft: oklch(0.95 0.04 155);
+  --prim-warn: oklch(0.62 0.14 70);
+  --prim-warn-ink: oklch(0.48 0.12 65);
+  --prim-warn-soft: oklch(0.96 0.05 85);
+  --prim-danger: oklch(0.5 0.19 27);
+  --prim-danger-soft: oklch(0.96 0.03 25);
+  --prim-info: oklch(0.5 0.1 220);
+  --prim-info-ink: oklch(0.38 0.09 220);
+  --prim-info-soft: oklch(0.95 0.03 220);
 
-  /* 30: navy structure */
-  --navy-950: oklch(0.19 0.042 var(--brand-h));
-  --navy-900: oklch(0.22 0.045 var(--brand-h));
-  --navy-800: oklch(0.27 0.05 var(--brand-h));
-  --navy-700: oklch(0.33 0.055 var(--brand-h));
-  --navy-line: oklch(0.32 0.04 var(--brand-h));
-  --navy-ink: oklch(0.96 0.01 var(--brand-h));
-  --navy-ink-2: oklch(0.76 0.03 var(--brand-h));
-  --navy-ink-3: oklch(0.67 0.035 var(--brand-h));
+  /* state mixing percentages */
+  --prim-state-fill: 12%;
+  --prim-state-border: 50%;
 
-  /* 10: accent */
-  --accent: oklch(0.52 0.15 var(--brand-h));
-  --accent-strong: oklch(0.46 0.15 var(--brand-h));
-  --accent-soft: oklch(0.95 0.03 var(--brand-h));
-  --accent-ink: oklch(0.99 0.005 var(--brand-h));
-  --accent-on-navy: oklch(0.74 0.13 var(--brand-h));
-  --ring: oklch(0.6 0.15 var(--brand-h));
-  /* ONE keyboard focus indicator: 2 px ring, 2 px offset, drawn with --ring (3.86 on --surface, 3.64 on --paper). Use the .focus-ring utility. */
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
+  /* type scale in px (12 px is the floor; Tamil minimum is 13 px) */
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-19: 19px;
+  --size-20: 20px;
+  --size-22: 22px;
+  --size-24: 24px;
+  --size-26: 26px;
 
-  /* Chart family, derived from the accent by fixed hue offsets. Validated with the dataviz
-     validator at --brand-h 245 on white: lightness band, chroma floor, CVD (worst adjacent dE 12.7),
-     normal-vision (dE 22.9) all pass; slots 2 and 5 are below 3:1 contrast so they are always
-     direct-labelled or tooltip + table backed. Order matters: do not reorder. */
-  --chart-1: oklch(0.52 0.15 var(--brand-h));                   /* accent cobalt */
-  --chart-2: oklch(0.7 0.15 calc(var(--brand-h) - 175));        /* ochre */
-  --chart-3: oklch(0.64 0.11 calc(var(--brand-h) - 60));        /* teal */
-  --chart-4: oklch(0.5 0.12 calc(var(--brand-h) - 200));        /* terracotta (not violet: reads as a distinct earthy hue) */
-  --chart-5: oklch(0.74 0.1 calc(var(--brand-h) - 15));         /* sky */
-  --chart-other: oklch(0.78 0.01 90);
-  --chart-grid: oklch(0.92 0.006 90);
-  --chart-axis: oklch(0.6 0.012 var(--brand-h));
-  /* sequential ramp (one hue, light to dark) for heat grids and ordinal funnels */
-  --seq-1: oklch(0.93 0.035 var(--brand-h));
-  --seq-2: oklch(0.82 0.07 var(--brand-h));
-  --seq-3: oklch(0.7 0.11 var(--brand-h));
-  --seq-4: oklch(0.58 0.14 var(--brand-h));
-  --seq-5: oklch(0.45 0.13 var(--brand-h));
+  /* radius scale */
+  --radius-scale-2: 2px;
+  --radius-scale-4: 4px;
+  --radius-scale-8: 8px;
+  --radius-scale-full: 9999px;
 
-  /* semantic (fixed, never themed; always paired with an icon or label) */
-  --success: oklch(0.47 0.12 155);
-  --success-soft: oklch(0.95 0.04 155);
-  --warn: oklch(0.62 0.14 70);
-  --warn-ink: oklch(0.48 0.12 65);
-  --warn-soft: oklch(0.96 0.05 85);
-  --danger: oklch(0.5 0.19 27);
-  --danger-soft: oklch(0.96 0.03 25);
-  --info: oklch(0.5 0.1 220);
-  --info-ink: oklch(0.38 0.09 220);
-  --info-soft: oklch(0.95 0.03 220);
-  /* state fills sit behind text at 12%, borders of state chips at 50% */
-  --state-fill: 12%;
-  --state-border: 50%;
+  /* spacing steps used by density zones and component paddings */
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-36: 36px;
+  --space-40: 40px;
 
-  /* type */
+  /* breakpoints and widths (mirrored into @theme in globals.css so sm:/md:/lg:/xl: stay in step) */
+  --size-page-max: 1400px;
+
+  /* motion */
+  --dur-150: 150ms;
+  --dur-200: 200ms;
+  --curve-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* elevation */
+  --elev-none: none;
+  --elev-low: 0 1px 2px oklch(0.2 0.02 245 / 0.06), 0 8px 24px -8px oklch(0.2 0.03 245 / 0.14);
+  --elev-pop: 0 12px 40px -12px oklch(0.15 0.04 245 / 0.35), 0 2px 6px oklch(0.15 0.04 245 / 0.1);
+
+  /* font stacks */
   --font-ui: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono-ui: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* type scale: the only sizes allowed (12 px is the floor; Tamil minimum is 13 px) */
-  --text-12: 12px;
-  --text-13: 13px;
-  --text-14: 14px;
-  --text-15: 15px;
-  --text-19: 19px;
-  --text-20: 20px;
-  --text-22: 22px;
-  --text-24: 24px;
-  --text-26: 26px;
+  /* ===================================================================== */
+  /* TIER 2: SEMANTIC. Roles. Tailwind utilities are generated from these. */
+  /* ===================================================================== */
+  /* 60: paper neutrals (warm off-white); 30: navy structure; 10: accent; chart family; status (fixed, never themed, always paired with an icon or label) */
+  --paper: var(--prim-paper);
+  --paper-2: var(--prim-paper-2);
+  --surface: var(--prim-surface);
+  --line: var(--prim-line);
+  --line-strong: var(--prim-line-strong);
+  --field-line: var(--prim-field-line);
+  --ink: var(--prim-ink);
+  --ink-2: var(--prim-ink-2);
+  --ink-3: var(--prim-ink-3);
+  --navy-950: var(--prim-navy-950);
+  --navy-900: var(--prim-navy-900);
+  --navy-800: var(--prim-navy-800);
+  --navy-700: var(--prim-navy-700);
+  --navy-line: var(--prim-navy-line);
+  --navy-ink: var(--prim-navy-ink);
+  --navy-ink-2: var(--prim-navy-ink-2);
+  --navy-ink-3: var(--prim-navy-ink-3);
+  --accent: var(--prim-accent);
+  --accent-strong: var(--prim-accent-strong);
+  --accent-soft: var(--prim-accent-soft);
+  --accent-ink: var(--prim-accent-ink);
+  --accent-on-navy: var(--prim-accent-on-navy);
+  --ring: var(--prim-ring);
+  --chart-1: var(--prim-chart-1);
+  --chart-2: var(--prim-chart-2);
+  --chart-3: var(--prim-chart-3);
+  --chart-4: var(--prim-chart-4);
+  --chart-5: var(--prim-chart-5);
+  --chart-other: var(--prim-chart-other);
+  --chart-grid: var(--prim-chart-grid);
+  --chart-axis: var(--prim-chart-axis);
+  --seq-1: var(--prim-seq-1);
+  --seq-2: var(--prim-seq-2);
+  --seq-3: var(--prim-seq-3);
+  --seq-4: var(--prim-seq-4);
+  --seq-5: var(--prim-seq-5);
+  --success: var(--prim-success);
+  --success-on-navy: var(--prim-success-on-navy);
+  --warn-on-navy: var(--prim-warn-on-navy);
+  --danger-on-navy: var(--prim-danger-on-navy);
+  --success-soft: var(--prim-success-soft);
+  --warn: var(--prim-warn);
+  --warn-ink: var(--prim-warn-ink);
+  --warn-soft: var(--prim-warn-soft);
+  --danger: var(--prim-danger);
+  --danger-soft: var(--prim-danger-soft);
+  --info: var(--prim-info);
+  --info-ink: var(--prim-info-ink);
+  --info-soft: var(--prim-info-soft);
+  /* ONE keyboard focus indicator: 2 px ring, 2 px offset, drawn with --ring. Use the .focus-ring utility. */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  /* state fills sit behind text at 12%, borders of state chips at 50% */
+  --state-fill: var(--prim-state-fill);
+  --state-border: var(--prim-state-border);
+
+  /* type scale: the only sizes allowed */
+  --text-12: var(--size-12);
+  --text-13: var(--size-13);
+  --text-14: var(--size-14);
+  --text-15: var(--size-15);
+  --text-19: var(--size-19);
+  --text-20: var(--size-20);
+  --text-22: var(--size-22);
+  --text-24: var(--size-24);
+  --text-26: var(--size-26);
 
   /* shape: four radius roles */
-  --r-bar: 2px;
-  --r-chip: 4px;
-  --r-control: 8px;
+  --r-bar: var(--radius-scale-2);
+  --r-chip: var(--radius-scale-4);
+  --r-control: var(--radius-scale-8);
   --r-card: var(--r-control); /* panels and cards share the control radius */
-  --r-round: 9999px;
-  --radius-sm: var(--r-chip);
-  --radius-md: var(--r-control);
+  --r-round: var(--radius-scale-full);
 
   /* density zones */
-  --zone-decision-pad: 24px;
-  --zone-work-pad: 16px;
-  --zone-ledger-pad: 8px;
-  --row-ledger: 36px;
-  --row-list: 40px;
+  --zone-decision-pad: var(--space-24);
+  --zone-work-pad: var(--space-16);
+  --zone-ledger-pad: var(--space-8);
+  --row-ledger: var(--space-36);
+  --row-list: var(--space-40);
 
   /* motion: user-caused changes only */
-  --motion-fast: 150ms;
-  --motion-base: 200ms;
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-fast: var(--dur-150);
+  --motion-base: var(--dur-200);
+  --ease-out: var(--curve-out);
 
   /* depth: no shadow on cards or rows; only the single raised surface uses --shadow-pop */
-  --shadow-1: none;
-  --shadow-2: 0 1px 2px oklch(0.2 0.02 245 / 0.06), 0 8px 24px -8px oklch(0.2 0.03 245 / 0.14);
-  --shadow-pop: 0 12px 40px -12px oklch(0.15 0.04 245 / 0.35), 0 2px 6px oklch(0.15 0.04 245 / 0.1);
+  --shadow-1: var(--elev-none);
+  --shadow-2: var(--elev-low);
+  --shadow-pop: var(--elev-pop);
+
+  /* semantic aliases (role names for new code; same values as the colour roles above) */
+  --bg-page: var(--paper);
+  --bg-card: var(--surface);
+  --bg-inset: var(--paper-2);
+  --bg-structure: var(--navy-900);
+  --fg-default: var(--ink);
+  --fg-muted: var(--ink-2);
+  --fg-subtle: var(--ink-3);
+  --fg-on-accent: var(--accent-ink);
+  --border-default: var(--line);
+  --border-field: var(--field-line);
+  --border-focus: var(--ring);
+
+  /* ===================================================================== */
+  /* TIER 3: COMPONENT. Decisions per component, built only from tier 2.   */
+  /* ===================================================================== */
+  --page-max: var(--size-page-max);
+  --card-radius: var(--r-card);
+  --card-border: var(--border-default);
+  --card-bg: var(--bg-card);
+  --card-pad: var(--zone-work-pad);
+  --button-radius: var(--r-control);
+  --button-bg: var(--accent);
+  --button-fg: var(--fg-on-accent);
+  --input-radius: var(--r-control);
+  --input-border: var(--border-field);
+  --input-bg: var(--bg-card);
+  --chip-radius: var(--r-chip);
+  --table-row-h: var(--row-ledger);
+  --table-row-h-list: var(--row-list);
+  --table-cell-pad: var(--zone-ledger-pad);
+  --popover-shadow: var(--shadow-pop);
+  --focus-ring-color: var(--border-focus);
 }

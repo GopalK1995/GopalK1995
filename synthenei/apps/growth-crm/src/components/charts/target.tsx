@@ -21,7 +21,7 @@ export function TargetBar({ value, target, pace, label, format, className, tone 
         <div className={cn("absolute -top-1 h-[18px] w-0.5 rounded-full", navy ? "bg-navy-ink" : "bg-ink")} style={{ left: `calc(${p}% - 1px)` }} title="Expected by today" />
       </div>
       <div className={cn("mt-1.5 text-[11px]", navy ? "text-navy-ink-3" : "text-ink-3")}>
-        {hasTarget ? <>{Math.round(attain * 100)}% achieved · pace tick = {Math.round(pace * 100)}% of month gone · <span className={ahead ? (navy ? "text-[oklch(0.8_0.12_155)]" : "text-success") : navy ? "text-[oklch(0.82_0.12_75)]" : "text-warn-ink"}>{ahead ? "ahead of pace" : "behind pace"}</span></> : <>No target set</>}
+        {hasTarget ? <>{Math.round(attain * 100)}% achieved · pace tick = {Math.round(pace * 100)}% of month gone · <span className={ahead ? (navy ? "text-success-on-navy" : "text-success") : navy ? "text-warn-on-navy" : "text-warn-ink"}>{ahead ? "ahead of pace" : "behind pace"}</span></> : <>No target set</>}
       </div>
     </div>
   );

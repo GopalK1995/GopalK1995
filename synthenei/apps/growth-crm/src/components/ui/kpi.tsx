@@ -46,7 +46,7 @@ export function Kpi({
           {dv && noPrior && <div className="mt-1 text-[12px] leading-4 text-ink-3">{NO_PRIOR}</div>}
           {dv && !noPrior && (
             <div className="mt-1 flex items-center gap-1 text-[12px] leading-4">
-              <span className={cn("inline-flex items-center gap-0.5 font-medium num", good === null ? (navy ? "text-navy-ink-2" : "text-ink-3") : good ? (navy ? "text-[oklch(0.8_0.12_155)]" : "text-success") : navy ? "text-[oklch(0.78_0.13_30)]" : "text-danger")}>
+              <span className={cn("inline-flex items-center gap-0.5 font-medium num", good === null ? (navy ? "text-navy-ink-2" : "text-ink-3") : good ? (navy ? "text-success-on-navy" : "text-success") : navy ? "text-danger-on-navy" : "text-danger")}>
                 <Icon className="size-3.5" aria-hidden />{dv.text}<span className="sr-only">{dv.word ? ` ${dv.word}` : ""}</span>
               </span>
               <span className={navy ? "text-navy-ink-3" : "text-ink-3"}>{deltaLabel ?? "vs prev. period"}</span>

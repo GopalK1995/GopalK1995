@@ -43,9 +43,32 @@ describe("theme utilities resolve", { timeout: 30_000 }, () => {
     expect(bad).toEqual([]);
   });
   it("keeps the 12 px type floor and defines the new sizes", () => {
-    const px = [...tokens.matchAll(/--text-(\d+):\s*(\d+)px/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const px = [...tokens.matchAll(/--size-(\d+):\s*(\d+)px/g)].map((m) => [Number(m[1]), Number(m[2])]);
     expect(px.every(([n, v]) => n === v && v >= 12)).toBe(true);
     expect(textSizes.has("20") && textSizes.has("24") && radii.has("card")).toBe(true);
     expect(textSizes.has("11")).toBe(false);
+  });
+
+  // AUD-108: tiering and governance
+  it("tokens.css labels three tiers", () => {
+    expect(tokens).toMatch(/TIER 1: PRIMITIVES/);
+    expect(tokens).toMatch(/TIER 2: SEMANTIC/);
+    expect(tokens).toMatch(/TIER 3: COMPONENT/);
+  });
+  it("no custom property references itself", () => {
+    const self = [...(tokens + theme).matchAll(/(--[a-z0-9-]+)\s*:\s*var\(\s*(--[a-z0-9-]+)/g)].filter((m) => m[1] === m[2]).map((m) => m[1]);
+    expect(self).toEqual([]);
+  });
+  it("resets the Tailwind default theme", () => {
+    for (const ns of ["color", "text", "radius", "shadow", "font"]) expect(theme).toContain(`--${ns}-*: initial;`);
+  });
+  it("feature code never reads primitive tokens", () => {
+    const bad = files.filter((f) => /var\(--(prim-|size-|radius-scale-|elev-|dur-|curve-|space-)/.test(read(f))).map((f) => relative(SRC, f));
+    expect(bad).toEqual([]);
+  });
+  it("no default Tailwind palette, stock type ramp or pixel page widths in source", () => {
+    const re = /(?<![\w-])(?:(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|text-(?:xs|sm|base|lg|xl|[2-9]xl)|(?:bg|text|border)-(?:white|black)|max-w-\[1400px\]|text-\[oklch)(?![\w-])/;
+    const bad = files.filter((f) => re.test(read(f))).map((f) => relative(SRC, f));
+    expect(bad).toEqual([]);
   });
 });

@@ -35,7 +35,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="bg-navy-950 text-navy-ink">
-        <div className="mx-auto flex h-12 max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-12 max-w-page items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/admin" className="flex min-w-0 items-center gap-2 rounded-sm text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <ShieldCheck className="size-4 shrink-0 text-accent-on-navy" aria-hidden />
             <span className="truncate font-semibold">Platform admin</span>
@@ -68,7 +68,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
         </div>
       </header>
       <nav aria-label="Platform admin" className="border-b border-line bg-surface">
-        <ul className="scrollbar-thin mx-auto flex max-w-[1400px] snap-x gap-1 overflow-x-auto px-2 sm:px-4 lg:px-6">
+        <ul className="scrollbar-thin mx-auto flex max-w-page snap-x gap-1 overflow-x-auto px-2 sm:px-4 lg:px-6">
           {NAV.map((it) => {
             const on = isOn(it.href, path);
             return (
@@ -84,7 +84,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
         </ul>
       </nav>
       <Toaster />
-      <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }
