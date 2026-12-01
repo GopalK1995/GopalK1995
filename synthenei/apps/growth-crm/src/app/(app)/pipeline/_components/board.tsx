@@ -25,6 +25,8 @@ import { field } from "../../leads/_lib/sales";
 import { StageAgeTicks } from "./stage-age";
 import { fill, type PipelineLabels } from "../_lib/labels";
 import { DEFAULT_STAGE_MAX_DAYS } from "../_lib/stage-age";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 /** One column of the chosen pipeline. `outcome` decides Won/Lost behaviour; keys are data, never compared to literals. */
 export type BoardStage = { key: string; label: string; probability: number; outcome: "open" | "won" | "lost" };
@@ -303,13 +305,13 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
             }}>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{pl.plan}</span>
-                  <select name="plan" className={field} defaultValue={PLANS.includes(dlg.card.plan) ? dlg.card.plan : PLANS[0]}>{PLANS.map((p) => <option key={p}>{p}</option>)}</select></label>
+                  <Select name="plan" className={field} defaultValue={PLANS.includes(dlg.card.plan) ? dlg.card.plan : PLANS[0]} options={PLANS.map((p) => ({ value: p, label: p }))} /></label>
                 <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{pl.seats}</span>
-                  <input name="seats" type="number" min={1} max={500} required defaultValue={dlg.card.seats} className={field} /></label>
+                  <Input name="seats" type="number" min={1} max={500} required defaultValue={dlg.card.seats} className={field} /></label>
                 <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{pl.value}</span>
-                  <input name="value" type="number" min={1} step={100} required defaultValue={dlg.card.value} className={cn(field, "num")} /></label>
+                  <Input name="value" type="number" min={1} step={100} required defaultValue={dlg.card.value} className={cn(field, "num")} /></label>
                 <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{pl.start}</span>
-                  <input name="start" type="date" required defaultValue={today} className={field} /></label>
+                  <Input name="start" type="date" required defaultValue={today} className={field} /></label>
               </div>
               <p className="text-[12px] text-ink-3">{pl.wonNote(tenantName)}</p>
               {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
@@ -335,7 +337,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
                 ))}
               </fieldset>
               <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Competitor (optional)</span>
-                <input name="competitor" className={field} placeholder={pl.compPh} maxLength={60} /></label>
+                <Input name="competitor" className={field} placeholder={pl.compPh} maxLength={60} /></label>
               {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
               <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDlg(null)}>Cancel</Button><Button type="submit" variant="danger" disabled={pending}>Mark Lost</Button></div>
             </form>

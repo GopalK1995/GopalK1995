@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { removeByok, savePolicy, saveByok, saveProvider } from "../gateway-actions";
+import { Input } from "@/components/ui/form";
+import { fieldCls } from "@/components/ui/field-styles";
+import { Select } from "@/components/ui/controls";
 
 export interface ProviderVM { provider: "anthropic" | "openai" | "google"; label: string; enabled: boolean; defaultModel: string | null; hasSecret: boolean; models: { id: string; label: string }[] }
 export interface SettingsVM {
@@ -18,7 +21,7 @@ export interface SettingsVM {
   providers: ProviderVM[];
 }
 
-const field = "h-9 w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] focus-ring placeholder:text-ink-3 focus:border-ring disabled:opacity-60";
+const field = fieldCls;
 const fmt = (n: number | null) => (n == null ? "" : String(n));
 const nz = (s: string) => (s.trim() === "" ? null : Number(s));
 
@@ -55,9 +58,9 @@ export function GatewaySettings({ vm }: { vm: SettingsVM }) {
           </div>
         )}
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="text-[12px] text-ink-2">{t("settings.callCap")}<input data-cy="cap-calls" className={cn(field, "mt-1")} inputMode="numeric" value={calls} onChange={(e) => setCalls(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
-          <label className="text-[12px] text-ink-2">{t("settings.tokenCap")}<input data-cy="cap-tokens" className={cn(field, "mt-1")} inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
-          <label className="text-[12px] text-ink-2">{t("settings.userCap")}<input data-cy="cap-user" className={cn(field, "mt-1")} inputMode="numeric" value={perUser} onChange={(e) => setPerUser(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
+          <label className="text-[12px] text-ink-2">{t("settings.callCap")}<Input data-cy="cap-calls" className={cn(field, "mt-1")} inputMode="numeric" value={calls} onChange={(e) => setCalls(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
+          <label className="text-[12px] text-ink-2">{t("settings.tokenCap")}<Input data-cy="cap-tokens" className={cn(field, "mt-1")} inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
+          <label className="text-[12px] text-ink-2">{t("settings.userCap")}<Input data-cy="cap-user" className={cn(field, "mt-1")} inputMode="numeric" value={perUser} onChange={(e) => setPerUser(e.target.value)} disabled={ro} placeholder={t("settings.noCap")} /></label>
         </div>
         {vm.usage?.planCalls != null && <p className="mt-2 text-[11px] text-ink-3">{t("settings.planLimit", { n: vm.usage.planCalls.toLocaleString("en-IN") })}</p>}
       </section>
@@ -69,9 +72,8 @@ export function GatewaySettings({ vm }: { vm: SettingsVM }) {
           <span>{t("settings.piiExtended")}<span className="block text-[12px] text-ink-3">{t("settings.piiCore")}</span></span>
         </label>
         <label className="mt-3 block text-[12px] text-ink-2">{t("settings.store")}
-          <select data-cy="store-prompts" className={cn(field, "mt-1 max-w-xs")} value={store} onChange={(e) => setStore(e.target.value as typeof store)} disabled={ro}>
-            <option value="none">{t("settings.storeNone")}</option><option value="redacted">{t("settings.storeRedacted")}</option><option value="full">{t("settings.storeFull")}</option>
-          </select>
+          <Select data-cy="store-prompts" className={cn(field, "mt-1 max-w-xs")} value={store} onValueChange={(v) => setStore(v as typeof store)} disabled={ro}
+            options={[{ value: "none", label: t("settings.storeNone") }, { value: "redacted", label: t("settings.storeRedacted") }, { value: "full", label: t("settings.storeFull") }]} />
         </label>
         <div className="mt-3"><Button variant="primary" size="sm" disabled={ro} onClick={() => start(async () => done(await savePolicy({ monthlyCallCap: nz(calls), monthlyTokenCap: nz(tokens), perUserDailyCap: nz(perUser), piiRedaction: pii, storePrompts: store })))}>{t("settings.save")}</Button></div>
       </section>
@@ -89,13 +91,12 @@ export function GatewaySettings({ vm }: { vm: SettingsVM }) {
               </div>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <label className="text-[12px] text-ink-2">{t("settings.model")}
-                  <select className={cn(field, "mt-1")} value={p.defaultModel ?? ""} onChange={(e) => patch(p.provider, { defaultModel: e.target.value || null })} disabled={ro}>
-                    <option value="">{t("settings.modelAuto")}</option>{p.models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-                  </select>
+                  <Select className={cn(field, "mt-1")} value={p.defaultModel ?? ""} onValueChange={(v) => patch(p.provider, { defaultModel: v || null })} disabled={ro}
+                    options={[{ value: "", label: t("settings.modelAuto") }, ...p.models.map((m) => ({ value: m.id, label: m.label }))]} />
                 </label>
                 <label className="text-[12px] text-ink-2">{t("settings.key")}
                   <span className="mt-1 flex gap-2">
-                    <input type="password" autoComplete="off" spellCheck={false} data-cy={`key-${p.provider}`} className={field} value={keys[p.provider] ?? ""} onChange={(e) => setKeys((k) => ({ ...k, [p.provider]: e.target.value }))} disabled={ro} placeholder={p.hasSecret ? t("settings.keyStored") : t("settings.keyPlaceholder")} />
+                    <Input type="password" autoComplete="off" spellCheck={false} data-cy={`key-${p.provider}`} className={field} value={keys[p.provider] ?? ""} onChange={(e) => setKeys((k) => ({ ...k, [p.provider]: e.target.value }))} disabled={ro} placeholder={p.hasSecret ? t("settings.keyStored") : t("settings.keyPlaceholder")} />
                     <Button size="sm" disabled={ro || !(keys[p.provider] ?? "").trim()} onClick={() => start(async () => { const r = await saveByok(p.provider, keys[p.provider] ?? ""); done(r); if (r.ok) { setKeys((k) => ({ ...k, [p.provider]: "" })); patch(p.provider, { hasSecret: true }); } })}><KeyRound />{t("settings.saveKey")}</Button>
                     {p.hasSecret && <Button size="sm" variant="ghost" aria-label={t("settings.removeKey")} disabled={ro} onClick={() => start(async () => { const r = await removeByok(p.provider); done(r); if (r.ok) patch(p.provider, { hasSecret: false }); })}><Trash2 /></Button>}
                   </span>

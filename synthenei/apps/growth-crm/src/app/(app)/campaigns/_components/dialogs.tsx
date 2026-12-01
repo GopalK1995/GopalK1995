@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { createCampaign } from "../_actions";
 import { MktGate, notify } from "./action";
 import { useVocab } from "@/components/shell/providers";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 const field = fieldCls;
 const lbl = "mb-1 block text-[12px] font-medium text-ink-2";
@@ -34,18 +36,14 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
       <MktGate can="editCampaigns"><DialogTrigger asChild><Button variant="primary"><Plus />New campaign</Button></DialogTrigger></MktGate>
       <DialogContent title="New campaign" description="Leads are attributed by the UTM below, so keep it as generated.">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); start(async () => notify(await createCampaign({ name, channel, district, theme, budget: Number(budget) }))); }}>
-          <div><label className={lbl} htmlFor="nc-name">Name</label><input id="nc-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={v.dlgNamePh} required /></div>
+          <div><label className={lbl} htmlFor="nc-name">Name</label><Input id="nc-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={v.dlgNamePh} required /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={lbl} htmlFor="nc-ch">Channel</label>
-              <select id="nc-ch" className={field} value={channel} onChange={(e) => setChannel(e.target.value)}>
-                {v.channelOptions.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select></div>
+              <Select id="nc-ch" className={field} value={channel} onValueChange={setChannel} options={v.channelOptions.map(([k, l]) => ({ value: k, label: l }))} /></div>
             <div><label className={lbl} htmlFor="nc-d">{v.dlgDistrict}</label>
-              <select id="nc-d" className={field} value={district} onChange={(e) => setDistrict(e.target.value)}>
-                <option value="statewide">{v.dlgStatewide}</option>{districts.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select></div>
-            <div><label className={lbl} htmlFor="nc-t">Theme</label><input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
-            <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><input id="nc-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
+              <Select id="nc-d" className={field} value={district} onValueChange={setDistrict} options={[{ value: "statewide", label: v.dlgStatewide }, ...districts.map((d) => ({ value: d, label: d }))]} /></div>
+            <div><label className={lbl} htmlFor="nc-t">Theme</label><Input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
+            <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><Input id="nc-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
           </div>
           <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-[11px] text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
           <div className="flex justify-end gap-2 pt-1">

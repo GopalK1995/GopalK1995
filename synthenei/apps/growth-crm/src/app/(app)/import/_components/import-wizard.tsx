@@ -11,6 +11,7 @@ import { ACCEPT_EXT, MAX_FILE_BYTES, MAX_ROWS } from "@/lib/import/limits";
 import type { ImportObject, Mapping } from "@/lib/import/types";
 import { confirmImport, errorReportUrl, getImportJob, inspectUpload, previewImport, startUpload } from "../actions";
 import type { InspectView, JobView, ObjectOption, PreviewView } from "../types";
+import { Select } from "@/components/ui/controls";
 
 type Step = "file" | "map" | "review" | "run";
 const sel = "h-8 w-full rounded-control border border-field-line bg-surface px-2 text-13 text-ink";
@@ -158,11 +159,12 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
                     <td className="px-3 py-2 font-medium text-ink">{h}</td>
                     <td className="max-w-48 truncate px-3 py-2 text-ink-3">{view.sample.map((s) => s[h]).filter(Boolean).slice(0, 3).join(", ")}</td>
                     <td className="px-3 py-2">
-                      <select aria-label={`${t("colTarget")}: ${h}`} data-testid={`import-map-${i}`} className={sel} value={mapping[h] ?? ""} onChange={(e) => setMapping((m) => ({ ...m, [h]: e.target.value }))}>
-                        <option value="">{t("ignore")}</option>
-                        <optgroup label={t("systemGroup")}>{view.targets.filter((x) => !x.custom).map((x) => <option key={x.key} value={x.key}>{x.label}{x.required ? ` (${t("required")})` : ""}</option>)}</optgroup>
-                        {view.targets.some((x) => x.custom) && <optgroup label={t("customGroup")}>{view.targets.filter((x) => x.custom).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>}
-                      </select>
+                      <Select aria-label={`${t("colTarget")}: ${h}`} data-testid={`import-map-${i}`} value={mapping[h] ?? ""} onValueChange={(v) => setMapping((m) => ({ ...m, [h]: v }))}
+                        options={[{ value: "", label: t("ignore") }]}
+                        groups={[
+                          { label: t("systemGroup"), options: view.targets.filter((x) => !x.custom).map((x) => ({ value: x.key, label: `${x.label}${x.required ? ` (${t("required")})` : ""}` })) },
+                          ...(view.targets.some((x) => x.custom) ? [{ label: t("customGroup"), options: view.targets.filter((x) => x.custom).map((x) => ({ value: x.key, label: x.label })) }] : []),
+                        ]} />
                     </td>
                   </tr>
                 ))}

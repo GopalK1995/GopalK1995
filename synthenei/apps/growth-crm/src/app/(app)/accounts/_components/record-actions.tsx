@@ -15,6 +15,8 @@ import { Gated } from "./gated";
 import type { Verdict } from "./perms";
 import { at } from "../_lib/strings";
 import { assignAccountOwner, createAccount, deleteAccount, exportAccounts, mergeAccounts, updateAccount } from "../persisted";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 export const field = fieldCls;
 export type Option = { id: string; name: string };
@@ -68,20 +70,20 @@ export const Lbl = ({ t, issue, children }: { t: string; issue?: string; childre
 );
 export const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const OwnerSelect = ({ owners, value, t }: { owners: Option[]; value: string; t: ReturnType<typeof at> }) => (
-  <Lbl t={t("ui.owner")}><select name="ownerId" className={field} defaultValue={value}><option value="">{t("ui.unassigned")}</option>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Lbl>
+  <Lbl t={t("ui.owner")}><Select name="ownerId" className={field} defaultValue={value} options={[{ value: "", label: t("ui.unassigned") }, ...owners.map((o) => ({ value: o.id, label: o.name }))]} /></Lbl>
 );
 
 function Details({ w, t, districts, a }: { w: Write; t: ReturnType<typeof at>; districts: string[]; a?: EditableAccount }) {
   return (
     <>
-      <Lbl t={t("ui.name")} issue={w.issues.name}><input name="name" required maxLength={160} defaultValue={a?.name} className={field} aria-invalid={!!w.issues.name} /></Lbl>
+      <Lbl t={t("ui.name")} issue={w.issues.name}><Input name="name" required maxLength={160} defaultValue={a?.name} className={field} aria-invalid={!!w.issues.name} /></Lbl>
       <div className="grid grid-cols-2 gap-3">
-        <Lbl t={t("ui.city")}><input name="city" maxLength={80} defaultValue={a?.city} className={field} /></Lbl>
+        <Lbl t={t("ui.city")}><Input name="city" maxLength={80} defaultValue={a?.city} className={field} /></Lbl>
         <Lbl t={t("ui.district")}>
-          <input name="district" list="acc-districts" maxLength={80} defaultValue={a?.district} className={field} />
+          <Input name="district" list="acc-districts" maxLength={80} defaultValue={a?.district} className={field} />
           <datalist id="acc-districts">{districts.map((d) => <option key={d} value={d} />)}</datalist>
         </Lbl>
-        <Lbl t={t("ui.website")}><input name="website" maxLength={200} defaultValue={a?.website} className={field} /></Lbl>
+        <Lbl t={t("ui.website")}><Input name="website" maxLength={200} defaultValue={a?.website} className={field} /></Lbl>
       </div>
     </>
   );

@@ -23,6 +23,8 @@ import { field } from "../../leads/_lib/sales";
 import { ConflictBanner } from "../../leads/_components/conflict-banner";
 import { KIND_ICON, blockedReason, istHm, istIso, snoozeTargets, sub, useTaskPerm, type TaskRow, type TaskStrings } from "./shared";
 import { WeekCalendar, type Holiday } from "./week-calendar";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 const DAY = 86400e3;
 type Group = "overdue" | "today" | "week" | "later";
@@ -205,20 +207,20 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
           toastResult(res); setCreating(false); setErr(null);
         });
       }}>
-        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.title}</span><input name="title" required minLength={3} maxLength={120} defaultValue={r?.title} className={field} placeholder={tk.titlePh} /></label>
+        <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.title}</span><Input name="title" required minLength={3} maxLength={120} defaultValue={r?.title} className={field} placeholder={tk.titlePh} /></label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.type}</span><select name="kind" className={field} defaultValue={r?.kind ?? "call"}>{(Object.keys(KIND_LABEL) as (keyof typeof KIND_LABEL)[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select></label>
-          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.priority}</span><select name="priority" className={field} defaultValue={r?.priority ?? "normal"}><option value="high">{t.high}</option><option value="normal">{t.normal}</option><option value="low">{t.low}</option></select></label>
-          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.date}</span><input name="date" type="date" required min={r ? undefined : today} defaultValue={dueD} className={field} /></label>
-          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.timeIst}</span><input name="time" type="time" required defaultValue={r ? istHm(r.due) : "17:30"} className={field} /></label>
+          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.type}</span><Select name="kind" className={field} defaultValue={r?.kind ?? "call"} options={(Object.keys(KIND_LABEL) as (keyof typeof KIND_LABEL)[]).map((k) => ({ value: k, label: KIND_LABEL[k] }))} /></label>
+          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.priority}</span><Select name="priority" className={field} defaultValue={r?.priority ?? "normal"} options={[{ value: "high", label: t.high }, { value: "normal", label: t.normal }, { value: "low", label: t.low }]} /></label>
+          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.date}</span><Input name="date" type="date" required min={r ? undefined : today} defaultValue={dueD} className={field} /></label>
+          <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.timeIst}</span><Input name="time" type="time" required defaultValue={r ? istHm(r.due) : "17:30"} className={field} /></label>
         </div>
         {!r && (
           <>
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{tk.leadOpt}</span>
-              <select name="lead" className={field} defaultValue=""><option value="">{tk.noLead}</option>{leads.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
+              <Select name="lead" className={field} defaultValue="" options={[{ value: "", label: tk.noLead }, ...leads.map((l) => ({ value: l.id, label: l.label }))]} /></label>
             {canAssignOthers && (
               <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.assignee}</span>
-                <select name="assignee" className={field} defaultValue={selfId}>{team.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+                <Select name="assignee" className={field} defaultValue={selfId} options={team.map((m) => ({ value: m.id, label: m.name }))} /></label>
             )}
           </>
         )}
@@ -257,8 +259,8 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
                 const id = resched.id; setResched(null); move(id, iso);
               }}>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.date}</span><input name="date" type="date" required min={today} defaultValue={dayKey(resched.due) < today ? today : dayKey(resched.due)} className={field} /></label>
-                  <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.timeIst}</span><input name="time" type="time" required defaultValue="10:00" className={field} /></label>
+                  <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.date}</span><Input name="date" type="date" required min={today} defaultValue={dayKey(resched.due) < today ? today : dayKey(resched.due)} className={field} /></label>
+                  <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.timeIst}</span><Input name="time" type="time" required defaultValue="10:00" className={field} /></label>
                 </div>
                 {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
                 <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setResched(null)}>{t.cancel}</Button><Button type="submit" variant="primary" disabled={pending}>{t.reschedule}</Button></div>

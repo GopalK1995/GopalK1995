@@ -9,6 +9,7 @@ import { inr } from "@/lib/format";
 import { importCampaignCsv, importMetrics, previewMetrics, type MetricsPreviewResult } from "../_actions";
 import { MktGate, notify } from "./action";
 import { useSession, useVocab } from "@/components/shell/providers";
+import { Select } from "@/components/ui/controls";
 
 const lbl = "mb-1 block text-[12px] font-medium text-ink-2";
 const REASON: Record<string, string> = {
@@ -47,9 +48,7 @@ export function ImportCsvDialog({ campaigns, campaignId }: { campaigns: { id: st
         <div className="space-y-4">
           <div>
             <label className={lbl} htmlFor="imp-platform">Platform template</label>
-            <select id="imp-platform" className="h-9 w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] text-ink" value={platform} onChange={(e) => setPlatform(e.target.value)} disabled={!!fixed}>
-              {v.platforms.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
-            </select>
+            <Select id="imp-platform" className="h-9" value={platform} onValueChange={setPlatform} disabled={!!fixed} options={v.platforms.map((x) => ({ value: x.key, label: x.label }))} />
           </div>
           <div className="rounded-sm border border-line bg-paper px-3 py-2 text-[12px] text-ink-2">
             <div className="font-medium text-ink">Expected columns</div>

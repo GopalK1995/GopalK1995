@@ -11,12 +11,14 @@ import { useVocab } from "@/components/shell/providers";
 import { lt } from "../_lib/strings";
 import { field } from "../_lib/sales";
 import { createLead } from "../actions";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 type FieldProps = { k: string; label: string; name: string; issue?: string } & React.InputHTMLAttributes<HTMLInputElement>;
 function F({ k, label, name, issue, ...p }: FieldProps) {
   return (
     <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{label}</span>
-      <input name={name} className={field} aria-invalid={!!issue} aria-describedby={issue ? `cl-${k}` : undefined} {...p} />
+      <Input name={name} className={field} aria-invalid={!!issue} aria-describedby={issue ? `cl-${k}` : undefined} {...p} />
       {issue && <span id={`cl-${k}`} className="mt-1 block text-[12px] text-danger">{issue}</span>}</label>
   );
 }
@@ -52,7 +54,7 @@ export function CreateLead({ owners }: { owners: { id: string; name: string }[] 
               <F k="email" name="email" label={t("create.email")} issue={issues.email} type="email" maxLength={200} />
               <F k="city" name="city" label={t("create.city")} issue={issues.city} maxLength={80} />
               <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t("create.owner")}</span>
-                <select name="ownerId" className={field} defaultValue=""><option value="">You</option>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+                <Select name="ownerId" className={field} defaultValue="" options={[{ value: "", label: "You" }, ...owners.map((o) => ({ value: o.id, label: o.name }))]} /></label>
             </div>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
             <div className="flex justify-end gap-2 pt-1"><Button type="button" variant="ghost" onClick={close}>Cancel</Button><Button type="submit" variant="primary" disabled={pending}>{pending ? t("create.saving") : t("create.submit")}</Button></div>

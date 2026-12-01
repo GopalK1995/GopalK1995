@@ -10,6 +10,8 @@ import { Gated } from "./gated";
 import { useVocab } from "@/components/shell/providers";
 import type { Verdict } from "./perms";
 import { CreateAccountDialog, ExportAccountsButton } from "./record-actions";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 const field = fieldCls;
 const Lbl = ({ t, children }: { t: string; children: ReactNode }) => <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t}</span>{children}</label>;
@@ -67,16 +69,16 @@ export function DetailActions({ accountId, firm, createDeal, logActivity, seats,
     <>
       <FormDialog v={logActivity} kind="logActivity" accountId={accountId} title="Log activity" description={firm} submit="Log"
         trigger={<Button size="sm"><NotebookPen />Log activity</Button>}>
-        <Lbl t="Type"><select name="kind" className={field}>{dl.logTypes.map((k) => <option key={k}>{k}</option>)}</select></Lbl>
+        <Lbl t="Type"><Select name="kind" defaultValue={dl.logTypes[0]} className={field} options={dl.logTypes.map((k) => ({ value: k, label: k }))} /></Lbl>
         <Lbl t="Notes"><textarea name="notes" className={field + " h-20 py-2"} defaultValue={dl.logNote} /></Lbl>
       </FormDialog>
       <FormDialog v={createDeal} kind="createDeal" accountId={accountId} title={dl.dealTitle} description={dl.dealDesc(firm)} submit={dl.dealBtn}
         trigger={<Button size="sm" variant="primary"><FilePlus2 />{dl.dealBtn}</Button>}>
         <div className="grid grid-cols-2 gap-3">
-          <Lbl t={dl.plan}><select name="plan" defaultValue={dl.plans.includes(plan) ? plan : dl.plans[0]} className={field}>{dl.plans.map((p) => <option key={p}>{p}</option>)}</select></Lbl>
-          <Lbl t={dl.seats}><input name="seats" type="number" min={1} defaultValue={seats} className={field} /></Lbl>
+          <Lbl t={dl.plan}><Select name="plan" defaultValue={dl.plans.includes(plan) ? plan : dl.plans[0]} className={field} options={dl.plans.map((p) => ({ value: p, label: p }))} /></Lbl>
+          <Lbl t={dl.seats}><Input name="seats" type="number" min={1} defaultValue={seats} className={field} /></Lbl>
         </div>
-        <Lbl t={dl.closeLbl}><input name="close" type="date" defaultValue="2026-11-14" className={field} /></Lbl>
+        <Lbl t={dl.closeLbl}><Input name="close" type="date" defaultValue="2026-11-14" className={field} /></Lbl>
       </FormDialog>
     </>
   );

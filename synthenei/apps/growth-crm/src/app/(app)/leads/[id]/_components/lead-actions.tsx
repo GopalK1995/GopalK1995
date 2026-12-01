@@ -16,6 +16,8 @@ import { lt } from "../../_lib/strings";
 import { useSession, useVocab } from "@/components/shell/providers";
 import { Gate } from "@/components/ui/gate";
 import { usePerm } from "../../_components/perm";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 type LeadInfo = { id: string; name: string; firm: string; email: string; consentWa: boolean; ownerId: string | null; today: string; tomorrow: string; version?: number | null };
 const Lbl = ({ t, children, className }: { t: string; children: ReactNode; className?: string }) => (
@@ -84,11 +86,11 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             run(() => logCall(lead.id, { outcome: String(f.get("outcome")), minutes: Number(f.get("minutes")), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next") ?? "") }, ver));
           }}>
             <div className="grid grid-cols-2 gap-3">
-              <Lbl t="Outcome"><select name="outcome" className={field} defaultValue="connected">{CALL_OUTCOMES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Lbl>
-              <Lbl t="Duration (min)"><input name="minutes" className={field} type="number" min={0} max={240} defaultValue={4} /></Lbl>
+              <Lbl t="Outcome"><Select name="outcome" className={field} defaultValue="connected" options={CALL_OUTCOMES.map((o) => ({ value: o.key, label: o.label }))} /></Lbl>
+              <Lbl t="Duration (min)"><Input name="minutes" className={field} type="number" min={0} max={240} defaultValue={4} /></Lbl>
             </div>
             <Lbl t="Notes"><textarea name="notes" className={cn(field, "h-20 py-2")} placeholder={la.callPh} /></Lbl>
-            <Lbl t="Next step date (creates a follow-up task)"><input name="next" className={field} type="date" defaultValue={lead.tomorrow} min={lead.today} /></Lbl>
+            <Lbl t="Next step date (creates a follow-up task)"><Input name="next" className={field} type="date" defaultValue={lead.tomorrow} min={lead.today} /></Lbl>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
             <Foot onCancel={close} label="Save call" pending={pending} />
           </form>
@@ -101,7 +103,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             <p className="rounded-sm bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{la.noWa(lead.name)}</p>
           ) : (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => sendWhatsApp(lead.id, tpl)); }}>
-              <Lbl t="Approved template"><select className={field} value={tpl} onChange={(e) => setTpl(e.target.value)}>{WA_TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.id} ({x.lang})</option>)}</select></Lbl>
+              <Lbl t="Approved template"><Select className={field} value={tpl} onValueChange={setTpl} options={WA_TEMPLATES.map((x) => ({ value: x.id, label: `${x.id} (${x.lang})` }))} /></Lbl>
               <div className="rounded-md border border-line bg-paper p-3 text-[13px] leading-5 text-ink-2" lang={cur.lang === "Tamil" ? "ta" : "en"}>
                 {cur.body.replace("{{1}}", first).replace("{{2}}", lead.firm)}
               </div>
@@ -118,7 +120,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             e.preventDefault(); const f = new FormData(e.currentTarget); const subject = String(f.get("subject")), body = String(f.get("body"));
             run(() => logEmail(lead.id, subject, ver), () => { window.location.href = `mailto:${lead.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; });
           }}>
-            <Lbl t="Subject"><input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.firm)} /></Lbl>
+            <Lbl t="Subject"><Input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.firm)} /></Lbl>
             <Lbl t="Message"><textarea name="body" className={cn(field, "h-28 py-2")} defaultValue={la.emailBody(first, tenantName)} /></Lbl>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
             <Foot onCancel={close} label="Log and open mail app" pending={pending} />
@@ -133,10 +135,10 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             run(() => scheduleDemo(lead.id, { date: String(f.get("date")), time: String(f.get("time")), minutes: Number(f.get("minutes")), mode: String(f.get("mode")) }));
           }}>
             <div className="grid grid-cols-2 gap-3">
-              <Lbl t="Date"><input name="date" className={field} type="date" defaultValue={lead.tomorrow} min={lead.today} required /></Lbl>
-              <Lbl t="Time (IST)"><input name="time" className={field} type="time" defaultValue="17:30" min="08:00" max="20:00" required /></Lbl>
-              <Lbl t="Duration"><select name="minutes" className={field} defaultValue="30"><option value="30">30 min</option><option value="45">45 min</option></select></Lbl>
-              <Lbl t="Mode"><select name="mode" className={field}>{la.modes.map((m) => <option key={m}>{m}</option>)}</select></Lbl>
+              <Lbl t="Date"><Input name="date" className={field} type="date" defaultValue={lead.tomorrow} min={lead.today} required /></Lbl>
+              <Lbl t="Time (IST)"><Input name="time" className={field} type="time" defaultValue="17:30" min="08:00" max="20:00" required /></Lbl>
+              <Lbl t="Duration"><Select name="minutes" className={field} defaultValue="30" options={[{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }]} /></Lbl>
+              <Lbl t="Mode"><Select name="mode" className={field} defaultValue={la.modes[0]} options={la.modes.map((m) => ({ value: m, label: m }))} /></Lbl>
             </div>
             <p className="text-[12px] text-ink-3">{la.demoNote}</p>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}

@@ -9,6 +9,7 @@ import { toast, toastResult } from "@/components/ui/toast";
 import type { ImportObject } from "@/lib/import/types";
 import { exportList } from "../actions";
 import type { ObjectOption } from "../types";
+import { Select } from "@/components/ui/controls";
 
 function download(csv: string, filename: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -46,9 +47,7 @@ export function ExportPanel({ objects }: { objects: ObjectOption[] }) {
     <div className="space-y-3" data-testid="export-panel">
       <p className="text-13 text-ink-2">{t("exportDesc")}</p>
       <label className="block max-w-xs text-13"><span className="mb-1 block text-12 font-medium text-ink-2">{t("exportObject")}</span>
-        <select data-testid="export-object" className="h-8 w-full rounded-control border border-field-line bg-surface px-2 text-13 text-ink" value={object} onChange={(e) => setObject(e.target.value as ImportObject)}>
-          {objects.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-        </select>
+        <Select data-testid="export-object" value={object} onValueChange={(v) => setObject(v as ImportObject)} options={objects.map((o) => ({ value: o.key, label: o.label }))} />
       </label>
       <label className="flex items-center gap-2 text-13 text-ink-2"><input data-testid="export-mask" type="checkbox" checked={mask} onChange={(e) => setMask(e.target.checked)} className="accent-[var(--accent)]" />{t("exportMask")}</label>
       <Button data-testid="export-run" variant="primary" disabled={busy} onClick={() => run(object, undefined, mask)}><Download className="size-3.5" aria-hidden />{t("exportBtn")}</Button>

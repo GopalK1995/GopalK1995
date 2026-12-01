@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import type { SegmentRule } from "@/lib/segments/compile";
 import { attachSegment, exportSegmentConsented, previewSegment, saveSegmentRules, type SegmentPreview } from "../../campaigns/_actions";
 import { MktGate, notify } from "../../campaigns/_components/action";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 export type SavedSeg = { id: string; name: string; version: number; rules: SegmentRule[]; total: number | null };
 type Camp = { id: string; name: string; channel: string; version?: number };
@@ -76,7 +78,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
         )}
         <label className="block">
           <span className="mb-1 block text-[12px] font-medium text-ink-2">Segment name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] text-ink focus-ring focus:border-ring" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-full rounded-sm px-2.5 text-[13px]" />
         </label>
         {rules.map((r, i) => (
           <fieldset key={r.field} className="rounded-sm border border-line p-3">
@@ -122,10 +124,8 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
             </DisabledReason>
           </MktGate>
           <label htmlFor="seg-cmp" className="block pt-1 text-[12px] font-medium text-ink-2">Link to campaign</label>
-          <select id="seg-cmp" value={target} onChange={(e) => setTarget(e.target.value)} className="h-9 w-full rounded-sm border border-field-line bg-surface px-2 text-[12px] text-ink">
-            {campaigns.length === 0 && <option value="">No campaigns yet</option>}
-            {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Select id="seg-cmp" value={target} onValueChange={setTarget} className="h-9 text-[12px]"
+            options={campaigns.length === 0 ? [{ value: "", label: "No campaigns yet" }] : campaigns.map((c) => ({ value: c.id, label: c.name }))} />
           <MktGate can="editCampaigns"><Button variant="secondary" className="w-full" disabled={pending || !current || !camp} onClick={attach}><Link2 />Link saved segment</Button></MktGate>
           <DisabledReason reason={labels.push} visible><Button variant="primary" className="w-full"><Send />Push to ad platform</Button></DisabledReason>
           <MktGate can="exportCsv"><Button variant="ghost" className="w-full" disabled={pending || !size || size.consented === 0} onClick={exportCsv}><Download />Export {size ? size.consented : 0} consented</Button></MktGate>

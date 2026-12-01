@@ -9,6 +9,8 @@ import type { SegLead } from "../../campaigns/_lib/marketing";
 import { exportSegment, saveSegment, sendSegmentToCampaign } from "../../campaigns/_actions";
 import { MktGate, notify } from "../../campaigns/_components/action";
 import { useVocab } from "@/components/shell/providers";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 type FieldKey = "district" | "size" | "title" | "practice" | "court" | "channel";
 type Rule = { field: FieldKey; values: string[] };
@@ -39,7 +41,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
       <div className="min-w-0 space-y-3">
         <label className="block">
           <span className="mb-1 block text-[12px] font-medium text-ink-2">Segment name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] text-ink focus-ring focus:border-ring" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-full rounded-sm px-2.5 text-[13px]" />
         </label>
         {rules.map((r, i) => (
           <fieldset key={r.field} className="rounded-sm border border-line p-3">
@@ -89,9 +91,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
             <label htmlFor="seg-cmp" className="text-[12px] font-medium text-ink-2">Send to campaign</label>
             <StatusChip status="showcase" />
           </div>
-          <select id="seg-cmp" value={target} onChange={(e) => setTarget(e.target.value)} className="h-9 w-full rounded-sm border border-field-line bg-surface px-2 text-[12px] text-ink">
-            {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Select id="seg-cmp" value={target} onValueChange={setTarget} className="h-9 text-[12px]" options={campaigns.map((c) => ({ value: c.id, label: c.name }))} />
           <MktGate can="editCampaigns">
             <Button variant="primary" className="w-full" disabled={pending || !match.length} onClick={() => start(async () => notify(await sendSegmentToCampaign(name, match.length, target)))}><Send />Attach to campaign</Button>
           </MktGate>

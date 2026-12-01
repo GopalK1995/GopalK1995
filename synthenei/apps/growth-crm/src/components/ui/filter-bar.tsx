@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 export type FilterDef = { key: string; label: string; options: { value: string; label: string }[] };
 export function FilterBar({ filters = [], search, className, children }: { filters?: FilterDef[]; search?: string; className?: string; children?: React.ReactNode }) {
@@ -22,17 +24,15 @@ export function FilterBar({ filters = [], search, className, children }: { filte
       {search && (
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={search} aria-label={search} className="h-8 w-full rounded-sm border border-field-line bg-surface ps-8 pe-2 text-[13px] focus-ring placeholder:text-ink-3 focus:border-ring" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={search} aria-label={search} className="h-8 w-full rounded-sm ps-8 pe-2 text-[13px]" />
         </div>
       )}
       {filters.map((f) => (
         <label key={f.key} className="relative">
           <span className="sr-only">{f.label}</span>
-          <select value={sp.get(f.key) ?? ""} onChange={(e) => set(f.key, e.target.value)}
-            className={cn("h-8 rounded-sm border bg-surface ps-2.5 pe-7 text-[12px] focus-ring focus:border-ring", sp.get(f.key) ? "border-accent text-ink" : "border-field-line text-ink-2")}>
-            <option value="">{f.label}: all</option>
-            {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
+          <Select value={sp.get(f.key) ?? ""} onValueChange={(v) => set(f.key, v)} aria-label={f.label}
+            className={cn("h-8 w-auto min-w-0 rounded-sm text-[12px]", sp.get(f.key) ? "border-accent text-ink" : "text-ink-2")}
+            options={[{ value: "", label: `${f.label}: all` }, ...f.options.map((o) => ({ value: o.value, label: o.label }))]} />
         </label>
       ))}
       {children}

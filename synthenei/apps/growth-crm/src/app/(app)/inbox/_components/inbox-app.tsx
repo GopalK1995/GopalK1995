@@ -15,6 +15,7 @@ import { toast, toastResult } from "@/components/ui/toast";
 import { useVocab } from "@/components/shell/providers";
 import { fmtDate, fmtTime, inrCompact, relTime, dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { fieldBase } from "@/components/ui/field-styles";
 import { Gated } from "../../accounts/_components/gated";
 import { ConflictBanner } from "../../leads/_components/conflict-banner";
 import type { Verdict } from "../../accounts/_components/perms";
@@ -23,6 +24,7 @@ import { draftKey } from "../_lib/draft-key";
 import { ReplyDraft } from "../../ai/_components/reply-draft";
 import { fillTemplate } from "../_lib/fill";
 import type { Ch, ConvStatus, InboxConv, InboxMode, Msg, TemplateOpt } from "../_lib/types";
+import { Select } from "@/components/ui/controls";
 
 export type { InboxConv };
 type Strings = Record<string, string>;
@@ -31,7 +33,7 @@ const versionOf = (r: Act): number | undefined => (r.ok ? (r.data as { version?:
 
 const CH_LABEL: Record<Ch, string> = { whatsapp: "WhatsApp", email: "Email", linkedin: "LinkedIn" };
 const CH_INTEGRATION: Record<Ch, string> = { whatsapp: "whatsapp", email: "gmail", linkedin: "linkedin" };
-const field = "w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] focus-ring focus:border-ring";
+const field = cn(fieldBase, "w-full px-2.5 text-[13px]");
 
 type Env = {
   mode: InboxMode; strings: Strings; templates: TemplateOpt[]; wsKey: string; uid: string; masked: boolean;
@@ -386,9 +388,8 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
               {templates.length > 0 && mode === "reply" && (
                 <label className="flex min-w-0 items-center gap-1.5 text-[12px] text-ink-3">
                   <span className="shrink-0">Template</span>
-                  <select value="" onChange={(e) => { if (e.target.value) { setText(tplBody(e.target.value)); setTpl(e.target.value); setFromDraft(null); } }} className={cn(field, "h-8 max-w-[200px] text-[12px]")}>
-                    <option value="">Insert…</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                  </select>
+                  <Select value="" onValueChange={(v) => { if (v) { setText(tplBody(v)); setTpl(v); setFromDraft(null); } }} className="max-w-[200px] min-w-0 text-[12px]"
+                    options={[{ value: "", label: "Insert…" }, ...templates.map((t) => ({ value: t.id, label: t.label }))]} />
                 </label>
               )}
               <Button type="submit" size="sm" variant={mode === "note" ? "secondary" : "primary"} className="ms-auto" disabled={pending || !text.trim() || (needsCheck && !checked)} data-cy="send">
@@ -415,9 +416,7 @@ function TemplateRow({ templates, tpl, setTpl, preview, pending, onSend, note, c
   return (
     <div className="space-y-2" data-cy="template-only">
       <p className="flex items-center gap-1.5 text-[12px] text-ink-3"><Lock className="size-3.5" aria-hidden />{note} {real ? strings.tplApprovedOnly : ""}</p>
-      <select value={tpl} onChange={(e) => setTpl(e.target.value)} className={cn(field, "h-9")} aria-label="Approved template">
-        {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-      </select>
+      <Select value={tpl} onValueChange={setTpl} className="h-9" aria-label="Approved template" options={templates.map((t) => ({ value: t.id, label: t.label }))} />
       <p className="rounded-sm border border-line bg-paper px-3 py-2 text-[13px] leading-5 text-ink-2">{preview}</p>
       <div className="flex justify-end"><Button size="sm" variant="primary" onClick={onSend} disabled={pending} data-cy="send-template"><Send />{real ? strings.queueTplBtn : "Send template (simulated)"}</Button></div>
     </div>
@@ -478,9 +477,7 @@ function ContextPanel({ c, env, status, linkable, reps, assign, onClosed }: {
         <div>
           <label className="mb-1 flex items-center gap-1 text-[12px] font-medium text-ink-2" htmlFor={`as-${c.id}`}><UserRoundCog className="size-3.5" aria-hidden />Assigned to</label>
           <div className="flex gap-2">
-            <select id={`as-${c.id}`} value={who} onChange={(e) => setWho(e.target.value)} disabled={!assign.ok} className={cn(field, "h-9 min-w-0 flex-1 text-[12px] disabled:opacity-60")} data-cy="assign-select">
-              {reps.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-            </select>
+            <Select id={`as-${c.id}`} value={who} onValueChange={setWho} disabled={!assign.ok} className="h-9 min-w-0 flex-1 text-[12px]" data-cy="assign-select" options={reps.map((r) => ({ value: r.id, label: r.name }))} />
             <Gated v={assign}><Button size="sm" disabled={pending || !who || who === c.lead.ownerId} onClick={() => run(assignConversation(c.id, who, v))} data-cy="assign-btn">Assign</Button></Gated>
           </div>
         </div>

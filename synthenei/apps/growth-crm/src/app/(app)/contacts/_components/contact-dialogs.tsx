@@ -10,22 +10,22 @@ import type { Verdict } from "../../accounts/_components/perms";
 import { Lbl, Shell, field, str, useWrite, type Option } from "../../accounts/_components/record-actions";
 import { at } from "../../accounts/_lib/strings";
 import { createContact, deleteContact, exportContacts, updateContact } from "../actions";
+import { Input } from "@/components/ui/form";
+import { Select } from "@/components/ui/controls";
 
 export type EditableContact = { id: string; version: number; fullName: string; roleTitle: string; email: string; phone: string; accountId: string | null; isDecisionMaker: boolean };
 
 function Fields({ w, t, c, accounts, lockAccount }: { w: ReturnType<typeof useWrite>; t: ReturnType<typeof at>; c?: EditableContact; accounts: Option[]; lockAccount?: boolean }) {
   return (
     <>
-      <Lbl t={t("ui.contactName")} issue={w.issues.fullName}><input name="fullName" required maxLength={120} defaultValue={c?.fullName} className={field} /></Lbl>
+      <Lbl t={t("ui.contactName")} issue={w.issues.fullName}><Input name="fullName" required maxLength={120} defaultValue={c?.fullName} className={field} /></Lbl>
       <div className="grid grid-cols-2 gap-3">
-        <Lbl t={t("ui.contactRole")}><input name="roleTitle" maxLength={120} defaultValue={c?.roleTitle} className={field} /></Lbl>
-        <Lbl t={t("ui.contactPhone")} issue={w.issues.phone}><input name="phone" inputMode="tel" maxLength={20} defaultValue={c?.phone} className={field} /></Lbl>
-        <Lbl t={t("ui.contactEmail")} issue={w.issues.email}><input name="email" type="email" maxLength={200} defaultValue={c?.email} className={field} /></Lbl>
+        <Lbl t={t("ui.contactRole")}><Input name="roleTitle" maxLength={120} defaultValue={c?.roleTitle} className={field} /></Lbl>
+        <Lbl t={t("ui.contactPhone")} issue={w.issues.phone}><Input name="phone" inputMode="tel" maxLength={20} defaultValue={c?.phone} className={field} /></Lbl>
+        <Lbl t={t("ui.contactEmail")} issue={w.issues.email}><Input name="email" type="email" maxLength={200} defaultValue={c?.email} className={field} /></Lbl>
         <Lbl t={t("ui.contactAccount")}>
-          <select name="accountId" className={field} defaultValue={c?.accountId ?? ""} disabled={lockAccount}>
-            {!lockAccount && <option value="">-</option>}
-            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
+          <Select name="accountId" className={field} defaultValue={c?.accountId ?? ""} disabled={lockAccount}
+            options={[...(lockAccount ? [] : [{ value: "", label: "-" }]), ...accounts.map((a) => ({ value: a.id, label: a.name }))]} />
         </Lbl>
       </div>
       <label className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" name="isDecisionMaker" defaultChecked={c?.isDecisionMaker} className="size-4 accent-[var(--accent)]" />{t("ui.contactDecision")}</label>

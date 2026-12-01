@@ -24,11 +24,11 @@ import { pickLabel } from "@/components/fields/labels";
 import type { ClientField } from "@/lib/metadata/runtime";
 import type { FieldsLocale } from "@/lib/metadata/strings";
 import { assignLeads, exportLeads } from "../actions";
-import { field } from "../_lib/sales";
 import { saveListContext } from "../_lib/list-context";
 import { nextLeadSort, type LeadSortDir, type LeadSortKey } from "../_lib/sort";
 import { langOf } from "@/lib/text";
 import { useVocab } from "@/components/shell/providers";
+import { Select } from "@/components/ui/controls";
 
 export type LeadRow = {
   id: string; name: string; title: string; firm: string; firmId: string | null; district: string; city: string;
@@ -171,9 +171,7 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
           {assignP === "yes" && (
             <span className="flex items-center gap-2">
               <label className="sr-only" htmlFor="bulk-owner">Assign to</label>
-              <select id="bulk-owner" value={owner} onChange={(e) => setOwner(e.target.value)} className={cn(field, "h-8 w-auto bg-navy-800 text-navy-ink border-navy-line")}>
-                {owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
+              <Select id="bulk-owner" value={owner} onValueChange={setOwner} className="h-8 w-auto bg-navy-800 text-navy-ink border-navy-line" options={owners.map((o) => ({ value: o.id, label: o.name }))} />
               <Button size="sm" variant="primary" disabled={pending} onClick={doAssign}><UserRoundCheck />Assign</Button>
             </span>
           )}
