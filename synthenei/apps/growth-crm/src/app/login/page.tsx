@@ -13,6 +13,7 @@ import { vocabFor } from "@/lib/vertical";
 import { LegalFooter } from "@/components/legal/legal-page";
 import { getLocale, getT, pageTitle } from "@/i18n/server";
 import { platformName } from "@/lib/brand/platform";
+import { Input } from "@/components/ui/form";
 
 export const generateMetadata = pageTitle("signIn");
 const ICON: Record<string, typeof UserRound> = { "owner-lawsome": Briefcase, "mgr-lawsome": BarChart3, "rep-lawsome": UserRound, "mkt-lawsome": Megaphone, "owner-kaveri": Building2, super: ShieldCheck, "data-lawsome": Database, "viewer-lawsome": Eye };
@@ -77,9 +78,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <form action={passwordLogin} className="mt-6 space-y-3">
             <input type="hidden" name="next" value={sp.next ?? ""} />
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t("login.workEmail")}</span>
-              <input name="email" type="email" autoComplete="email" required aria-required="true" {...fieldErr} placeholder={lv?.emailPh ?? t("login.emailPlaceholder")} disabled={!live} className="h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] focus-ring placeholder:text-ink-3 focus:border-ring disabled:bg-paper-2 disabled:text-ink-3" /></label>
+              <Input name="email" type="email" autoComplete="email" required aria-required="true" {...fieldErr} placeholder={lv?.emailPh ?? t("login.emailPlaceholder")} disabled={!live} className="h-10 w-full rounded-sm px-3 text-[14px] disabled:bg-paper-2 disabled:text-ink-3" /></label>
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t("password")}</span>
-              <input name="password" type="password" autoComplete="current-password" required aria-required="true" {...fieldErr} disabled={!live} className="h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] focus-ring focus:border-ring disabled:bg-paper-2" /></label>
+              <Input name="password" type="password" autoComplete="current-password" required aria-required="true" {...fieldErr} disabled={!live} className="h-10 w-full rounded-sm px-3 text-[14px] disabled:bg-paper-2" /></label>
             <SubmitButton variant="primary" size="lg" className="w-full" disabled={!live} pendingLabel={t("login.signingIn")}>{t("login.title")}</SubmitButton>
             {live && <p className="text-[12px]"><Link href="/auth/reset" className="font-medium text-accent hover:underline">{t("forgotPassword")}</Link></p>}
             {!live && showDemo && <p className="text-[12px] text-ink-3">{t("login.noBackend")}</p>}

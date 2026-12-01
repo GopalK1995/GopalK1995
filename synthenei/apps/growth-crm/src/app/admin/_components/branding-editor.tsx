@@ -9,6 +9,7 @@ import { toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { saveBranding } from "./actions";
 import { fieldCls } from "./action-dialog";
+import { Input } from "@/components/ui/form";
 
 export const tokensFor = (h: number) => ({
   "--accent": `oklch(0.52 0.15 ${h})`, "--accent-ink": `oklch(0.99 0.005 ${h})`, "--accent-on-navy": `oklch(0.74 0.13 ${h})`,
@@ -46,8 +47,8 @@ export function BrandingEditor({ tenantId, initial }: { tenantId: string; initia
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="space-y-3">
-        <div><label htmlFor={`${id}-n`} className="mb-1 block text-[12px] font-medium text-ink-2">Brand name</label><input id={`${id}-n`} value={name} onChange={(e) => setName(e.target.value)} className={fieldCls} /></div>
-        <div><label htmlFor={`${id}-p`} className="mb-1 block text-[12px] font-medium text-ink-2">Product name</label><input id={`${id}-p`} value={product} onChange={(e) => setProduct(e.target.value)} className={fieldCls} /></div>
+        <div><label htmlFor={`${id}-n`} className="mb-1 block text-[12px] font-medium text-ink-2">Brand name</label><Input id={`${id}-n`} value={name} onChange={(e) => setName(e.target.value)} className={fieldCls} /></div>
+        <div><label htmlFor={`${id}-p`} className="mb-1 block text-[12px] font-medium text-ink-2">Product name</label><Input id={`${id}-p`} value={product} onChange={(e) => setProduct(e.target.value)} className={fieldCls} /></div>
         <div>
           <div className="mb-1 flex items-center justify-between"><label htmlFor={`${id}-h`} className="text-[12px] font-medium text-ink-2">Primary hue</label><output htmlFor={`${id}-h`} className="font-mono text-[12px] text-ink num">{hue}</output></div>
           <input id={`${id}-h`} type="range" min={0} max={359} step={1} value={hue} onChange={(e) => setHue(Number(e.target.value))} className="h-10 w-full accent-[var(--accent)]" style={tokensFor(hue)} />

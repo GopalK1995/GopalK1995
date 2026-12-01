@@ -12,6 +12,7 @@ import { lt } from "../../_lib/strings";
 import { field } from "../../_lib/sales";
 import { updateLead } from "../../actions";
 import { ConflictBanner } from "../../_components/conflict-banner";
+import { Input } from "@/components/ui/form";
 
 export type EditableLead = { id: string; version: number | null; fullName: string; roleTitle: string; firmName: string; email: string; phone: string; city: string };
 const KEYS = ["fullName", "roleTitle", "firmName", "email", "phone", "city"] as const;
@@ -48,7 +49,7 @@ export function EditLead({ lead }: { lead: EditableLead }) {
               <div className="grid grid-cols-2 gap-3">
                 {KEYS.map((k) => (
                   <label key={k} className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{labels[k]}</span>
-                    <input name={k} defaultValue={lead[k]} className={field} aria-invalid={!!issues[k]} />
+                    <Input name={k} defaultValue={lead[k]} className={field} aria-invalid={!!issues[k]} />
                     {issues[k] && <span className="mt-1 block text-[12px] text-danger">{issues[k]}</span>}</label>
                 ))}
               </div>

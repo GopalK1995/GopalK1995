@@ -6,7 +6,7 @@ import * as SW from "@radix-ui/react-switch";
 import * as CB from "@radix-ui/react-checkbox";
 import * as RG from "@radix-ui/react-radio-group";
 import { Check, ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { DisabledReason } from "./disabled-reason";
 import { fieldBase } from "./field-styles";
@@ -14,28 +14,91 @@ import { fieldBase } from "./field-styles";
 const field = cn(fieldBase, "h-8 rounded-control px-2.5 text-13 disabled:opacity-45 aria-disabled:opacity-45");
 
 export type Option = { value: string; label: string; disabled?: boolean };
+export type OptionGroup = { label: string; options: Option[] };
 
-export function Select({ value, onValueChange, options, placeholder = "Select", disabled, disabledReason, invalid, id, className, ...aria }: {
-  value?: string; onValueChange?: (v: string) => void; options: Option[]; placeholder?: string; disabled?: boolean; disabledReason?: string;
-  invalid?: boolean; id?: string; className?: string; "aria-label"?: string; "aria-describedby"?: string; "aria-invalid"?: boolean; "aria-required"?: boolean;
-}) {
+// Radix Items reject value="" (it means "cleared"), but forms use "" for "none / unassigned". Map it to a sentinel inside, "" outside.
+const EMPTY = "__select_empty__";
+
+type SelectProps = {
+  value?: string; defaultValue?: string; onValueChange?: (v: string) => void;
+  /** Flat options. Combine with `groups`, or use either alone. */
+  options?: Option[]; groups?: OptionGroup[];
+  placeholder?: string; disabled?: boolean; disabledReason?: string; invalid?: boolean;
+  /** Form participation. With `name` the value posts with the surrounding native <form> (FormData / server actions). */
+  name?: string;
+  /** Native constraint validation when the form is submitted. Not enforced if an option has the empty value "" (that option counts as a choice). */
+  required?: boolean;
+  /** Adds a filter box at the top of the list. Use for long lists (12+ options). */
+  searchable?: boolean; searchPlaceholder?: string; noResultsLabel?: string;
+  id?: string; className?: string;
+  "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string; "aria-invalid"?: boolean; "aria-required"?: boolean;
+  /** data-cy / data-testid etc. land on the trigger button. */
+  [dataAttr: `data-${string}`]: string | undefined;
+};
+
+export function Select({
+  value, defaultValue, onValueChange, options, groups, placeholder = "Select", disabled, disabledReason, invalid, name, required,
+  searchable, searchPlaceholder = "Search", noResultsLabel = "No matches", id, className, ...rest
+}: SelectProps) {
+  const [inner, setInner] = useState(defaultValue ?? "");
+  const [q, setQ] = useState("");
+  const cur = value !== undefined ? value : inner;
+  const all: Option[] = useMemo(() => [...(options ?? []), ...(groups ?? []).flatMap((g) => g.options)], [options, groups]);
+  const hasEmpty = all.some((o) => o.value === "");
+  const enc = (v: string) => (v === "" && hasEmpty ? EMPTY : v);
+  const dec = (v: string) => (v === EMPTY ? "" : v);
+  const norm = q.trim().toLowerCase();
+  const match = (o: Option) => !norm || o.label.toLowerCase().includes(norm);
+  const flat = (options ?? []).filter(match);
+  const grouped = (groups ?? []).map((g) => ({ ...g, options: g.options.filter(match) })).filter((g) => g.options.length > 0);
+  const shown = flat.length + grouped.reduce((n, g) => n + g.options.length, 0);
+  // required/name go to Radix (its hidden native <select> validates) unless "" is a real option, then a plain hidden input carries the value.
+  const viaRadix = !!name && !hasEmpty;
+  const { "aria-required": ariaRequired, ...aria } = rest;
+  const item = (o: Option) => (
+    <S.Item key={o.value} value={enc(o.value)} disabled={o.disabled} className="flex h-8 cursor-default select-none items-center gap-2 rounded-chip px-2 text-13 text-ink outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
+      <S.ItemText>{o.label}</S.ItemText>
+      <S.ItemIndicator className="ms-auto"><Check className="size-3.5 text-accent" aria-hidden /></S.ItemIndicator>
+    </S.Item>
+  );
   return (
-    <S.Root value={value} onValueChange={onValueChange} disabled={disabled || !!disabledReason}>
+    <S.Root
+      value={enc(cur)}
+      onValueChange={(v) => { const d = dec(v); if (value === undefined) setInner(d); onValueChange?.(d); }}
+      disabled={disabled || !!disabledReason}
+      name={viaRadix ? name : undefined}
+      required={viaRadix ? required : undefined}
+      onOpenChange={(o) => { if (!o) setQ(""); }}
+    >
       <DisabledReason reason={disabledReason}>
-        <S.Trigger id={id} aria-invalid={invalid || undefined} {...aria} className={cn(field, "inline-flex w-full min-w-40 items-center justify-between gap-2", className)}>
+        <S.Trigger id={id} aria-invalid={invalid || undefined} aria-required={ariaRequired ?? (required || undefined)} {...aria} className={cn(field, "inline-flex w-full min-w-40 items-center justify-between gap-2", className)}>
           <S.Value placeholder={placeholder} />
           <S.Icon><ChevronDown className="size-3.5 text-ink-3" aria-hidden /></S.Icon>
         </S.Trigger>
       </DisabledReason>
+      {name && !viaRadix && <input type="hidden" name={name} value={cur} disabled={disabled || !!disabledReason} />}
       <S.Portal>
         <S.Content position="popper" sideOffset={4} className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-control border border-line bg-surface p-1 shadow-pop">
+          {searchable && (
+            <div className="border-b border-line p-1 pb-1.5">
+              <input
+                type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder} autoComplete="off"
+                // Typing must not trigger Radix type-ahead; arrows and Escape still reach the list.
+                onKeyDown={(e) => { if (!["ArrowDown", "ArrowUp", "Escape", "Tab"].includes(e.key)) e.stopPropagation(); }}
+                className={cn(fieldBase, "h-8 w-full rounded-control px-2 text-13")}
+              />
+            </div>
+          )}
           <S.Viewport>
-            {options.map((o) => (
-              <S.Item key={o.value} value={o.value} disabled={o.disabled} className="flex h-8 cursor-default select-none items-center gap-2 rounded-chip px-2 text-13 text-ink outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
-                <S.ItemText>{o.label}</S.ItemText>
-                <S.ItemIndicator className="ms-auto"><Check className="size-3.5 text-accent" aria-hidden /></S.ItemIndicator>
-              </S.Item>
+            {flat.map(item)}
+            {grouped.map((g, i) => (
+              <S.Group key={g.label}>
+                {(i > 0 || flat.length > 0) && <S.Separator className="my-1 h-px bg-line" />}
+                <S.Label className="px-2 pb-1 pt-1.5 text-12 font-medium text-ink-3">{g.label}</S.Label>
+                {g.options.map(item)}
+              </S.Group>
             ))}
+            {searchable && shown === 0 && <div role="status" className="px-2 py-2 text-13 text-ink-3">{noResultsLabel}</div>}
           </S.Viewport>
         </S.Content>
       </S.Portal>

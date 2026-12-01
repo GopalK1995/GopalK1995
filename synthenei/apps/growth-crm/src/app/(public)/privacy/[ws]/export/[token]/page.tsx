@@ -4,6 +4,7 @@ import { PendingButton } from "@/components/ui/submit-button";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { previewExport } from "@/lib/privacy/dsr";
 import { getPrT } from "@/lib/privacy/strings-server";
+import { Input } from "@/components/ui/form";
 
 // Delivery page for an access bundle (AUD-064, PRIV-023). GET never spends the link and shows no data: it asks for the email address used
 // for the request. The form POSTs to ./download, which re-checks the address, spends the link and streams the file once.
@@ -33,7 +34,7 @@ export default async function ExportPage({ params, searchParams }: { params: Pro
   return shell(t("export.title"), t("export.body", { org: p.orgName }), (
     <form method="post" action={`/privacy/${encodeURIComponent(slug)}/export/${encodeURIComponent(token)}/download`} className="grid gap-2">
       <label htmlFor="export-email" className="text-13 font-medium text-ink">{t("export.emailLabel")}</label>
-      <input id="export-email" name="email" type="email" required autoComplete="email" className="h-9 rounded-control border border-field-line bg-surface px-3 text-14 text-ink" data-testid="export-email" aria-invalid={err ? true : undefined} aria-describedby={err ? "export-err" : undefined} />
+      <Input id="export-email" name="email" type="email" required autoComplete="email" className="h-9 rounded-control px-3 text-14" data-testid="export-email" aria-invalid={err ? true : undefined} aria-describedby={err ? "export-err" : undefined} />
       {err && <p id="export-err" role="alert" className="text-13 text-danger" data-testid="export-error">{err}</p>}
       <PendingButton className="h-9 rounded-control bg-accent px-4 text-14 font-medium text-accent-ink" data-testid="export-download">{t("export.confirm")}</PendingButton>
     </form>

@@ -12,6 +12,7 @@ import { fill } from "@/lib/billing/strings";
 import { SUB_STATUSES } from "@/lib/billing/types";
 import { editSubscription, invoiceStatus, newInvoice, savePlan } from "../actions";
 import type { AdminView } from "../view";
+import { Input } from "@/components/ui/form";
 
 type S = Record<string, string>;
 const t = (s: S, k: string, v?: Record<string, string | number>) => (s[k] ? fill(s[k], v ?? {}) : k);
@@ -69,10 +70,10 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
               <form className="mt-4 grid gap-3 rounded-sm border border-line p-3 sm:grid-cols-3" data-testid="edit-subscription" onSubmit={(e) => { e.preventDefault(); const f = form(e); run(() => editSubscription({ tenantId: editing, planId: f.planId, status: f.status, seats: f.seats, trialEndsAt: f.trialEndsAt, currentPeriodEnd: f.currentPeriodEnd, reason: f.reason }), () => setEditing(null)); }}>
                 <label className="text-[12px] font-medium text-ink-2">{t(s, "editPlan")}<select name="planId" defaultValue={r.sub.planId} className={`${input} mt-1`}>{v.plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
                 <label className="text-[12px] font-medium text-ink-2">{t(s, "editStatus")}<select name="status" defaultValue={r.sub.status} className={`${input} mt-1`}>{SUB_STATUSES.map((x) => <option key={x} value={x}>{t(s, `status_${x}`)}</option>)}</select></label>
-                <label className="text-[12px] font-medium text-ink-2">{t(s, "editSeatsPurchased")}<input name="seats" inputMode="numeric" defaultValue={r.sub.seats ?? ""} className={`${input} mt-1`} /></label>
-                <label className="text-[12px] font-medium text-ink-2">{t(s, "editTrialEnds")}<input name="trialEndsAt" type="date" defaultValue={r.sub.trialEndsAt?.slice(0, 10) ?? ""} className={`${input} mt-1`} /></label>
-                <label className="text-[12px] font-medium text-ink-2">{t(s, "editPeriodEnd")}<input name="currentPeriodEnd" type="date" defaultValue={r.sub.currentPeriodEnd?.slice(0, 10) ?? ""} className={`${input} mt-1`} /></label>
-                <label className="text-[12px] font-medium text-ink-2">{t(s, "editReason")}<input name="reason" required minLength={8} className={`${input} mt-1`} /></label>
+                <label className="text-[12px] font-medium text-ink-2">{t(s, "editSeatsPurchased")}<Input name="seats" inputMode="numeric" defaultValue={r.sub.seats ?? ""} className={`${input} mt-1`} /></label>
+                <label className="text-[12px] font-medium text-ink-2">{t(s, "editTrialEnds")}<Input name="trialEndsAt" type="date" defaultValue={r.sub.trialEndsAt?.slice(0, 10) ?? ""} className={`${input} mt-1`} /></label>
+                <label className="text-[12px] font-medium text-ink-2">{t(s, "editPeriodEnd")}<Input name="currentPeriodEnd" type="date" defaultValue={r.sub.currentPeriodEnd?.slice(0, 10) ?? ""} className={`${input} mt-1`} /></label>
+                <label className="text-[12px] font-medium text-ink-2">{t(s, "editReason")}<Input name="reason" required minLength={8} className={`${input} mt-1`} /></label>
                 <div className="sm:col-span-3"><Button type="submit" variant="primary" disabled={pending}>{t(s, "saveSubscription")}</Button></div>
               </form>
             );
@@ -87,11 +88,11 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
             <form key={p.id || "new"} aria-label={p.id ? t(s, "planFormLabel", { name: p.name || p.id }) : t(s, "planNewHeading")} className="grid gap-2 border-t border-line pt-3 first:border-t-0 first:pt-0 sm:grid-cols-[110px_1fr_110px_110px_1.4fr_auto_auto] sm:items-end" data-testid={p.id ? `plan-${p.id}` : "plan-new"}
               onSubmit={(e) => { e.preventDefault(); const f = form(e); run(() => savePlan({ id: f.id, name: f.name, monthly: f.monthly, yearly: f.yearly, limits: parseLimits(f.limits), isPublic: f.isPublic === "on" })); }}>
               <h3 className="text-[13px] font-semibold text-ink sm:col-span-full">{p.id ? p.name || p.id : t(s, "planNewHeading")}</h3>
-              <label className="text-[12px] text-ink-3">{t(s, "colPlanId")}<input name="id" defaultValue={p.id} readOnly={!!p.id} disabled={ro} className={`${input} mt-1`} /></label>
-              <label className="text-[12px] text-ink-3">{t(s, "colPlanName")}<input name="name" defaultValue={p.name} disabled={ro} className={`${input} mt-1`} /></label>
-              <label className="text-[12px] text-ink-3">{t(s, "colMonthly")}<input name="monthly" defaultValue={p.monthly} inputMode="decimal" disabled={ro} className={`${input} mt-1`} /></label>
-              <label className="text-[12px] text-ink-3">{t(s, "colYearly")}<input name="yearly" defaultValue={p.yearly} inputMode="decimal" disabled={ro} className={`${input} mt-1`} /></label>
-              <label className="text-[12px] text-ink-3">{t(s, "colLimits")}<input name="limits" defaultValue={p.limits} disabled={ro} className={`${input} mt-1`} /></label>
+              <label className="text-[12px] text-ink-3">{t(s, "colPlanId")}<Input name="id" defaultValue={p.id} readOnly={!!p.id} disabled={ro} className={`${input} mt-1`} /></label>
+              <label className="text-[12px] text-ink-3">{t(s, "colPlanName")}<Input name="name" defaultValue={p.name} disabled={ro} className={`${input} mt-1`} /></label>
+              <label className="text-[12px] text-ink-3">{t(s, "colMonthly")}<Input name="monthly" defaultValue={p.monthly} inputMode="decimal" disabled={ro} className={`${input} mt-1`} /></label>
+              <label className="text-[12px] text-ink-3">{t(s, "colYearly")}<Input name="yearly" defaultValue={p.yearly} inputMode="decimal" disabled={ro} className={`${input} mt-1`} /></label>
+              <label className="text-[12px] text-ink-3">{t(s, "colLimits")}<Input name="limits" defaultValue={p.limits} disabled={ro} className={`${input} mt-1`} /></label>
               <label className="flex items-center gap-1.5 pb-2 text-[12px] text-ink-2"><input type="checkbox" name="isPublic" defaultChecked={p.isPublic} disabled={ro} />{t(s, "colPublic")}</label>
               <Button type="submit" size="sm" variant={p.id ? "quiet" : "primary"} disabled={ro || pending} aria-label={p.id ? `${t(s, "savePlan")}: ${p.name || p.id}` : undefined}>{p.id ? t(s, "savePlan") : t(s, "newPlan")}</Button>
             </form>
@@ -104,9 +105,9 @@ export function BillingConsole({ view: v, strings: s }: { view: AdminView; strin
         <CardBody className="space-y-4">
           <form className="grid gap-3 rounded-sm border border-line p-3 sm:grid-cols-5 sm:items-end" data-testid="new-invoice" onSubmit={(e) => { e.preventDefault(); const f = form(e); run(() => newInvoice({ tenantId: f.tenantId, periodStart: f.periodStart, periodEnd: f.periodEnd, amount: f.amount, issue: f.issue === "on" }), () => e.currentTarget.reset()); }}>
             <label className="text-[12px] font-medium text-ink-2">{t(s, "colTenant")}<select name="tenantId" disabled={ro} className={`${input} mt-1`}>{v.subs.map((r) => <option key={r.tenantId} value={r.tenantId}>{r.tenantName}</option>)}</select></label>
-            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldPeriodStart")}<input name="periodStart" type="date" required disabled={ro} className={`${input} mt-1`} /></label>
-            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldPeriodEnd")}<input name="periodEnd" type="date" required disabled={ro} className={`${input} mt-1`} /></label>
-            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldAmountInr")}<input name="amount" inputMode="decimal" required disabled={ro} className={`${input} mt-1`} /></label>
+            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldPeriodStart")}<Input name="periodStart" type="date" required disabled={ro} className={`${input} mt-1`} /></label>
+            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldPeriodEnd")}<Input name="periodEnd" type="date" required disabled={ro} className={`${input} mt-1`} /></label>
+            <label className="text-[12px] font-medium text-ink-2">{t(s, "fieldAmountInr")}<Input name="amount" inputMode="decimal" required disabled={ro} className={`${input} mt-1`} /></label>
             <div className="space-y-1.5"><label className="flex items-center gap-1.5 text-[12px] text-ink-2"><input type="checkbox" name="issue" disabled={ro} />{t(s, "issueNow")}</label><Button type="submit" variant="primary" disabled={ro || pending}>{t(s, "createInvoice")}</Button></div>
           </form>
           {!v.invoices.length ? <p className="text-[13px] text-ink-3">{t(s, "invoicesEmpty")}</p> : (

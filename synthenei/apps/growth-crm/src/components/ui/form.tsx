@@ -1,6 +1,6 @@
 "use client";
 // Form + Field wrappers. Field = label + control + help + error, wired with ids and aria. Form = react-hook-form provider.
-import { Children, cloneElement, isValidElement, useId, type FormHTMLAttributes, type InputHTMLAttributes, type ReactElement, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { Children, cloneElement, isValidElement, useId, type ComponentProps, type FormHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { Controller, FormProvider, useFormContext, type FieldValues, type UseFormReturn, type Control, type FieldPath } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import { fieldBase } from "./field-styles";
@@ -32,10 +32,10 @@ export function Field({ label, help, error, required, className, children }: {
 const inputCls = cn(fieldBase, "h-8 w-full rounded-control px-2.5 text-13 disabled:opacity-45");
 /** `invalid` and `required` also reach assistive tech (aria-invalid, aria-required) even outside <Field>; an explicit aria-* prop wins. */
 type StateProps = { invalid?: boolean };
-export function Input({ className, invalid, required, ...p }: InputHTMLAttributes<HTMLInputElement> & StateProps) {
+export function Input({ className, invalid, required, ...p }: ComponentProps<"input"> & StateProps) {
   return <input className={cn(inputCls, className)} required={required} aria-required={required || undefined} aria-invalid={invalid || undefined} {...p} />;
 }
-export function Textarea({ className, invalid, required, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & StateProps) {
+export function Textarea({ className, invalid, required, ...p }: ComponentProps<"textarea"> & StateProps) {
   return <textarea className={cn(inputCls, "min-h-20 py-1.5", className)} required={required} aria-required={required || undefined} aria-invalid={invalid || undefined} {...p} />;
 }
 

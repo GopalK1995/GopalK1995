@@ -8,6 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Button } from "@/components/ui/button";
 import { editCampaign } from "../../_actions";
 import { MktGate, notify } from "../../_components/action";
+import { Input } from "@/components/ui/form";
 
 const field = fieldCls;
 const lbl = "mb-1 block text-[12px] font-medium text-ink-2";
@@ -30,12 +31,12 @@ export function EditCampaignDialog({ c }: { c: C }) {
       <MktGate can="editCampaigns"><DialogTrigger asChild><Button variant="primary"><Pencil />Edit</Button></DialogTrigger></MktGate>
       <DialogContent title="Edit campaign" description="Name, dates, budget and objective can change. The UTM stays fixed so attribution holds.">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
-          <div><label className={lbl} htmlFor="ec-name">Name</label><input id="ec-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required /></div>
-          <div><label className={lbl} htmlFor="ec-obj">Objective</label><input id="ec-obj" className={field} value={objective} onChange={(e) => setObjective(e.target.value)} /></div>
+          <div><label className={lbl} htmlFor="ec-name">Name</label><Input id="ec-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required /></div>
+          <div><label className={lbl} htmlFor="ec-obj">Objective</label><Input id="ec-obj" className={field} value={objective} onChange={(e) => setObjective(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div><label className={lbl} htmlFor="ec-b">Budget (₹)</label><input id="ec-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} required /></div>
-            <div><label className={lbl} htmlFor="ec-s">Starts</label><input id="ec-s" type="date" className={field} value={starts} onChange={(e) => setStarts(e.target.value)} /></div>
-            <div><label className={lbl} htmlFor="ec-e">Ends</label><input id="ec-e" type="date" className={field} value={ends} onChange={(e) => setEnds(e.target.value)} /></div>
+            <div><label className={lbl} htmlFor="ec-b">Budget (₹)</label><Input id="ec-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} required /></div>
+            <div><label className={lbl} htmlFor="ec-s">Starts</label><Input id="ec-s" type="date" className={field} value={starts} onChange={(e) => setStarts(e.target.value)} /></div>
+            <div><label className={lbl} htmlFor="ec-e">Ends</label><Input id="ec-e" type="date" className={field} value={ends} onChange={(e) => setEnds(e.target.value)} /></div>
           </div>
           {conflict && (
             <p role="alert" className="flex items-center justify-between gap-2 rounded-sm border border-warn px-3 py-2 text-[12px] text-warn-ink">

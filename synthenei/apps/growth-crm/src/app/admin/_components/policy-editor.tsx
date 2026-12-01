@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { ActionResult } from "./actions";
 import { fieldCls } from "./action-dialog";
 import type { OrgPolicy } from "../_lib/repo";
+import { Input } from "@/components/ui/form";
 
 const BOOLS = [
   { key: "allowCustomRoles", wire: "allow_custom_roles", label: "Custom roles", hint: "Org admins can clone and edit roles." },
@@ -72,7 +73,7 @@ export function PolicyEditor({ tenantSlug, policy, modules, connectors, canEdit,
         {NUMS.map((x) => (
           <div key={x.wire}>
             <label htmlFor={`${id}-${x.wire}`} className="mb-1 block text-[12px] font-medium text-ink-2">{x.label}</label>
-            <input id={`${id}-${x.wire}`} inputMode="numeric" value={nums[x.wire]} onChange={(e) => setNums({ ...nums, [x.wire]: e.target.value })} aria-invalid={err?.field === x.wire}
+            <Input id={`${id}-${x.wire}`} inputMode="numeric" value={nums[x.wire]} onChange={(e) => setNums({ ...nums, [x.wire]: e.target.value })} aria-invalid={err?.field === x.wire}
               className={cn(fieldCls, "num")} placeholder="No limit" />
           </div>
         ))}
@@ -102,7 +103,7 @@ export function PolicyEditor({ tenantSlug, policy, modules, connectors, canEdit,
       {canEdit && (
         <div className="border-t border-line pt-4">
           <label htmlFor={`${id}-reason`} className="mb-1 block text-[12px] font-medium text-ink-2">Reason (audited, 8+ characters)</label>
-          <input id={`${id}-reason`} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={err?.field === "reason"} className={fieldCls} placeholder="e.g. Pilot contract excludes API access until renewal" />
+          <Input id={`${id}-reason`} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={err?.field === "reason"} className={fieldCls} placeholder="e.g. Pilot contract excludes API access until renewal" />
         </div>
       )}
       {err && <p id={`${id}-err`} role="alert" className="text-[12px] text-danger">{err.message}</p>}

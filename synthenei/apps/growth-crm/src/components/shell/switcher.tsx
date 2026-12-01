@@ -8,6 +8,7 @@ import { can } from "@/lib/auth/roles";
 import { switchWorkspace } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { Input } from "@/components/ui/form";
 
 function Monogram({ letter, size = 28, onNavy = true }: { letter: string; size?: number; onNavy?: boolean }) {
   return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-[6px] font-semibold", onNavy ? "bg-accent text-accent-ink" : "bg-accent text-accent-ink")} style={{ width: size, height: size, fontSize: size * 0.46 }}>{letter}</span>;
@@ -60,7 +61,7 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           {s.workspaces.length > 5 && (
             <div className="relative mb-1 p-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("workspaceSwitcher.find")} aria-label={t("workspaceSwitcher.find")} className="h-8 w-full rounded-sm border border-field-line bg-paper ps-7 pe-2 text-[13px] focus-ring focus:border-ring" />
+              <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("workspaceSwitcher.find")} aria-label={t("workspaceSwitcher.find")} className="h-8 w-full rounded-sm bg-paper ps-7 pe-2 text-[13px]" />
             </div>
           )}
           {groups.map((g) => (

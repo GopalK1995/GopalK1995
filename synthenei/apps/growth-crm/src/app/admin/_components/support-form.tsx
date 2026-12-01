@@ -7,6 +7,7 @@ import { startSupportSession } from "./actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { fieldCls } from "./action-dialog";
+import { Input } from "@/components/ui/form";
 
 type Opt = { tenantId: string; tenantName: string; workspaces: { id: string; name: string }[] };
 const MIN = 20, MIN2 = 10;
@@ -74,7 +75,7 @@ export function SupportForm({ options, initialWs, error, blocked }: { options: O
       {mode === "read_write" && (
         <div>
           <label htmlFor={`${id}-r2`} className="mb-1 block text-[12px] font-medium text-ink-2">Why read-only is not enough</label>
-          <input id={`${id}-r2`} name="reason2" value={reason2} onChange={(e) => setReason2(e.target.value)} required minLength={MIN2}
+          <Input id={`${id}-r2`} name="reason2" value={reason2} onChange={(e) => setReason2(e.target.value)} required minLength={MIN2}
             aria-invalid={reason2Err && !reason2Ok} aria-describedby={`${id}-r2c${reason2Err ? ` ${id}-r2e` : ""}`}
             placeholder="Owner asked us to fix 2 rejected rows" className={fieldCls} />
           <div className="mt-1 flex justify-between gap-3 text-[12px] text-ink-3">

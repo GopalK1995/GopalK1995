@@ -16,6 +16,7 @@ import { platformCtx } from "../../_lib/platform-session";
 import { at } from "../../_lib/strings";
 import { loadTenantSummaries } from "../../_lib/view";
 import { seatView } from "../../_lib/billing-truth";
+import { Input } from "@/components/ui/form";
 
 export const metadata = { title: "Tenants" };
 
@@ -62,7 +63,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
         <>
           <form className="mb-3" role="search">
             <label htmlFor="tq" className="sr-only">Search tenants</label>
-            <input id="tq" name="q" defaultValue={q} placeholder="Search by name or slug" className="h-8 w-full rounded-sm border border-field-line bg-surface px-3 text-[13px] focus-ring placeholder:text-ink-3 focus:border-ring sm:w-72" />
+            <Input id="tq" name="q" defaultValue={q} placeholder="Search by name or slug" className="h-8 w-full rounded-sm px-3 text-[13px] sm:w-72" />
           </form>
           <Card>
             <DataTable rows={rows} columns={cols} rowKey={(t) => t.tenant.id} minWidth={960} caption="Tenants" empty={`No tenant matches "${q}".`} />

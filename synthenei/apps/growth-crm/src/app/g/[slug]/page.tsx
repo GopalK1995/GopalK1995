@@ -13,6 +13,7 @@ import { resolvePublicBrand, type PublicBrand } from "@/lib/brand/public-brand";
 import { SIGNIN_SLUGS, vocabFor } from "@/lib/vertical";
 import { PendingButton, SubmitButton } from "@/components/ui/submit-button";
 import type { Role } from "@/lib/data/types";
+import { Input } from "@/components/ui/form";
 
 const ROLE_ICON: Record<Role, LucideIcon> = { owner: Briefcase, sales_manager: BarChart3, sales_rep: UserRound, marketing: Megaphone, data: Database, viewer: Eye };
 const ERR: Record<string, string> = {
@@ -91,9 +92,9 @@ export default async function ClientSignIn({ params, searchParams }: { params: P
           <form action={passwordLogin} className="mt-6 space-y-3">
             <input type="hidden" name="next" value={sp.next ?? ""} /><input type="hidden" name="tenant" value={brand.slug ?? ""} />
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Work email</span>
-              <input name="email" type="email" autoComplete="email" required placeholder={lv?.emailPh ?? "you@company.com"} disabled={!live} className="h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] focus-ring placeholder:text-ink-3 focus:border-ring disabled:bg-paper-2 disabled:text-ink-3" /></label>
+              <Input name="email" type="email" autoComplete="email" required placeholder={lv?.emailPh ?? "you@company.com"} disabled={!live} className="h-10 w-full rounded-sm px-3 text-[14px] disabled:bg-paper-2 disabled:text-ink-3" /></label>
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">Password</span>
-              <input name="password" type="password" autoComplete="current-password" required disabled={!live} className="h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] focus-ring focus:border-ring disabled:bg-paper-2" /></label>
+              <Input name="password" type="password" autoComplete="current-password" required disabled={!live} className="h-10 w-full rounded-sm px-3 text-[14px] disabled:bg-paper-2" /></label>
             <SubmitButton variant="primary" size="lg" className="w-full" disabled={!live} pendingLabel="Signing in…">Sign in</SubmitButton>
             {!live && tenant && <p className="text-[12px] text-ink-3">Password sign-in activates when the Supabase project is connected. This deployment runs in demo mode.</p>}
           </form>

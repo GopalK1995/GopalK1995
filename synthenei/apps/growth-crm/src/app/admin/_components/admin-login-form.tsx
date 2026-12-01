@@ -7,6 +7,7 @@ import { ArrowLeft, KeyRound } from "lucide-react";
 import { adminLogin } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 import { fieldCls } from "./action-dialog";
+import { Input } from "@/components/ui/form";
 
 function Verify() {
   const { pending } = useFormStatus();
@@ -33,9 +34,9 @@ export function AdminLoginForm({ startOnCode, codeError, next, demo }: { startOn
       setPwErr(""); setStep("code"); setTimeout(() => codeRef.current?.focus(), 0);
     }}>
       <div><label htmlFor={`${id}-e`} className="mb-1 block text-[12px] font-medium text-ink-2">Email</label>
-        <input id={`${id}-e`} name="email" type="email" autoComplete="username" required aria-required="true" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldCls} aria-invalid={pwErr ? true : undefined} aria-describedby={pwErr ? `${id}-err` : undefined} /></div>
+        <Input id={`${id}-e`} name="email" type="email" autoComplete="username" required aria-required="true" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldCls} aria-invalid={pwErr ? true : undefined} aria-describedby={pwErr ? `${id}-err` : undefined} /></div>
       <div><label htmlFor={`${id}-p`} className="mb-1 block text-[12px] font-medium text-ink-2">Password</label>
-        <input id={`${id}-p`} name="password" type="password" autoComplete="current-password" required aria-required="true" defaultValue={demo ? "demo-password" : ""} className={fieldCls} aria-invalid={pwErr ? true : undefined} aria-describedby={pwErr ? `${id}-err` : undefined} /></div>
+        <Input id={`${id}-p`} name="password" type="password" autoComplete="current-password" required aria-required="true" defaultValue={demo ? "demo-password" : ""} className={fieldCls} aria-invalid={pwErr ? true : undefined} aria-describedby={pwErr ? `${id}-err` : undefined} /></div>
       {pwErr && <p id={`${id}-err`} role="alert" className="text-[12px] text-danger">{pwErr}</p>}
       <Button type="submit" variant="navy" size="lg" className="w-full">Continue</Button>
       {demo && <p className="text-[12px] text-ink-3">Demo: credentials are prefilled and not checked.</p>}
@@ -51,7 +52,7 @@ export function AdminLoginForm({ startOnCode, codeError, next, demo }: { startOn
       <p className="text-[13px] text-ink-2">Signing in as <span className="font-medium text-ink">{email || "your operator account"}</span></p>
       <div>
         <label htmlFor={`${id}-c`} className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-ink-2"><KeyRound className="size-3.5" aria-hidden />6-digit code from your authenticator</label>
-        <input ref={codeRef} id={`${id}-c`} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required autoFocus={startOnCode}
+        <Input ref={codeRef} id={`${id}-c`} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required autoFocus={startOnCode}
           value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000"
           aria-invalid={codeError && !codeOk} aria-describedby={`${id}-ch${codeError ? ` ${id}-ce` : ""}`}
           className={fieldCls + " text-center font-mono text-[20px] tracking-[0.4em]"} />

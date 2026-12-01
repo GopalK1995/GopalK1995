@@ -9,22 +9,25 @@ import { EmptyState, ErrorState, PartialState, type PartialItem } from "@/compon
 import { AUDIT_ACTOR_KINDS, AUDIT_SOURCES, type AuditFilters, type AuditView } from "../types";
 import type { T } from "../strings";
 import { fmtIstDateTimeZ } from "@/lib/datetime";
+import { Input } from "@/components/ui/form";
+import { fieldBase } from "@/components/ui/field-styles";
+import { cn } from "@/lib/utils";
 
 export type AuditScreen =
   | { kind: "ok"; rows: AuditView[]; nextCursor: string | null; partial?: { done: number; total: number; items: PartialItem[] } }
   | { kind: "error"; message?: string }
   | { kind: "denied"; body: string };
 
-const field = "h-8 rounded-control border border-field-line bg-surface px-2 text-13 text-ink focus-ring focus:border-ring";
+const field = cn(fieldBase, "h-8 rounded-control px-2 text-13");
 const lbl = "flex flex-col gap-1 text-12 text-ink-3";
 
 function FilterForm({ t, basePath, filters, platform, fixed }: { t: T; basePath: string; filters: AuditFilters; platform: boolean; fixed?: Record<string, string> }) {
   return (
     <form method="get" action={basePath} className="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3 sm:px-5" role="search" aria-label={t("title")}>
       {Object.entries(fixed ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <label className={lbl}>{t("filterActor")}<input name="actor" defaultValue={filters.actor ?? ""} placeholder={t("filterActorHint")} className={`${field} w-40`} /></label>
-      <label className={lbl}>{t("filterAction")}<input name="action" defaultValue={filters.action ?? ""} placeholder="audit.exported" className={`${field} w-40 font-mono`} /></label>
-      <label className={lbl}>{t("filterObject")}<input name="object" defaultValue={filters.object ?? ""} placeholder={t("filterObjectHint")} className={`${field} w-40 font-mono`} /></label>
+      <label className={lbl}>{t("filterActor")}<Input name="actor" defaultValue={filters.actor ?? ""} placeholder={t("filterActorHint")} className={`${field} w-40`} /></label>
+      <label className={lbl}>{t("filterAction")}<Input name="action" defaultValue={filters.action ?? ""} placeholder="audit.exported" className={`${field} w-40 font-mono`} /></label>
+      <label className={lbl}>{t("filterObject")}<Input name="object" defaultValue={filters.object ?? ""} placeholder={t("filterObjectHint")} className={`${field} w-40 font-mono`} /></label>
       <label className={lbl}>{t("filterSource")}
         <select name="source" defaultValue={filters.source ?? ""} className={field}>
           <option value="">{t("filterSource")}</option>
@@ -38,10 +41,10 @@ function FilterForm({ t, basePath, filters, platform, fixed }: { t: T; basePath:
         </select>
       </label>
       <label className="flex h-8 items-center gap-1.5 text-13 text-ink-2"><input type="checkbox" name="system" value="1" defaultChecked={filters.system === "1"} />{t("showSystem")}</label>
-      <label className={lbl}>{t("filterFrom")}<input type="date" name="from" defaultValue={filters.from ?? ""} className={field} /></label>
-      <label className={lbl}>{t("filterTo")}<input type="date" name="to" defaultValue={filters.to ?? ""} className={field} /></label>
-      {platform && <label className={lbl}>{t("filterTenant")}<input name="tenant" defaultValue={filters.tenant ?? ""} className={`${field} w-56 font-mono`} /></label>}
-      {platform && <label className={lbl}>{t("filterWorkspace")}<input name="workspace" defaultValue={filters.workspace ?? ""} className={`${field} w-56 font-mono`} /></label>}
+      <label className={lbl}>{t("filterFrom")}<Input type="date" name="from" defaultValue={filters.from ?? ""} className={field} /></label>
+      <label className={lbl}>{t("filterTo")}<Input type="date" name="to" defaultValue={filters.to ?? ""} className={field} /></label>
+      {platform && <label className={lbl}>{t("filterTenant")}<Input name="tenant" defaultValue={filters.tenant ?? ""} className={`${field} w-56 font-mono`} /></label>}
+      {platform && <label className={lbl}>{t("filterWorkspace")}<Input name="workspace" defaultValue={filters.workspace ?? ""} className={`${field} w-56 font-mono`} /></label>}
       <button type="submit" className="h-8 rounded-control bg-accent px-3 text-13 font-medium text-accent-ink hover:bg-accent-strong">{t("apply")}</button>
       <Link href={`${basePath}${query({}, undefined, fixed)}`} className="inline-flex h-8 items-center rounded-control px-2 text-13 text-ink-2 hover:bg-paper-2 hover:text-ink">{t("clear")}</Link>
     </form>

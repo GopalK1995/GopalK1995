@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { askCrm } from "../actions";
 import type { Answer, QId } from "./ask-engine";
 import { useVocab } from "@/components/shell/providers";
+import { Input } from "@/components/ui/form";
 
 export function AskBox({ questions, initial }: { questions: { id: QId; q: string; metric: string }[]; initial: Answer | null }) {
   const ai = useVocab().ai;
@@ -21,7 +22,7 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
     <div>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) run(text, null); }} className="flex gap-2">
         <label htmlFor="ask" className="sr-only">Ask a question about your CRM numbers</label>
-        <input id="ask" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={ai.askPh}
+        <Input id="ask" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={ai.askPh}
           className="h-10 min-w-0 flex-1 rounded-sm border border-field-line bg-surface px-3 text-[13px] focus-ring placeholder:text-ink-3 focus:border-ring" />
         <Button type="submit" variant="primary" size="lg" disabled={pending || !text.trim()}><CornerDownLeft />Ask</Button>
       </form>

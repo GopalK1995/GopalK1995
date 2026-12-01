@@ -7,8 +7,10 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "./actions";
+import { Input } from "@/components/ui/form";
+import { fieldBase } from "@/components/ui/field-styles";
 
-export const fieldCls = "h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] text-ink focus-ring placeholder:text-ink-3 focus:border-ring aria-[invalid=true]:border-danger";
+export const fieldCls = cn(fieldBase, "h-10 w-full px-3 text-[14px]");
 export type Field = {
   name: string; label: string; type?: "text" | "email" | "number" | "select" | "hidden"; placeholder?: string; defaultValue?: string;
   options?: { value: string; label: string }[]; hint?: ReactNode; mono?: boolean; autoComplete?: string;
@@ -49,7 +51,7 @@ export function ActionDialog({ trigger, triggerVariant = "secondary", triggerSiz
                     {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 ) : (
-                  <input id={fid} name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} placeholder={f.placeholder} autoComplete={f.autoComplete ?? "off"}
+                  <Input id={fid} name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} placeholder={f.placeholder} autoComplete={f.autoComplete ?? "off"}
                     aria-invalid={bad} aria-describedby={describedBy} className={cn(fieldCls, f.mono && "font-mono text-[13px]")} />
                 )}
                 {f.hint && <p id={`${fid}-hint`} className="mt-1 text-[12px] text-ink-3">{f.hint}</p>}

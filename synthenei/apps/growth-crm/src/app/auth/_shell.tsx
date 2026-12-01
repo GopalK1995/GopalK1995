@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LegalFooter } from "@/components/legal/legal-page";
+import { fieldBase } from "@/components/ui/field-styles";
+import { cn } from "@/lib/utils";
 
-export const authField = "h-10 w-full rounded-sm border border-field-line bg-surface px-3 text-[14px] focus-ring placeholder:text-ink-3 focus:border-ring";
+export const authField = cn(fieldBase, "h-10 w-full px-3 text-[14px]");
 
 /** Shared frame for the account-lifecycle screens (invite, reset, password, MFA). */
 /** `back` is the already-translated "Back to sign in" label (callers have t); keeping this component synchronous lets it render in client-side tests. */

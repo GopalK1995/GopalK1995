@@ -6,8 +6,11 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Button } from "@/components/ui/button";
 import { saveMetricsDay } from "../_actions";
 import { MktGate, notify } from "./action";
+import { Input } from "@/components/ui/form";
+import { fieldCls } from "@/components/ui/field-styles";
+import { cn } from "@/lib/utils";
 
-const field = "h-9 w-full rounded-sm border border-field-line bg-surface px-2.5 text-[13px] text-ink focus-ring focus:border-ring num";
+const field = cn(fieldCls, "num");
 const FIELDS = [["spend", "Spend (₹)"], ["impressions", "Impressions"], ["reach", "Reach"], ["clicks", "Clicks"], ["platformLeads", "Platform leads"]] as const;
 
 export function MetricsDayDialog({ campaignId }: { campaignId: string }) {
@@ -24,11 +27,11 @@ export function MetricsDayDialog({ campaignId }: { campaignId: string }) {
       <MktGate can="editCampaigns"><DialogTrigger asChild><Button><Plus />Add a day</Button></DialogTrigger></MktGate>
       <DialogContent title="Add daily metrics" description="Saving a day that already exists replaces it.">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <div><label className="mb-1 block text-[12px] font-medium text-ink-2" htmlFor="md-day">Date</label><input id="md-day" type="date" className={field} value={day} onChange={(e) => setDay(e.target.value)} required /></div>
+          <div><label className="mb-1 block text-[12px] font-medium text-ink-2" htmlFor="md-day">Date</label><Input id="md-day" type="date" className={field} value={day} onChange={(e) => setDay(e.target.value)} required /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             {FIELDS.map(([k, l]) => (
               <div key={k}><label className="mb-1 block text-[12px] font-medium text-ink-2" htmlFor={`md-${k}`}>{l}</label>
-                <input id={`md-${k}`} inputMode="decimal" className={field + " text-end"} value={vals[k] ?? ""} onChange={(e) => setVals((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, "") }))} placeholder="0" /></div>
+                <Input id={`md-${k}`} inputMode="decimal" className={field + " text-end"} value={vals[k] ?? ""} onChange={(e) => setVals((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, "") }))} placeholder="0" /></div>
             ))}
           </div>
           <div className="flex justify-end gap-2 pt-1">
