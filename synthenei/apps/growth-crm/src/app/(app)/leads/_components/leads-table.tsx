@@ -2,7 +2,7 @@
 // Dense lead table with selection + bulk bar (desktop) and stacked cards below 768px.
 // Personal data never reaches this component for masked roles: the server page strips it first.
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Download, Mail, MessageCircle, UserRoundCheck, X } from "lucide-react";
 import type { Channel, LeadStage, ScoreFactor } from "@/lib/data/types";
@@ -17,7 +17,7 @@ import { ScoreChip, Empty } from "@/components/ui/misc";
 import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
 import { ChannelMark, LeadStageBadge } from "@/components/ui/domain";
 import { Badge } from "@/components/ui/badge";
-import { toastResult } from "@/components/ui/toast";
+import { toast, toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { FieldValue } from "@/components/fields/field-value";
 import { pickLabel } from "@/components/fields/labels";
@@ -26,6 +26,7 @@ import type { FieldsLocale } from "@/lib/metadata/strings";
 import { assignLeads, exportLeads } from "../actions";
 import { field } from "../_lib/sales";
 import { saveListContext } from "../_lib/list-context";
+import { nextLeadSort, type LeadSortDir, type LeadSortKey } from "../_lib/sort";
 import { langOf } from "@/lib/text";
 import { useVocab } from "@/components/shell/providers";
 
@@ -64,7 +65,7 @@ function download(name: string, csv: string) {
 }
 
 export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, customCols = [], locale = "en" }: {
-  rows: LeadRow[]; owners: { id: string; name: string }[]; perms: Perms; masked: boolean; sort: string; allIds: string[]; empty: { t: string; h: string };
+  rows: LeadRow[]; owners: { id: string; name: string }[]; perms: Perms; masked: boolean; sort: { key: LeadSortKey; dir: LeadSortDir }; allIds: string[]; empty: { t: string; h: string };
   customCols?: ClientField[]; locale?: FieldsLocale;
 }) {
   const t = useVocab().ls;
@@ -79,7 +80,8 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
   // Remember this list (order + filters) so a lead opened from it can go Back with filters and step Previous / Next (AUD-141).
   useEffect(() => { saveListContext(allIds, qs); }, [idsKey, qs]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectable = !masked && (perms.assign || perms.exportCsv);
-  const sortHref = (k: string) => { const n = new URLSearchParams(sp.toString()); n.set("sort", k); n.delete("page"); return `${path}?${n}`; };
+  const sortHref = (k: LeadSortKey) => { const n = new URLSearchParams(sp.toString()); n.set("sort", k); n.set("dir", nextLeadSort(sort, k)); n.delete("page"); return `${path}?${n}`; };
+  const router = useRouter();
 
   const doAssign = () => start(async () => {
     const r = await assignLeads([...sel], owner);
@@ -95,19 +97,19 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
   if (!rows.length) return <div className="px-4 pb-4"><Empty title={empty.t}>{empty.h}</Empty></div>;
 
   const columns: DataGridColumn<LeadRow>[] = [
-    { id: "lead", header: t.colLead, label: t.colLead, rowHeader: true, alwaysVisible: true, className: "max-w-[176px]", cell: (r) => (
+    { id: "lead", header: t.colLead, label: t.colLead, rowHeader: true, alwaysVisible: true, sortable: true, className: "max-w-[176px]", cell: (r) => (
       <>
-        <Link href={`/leads/${r.id}`} className="block truncate font-medium text-ink hover:text-accent" lang={langOf(r.name)}>{r.name}</Link>
-        <span className="block truncate text-[12px] text-ink-3" lang={langOf(r.title)}>{r.title}</span>
+        <Link href={`/leads/${r.id}`} title={r.name} className="block truncate font-medium text-ink hover:text-accent" lang={langOf(r.name)}>{r.name}</Link>
+        <span className="block truncate text-[12px] text-ink-3" title={r.title} lang={langOf(r.title)}>{r.title}</span>
       </>
     ) },
     { id: "firm", header: t.colFirm, label: t.colFirm, className: "max-w-[176px]", cell: (r) => (
       <>
-        {r.firmId && !masked ? <Link href={`/accounts/${r.firmId}`} className="block truncate hover:text-accent">{r.firm}</Link> : <span className="block truncate">{r.firm}</span>}
-        <span className="block truncate text-[12px] text-ink-3">{r.district}{r.city !== r.district ? ` · ${r.city}` : ""}</span>
+        {r.firmId && !masked ? <Link href={`/accounts/${r.firmId}`} title={r.firm} className="block truncate hover:text-accent">{r.firm}</Link> : <span className="block truncate" title={r.firm}>{r.firm}</span>}
+        <span className="block truncate text-[12px] text-ink-3" title={`${r.district}${r.city !== r.district ? ` · ${r.city}` : ""}`}>{r.district}{r.city !== r.district ? ` · ${r.city}` : ""}</span>
       </>
     ) },
-    { id: "source", header: "Source", hideOnStack: true, className: "max-w-[160px]", cell: (r) => (
+    { id: "source", header: "Source", hideOnStack: true, className: "max-w-[160px] max-lg:hidden", cell: (r) => (
       <span className="flex items-center gap-1.5" title={r.utm ? `UTM: ${r.utm}` : "No UTM tags"}>
         <ChannelMark channel={r.channel} />
         {r.campaign ? <Link href={`/campaigns/${r.campaign.id}`} className="truncate text-[12px] text-ink-2 hover:text-accent">{r.campaign.name}</Link> : <span className="truncate text-[12px] text-ink-3">{r.utm || "untagged"}</span>}
@@ -125,7 +127,7 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
         <span title={r.consent.email ? "Marketing email consent" : "No marketing email consent"} className={r.consent.email ? "text-success" : "text-ink-3/50"}><Mail className="size-3.5" aria-hidden /><span className="sr-only">{r.consent.email ? "Email consent given" : "No email consent"}</span></span>
       </span>
     ) },
-    ...customCols.map((c): DataGridColumn<LeadRow> => ({ id: `custom.${c.key}`, header: pickLabel(c.label, locale), label: pickLabel(c.label, locale), hideOnStack: true, className: "max-w-[160px] text-[12px]", cell: (r) => <FieldValue def={c} value={(r.custom ?? {})[c.key]} locale={locale} /> })),
+    ...customCols.map((c): DataGridColumn<LeadRow> => ({ id: `custom.${c.key}`, header: pickLabel(c.label, locale), label: pickLabel(c.label, locale), hideOnStack: true, className: "max-w-[160px] text-[12px] max-lg:hidden", cell: (r) => <FieldValue def={c} value={(r.custom ?? {})[c.key]} locale={locale} /> })),
     // Call / WhatsApp quick actions (E.164 links, logged as "started / opened"). Never rendered for masked roles; no number = no buttons.
     ...(!masked ? [{ id: "call", header: <span className="sr-only">Call and WhatsApp</span>, label: "Call and WhatsApp", cell: (r: LeadRow) => <ContactButtons leadId={r.id} name={r.name} phone={r.phone} canLog={perms.work} variant="icon" /> } satisfies DataGridColumn<LeadRow>] : []),
   ];
@@ -149,9 +151,16 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
         </div>
       )}
 
-      <DataGrid rows={rows} columns={columns} rowId={(r) => r.id} rowLabel={(r) => r.name} caption={t.tableAria} responsive="stack" minWidth={1060 + customCols.length * 140}
+      <DataGrid rows={rows} columns={columns} rowId={(r) => r.id} rowLabel={(r) => r.name} caption={t.tableAria} responsive="stack" minWidth={880}
         selectable={selectable} selected={sel} onSelectedChange={setSel} hideSelectionText
-        sort={sort === "score" || sort === "touch" ? { id: sort, dir: "desc" } : null} sortHref={(id) => sortHref(id)} />
+        sort={sort.key === "created" ? null : { id: sort.key === "name" ? "lead" : sort.key, dir: sort.dir }}
+        sortHref={(id) => sortHref(id === "lead" ? "name" : (id as LeadSortKey))}
+        onRowActivate={(r) => router.push(`/leads/${r.id}`)}
+        rowActions={(r) => [
+          { key: "open", label: "Open lead", onSelect: () => router.push(`/leads/${r.id}`) },
+          ...(r.firmId && !masked ? [{ key: "account", label: "Open account", onSelect: () => router.push(`/accounts/${r.firmId}`) }] : []),
+          ...(!masked && r.phone ? [{ key: "copy", label: "Copy phone number", onSelect: () => { void navigator.clipboard?.writeText(r.phone ?? "").then(() => toast("Phone number copied")).catch(() => toast("Could not copy", "Select the number on the lead page instead.", { variant: "error" })); } }] : []),
+        ]} />
 
       {/* Bulk bar */}
       {sel.size > 0 && (

@@ -19,12 +19,13 @@ import { loadListCustom } from "@/lib/metadata/list-custom";
 import { matchesFilter } from "@/lib/metadata/filters";
 import { getLocale, pageTitle } from "@/i18n/server";
 import { LeadsTable, type LeadRow } from "./_components/leads-table";
+import { parseLeadSort, sortLeads } from "./_lib/sort";
 import { ImportDialog } from "./_components/import-dialog";
 import { CreateLead } from "./_components/create-lead";
 
 export const generateMetadata = pageTitle("leads");
 const PAGE = 40;
-type SP = { [custom: string]: string | undefined; view?: string; q?: string; stage?: string; status?: string; source?: string; district?: string; owner?: string; band?: string; sort?: string; page?: string };
+type SP = { [custom: string]: string | undefined; view?: string; q?: string; stage?: string; status?: string; source?: string; district?: string; owner?: string; band?: string; sort?: string; dir?: string; page?: string };
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const { ds, now, role, session, scope, masked, support, active, stageOrder, slaHours, slaMins } = await pageCtx();
@@ -85,11 +86,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     }
     return true;
   });
-  const sort = sp.sort === "score" || sp.sort === "touch" ? sp.sort : view === "hot" ? "score" : "created";
-  filtered.sort((a, b) => sort === "score" ? b.score - a.score : sort === "touch" ? a.lastTouchAt.localeCompare(b.lastTouchAt) : b.createdAt.localeCompare(a.createdAt));
+  const { key: sort, dir: sortDir } = parseLeadSort(sp.sort, sp.dir, view === "hot");
+  const ordered = sortLeads(filtered, sort, sortDir);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
-  const slice = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const slice = ordered.slice((page - 1) * PAGE, page * PAGE);
 
   if (!customFiltering && cf && cf.fields.length) customDocs = await loadListCustom("lead", slice.map((l) => l.id));
   const owners = team.filter((t) => t.role === "sales_rep" || t.role === "sales_manager");
@@ -166,8 +167,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-col gap-3 p-3 sm:p-4">
           <FilterBar search={masked ? t.searchMasked : t.search} filters={filters} />
         </div>
-        <LeadsTable rows={rows} owners={owners.map((o) => ({ id: o.id, name: o.name }))} perms={perms} masked={masked} sort={sort} customCols={customCols} locale={flocale}
-          allIds={filtered.map((l) => l.id)} empty={emptyMsg} />
+        <LeadsTable rows={rows} owners={owners.map((o) => ({ id: o.id, name: o.name }))} perms={perms} masked={masked} sort={{ key: sort, dir: sortDir }} customCols={customCols} locale={flocale}
+          allIds={ordered.map((l) => l.id)} empty={emptyMsg} />
         {pages > 1 && (
           <nav aria-label="Pages" className="flex items-center justify-between gap-2 border-t border-line px-4 py-3 text-[12px] text-ink-3">
             <span className="num">Page {page} of {pages}</span>
