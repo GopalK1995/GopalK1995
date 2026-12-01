@@ -14,6 +14,7 @@ import { supabaseVault } from "../core/vault";
 import { getConnector, isUsableIn } from "../registry";
 import type { Logger } from "../core/types";
 import type { InboundConnection, InboxStore, ReceiveDeps } from "./receive";
+import type { MetaAssetPlatform, MetaAssetRoute, MetaPlatformDeps, MetaPlatformStore } from "./meta-platform";
 import type { InboxRow, ProcessStore } from "./process";
 
 type R = Record<string, unknown>;
@@ -63,6 +64,42 @@ export function receiveDeps(log: Logger = consoleLogger("webhook-in")): ReceiveD
     log, now: () => Date.now(),
     usable: (id) => { const def = getConnector(id); return !def || isUsableIn(def, env.appEnv); },
     metaVerifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN || undefined,
+    metaAppSecrets: metaAppSecrets(),
+  };
+}
+
+/** Platform Meta app secrets: current first, then the optional previous one that stays valid during a rotation (AUD-065). */
+export function metaAppSecrets(): string[] {
+  return [process.env.META_APP_SECRET, process.env.META_APP_SECRET_PREVIOUS].filter((x): x is string => !!x);
+}
+
+/** meta_assets -> live integration, on the service-role client (the webhook has no user; the tenant comes from this row, never the payload). */
+export function supabaseMetaPlatformStore(db: Db): MetaPlatformStore {
+  const inbox = supabaseInboxStore(db);
+  return {
+    insertInbox: inbox.insertInbox, deleteInbox: inbox.deleteInbox,
+    async routeAsset(platform: MetaAssetPlatform, externalId: string): Promise<MetaAssetRoute | null> {
+      const { data: a } = await from(db, "meta_assets").select("tenant_id,workspace_id,integration_id").eq("platform", platform).eq("external_id", externalId).limit(1);
+      const asset = ((a as R[] | null) ?? [])[0];
+      const integrationId = asset ? str(asset.integration_id) : null;
+      if (!asset || !integrationId) return null;   // unknown, or released by a disconnect
+      const { data: i } = await from(db, "integrations").select("id,tenant_id,workspace_id,connector_id,status,disabled_at").eq("id", integrationId).limit(1);
+      const integ = ((i as R[] | null) ?? [])[0];
+      // Both rows must agree on the owner: a stale meta_assets row can never route into another tenant's integration.
+      if (!integ || integ.disabled_at || str(integ.tenant_id) !== str(asset.tenant_id) || str(integ.workspace_id) !== str(asset.workspace_id)) return null;
+      return { tenantId: String(integ.tenant_id), workspaceId: String(integ.workspace_id), integrationId: String(integ.id), connectorId: String(integ.connector_id ?? ""), status: String(integ.status) };
+    },
+  };
+}
+
+export function metaPlatformDeps(log: Logger = consoleLogger("meta-webhook")): MetaPlatformDeps {
+  const enabled = !env.demoMode && env.supabaseConfigured && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db = enabled ? serviceDb() : (null as unknown as Db);
+  return {
+    enabled, store: supabaseMetaPlatformStore(db), appSecrets: metaAppSecrets(), verifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN || undefined,
+    rate: (scope, id, cfg) => rateLimit(scope, id, cfg),
+    enqueue: async (connectorId, inboxId, tenantId) => { await enqueue("connector_inbound", connectorId, { inbox_id: inboxId }, { tenantId }); },
+    log,
   };
 }
 

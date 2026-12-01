@@ -44,7 +44,8 @@ Ads Testing Tool. Test leads and sample spend only; nothing reaches real custome
    `gate_status = ready`.
 3. The tenant **reconnects** (fresh Facebook Login) and re-selects live Page / IG / ad account.
 4. Ensure the production webhook subscription (Page + Instagram fields) points at
-   `/api/hooks/meta-ads/<connectionId>`; the receiver verifies `X-Hub-Signature-256` with `META_APP_SECRET`
+   `/api/webhooks/meta` (one platform endpoint, routed to the workspace by Page / Instagram id via `meta_assets`; setup in
+   `docs/runbooks/meta-webhook-setup.md`; the older `/api/hooks/meta-ads/<connectionId>` still works); the receiver verifies `X-Hub-Signature-256` with `META_APP_SECRET`
    and answers Meta's `hub.challenge` GET.
 
 ## Failure modes

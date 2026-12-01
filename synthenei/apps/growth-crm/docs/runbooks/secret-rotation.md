@@ -38,6 +38,8 @@ Rotate on suspicion at once; routine rotation target 12 months (TO CONFIRM polic
 
 ## META_APP_SECRET
 
+One platform secret verifies the single Meta webhook `/api/webhooks/meta` and the legacy per-connection route; clients hold no copy, so rotation needs no reconnect. For zero-gap rotation set `META_APP_SECRET_PREVIOUS` first, full steps in `meta-webhook-setup.md`.
+
 1. Meta developer dashboard, App settings, Basic: reset the App Secret (needs the app admin; whether Meta keeps the old one valid for a grace period is TO CONFIRM).
 2. Put the new value in Vercel `META_APP_SECRET`, redeploy promptly. Until then inbound Meta webhooks fail signature checks with 401 (they are no longer stored; Meta retries).
 3. Verify: send a test event from the Meta dashboard and expect 200.

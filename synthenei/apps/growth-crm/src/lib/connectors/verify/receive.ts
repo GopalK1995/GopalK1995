@@ -4,6 +4,7 @@
 // the same empty-detail body.
 import { LIMITS, type RateLimitResult } from "@/lib/security/rate-limit";
 import { HOOK_KEY, HOOK_METHOD, HOOK_URL, safeEqual } from "./util";
+import { verifyPlatformSignature } from "./meta";
 import { answerValidation } from "../microsoft/validation";
 import { VERIFIERS, allowListedHeaders, pickSecret, pickVerifyToken, providerEventId, schemeFor, type Scheme } from "./index";
 
@@ -33,6 +34,8 @@ export interface ReceiveDeps {
   usable(connectorId: string): boolean;
   /** Platform fallback verify token for the Meta handshake (META_WEBHOOK_VERIFY_TOKEN). */
   metaVerifyToken?: string;
+  /** Platform Meta app secret(s) (META_APP_SECRET, optional META_APP_SECRET_PREVIOUS). Preferred over any per-connection copy for the "meta" scheme (AUD-065). */
+  metaAppSecrets?: string[];
 }
 export interface ReceiveReq { method: "GET" | "POST"; connector: string; connection: string; headers: Headers; url: string; query: URLSearchParams; contentLength: number | null; ip: string; readBody(): Promise<string> }
 export interface ReceiveRes { status: number; json?: unknown; text?: string; headers?: Record<string, string> }
@@ -98,7 +101,8 @@ export async function receivePost(d: ReceiveDeps, req: ReceiveReq): Promise<Rece
   } catch { d.log.error("webhook_vault_unavailable", { connector: req.connector, connection: conn.id }); return { status: 503, json: { ok: false }, headers: NO_STORE }; }
 
   let valid = false;
-  if (secret) { try { valid = await VERIFIERS[scheme](raw, h, secret, { now: d.now() }); } catch { valid = false; } }
+  if (scheme === "meta" && d.metaAppSecrets?.length) valid = verifyPlatformSignature(raw, h, d.metaAppSecrets);
+  if (!valid && secret) { try { valid = await VERIFIERS[scheme](raw, h, secret, { now: d.now() }); } catch { valid = false; } }
   if (!valid) {
     d.log.warn("webhook_signature_failed", { connector: req.connector, connection: conn.id });   // never the body, headers or secret
     // Unsigned requests are NOT persisted (AUD-030 / SEC-042): the log line above is the counter, and throttled() already caps volume.

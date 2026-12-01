@@ -181,3 +181,12 @@ describe("pseudo headers cannot be spoofed", () => {
     expect((await receivePost(d, req({ connector: "mailchimp", qs: `?k=${SECRET}` }))).status).toBe(200);
   });
 });
+
+describe("platform Meta app secret on the per-connection route (AUD-065)", () => {
+  it("accepts the platform secret without any per-connection copy, and still rejects a wrong one", async () => {
+    store.conns.set(CONN, { id: CONN, tenantId: "t-1", workspaceId: "w-1", connectorId: "whatsapp", status: "connected", webhookSecretId: null, credentialSecretId: null });
+    const d = deps({ metaAppSecrets: ["platform-app-secret"] });
+    expect((await receivePost(d, req({ headers: metaSig(BODY, "platform-app-secret") }))).status).toBe(200);
+    expect((await receivePost(d, req({ body: BODY + "x", headers: metaSig(BODY + "x", "other") }))).status).toBe(401);
+  });
+});
