@@ -26,7 +26,7 @@ export type ServicePurpose =
   | "record-collab-read-check"; // can this user read the record (mentions, comments)
 
 /** Jobs, probes and other callers with no signed-in user (each authenticates itself, e.g. the cron secret). */
-export type SystemPurpose = "cron-tick" | "health-probe" | "lead-intake";
+export type SystemPurpose = "cron-tick" | "health-probe" | "lead-intake" | "visitor-consent";
 
 /** The service-role client for a verified actor and a named purpose. Throws without an actor id. */
 export function serviceAs(actor: ServiceActor, purpose: ServicePurpose): Db {

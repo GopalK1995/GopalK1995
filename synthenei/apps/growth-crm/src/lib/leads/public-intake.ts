@@ -79,6 +79,7 @@ export async function handleIntake(req: IntakeReq, deps: IntakeDeps): Promise<In
   const args = {
     p_workspace: workspace, p_full_name: lead.name, p_email: lead.email, p_phone: lead.phone || null, p_firm_name: lead.firm, p_role_title: lead.role,
     p_consent_followup: lead.followup, p_consent_marketing: lead.marketing, p_notice_version: s(b.notice_version, 20) || "v1", p_utm: lead.utm, p_landing_path: path,
+    p_anon_id: /^[A-Za-z0-9_-]{8,64}$/.test(s(b.anon_id, 80)) ? s(b.anon_id, 80) : null, // consent is checked in the database (0048): without a grant the id is dropped
     p_form_id: INTAKE_FORM_ID, p_ip_hash: ipHash(ip === "unknown" ? null : ip, deps.evidenceSecret), p_ua_class: uaClass(req.userAgent),
   };
   const out = await deps.submit(args);
