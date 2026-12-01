@@ -2,6 +2,7 @@
 import { useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Marker, type MarkerShape } from "./marker";
 
 /** Fixed categorical order (validated; see tokens.css). Assign by entity, never by rank. */
 export const SERIES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"] as const;
@@ -33,12 +34,12 @@ export function TooltipBox({ title, rows }: { title?: ReactNode; rows: Row[] }) 
   );
 }
 
-export function Legend({ items, className }: { items: { label: string; color: string; shape?: "dot" | "line" | "dash" }[]; className?: string }) {
+export function Legend({ items, className }: { items: { label: string; color: string; shape?: "dot" | "line" | "dash"; /** Non-colour cue (WCAG 1.4.1): a fixed shape beside the swatch. */ marker?: MarkerShape }[]; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-2", className)}>
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-1.5">
-          {it.shape === "line" || it.shape === "dash" ? (
+          {it.marker ? <Marker shape={it.marker} color={it.color} /> : it.shape === "line" || it.shape === "dash" ? (
             <svg width="14" height="8" aria-hidden><line x1="0" x2="14" y1="4" y2="4" stroke={it.color} strokeWidth="2" strokeDasharray={it.shape === "dash" ? "3 2" : undefined} /></svg>
           ) : <span className="inline-block size-2.5 rounded-[2px]" style={{ background: it.color }} aria-hidden />}
           {it.label}
