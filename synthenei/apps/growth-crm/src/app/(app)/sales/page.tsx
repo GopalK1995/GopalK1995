@@ -25,6 +25,7 @@ import { DayRuler } from "./day-ruler";
 import { PhoneCollapse } from "./phone-collapse";
 import { StickyLogCall } from "./sticky-log-call";
 import { pageTitle } from "@/i18n/server";
+import { loadRepWon } from "../analytics/_lib/aggregates";
 
 export const generateMetadata = pageTitle("myDay");
 const KIND_ICON: Record<Task["kind"], typeof Phone> = { call: Phone, whatsapp: MessageCircle, email: Mail, demo: Video, follow_up: Clock, proposal: FileText };
@@ -77,7 +78,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   // W7
   const month = now.slice(0, 7);
   const rm = repMonth(repId, allDeals, allLeads, acts, now);
-  const wonM = rm.won, demosDoneM = rm.demosDone;
+  const wonM = (await loadRepWon(ds, repId)) ?? rm.won, demosDoneM = rm.demosDone;
   const dt = new Date(now); const dim = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
   const pace = dt.getUTCDate() / dim;
   // W8

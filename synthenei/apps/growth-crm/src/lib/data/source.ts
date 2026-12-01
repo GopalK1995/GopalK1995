@@ -100,10 +100,12 @@ function supabaseSource(ws: Workspace, piiRead: boolean): DataSource {
   // Real sessions NEVER see synthetic rows. Errors (incl. RLS denials) throw to the page error state with the failing
   // source; empty tables render empty; entities not mapped yet return []/null and are listed in `notWired`.
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  const read = async <T,>(table: string, map: (r: Record<string, unknown>) => T, cols = "*") => {
+  const read = async <T,>(table: string, map: (r: Record<string, unknown>) => T, cols = "*", liveOnly = false) => {
     const sb = await createSupabaseServerClient();
     if (!sb) throw new Error(`Supabase client unavailable (source: ${table})`);
-    const { data, error } = await sb.from(table).select(cols).eq("workspace_id", ws.uuid).limit(5000);
+    const base = sb.from(table).select(cols).eq("workspace_id", ws.uuid);
+    // liveOnly: soft-deleted rows stay out, the same rule the aggregate views apply (AUD-150), so both paths count the same deals.
+    const { data, error } = await (liveOnly ? base.is("deleted_at", null) : base).limit(5000);
     if (error) throw new Error(`Could not read ${table}: ${error.message}`);
     return ((data ?? []) as unknown as Record<string, unknown>[]).map(map);
   };
@@ -133,7 +135,7 @@ function supabaseSource(ws: Workspace, piiRead: boolean): DataSource {
   const lead = async (id: string) => { const [k, row] = await Promise.all([stages(), readOne<Record<string, unknown>>("leads", id, (r) => r, COLS.leads)]); return row ? mapLead(camel(row), k, piiRead) : null; };
   const accounts = () => read<Account>("accounts", (r) => mapAccount(camel(r)), COLS.accounts);
   const account = (id: string) => readOne<Account>("accounts", id, (r) => mapAccount(camel(r)), COLS.accounts);
-  const deals = async () => { const [k, p] = await Promise.all([stages(), pipelinesFor(ws.uuid)]); return read<Deal>("deals", (r) => mapDeal(camel(r), k, p), COLS.deals); };
+  const deals = async () => { const [k, p] = await Promise.all([stages(), pipelinesFor(ws.uuid)]); return read<Deal>("deals", (r) => mapDeal(camel(r), k, p), COLS.deals, true); };
   const tasks = () => read<Task>("tasks", (r) => mapTask(camel(r)), COLS.tasks);
   const campaigns = () => read<Campaign>("campaigns", (r) => mapCampaign(camel(r)), COLS.campaigns);
   const campaign = (id: string) => readOne<Campaign>("campaigns", id, (r) => mapCampaign(camel(r)), COLS.campaigns);

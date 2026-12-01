@@ -10,9 +10,20 @@ export const DAY_MS = 86400e3;
 type Outcome = "open" | "won" | "lost";
 export interface StageMeta { label: string; order: number; outcome: Outcome; slaHours?: number | null; archived?: boolean }
 export type StageMap = Record<string, StageMeta>;
-const outcomeOf = (m: StageMap, stage: string): Outcome => m[stage]?.outcome ?? (stage === "won" ? "won" : stage === "lost" ? "lost" : "open");
+export const outcomeOf = (m: StageMap, stage: string): Outcome => m[stage]?.outcome ?? (stage === "won" ? "won" : stage === "lost" ? "lost" : "open");
 const frac = (a: number, b: number): number | null => (b > 0 ? a / b : null);
 const ageMs = (iso: string, now: string) => new Date(now).getTime() - new Date(iso).getTime();
+/** Per-stage-key deal count and value read from the v_pipeline_summary view (AUD-150), summed over every deal pipeline. */
+export type PipelineAgg = Map<string, { deals: number; value: number }>;
+/** Open value/count and won/lost counts from the aggregate view, with the same stage-outcome rules as the Node computation. */
+export function aggTotals(agg: PipelineAgg, stages: StageMap) {
+  const t = { open: { count: 0, value: 0 }, won: 0, lost: 0 };
+  for (const [key, r] of agg) {
+    const o = outcomeOf(stages, key);
+    if (o === "open") { t.open.count += r.deals; t.open.value += r.value; } else if (o === "won") t.won += r.deals; else t.lost += r.deals;
+  }
+  return t;
+}
 export const isOpenDeal = (m: StageMap, d: Deal) => outcomeOf(m, d.stage) === "open";
 
 /** Default hours an open deal may sit in a stage when the tenant set no per-stage SLA. */
@@ -58,12 +69,13 @@ export function monthRuler(deals: Deal[], stages: StageMap, now: string, target:
 
 /* ---------- stage flow: where the open value sits, and how long it has been there ---------- */
 export interface FlowStage { key: string; label: string; count: number; value: number; weighted: number; stale: number }
-export function stageFlow(deals: Deal[], stages: StageMap, now: string): FlowStage[] {
+export function stageFlow(deals: Deal[], stages: StageMap, now: string, agg?: PipelineAgg | null): FlowStage[] {
   const open = deals.filter((d) => isOpenDeal(stages, d));
   return Object.entries(stages).filter(([, m]) => m.outcome === "open" && !m.archived).sort((a, b) => a[1].order - b[1].order).map(([key, m]) => {
     const here = open.filter((d) => d.stage === key);
     const limit = (m.slaHours ?? DEFAULT_STAGE_SLA_HOURS) * 3600e3;
-    return { key, label: m.label, count: here.length, value: here.reduce((a, d) => a + d.value, 0), weighted: here.reduce((a, d) => a + d.value * d.probability, 0), stale: here.filter((d) => ageMs(d.stageEnteredAt, now) > limit).length };
+    const a = agg ? (agg.get(key) ?? { deals: 0, value: 0 }) : null; // count and value come from the view when it answered; weighted and stale need per-deal rows
+    return { key, label: m.label, count: a ? a.deals : here.length, value: a ? a.value : here.reduce((a, d) => a + d.value, 0), weighted: here.reduce((a, d) => a + d.value * d.probability, 0), stale: here.filter((d) => ageMs(d.stageEnteredAt, now) > limit).length };
   });
 }
 
@@ -100,6 +112,8 @@ export interface TileInput {
   converted: (l: Lead) => boolean; rooms: number | null;
   /** AUD-165: length of the page date range in IST days (default 30). The lead and spend tiles read this window; "won this month" stays a month. */
   rangeDays?: number;
+  /** Aggregate view rows (AUD-150). When present the pipeline and win-rate tiles read them instead of counting deals in Node. */
+  agg?: PipelineAgg | null;
 }
 const rel = (cur: number | null, prev: number | null, minBase = 0): number | undefined => (Number.isFinite(deltaOf(cur, prev, minBase)) ? deltaOf(cur, prev, minBase) : undefined);
 export function tiles(ids: string[], x: TileInput): Tile[] {
@@ -124,13 +138,14 @@ export function tiles(ids: string[], x: TileInput): Tile[] {
     for (let i = 0; i < 30; i++) { const t = t0 + i * DAY_MS; used += Math.min(1, stays.filter((s) => s.status !== "hold" && new Date(s.checkIn + "T00:00:00Z").getTime() <= t && t < new Date(s.checkIn + "T00:00:00Z").getTime() + s.nights * DAY_MS).reduce((a, s) => a + s.rooms, 0) / x.rooms); }
     return used / 30;
   };
+  const at = x.agg ? aggTotals(x.agg, stages) : null;
   const make: Record<string, () => Tile> = {
     won: () => ({ id: "won", format: "inrCompact", value: sum(wonIn(month)), delta: rel(sum(wonIn(month)), sum(wonIn(prevMonth(month)))) }),
     new: () => ({ id: "new", format: "num", value: l30.length, delta: rel(l30.length, lPrev.length, 4) }),
     conv: () => ({ id: "conv", format: "pct", value: frac(l30.filter(x.converted).length, l30.length) }),
     cost: () => ({ id: "cost", format: "inrCompact", goodWhen: "down", value: spend30 !== null && paidConv > 0 ? spend30 / paidConv : null }),
-    pipeline: () => ({ id: "pipeline", format: "inrCompact", value: open.length ? sum(open) : null }),
-    winrate: () => ({ id: "winrate", format: "pct", value: frac(wonAll, wonAll + lostAll) }),
+    pipeline: () => ({ id: "pipeline", format: "inrCompact", value: at ? (at.open.count ? at.open.value : null) : open.length ? sum(open) : null }),
+    winrate: () => ({ id: "winrate", format: "pct", value: at ? frac(at.won, at.won + at.lost) : frac(wonAll, wonAll + lostAll) }),
     sla: () => ({ id: "sla", format: "pct", value: frac(l30.filter((l) => (l.firstResponseMins ?? ageMs(l.createdAt, now) / 60e3) <= x.slaHours * 60).length, l30.length) }),
     response: () => ({ id: "response", format: "mins", goodWhen: "down", value: answered.length ? answered[Math.floor((answered.length - 1) / 2)] : null }),
     repeat: () => ({ id: "repeat", format: "pct", value: frac(stayLeads.filter((l) => l.stay!.origin === "repeat").length, stayLeads.length) }),

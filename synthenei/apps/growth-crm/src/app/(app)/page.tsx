@@ -27,6 +27,7 @@ import { CostChart, FunnelChart, MixChart, PerDayChart, RulerChart } from "./ana
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { parseRange, relabelWindow } from "@/lib/date-range";
 import { DateRangeControl } from "@/components/ui/date-range";
+import { loadPipelineAgg } from "./analytics/_lib/aggregates";
 import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
 import { accessFor } from "@/lib/auth/roles";
 
@@ -49,10 +50,11 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   try { [leads, deals] = await Promise.all([ds.leads(), ds.deals()]); } catch {
     return <><PageHeader title={t("title")} sub={t("sub")} /><ErrorState source={`${active.ws.name}: leads and deals`} message={t("errorMessage")} /></>;
   }
-  const [tasks, campaigns, days, team, accounts] = await Promise.all([
+  const [tasks, campaigns, days, team, accounts, pipelineAgg] = await Promise.all([
     optional<Task[]>("Tasks", () => ds.tasks(), []), optional<Campaign[]>("Campaigns", () => ds.campaigns(), []),
     optional<CampaignDay[]>("Campaign metrics", () => ds.campaignDays(), []), optional<TeamMember[]>("Team and targets", () => ds.team(), []),
     optional<Account[]>("Accounts", () => ds.accounts(), []),
+    loadPipelineAgg(ds, ctx.role), // aggregate view (AUD-150); null falls back to counting the deals above
   ]);
   const canAnalytics = can(principal, "analytics.read");
   const leadCount = leads.length; // before role scoping: "has this workspace any leads at all"
@@ -66,13 +68,13 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   const target = fromTeam > 0 ? fromTeam : cfg.data.targetPerRepMonthly && reps.length ? cfg.data.targetPerRepMonthly * reps.length : null;
 
   const ruler = monthRuler(deals, stages, now, target);
-  const flow = stageFlow(deals, stages, now);
+  const flow = stageFlow(deals, stages, now, pipelineAgg);
   const todo = decisions({ leads, deals, tasks: myTasks, stages, now, slaHours });
   const rooms = vocabFor(active.tenant).rooms || null;
   const ids = cfg.dashboard.kpiTiles;
   const range = parseRange(sp.range, now); // AUD-165: one window for the lead tiles, funnel, mix and paid vs organic (same control as Campaigns and Analytics)
   const tileLabel = (id: string) => relabelWindow(TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id, range);
-  const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms, rangeDays: range.days }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
+  const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms, rangeDays: range.days, agg: pipelineAgg }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
 
   const month = f.monthYear(ruler.month + "-01T12:00:00Z");
   const tableLabels = { chart: t("chart"), table: t("table"), toggle: t("showAs"), noData: t("noData") };
