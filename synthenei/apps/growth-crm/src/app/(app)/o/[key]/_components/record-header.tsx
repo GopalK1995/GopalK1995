@@ -1,6 +1,7 @@
 "use client";
 // Record title with inline rename (primary field) and delete. Both send the record version the page rendered; a stale version is a
 // conflict and the person is asked to reload, never overwritten. Controls the viewer may not use are shown disabled with the reason.
+import { Callout } from "@/components/ui/callout";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Pencil, Trash2 } from "lucide-react";
@@ -53,7 +54,7 @@ export function RecordHeader(p: {
               disabledReason={p.masked ? t("titleMasked") : p.canWrite ? undefined : t("readOnlyReason")}><Pencil aria-hidden /></Button>
           </div>
         )}
-        {err && <p role="alert" className="mt-2 state-danger rounded-control border px-3 py-2 text-13">{err}</p>}
+        {err && <Callout tone="danger" role="alert" className="mt-2">{err}</Callout>}
       </div>
       <Button variant="danger" size="sm" onClick={() => setConfirm(true)} disabledReason={p.canDelete ? undefined : t("deleteDenied")}><Trash2 aria-hidden />{tn("deleteRecord")}</Button>
       <Dialog open={confirm} onOpenChange={setConfirm}>

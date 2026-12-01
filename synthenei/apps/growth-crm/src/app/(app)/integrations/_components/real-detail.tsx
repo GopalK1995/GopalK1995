@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Chip, type ChipTone } from "@/components/ui/chip";
@@ -81,7 +82,7 @@ export function RealDetail({ v, t, now, ws, failed, manageBlocked }: DetailProps
       {failed.length > 0 && <div className="mb-4"><PartialState done={partialItems.length - failed.length} total={partialItems.length} noun={t("partialNoun")} items={partialItems.map(([k, label]) => ({ label, status: failed.includes(k) ? "failed" as const : "ok" as const }))} /></div>}
       {v.metaHealth && r.connectionId && <MetaHealthLine h={v.metaHealth} t={t} connectionId={r.connectionId} canRetry={!manageBlocked} />}
       {r.chip === "sandbox" && <p role="note" className="state-warn mb-4 rounded-control border px-3 py-2 text-13 text-ink">{t("sandboxBanner")}</p>}
-      {r.lastError && (r.chip === "needs_attention" || r.chip === "error") && <p role="alert" className="state-danger mb-4 rounded-control border px-3 py-2 text-13 text-ink">{r.lastError}</p>}
+      {r.lastError && (r.chip === "needs_attention" || r.chip === "error") && <Callout tone="danger" role="alert" className="mb-4">{r.lastError}</Callout>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">

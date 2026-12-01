@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "./states";
 
 export function PageHeader({ title, sub, actions, eyebrow, children }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; children?: ReactNode }) {
   return (
@@ -42,7 +43,7 @@ export function Dl({ items, className }: { items: [ReactNode, ReactNode][]; clas
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="rounded-control border border-dashed border-line-strong px-4 py-8 text-center"><p className="text-[13px] font-medium text-ink">{title}</p>{children && <p className="mt-1 text-[12px] text-ink-3">{children}</p>}</div>;
+  return <EmptyState variant="inline" icon={false} title={title} body={children} />;
 }
 
 export const th = "h-9 px-3 text-start text-12 font-medium uppercase tracking-[0.05em] text-ink-3 whitespace-nowrap";

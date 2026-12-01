@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import { PlugZap } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
 import { getT, pageTitle } from "@/i18n/server";
@@ -106,11 +107,9 @@ export default async function Analytics() {
         actions={<><Link href="/analytics/social" className="text-[13px] font-medium text-accent hover:underline">{dt("attSocialLink")}</Link><Gate can="connectIntegrations" reason="Only the Owner connects integrations."><Button variant="primary"><PlugZap />Connect GA4</Button></Gate></>} />
 
       {banner && (
-        <div role="note" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-dashed border-ink-3/60 bg-surface px-4 py-3 text-[13px] text-ink-2">
-          {src.ga4 === "sample" && <StatusChip status="sample" />}
-          <span>{banner}</span>
-          <Link href="/integrations/ga4" className="font-medium text-accent hover:underline">{src.ga4 === "sample" ? "See what connecting needs" : "Connect GA4"}</Link>
-        </div>
+        <Callout tone="note" icon={false} className="mb-4" action={<Link href="/integrations/ga4" className="font-medium text-accent hover:underline">{src.ga4 === "sample" ? "See what connecting needs" : "Connect GA4"}</Link>}>
+          <span className="flex flex-wrap items-center gap-3">{src.ga4 === "sample" && <StatusChip status="sample" />}<span>{banner}</span></span>
+        </Callout>
       )}
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">

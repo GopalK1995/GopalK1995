@@ -2,11 +2,13 @@
 // Pipeline kanban (spec 5 /pipeline, 11.1). Pointer-event drag between columns on desktop, a keyboard and touch
 // "Move to" menu on every card, and one column at a time on mobile (stage pills + horizontal swipe).
 // Won asks for plan, seats, value and start date; Lost asks for a reason. The server action re-checks everything.
+import { Callout } from "@/components/ui/callout";
+import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
 import { LayoutGroup, m as motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent as RPE } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRightLeft, CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRightLeft, CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
 import type { DealStage } from "@/lib/data/types";
 import { useSession, useVocab } from "@/components/shell/providers";
 import { useFormatters } from "@/lib/use-formatters";
@@ -210,10 +212,8 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
       </div>
 
       {conflict && (
-        <div role="alert" data-testid="move-conflict" className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-control border px-3 py-2 text-[13px]" style={{ borderColor: "color-mix(in oklch, var(--warn) 50%, transparent)", background: "color-mix(in oklch, var(--warn) 12%, transparent)" }}>
-          <span className="inline-flex items-start gap-2"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /><span><strong className="font-semibold">{fill(labels.conflictTitle, { owner: conflict.owner })}</strong> <span className="text-ink-2">{labels.conflictBody}</span></span></span>
-          <span className="flex gap-2"><Button size="sm" variant="secondary" onClick={() => { setConflict(null); router.refresh(); }}>{labels.conflictReload}</Button><Button size="sm" variant="ghost" onClick={() => setConflict(null)}>{labels.conflictDismiss}</Button></span>
-        </div>
+        <Callout tone="warn" role="alert" data-testid="move-conflict" className="mb-3" title={fill(labels.conflictTitle, { owner: conflict.owner })}
+          action={<><Button size="sm" variant="secondary" onClick={() => { setConflict(null); router.refresh(); }}>{labels.conflictReload}</Button><Button size="sm" variant="ghost" onClick={() => setConflict(null)}>{labels.conflictDismiss}</Button></>}>{labels.conflictBody}</Callout>
       )}
       {view === "table" ? (
         <div className="scrollbar-thin relative overflow-x-auto rounded-md border border-line bg-surface">
@@ -258,7 +258,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
                         {cardBody(card)}
                       </motion.li>
                     ))}
-                    {!byStage[s].length && <li className="rounded-sm border border-dashed border-line-strong px-2 py-4 text-center text-[12px] text-ink-3">{canMove ? pl.drop : pl.noDeals}</li>}
+                    {!byStage[s].length && <li><EmptyState variant="inline" icon={false} title={canMove ? pl.drop : pl.noDeals} className="px-2 py-4" /></li>}
                   </ul>
                 </section>
               ))}

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/misc";
@@ -33,7 +34,7 @@ export default async function IntegrationDetailPage({ params, searchParams }: { 
   const key = sp.error ? (BANNER[sp.error] ?? (`err.${sp.error}` in {} ? `err.${sp.error}` : "err.generic")) : null;
   return (
     <>
-      {key && <p role="alert" className="state-danger mb-4 rounded-control border px-3 py-2 text-13 text-ink">{key.includes(".") && key.startsWith("blocked.") ? t(key, { role: v.role.replace("_", " ") }) : t(key)}</p>}
+      {key && <Callout tone="danger" role="alert" className="mb-4">{key.includes(".") && key.startsWith("blocked.") ? t(key, { role: v.role.replace("_", " ") }) : t(key)}</Callout>}
       <RealDetail v={res.view} t={t} now={new Date().toISOString()} ws={v.ws} failed={res.failed} manageBlocked={manageBlocked} />
     </>
   );

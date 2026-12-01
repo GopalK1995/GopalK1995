@@ -72,11 +72,12 @@
     "contactEditHint": "Contact details",
     "pageTitle": "Contacts",
     "pageSub": "People across all your {nouns}.",
-    "pageEmpty": "No contacts yet",
+    "pageEmpty": "The demo keeps its people under Leads",
     "pageEmptyHint": "Contacts you add here or on a {noun} page show up in this list.",
     "pageError": "Contacts could not be loaded",
     "pageErrorHint": "Check your connection and reload.",
-    "pageNotWired": "Contacts are not connected yet for this demo workspace.",
+    "pageNotWired": "In this demo workspace every person is a lead, so open Leads to see them all. In your own workspace, people you add as contacts are listed here.",
+    "openLeads": "Open leads",
     "pageMore": "Showing the first {n}. Search to narrow the list."
   }
 }

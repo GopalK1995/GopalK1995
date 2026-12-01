@@ -2,6 +2,7 @@
 // /tasks: list grouped Overdue / Today / This week / Later, and a Mon-Sat week calendar (spec 5).
 // Complete, snooze, reschedule, reassign, edit and create go through server actions. The list keeps an optimistic copy
 // with per-row versions; a conflict result rolls the row back and shows the conflict banner (nothing was saved).
+import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { AlarmClock, Check, Pencil, Plus, UserRoundCheck } from "lucide-react";
@@ -242,7 +243,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
           </DisabledReason>
         </div>
       </div>
-      {!rows.length && <p className="mb-4 rounded-md border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-ink-3">{emptyHint}</p>}
+      {!rows.length && <EmptyState variant="inline" icon={false} title={emptyHint} className="mb-4" />}
       <Tabs defaultValue={defaultTab} tabs={[
         { value: "list", label: t.tabList, content: list },
         { value: "calendar", label: t.tabCalendar, content: <WeekCalendar rows={rows} now={now} weekOffset={weekOffset} holidays={holidays} canEdit={edit === "yes"} onMove={move} onOpen={(r) => { setErr(null); setResched(r); }} t={t} /> },

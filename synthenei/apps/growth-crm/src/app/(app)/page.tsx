@@ -1,6 +1,7 @@
 // Home (T054). One organising idea: the month as a ruler, pipeline flow against target, decision zone first.
 // Real sessions read their own workspace only; demo sessions read the labelled sample dataset. A reading that cannot be
 // computed shows "No data", never 0. Viewers get the same page with names and record links removed.
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getT, pageTitle } from "@/i18n/server";
@@ -19,7 +20,7 @@ import { FirstRunChecklist, type ChecklistCopy } from "./_components/first-run-c
 import { PageHeader } from "@/components/ui/misc";
 import { StatusChip } from "@/components/ui/badge";
 import { KpiLedger } from "@/components/ui/kpi";
-import { PartialState } from "@/components/ui/states";
+import { PartialState, EmptyState } from "@/components/ui/states";
 import { ErrorState } from "@/components/ui/states";
 import { DecisionZone, StageFlow } from "./analytics/_components/home-sections";
 import { CostChart, FunnelChart, MixChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
@@ -105,7 +106,7 @@ export default async function Home() {
     <>
       <PageHeader eyebrow={t("eyebrow", { weekday: fmtWeekday(now), date: fmtDate(now) })} title={t("title")} sub={t("sub")} />
       <div className="grid gap-6">
-        {session.demo && <div role="note" className="flex flex-wrap items-center gap-3 rounded-control border border-dashed border-ink-3/60 bg-surface px-4 py-3 text-[13px] text-ink-2"><StatusChip status="sample" /><span>{t("sampleBand")}</span></div>}
+        {session.demo && <Callout tone="note" icon={false}><span className="flex flex-wrap items-center gap-3"><StatusChip status="sample" /><span>{t("sampleBand")}</span></span></Callout>}
         {failed.length > 0 && <PartialState done={Math.max(0, 5 - failed.length)} total={5} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
 
         {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
@@ -119,11 +120,8 @@ export default async function Home() {
             <h2 id="ruler-title" className={h2}>{t("rulerTitle", { month })}</h2>
             <p className={sub}>{t("rulerSub")}</p>
             {paceWaiting ? (
-              <div className="mt-3 rounded-sm border border-dashed border-line-strong px-4 py-6" data-testid="pace-waiting">
-                <p className="text-[13px] font-medium text-ink">{t("paceWaitTitle")}</p>
-                <p className="mt-1 text-[12px] leading-4 text-ink-3">{t("paceWaitBody")}</p>
-                {canSettings && <Link href="/settings?tab=config" className="mt-2 inline-flex min-h-8 items-center text-[13px] font-medium text-accent hover:underline">{t("frTargetCta")}</Link>}
-              </div>
+              <EmptyState variant="inline" icon={false} data-testid="pace-waiting" className="mt-3" title={t("paceWaitTitle")} body={t("paceWaitBody")}
+                action={canSettings ? <Link href="/settings?tab=config" className="inline-flex min-h-8 items-center text-[13px] font-medium text-accent hover:underline">{t("frTargetCta")}</Link> : undefined} />
             ) : <div className="mt-3">
               <RulerChart points={ruler.points} today={ruler.today} tableLabels={tableLabels} caption={t("rulerCaption")} dayHeader={t("colDay")}
                 aria={t("rulerAria", { month, won: inr(ruler.won), forecast: inr(ruler.forecastEnd), target: ruler.target === null ? t("noData") : inr(ruler.target) })}

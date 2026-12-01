@@ -1,6 +1,7 @@
 "use client";
 // Generic list for a custom object: tanstack table (DataTableV2) with columns from the viewer's layout, URL-driven filters built from
 // field_defs, a sort control, saved views (private, team, workspace) and the create dialog. Values arrive already masked by the server.
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -142,7 +143,7 @@ export function ListView(p: ListViewProps) {
             {p.formFields.map((f) => (
               <FieldInput key={f.key} def={f} value={draft[f.key]} onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))} error={issues[f.key]} locale={p.locale} />
             ))}
-            {formErr && <p role="alert" className="state-danger rounded-control border px-3 py-2 text-13">{formErr}</p>}
+            {formErr && <Callout tone="danger" role="alert">{formErr}</Callout>}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="quiet" onClick={() => setCreating(false)}>{t("cancel")}</Button>
               <Button type="submit" variant="primary" disabled={pending}>{pending ? t("saving") : tn("createRecordSubmit")}</Button>
@@ -158,7 +159,7 @@ export function ListView(p: ListViewProps) {
             <Field label={t("viewVisibility")} help={p.canShare ? undefined : t("viewShareDenied")}>
               {(c) => <Select id={c.id} value={vVis} onValueChange={(v) => setVVis(v as ViewVisibility)} options={(["private", "team", "workspace"] as ViewVisibility[]).map((v) => ({ value: v, label: t(`visDesc_${v}`), disabled: v !== "private" && !p.canShare }))} />}
             </Field>
-            {vErr && <p role="alert" className="state-danger rounded-control border px-3 py-2 text-13">{vErr}</p>}
+            {vErr && <Callout tone="danger" role="alert">{vErr}</Callout>}
             <div className="flex items-center justify-between gap-2">
               {saving?.view ? <Button type="button" variant="danger" disabled={pending} onClick={() => removeView(saving.view!)}><Trash2 aria-hidden />{t("deleteView")}</Button> : <span />}
               <span className="flex gap-2">

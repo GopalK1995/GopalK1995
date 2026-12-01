@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import { ArrowRight, BarChart3, Briefcase, Building2, Database, Eye, Megaphone, ShieldCheck, UserRound } from "lucide-react";
 import { demoLogin, passwordLogin } from "@/lib/auth/actions";
 import { PERSONAS, TENANTS, WORKSPACES, userById } from "@/lib/tenancy";
@@ -73,7 +74,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t("login.title")}</h1>
           {showDemo && <p className="mt-1 text-[12px] text-ink-3">{t("login.hub")}</p>}
           <p className="mt-1 text-[13px] text-ink-2">{sp.signed_out ? t("login.signedOut") : demo ? t("login.intro") : t("login.introLive")}</p>
-          {sp.error && <p id="login-error" role="alert" className="mt-4 rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-danger">{ERR_KEYS.includes(sp.error) ? t(`login.errors.${sp.error}`) : t("login.generic")}</p>}
+          {sp.error && <Callout tone="danger" role="alert" id="login-error" className="mt-4">{ERR_KEYS.includes(sp.error) ? t(`login.errors.${sp.error}`) : t("login.generic")}</Callout>}
 
           <form action={passwordLogin} className="mt-6 space-y-3">
             <input type="hidden" name="next" value={sp.next ?? ""} />

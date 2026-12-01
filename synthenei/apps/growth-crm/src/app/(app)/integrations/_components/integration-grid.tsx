@@ -1,6 +1,7 @@
 "use client";
 // Category filter + card grid. Featured connectors (the ones the demo story depends on) get wider cards;
 // the rest are compact rows. Filter state lives in the URL (?cat=) so a filtered view can be shared.
+import { EmptyState } from "@/components/ui/states";
 import { useVocab } from "@/components/shell/providers";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -78,7 +79,7 @@ export function IntegrationGrid({ items, categories }: { items: GridItem[]; cate
           </ul>
         </section>
       )}
-      {!shown.length && <p className="rounded-md border border-dashed border-line-strong px-4 py-8 text-center text-[13px] text-ink-2">No connectors in {cat}. Choose All to see every connector.</p>}
+      {!shown.length && <EmptyState variant="inline" icon={false} title={`No connectors in ${cat}`} body="Choose All to see every connector." />}
     </div>
   );
 }

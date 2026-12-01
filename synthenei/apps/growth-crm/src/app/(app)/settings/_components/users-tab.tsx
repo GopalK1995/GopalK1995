@@ -1,4 +1,5 @@
 "use client";
+import { Callout } from "@/components/ui/callout";
 import { cloneElement, useState, useTransition, type ReactElement } from "react";
 import Link from "next/link";
 import { MapPin, UserCheck, UserMinus, UserPlus } from "lucide-react";
@@ -187,7 +188,7 @@ function InviteDialog({ options, wsName, managerOnly }: { options: RoleOption[];
             <input value={districts} onChange={(e) => setDistricts(e.target.value)} className={inputCls} />
             <span className="font-normal text-ink-3">{sa("listHelp")}</span>
           </label>
-          {err && <p role="alert" className="state-danger rounded-chip px-3 py-2 text-12">{err}</p>}
+          {err && <Callout tone="danger" role="alert">{err}</Callout>}
           <div className="flex justify-end gap-2"><DialogClose asChild><Button type="button">{sa("cancel")}</Button></DialogClose><Button type="submit" variant="primary" disabled={pending || !choices.length}>{pending ? sa("sending") : sa("sendInvite")}</Button></div>
         </form>
       </DialogContent>
@@ -236,7 +237,7 @@ function TerritoryDialog({ r, children }: { r: MemberRow; children: ReactElement
           <label className="flex flex-col gap-1 text-12 font-medium text-ink-2">{sa("fieldRegions")}
             <input value={regions} onChange={(e) => setRegions(e.target.value)} className={inputCls} />
           </label>
-          {err && <p role="alert" className="state-danger rounded-chip px-3 py-2 text-12">{err}</p>}
+          {err && <Callout tone="danger" role="alert">{err}</Callout>}
           <div className="flex justify-end gap-2"><DialogClose asChild><Button type="button">{sa("cancel")}</Button></DialogClose><Button type="submit" variant="primary" disabled={pending}>{pending ? sa("saving") : sa("save")}</Button></div>
         </form>
       </DialogContent>

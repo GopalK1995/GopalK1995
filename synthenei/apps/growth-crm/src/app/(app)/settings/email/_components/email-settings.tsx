@@ -3,6 +3,8 @@
 // suppression list and the Mailchimp audience. Every state is shown honestly: Showcase for the sandbox, Unknown when nothing could be
 // asked, never "verified" without evidence. Icon plus word on every status, never colour alone.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Callout } from "@/components/ui/callout";
 import { useState, useTransition } from "react";
 import { AlertTriangle, CheckCircle2, CircleDashed, Clock, HelpCircle, Sparkles, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -159,6 +161,7 @@ function Suppressions({ s, rows, missing }: { s: S; rows: SuppressionRow[]; miss
 function Mailchimp({ s, m, audiences, segments, demo }: { s: S; m: McView | null; audiences: McAudience[] | null; segments: SegmentOption[]; demo: boolean }) {
   const [aud, setAud] = useState(m?.audienceId ?? ""), [seg, setSeg] = useState("");
   const [hook, setHook] = useState<string | null>(null);
+  const router = useRouter();
   const a = useAction();
   return (
     <section aria-labelledby="em-mc" className="grid max-w-xl gap-3">
@@ -166,7 +169,7 @@ function Mailchimp({ s, m, audiences, segments, demo }: { s: S; m: McView | null
       <p className="text-13 text-ink-2">{s["mailchimp.help"]}</p>
       {!m && <p className="text-13 text-ink-2">{demo ? s["mailchimp.demoNote"] : s["mailchimp.notConnected"]} {!demo && <Link className="font-medium text-accent underline" href="/integrations/mailchimp">{s["mailchimp.connect"]}</Link>}</p>}
       {m && (<>
-        {audiences === null && <p className="text-13 text-warn-ink" role="status">{s["mailchimp.audiencesFailed"]}</p>}
+        {audiences === null && <Callout tone="warn" role="alert" action={<Button size="sm" variant="secondary" onClick={() => router.refresh()}>{s["mailchimp.retry"] ?? "Try again"}</Button>}>{s["mailchimp.audiencesFailed"]}</Callout>}
         {audiences && (
           <div className="flex items-end gap-2">
             <Field label={s["mailchimp.audience"]} className="flex-1">{(cp) => <Select {...cp} value={aud} onValueChange={setAud} placeholder={s["mailchimp.audienceNone"]} options={audiences.map((x) => ({ value: x.id, label: `${x.name} (${fill(s["mailchimp.audienceMembers"], { count: x.members })})` }))} />}</Field>

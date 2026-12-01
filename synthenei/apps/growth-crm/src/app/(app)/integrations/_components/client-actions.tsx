@@ -1,4 +1,5 @@
 "use client";
+import { Callout } from "@/components/ui/callout";
 import { useState, useTransition, type ReactElement } from "react";
 import { Lock, Plug, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export function ConnectButton({ id, name, blockers }: { id: string; name: string
           <DialogTrigger asChild>{how}</DialogTrigger>
           <DialogContent title={`Connect ${name}`} description="This connector is a showcase in this deployment.">
             <div className="space-y-3 text-[13px] leading-5 text-ink-2">
-              {check && <p role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-danger">{check}</p>}
+              {check && <Callout tone="danger" role="alert">{check}</Callout>}
               <p>The steps, field mapping and sync log on this page run on sample data. No credentials are stored and nothing is sent to {name}.</p>
               {blockers.length > 0 && (
                 <div className="rounded-sm border border-line bg-paper px-3 py-2.5">

@@ -1,4 +1,5 @@
 "use client";
+import { Callout } from "@/components/ui/callout";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Lock, Pencil, Plus, ShieldQuestion, Trash2 } from "lucide-react";
@@ -288,7 +289,7 @@ function ExplainPanel({ roles, objectPerms }: { roles: RoleView[]; objectPerms: 
           <Button variant="primary" size="sm" disabled={pending || !roleId} onClick={run}>{sa("explainRun")}</Button>
         </div>
         <div className="mt-3" aria-live="polite">
-          {err && <p role="alert" className="state-danger rounded-chip px-3 py-2 text-12">{err}</p>}
+          {err && <Callout tone="danger" role="alert">{err}</Callout>}
           {!res && !err && <p className="text-13 text-ink-3">{sa("explainEmpty")}</p>}
           {res && (
             <div className="flex flex-col gap-2">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/states";
 import { Ban, CircleCheck, EyeOff, Gauge, Scale, ShieldCheck, UserCheck } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
 import { accessFor } from "@/lib/auth/roles";
@@ -204,7 +205,7 @@ export default async function Copilot() {
                       ))}
                     </ul>
                   </div>
-                ) : <div className="rounded-md border border-dashed border-line-strong p-6 text-center text-[13px] text-ink-3">{a_.noLeads}</div>}
+                ) : <EmptyState variant="inline" icon={false} title={a_.noLeads} />}
                 <div className="rounded-md border border-line p-4">
                   <h3 className="text-[13px] font-semibold text-ink">Do high scores actually win?</h3>
                   <p className="text-[12px] text-ink-3">{a_.winBand}</p>

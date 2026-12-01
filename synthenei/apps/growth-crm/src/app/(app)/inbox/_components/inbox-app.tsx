@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BellOff, Check, CheckCheck, CircleAlert, Clock, Info, Link2, Lock, NotebookPen, Send, UserRoundCog, X, XCircle } from "lucide-react";
@@ -143,10 +144,9 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
               );
             })}
             {!list.length && (
-              <li className="px-4 py-10 text-center" data-cy="inbox-empty">
-                <p className="text-[13px] font-medium text-ink">{items.length ? "No conversations match these filters." : strings.empty}</p>
-                <p className="mt-1 text-[12px] text-ink-3">{items.length ? "Clear the channel chips to see everything." : strings.emptyHint}</p>
-                {items.length > 0 && <Button size="sm" variant="ghost" className="mt-3" onClick={() => { setChs([]); setFilter("all"); }}>Show all</Button>}
+              <li data-cy="inbox-empty">
+                <EmptyState variant="inline" icon={false} className="border-0 py-10" title={items.length ? "No conversations match these filters." : strings.empty} body={items.length ? "Clear the channel chips to see everything." : strings.emptyHint}
+                  action={items.length > 0 ? <Button size="sm" variant="ghost" onClick={() => { setChs([]); setFilter("all"); }}>Show all</Button> : undefined} />
               </li>
             )}
           </ul>
@@ -158,7 +158,7 @@ export function InboxApp({ mode, items, now, linkable, reps, uid, wsKey, assign,
             onBack={() => setMobileThread(false)}
             onSent={(m) => (real ? router.refresh() : setSent((s) => ({ ...s, [cur.id]: [...(s[cur.id] ?? []), m] })))}
             context={<ContextPanel c={cur} env={env} status={statusOfConv(env, cur, !!closed[cur.id])} linkable={linkable} reps={reps} assign={assign} onClosed={() => onClosed(cur.id)} />} />
-            : <div className="grid flex-1 place-items-center p-8 text-center text-[13px] text-ink-3">Pick a conversation on the left.</div>}
+            : items.length ? <div className="grid flex-1 place-items-center p-8 text-center text-[13px] text-ink-3">Pick a conversation on the left.</div> : <div className="flex-1" aria-hidden />}
         </section>
 
         {/* Context (xl) */}

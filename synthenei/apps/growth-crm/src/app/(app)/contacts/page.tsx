@@ -6,6 +6,7 @@ import { vocabFor } from "@/lib/vertical";
 import { PageHeader } from "@/components/ui/misc";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { accountsRepo } from "@/lib/db/repo/accounts";
 import { contactsRepo } from "@/lib/db/repo/contacts";
@@ -28,7 +29,7 @@ export default async function Contacts() {
   const { session, active, role, support } = ctx;
   const t = at(vocabFor(active.tenant));
   const head = <PageHeader title={t("ui.pageTitle")} sub={t("ui.pageSub")} />;
-  if (session.demo) return <div className="space-y-4">{head}<EmptyState title={t("ui.pageEmpty")} body={t("ui.pageNotWired")} /></div>;
+  if (session.demo) return <div className="space-y-4">{head}<EmptyState title={t("ui.pageEmpty")} body={t("ui.pageNotWired")} action={<Link href="/leads"><Button size="sm" variant="secondary">{t("ui.openLeads")}</Button></Link>} /></div>;
 
   let rows: Contact[] = [], more = false, accounts: { id: string; name: string }[] = [], canUnmask = false;
   try {
@@ -45,7 +46,7 @@ export default async function Contacts() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("ui.pageTitle")} sub={t("ui.pageSub")}
-        actions={<><ExportContactsButton v={verdict("exportCsv", ctxV)} canUnmask={canUnmask} /><AddContactDialog v={verdict("addContact", ctxV)} accounts={accounts} /></>} />
+        actions={<>{rows.length > 0 && <ExportContactsButton v={verdict("exportCsv", ctxV)} canUnmask={canUnmask} />}<AddContactDialog v={verdict("addContact", ctxV)} accounts={accounts} /></>} />
       {masked && rows.length === 0
         ? <EmptyState title={t("ui.contactsMasked")} />
         : <Card><ContactsTable rows={rows} accounts={accounts} t={t} role={role} support={support} uid={session.uid} /></Card>}

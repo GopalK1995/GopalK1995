@@ -1,6 +1,7 @@
 "use client";
 // Daily-metrics CSV import with a PREVIEW step. Nothing is written until "Write rows" is pressed; the server re-parses the text.
 // (The full import engine is T034; this handles a simple per-day metrics file.)
+import { Callout } from "@/components/ui/callout";
 import { useState, useTransition } from "react";
 import { Upload } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -59,7 +60,7 @@ export function ImportCsvDialog({ campaigns, campaignId }: { campaigns: { id: st
             <label className={lbl} htmlFor="imp-file">File (.csv, max 5 MB)</label>
             <input id="imp-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} className="block w-full text-[12px] text-ink-2 file:me-3 file:h-8 file:rounded-sm file:border file:border-line-strong file:bg-surface file:px-3 file:text-[12px] file:text-ink" />
           </div>
-          {err && <p role="alert" className="rounded-sm border border-danger px-3 py-2 text-[12px] text-danger">{err}</p>}
+          {err && <Callout tone="danger" role="alert">{err}</Callout>}
           {prev && (
             <div className="rounded-sm border border-line px-3 py-2 text-[12px]" aria-live="polite">
               <div className="font-medium text-ink num">{prev.accepted} of {prev.rows} rows ready · {inr(prev.totalSpend)} spend</div>

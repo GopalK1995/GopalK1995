@@ -1,6 +1,7 @@
 "use client";
 // Related records of this record (record_links). Adding needs write on this record and read on the target; removing needs write.
 // Candidates are custom-object records found by title search. Demo sessions get the demo notice and nothing is stored.
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -65,7 +66,7 @@ export function RelatedPanel(p: { objectKey: string; recordId: string; items: Re
             <Input aria-label={t("linkSearchLabel")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("linkSearchPlaceholder")} maxLength={80} />
             <Button type="submit" variant="quiet" disabled={pending}>{t("search")}</Button>
           </form>
-          {err && <p role="alert" className="mt-2 state-danger rounded-control border px-3 py-2 text-13">{err}</p>}
+          {err && <Callout tone="danger" role="alert" className="mt-2">{err}</Callout>}
           {found && (found.length === 0 ? <p className="mt-3 text-13 text-ink-3">{t("linkNoResults")}</p> : (
             <ul className="mt-3 divide-y divide-line rounded-control border border-line">
               {found.map((c) => (

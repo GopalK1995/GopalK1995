@@ -1,6 +1,7 @@
 "use client";
 // One dialog pattern for every admin write: labelled fields, inline errors tied with aria-describedby,
 // server action re-checks platform admin, result announced as a toast.
+import { Callout } from "@/components/ui/callout";
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -59,7 +60,7 @@ export function ActionDialog({ trigger, triggerVariant = "secondary", triggerSiz
               </div>
             );
           })}
-          {err && !fields.some((f) => f.name === err.field) && <p role="alert" className="rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[12px] text-danger">{err.message}</p>}
+          {err && !fields.some((f) => f.name === err.field) && <Callout tone="danger" role="alert">{err.message}</Callout>}
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <DialogClose asChild><Button type="button" variant="ghost">Cancel</Button></DialogClose>
             <Button type="submit" variant={danger ? "danger" : "primary"} disabled={pending}>{pending ? "Checking…" : submit}</Button>

@@ -2,6 +2,7 @@
 // Import wizard: file -> columns -> review -> progress. Used on /import and inside the leads import dialog.
 // Real sessions upload straight to the private bucket (signed URL), then the import runs in the `import` queue; progress comes from
 // import_jobs change broadcasts with a short poll as a safety net. Demo sessions run the planner over a sample (or a local CSV) and save nothing.
+import { Callout } from "@/components/ui/callout";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
         {(["stepFile", "stepMap", "stepReview", "stepRun"] as const).map((k, i) => <li key={k} aria-current={i === stepIx ? "step" : undefined} className={i === stepIx ? "font-semibold text-ink" : ""}>{i + 1}. {t(k)}</li>)}
       </ol>
       {demo && <p className="rounded-chip bg-paper-2 px-3 py-2 text-13 text-ink-2">{t("demoBanner")}</p>}
-      {err && <p role="alert" className="rounded-chip bg-danger-soft px-3 py-2 text-13 text-danger" data-testid="import-error">{err}</p>}
+      {err && <Callout tone="danger" role="alert" data-testid="import-error">{err}</Callout>}
       {info && !err && <p role="status" className="text-13 text-ink-3">{info}</p>}
 
       {step === "file" && (

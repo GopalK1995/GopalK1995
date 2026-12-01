@@ -1,5 +1,6 @@
 // Branded, public sign-in link per client: /g/<slug>. Lists only the personas of that tenant and themes the page with
 // that tenant's hue. No session is needed; signing in goes through the same server actions as /login.
+import { Callout } from "@/components/ui/callout";
 import { notFound } from "next/navigation";
 import { ArrowRight, BarChart3, Briefcase, Eye, Megaphone, UserRound, Database, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -87,7 +88,7 @@ export default async function ClientSignIn({ params, searchParams }: { params: P
           <div className="mb-8 flex items-center gap-3 lg:hidden"><Mono letter={brand.monogram} logoUrl={brand.logoUrl} /><div><div className="text-[15px] font-semibold">{brand.name}</div>{tenant && <div className="text-[12px] text-ink-3">{tenant.product}</div>}</div></div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Sign in to {brand.name}</h1>
           <p className="mt-1 text-[13px] text-ink-2">{sp.signed_out ? "You have been signed out." : lv?.short ?? "Use your work email to sign in."}</p>
-          {sp.error && <p role="alert" className="mt-4 rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-danger">{ERR[sp.error] ?? "Sign-in failed."}</p>}
+          {sp.error && <Callout tone="danger" role="alert" className="mt-4">{ERR[sp.error] ?? "Sign-in failed."}</Callout>}
 
           <form action={passwordLogin} className="mt-6 space-y-3">
             <input type="hidden" name="next" value={sp.next ?? ""} /><input type="hidden" name="tenant" value={brand.slug ?? ""} />

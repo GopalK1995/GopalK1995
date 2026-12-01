@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Inbox, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Inbox, XCircle, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Decision zone: nothing here yet. Say what will appear and offer the next step. */
-export function EmptyState({ title, body, action, className }: { title: string; body?: ReactNode; action?: ReactNode; className?: string }) {
+/**
+ * The one empty state (AUD-079). "block" is the roomy default for a whole panel or page; "inline" is the compact centred
+ * placeholder for a list, column or table body. Say what will appear here and offer the next step; never describe internal work.
+ */
+export function EmptyState({ title, body, action, icon: Icon = Inbox, variant = "block", className, ...rest }: {
+  title: string; body?: ReactNode; action?: ReactNode; icon?: LucideIcon | false; variant?: "block" | "inline"; className?: string; "data-cy"?: string; "data-testid"?: string;
+}) {
+  const inline = variant === "inline";
   return (
-    <div role="status" className={cn("zone-decision flex flex-col items-start gap-1 rounded-control border border-dashed border-line-strong", className)}>
-      <Inbox className="mb-1 size-4 text-ink-3" strokeWidth={1.75} aria-hidden />
-      <p className="text-15 font-bold tracking-[-0.015em] text-ink">{title}</p>
-      {body && <p className="max-w-prose text-13 text-ink-2">{body}</p>}
+    <div role="status" {...rest} className={cn(inline ? "flex flex-col items-center gap-1 rounded-control border border-dashed border-line-strong px-4 py-6 text-center" : "zone-decision flex flex-col items-start gap-1 rounded-control border border-dashed border-line-strong", className)}>
+      {Icon && <Icon className={cn("size-4 text-ink-3", inline ? "mb-0.5" : "mb-1")} strokeWidth={1.75} aria-hidden />}
+      <p className={inline ? "text-[13px] font-medium text-ink" : "text-15 font-bold tracking-[-0.015em] text-ink"}>{title}</p>
+      {body && <p className={inline ? "max-w-prose text-[12px] text-ink-3" : "max-w-prose text-13 text-ink-2"}>{body}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 // Create / edit dialog for one field definition. The form holds a plain draft; the server action validates it with the
 // same schema (src/lib/metadata/defs.ts) and returns issues by path, which are shown under the matching control.
+import { Callout } from "@/components/ui/callout";
 import { useMemo, useState, useTransition } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,7 @@ export function FieldEditor(p: EditorProps) {
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
       <DialogContent title={editing ? t("editTitle", { label: editing.label.en }) : t("addTitle")} description={t("editorSub")} className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <form className="grid gap-4" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          {banner && <p role="alert" className="state-danger rounded-control border px-3 py-2 text-13">{banner}</p>}
+          {banner && <Callout tone="danger" role="alert">{banner}</Callout>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("labelEn")} required error={issues.label}>
               <Input value={draft.label.en} onChange={(e) => { set("label", { ...draft.label, en: e.target.value }); if (!keyTouched) set("key", keyFromLabel(e.target.value)); }} />

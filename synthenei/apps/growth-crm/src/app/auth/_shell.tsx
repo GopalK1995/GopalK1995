@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import type { ReactNode } from "react";
 import { LegalFooter } from "@/components/legal/legal-page";
 import { fieldBase } from "@/components/ui/field-styles";
@@ -21,5 +22,5 @@ export function AuthShell({ title, lead, back, children }: { title: string; lead
 }
 
 export function AuthAlert({ children, tone = "danger", id }: { children: ReactNode; tone?: "danger" | "info"; id?: string }) {
-  return <p id={id} role={tone === "danger" ? "alert" : "status"} className={tone === "danger" ? "mb-4 rounded-sm border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-danger" : "mb-4 rounded-sm border border-line bg-surface px-3 py-2 text-[13px] text-ink-2"}>{children}</p>;
+  return <Callout tone={tone === "danger" ? "danger" : "note"} role={tone === "danger" ? "alert" : "status"} icon={false} id={id} className="mb-4">{children}</Callout>;
 }

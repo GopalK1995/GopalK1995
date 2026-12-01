@@ -89,6 +89,7 @@
   "mailchimp.audienceSave": "Use this audience",
   "mailchimp.audienceSaved": "Audience saved",
   "mailchimp.audiencesFailed": "Mailchimp audiences could not be loaded.",
+  "mailchimp.retry": "Try again",
   "mailchimp.pushTitle": "Push a segment",
   "mailchimp.pushHelp": "Only contacts with marketing-email consent are sent. Others are skipped and counted.",
   "mailchimp.segment": "Segment",

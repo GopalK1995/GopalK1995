@@ -1,4 +1,5 @@
 "use client";
+import { Callout } from "@/components/ui/callout";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, UserMinus, UserPlus } from "lucide-react";
@@ -107,7 +108,7 @@ function NewTeam({ teams, disabledReason, onDone }: { teams: TeamView[]; disable
           <label className="flex flex-col gap-1 text-12 font-medium text-ink-2">{sa("parentTeam")}
             <select value={parent} onChange={(e) => setParent(e.target.value)} className={cn(selectCls, "h-9 text-13")}><option value="">{sa("noParent")}</option>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
           </label>
-          {err && <p role="alert" className="state-danger rounded-chip px-3 py-2 text-12">{err}</p>}
+          {err && <Callout tone="danger" role="alert">{err}</Callout>}
           <div className="flex justify-end gap-2"><DialogClose asChild><Button type="button">{sa("cancel")}</Button></DialogClose><Button type="submit" variant="primary" disabled={pending}>{pending ? sa("saving") : sa("save")}</Button></div>
         </form>
       </DialogContent>

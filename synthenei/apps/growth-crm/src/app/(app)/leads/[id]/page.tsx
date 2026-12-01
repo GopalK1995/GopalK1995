@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/states";
 import { RecordCustomFields } from "@/components/fields/record-custom-fields";
 import { RecordCollab } from "@/components/collab/record-collab";
 import { PresenceFaces } from "@/components/realtime";
@@ -212,7 +213,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           <CardHeader title="Activity timeline" sub="Calls, WhatsApp, email, meetings and web visits, newest first" />
           <CardBody>
             {!firstTouchDone && canWork && <p className="mb-3 rounded-sm border border-warn/30 bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{ld.firstTouchWarn(relTime(lead.createdAt, now))}</p>}
-            {items.length ? <Timeline items={items} /> : <p className="rounded-md border border-dashed border-line-strong px-4 py-8 text-center text-[13px] text-ink-3">No activity yet. Log the first call to start the timeline.</p>}
+            {items.length ? <Timeline items={items} /> : <EmptyState variant="inline" icon={false} title="No activity yet" body="Log the first call to start the timeline." />}
           </CardBody>
         </Card>
 

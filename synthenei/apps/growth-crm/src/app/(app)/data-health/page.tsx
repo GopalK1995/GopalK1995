@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import { CircleAlert, CircleCheck, CircleX, Info } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
 import { getBackupAdapter, type BackupSnapshot } from "@/lib/data/backup";
@@ -72,10 +73,7 @@ export default async function DataHealth() {
         actions={<><LogDrillButton blocked={runBlocked} /><HeartbeatButton blocked={runBlocked} /><RunCheckButton blocked={runBlocked} /></>} />
 
       {snap.isMock && (
-        <p role="note" className="mb-4 flex items-start gap-2 rounded-sm border border-dashed border-ink-3/50 bg-surface px-3 py-2 text-[12px] leading-[18px] text-ink-2">
-          <Info className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
-          <span><span className="font-medium text-ink">Sample values.</span> This is a demo workspace: tiles, rules and the drill log are simulated and nothing here is saved. Real workspaces read the heartbeat and dump records.</span>
-        </p>
+        <Callout tone="note" className="mb-4"><span className="font-medium text-ink">Sample values.</span> This is a demo workspace: tiles, rules and the drill log are simulated and nothing here is saved. Real workspaces read the heartbeat and dump records.</Callout>
       )}
       {firing.length > 0 && (
         <div role="alert" data-testid="firing-banner" className="mb-4 flex items-start gap-2 rounded-sm border border-danger/40 bg-danger-soft px-3 py-2 text-[13px] text-ink">

@@ -1,6 +1,7 @@
 "use client";
 // Field ledger for one object: ordered list with type, rules, who sees/edits, and the actions (edit, move, retire).
 // Ledger zone: 36 px rows, 12 px type. Reordering uses buttons (keyboard operable), not drag only.
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -64,7 +65,7 @@ export function FieldsView(p: FieldsViewProps) {
         <p className="text-13 text-ink-2">{p.limit.max === null ? t("countNoLimit", { n: p.limit.used }) : t("countOfLimit", { n: p.limit.used, max: p.limit.max })}</p>
         <Button variant="primary" size="sm" onClick={() => setEditor({ field: null })} disabledReason={atLimit ? t("limitReached", { max: p.limit.max ?? 0 }) : undefined}><Plus aria-hidden />{t("addField")}</Button>
       </div>
-      {err && <p role="alert" className="state-danger rounded-control border px-3 py-2 text-13">{err}</p>}
+      {err && <Callout tone="danger" role="alert">{err}</Callout>}
 
       {active.length === 0 ? (
         <EmptyState title={t("emptyTitle", { nouns: obj?.many ?? "" })} body={t("emptyBody", { noun: obj?.one ?? "" })} action={<Button variant="primary" size="sm" onClick={() => setEditor({ field: null })}><Plus aria-hidden />{t("addField")}</Button>} />

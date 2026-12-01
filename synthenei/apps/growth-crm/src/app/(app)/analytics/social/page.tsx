@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
 import { getT, pageTitle } from "@/i18n/server";
 import { loadPrincipal } from "@/lib/authz/load";
 import { can } from "@/lib/authz";
@@ -35,12 +36,9 @@ export default async function SocialPage() {
         <>
           {head}
           <div className="grid gap-4">
-            {view.demo && <div role="note" className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-ink-3/60 bg-surface px-4 py-3 text-13 text-ink-2"><StatusChip status="showcase" /><span>{t("sampleBand")}</span></div>}
+            {view.demo && <Callout tone="note" icon={false}><span className="flex flex-wrap items-center gap-3"><StatusChip status="showcase" /><span>{t("sampleBand")}</span></span></Callout>}
             {view.state === "needs_attention" && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-warn/50 bg-surface px-4 py-3 text-13 text-ink-2">
-                <span className="font-medium text-warn-ink">{t("attentionTitle")}</span><span>{t("attentionBody")}</span>
-                <Link href="/integrations/meta-ads" className="font-medium text-accent hover:underline">{t("reconnectCta")}</Link>
-              </div>
+              <Callout tone="warn" role="alert" title={t("attentionTitle")} action={<Link href="/integrations/meta-ads" className="font-medium text-accent hover:underline">{t("reconnectCta")}</Link>}>{t("attentionBody")}</Callout>
             )}
             {!view.demo && view.accounts.filter((a) => a.status === "no_data" || a.status === "partial").length > 0 && (
               <div role="note" className="rounded-md border border-warn/50 bg-surface px-4 py-3 text-13 text-ink-2" data-testid="sync-note">

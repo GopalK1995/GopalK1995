@@ -1,5 +1,6 @@
 "use client";
 // Activity timeline merging activities, web events and messages (spec 5 /leads/[id]) with a type filter.
+import { EmptyState } from "@/components/ui/states";
 import { useState } from "react";
 import { CalendarCheck, Globe, Mail, MessageCircle, Phone, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
         })}
       </div>
       {!list.length ? (
-        <p className="rounded-md border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-ink-3">Nothing of this type yet.</p>
+        <EmptyState variant="inline" icon={false} title="Nothing of this type yet" />
       ) : (
         <ol className="relative">
           {list.map((i) => {

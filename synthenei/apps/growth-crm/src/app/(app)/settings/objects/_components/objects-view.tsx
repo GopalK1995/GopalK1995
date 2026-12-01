@@ -2,6 +2,7 @@
 // Custom objects ledger: one row per object with open / fields / layouts links, an enabled switch and an edit dialog; the create dialog
 // takes the labels (English required, Tamil optional), an icon from the allow-list and the primary field label. The key is derived
 // from the English singular label, shown before saving, and cannot be changed afterwards.
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -133,7 +134,7 @@ export function ObjectsView(p: ObjectsViewProps) {
                 {issues.key && <p role="alert" className="text-12 text-danger">{issues.key}</p>}
               </>
             )}
-            {err && <p role="alert" className="state-danger rounded-control border px-3 py-2 text-13">{err}</p>}
+            {err && <Callout tone="danger" role="alert">{err}</Callout>}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="quiet" onClick={() => setDialog(null)}>{t("cancel")}</Button>
               <Button type="submit" variant="primary" disabled={pending || !valid}>{pending ? t("saving") : dialog?.mode === "edit" ? t("save") : t("createObject")}</Button>

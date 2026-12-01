@@ -1,4 +1,5 @@
 "use client";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Check, ChevronRight, Circle, CircleDot } from "lucide-react";
@@ -39,7 +40,7 @@ export function WizardShell(p: Props) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
-      {p.demo && <p role="note" className="lg:col-span-2 rounded-control border border-dashed border-line-strong bg-paper px-3 py-2 text-12 text-ink-2">Demo workspace: steps validate and show what would happen, but nothing is saved.</p>}
+      {p.demo && <Callout tone="note" className="lg:col-span-2">Demo workspace: steps validate and show what would happen, but nothing is saved.</Callout>}
       <nav aria-label="Setup steps" className="flex flex-col gap-1 lg:sticky lg:top-4 lg:self-start">
         <Meter value={done + skipped} max={p.steps.length} tone="accent" className="mb-2" />
         <p className="mb-1 text-12 text-ink-3 num">{done} done{skipped ? `, ${skipped} skipped` : ""} of {p.steps.length}</p>

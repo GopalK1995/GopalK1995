@@ -7,21 +7,14 @@ import type { ReactNode } from "react";
 import { Inbox, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/states";
 
 export interface ModuleEmptyDef { icon: LucideIcon; title: string; body: string; cta: string; href: string }
 
 export function ModuleEmpty({ def, secondary, className }: { def: ModuleEmptyDef; secondary?: ReactNode; className?: string }) {
-  const Icon = def.icon;
   return (
-    <div role="status" className={`zone-decision flex flex-col items-start gap-2 rounded-control border border-dashed border-line-strong ${className ?? ""}`}>
-      <Icon className="mb-1 size-5 text-ink-3" strokeWidth={1.75} aria-hidden />
-      <p className="text-15 font-bold tracking-[-0.015em] text-ink">{def.title}</p>
-      <p className="max-w-prose text-13 text-ink-2">{def.body}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <a href={def.href} className={cn(buttonVariants({ variant: "primary", size: "sm" }))}>{def.cta}</a>
-        {secondary}
-      </div>
-    </div>
+    <EmptyState icon={def.icon} title={def.title} body={def.body} className={className}
+      action={<div className="flex flex-wrap items-center gap-2"><a href={def.href} className={cn(buttonVariants({ variant: "primary", size: "sm" }))}>{def.cta}</a>{secondary}</div>} />
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 // Persisted segment builder. The live size comes from the server (real leads query, RLS applied); the consented count is shown
 // separately from the total. Export includes only contacts passing public.can_contact(). Push is disabled with its reason.
+import { Callout } from "@/components/ui/callout";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Download, Link2, Save, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -106,7 +107,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
             <Button size="sm" variant="ghost" disabled={!adding} onClick={() => { setRules((rs) => [...rs, { field: adding, values: [] }]); setAdding(""); }}>Add</Button>
           </div>
         )}
-        {conflict && <p role="alert" className="rounded-sm border border-warn px-3 py-2 text-[12px] text-warn-ink">Someone else changed this segment. Reload the page to see their version, then apply your change again.</p>}
+        {conflict && <Callout tone="warn" role="alert">Someone else changed this segment. Reload the page to see their version, then apply your change again.</Callout>}
       </div>
 
       <div className="rounded-md border border-line bg-paper p-4" aria-live="polite" aria-busy={state === "loading"}>
