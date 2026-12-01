@@ -3,7 +3,7 @@
 // use names who is acting (a verified principal's ids, taken after the auth check) and why (a closed list of purposes), and
 // leaves one log line. The service role bypasses RLS, so the caller is still responsible for checking that the actor may touch
 // the workspace it passes: this facade makes each use visible and greppable, it does not replace that check.
-import "server-only";
+// server-only is enforced transitively: ./service imports it.
 import { log } from "@/lib/obs/log";
 import type { Db } from "./client";
 import { serviceDb } from "./service";
