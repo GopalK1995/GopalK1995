@@ -7,6 +7,7 @@ export interface Qb extends PromiseLike<QResult> {
   select(cols?: string, opts?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): Qb;
   insert(v: Record<string, unknown> | Record<string, unknown>[]): Qb;
   update(v: Record<string, unknown>): Qb;
+  upsert(v: Record<string, unknown> | Record<string, unknown>[], o?: { onConflict?: string }): Qb;
   delete(): Qb;
   eq(c: string, v: unknown): Qb;
   neq(c: string, v: unknown): Qb;

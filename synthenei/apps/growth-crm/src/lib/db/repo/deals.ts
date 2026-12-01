@@ -37,7 +37,7 @@ export function createDealsRepo(getDb: DbProvider = dbForRequest) {
       // The BEFORE UPDATE trigger in migration 0028 is the last line of defence; this gives the caller the clear message first.
       const required = Array.isArray(stage.requiredFields) ? (stage.requiredFields as unknown[]).map(String) : [];
       if (required.length) {
-        const merged = { ...(cur as unknown as Record<string, unknown>), ...(extra as Record<string, unknown>) };
+        const merged = { ...(cur as Record<string, unknown>), ...(extra as Record<string, unknown>) };
         const missing = missingRequired(required, viewOfDealRow(merged));
         if (missing.length) {
           throw new DbError("invalid", "invalid", { detail: PT.requiredMissing(stage.name?.en || stageKey, missing.map((k) => requiredFieldLabel("deal", k))) });

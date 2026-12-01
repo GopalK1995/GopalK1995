@@ -9,6 +9,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { emitTestEvent, requeueDead } from "./actions";
+import { rpcCall } from "@/lib/db/rpc";
 
 export const metadata = { title: "Queues and jobs" };
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export default async function OpsPage() {
   const db = serviceDb();
   const port = supabaseQueuePort(db);
   const [healthRes, runsRes] = await Promise.all([
-    (db as unknown as { rpc(fn: string): PromiseLike<{ data: unknown }> }).rpc("queue_health"),
+    rpcCall(db, "queue_health"),
     (db as unknown as { from(t: string): any /* eslint-disable-line @typescript-eslint/no-explicit-any */ }).from("job_runs").select("id, queue, kind, status, attempt, started_at, ms, error").order("id", { ascending: false }).limit(40),
   ]);
   const health = (healthRes.data ?? {}) as Health;

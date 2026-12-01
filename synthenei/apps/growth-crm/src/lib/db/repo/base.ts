@@ -67,7 +67,7 @@ export function makeRepo<Row extends { id: string }, Input extends object>(cfg: 
       throwIfError(error);
       const all = ((data as Record<string, unknown>[] | null) ?? []).map((r) => toCamel<Row>(r));
       const rows = all.slice(0, limit);
-      const last = rows[rows.length - 1] as unknown as Record<string, unknown> | undefined;
+      const last = rows[rows.length - 1] as Record<string, unknown> | undefined;
       const nextCursor = all.length > limit && last ? encodeCursor({ v: last[orderKey] as string | number, id: last.id as string }) : null;
       return { rows, nextCursor };
     },

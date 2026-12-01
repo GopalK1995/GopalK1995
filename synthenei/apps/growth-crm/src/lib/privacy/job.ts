@@ -6,6 +6,7 @@ import { registerHandler, type JobHandler } from "@/lib/jobs/registry";
 import { runRetention, supabaseRetentionPort, type RunMode } from "./retention";
 import { sweepDue } from "./alerts";
 import { supabaseAlertPort } from "./alerts-supabase";
+import { rpcCall } from "@/lib/db/rpc";
 
 export const RETENTION_KIND = "privacy.retention";
 export interface RetentionPayload { mode?: RunMode; tenant_id?: string | null }
@@ -33,7 +34,7 @@ export interface PurgePayload { retention_days?: number }
 export const purgeHandler: JobHandler<PurgePayload> = async (p, ctx) => {
   const days = Math.floor(Number(p?.retention_days ?? 90));
   if (!Number.isFinite(days) || days < PURGE_MIN_DAYS) { ctx.log.warn("privacy.purge refused: retention below the minimum", { min: PURGE_MIN_DAYS }); return "done"; }
-  const r = await (ctx.db as unknown as { rpc(fn: string, a: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string } | null }> }).rpc("privacy_purge", { p_days: days });
+  const r = await rpcCall(ctx.db, "privacy_purge", { p_days: days });
   if (r.error) {
     // 42883 / PGRST202: the function is not applied yet. Not a failure worth retrying in a loop.
     ctx.log.warn("privacy.purge did not run", { code: r.error.code ?? null });
@@ -55,7 +56,7 @@ export const dsrDueHandler: JobHandler<Record<string, never>> = async (_p, ctx) 
   if (r.failed) ctx.log.warn("privacy.dsr_due: some requests could not be alerted", { n: r.failed });
   // Housekeeping is best effort: the function only exists after migration 0032.
   try {
-    const p = await (ctx.db as unknown as { rpc(fn: string, a: Record<string, unknown>): PromiseLike<{ error: { code?: string } | null }> }).rpc("privacy_tokens_purge", {});
+    const p = await rpcCall(ctx.db, "privacy_tokens_purge", {});
     if (p.error && p.error.code !== "42883" && p.error.code !== "PGRST202") ctx.log.warn("privacy_tokens_purge did not run", { code: p.error.code ?? null });
   } catch { /* ignore */ }
   return "done";   // the next daily run tries again; alerts are idempotent per (type, request)

@@ -10,6 +10,7 @@ import type { AdminCtx } from "./ctx";
 import { grantsToInputs, type MemberCheck, type RoleRef } from "./guards";
 import { sa } from "./strings";
 import { loadMembers, loadPolicy, loadRoles, type MemberRecord, type Policy, type RoleRecord } from "./store";
+import { rpcCall } from "@/lib/db/rpc";
 
 /** The six system roles as records. Demo ids are the role keys; real system roles have uuid ids from the roles table. */
 export function demoRoles(): RoleRecord[] {
@@ -43,7 +44,7 @@ export function verdict(check: MemberCheck): ActionResult<never> | null {
 }
 
 export async function rpc(db: Db, name: string, args: Record<string, unknown>): Promise<unknown> {
-  const r = await (db as unknown as { rpc(n: string, a: Record<string, unknown>): PromiseLike<{ data: unknown; error: PgErrorLike | null }> }).rpc(name, args);
+  const r = await rpcCall(db, name, args);
   throwIfError(r.error);
   return r.data;
 }

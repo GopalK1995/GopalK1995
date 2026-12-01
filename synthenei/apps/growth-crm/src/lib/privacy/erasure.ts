@@ -14,6 +14,7 @@
 import type { Db } from "@/lib/db/client";
 import { from } from "@/lib/db/query";
 import { throwIfError } from "@/lib/db/errors";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 export type StepStatus = "done" | "none" | "kept" | "manual" | "failed";
@@ -65,7 +66,7 @@ export async function runErasure(d: ErasureDeps, i: ErasureInput): Promise<Erasu
   const recIds = [...new Set(links.flatMap((l) => ((l.data as R[] | null) ?? []).map((r) => String(r.to_id ?? r.from_id ?? ""))).filter(Boolean))];
 
   // 3. the audited erasure path
-  const rpc = await (d.user as unknown as { rpc(fn: string, a: R): PromiseLike<{ error: { code?: string; message?: string } | null }> }).rpc("erase_lead", { p_lead: i.leadId, p_note: (i.note ?? `Request ${i.requestId.slice(0, 8)}`).slice(0, 200) });
+  const rpc = await rpcCall(d.user, "erase_lead", { p_lead: i.leadId, p_note: (i.note ?? `Request ${i.requestId.slice(0, 8)}`).slice(0, 200) });
   if (rpc.error) throw new Error(rpc.error.code === "42501" ? "Only a workspace owner can erase" : "erase_lead failed");
   steps.push({ id: "erase_lead", status: "done", detail: alreadyErased ? "already erased; repeated" : undefined });
 

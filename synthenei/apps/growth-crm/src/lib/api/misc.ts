@@ -12,6 +12,7 @@ import { listPage, getRow, type Row } from "./list";
 import { randomBase62 } from "./keys";
 import { webhookCreate } from "./schemas";
 import { itemBody, listBody, serializeRow } from "./serialize";
+import { rpcCall } from "@/lib/db/rpc";
 
 export function me(deps: Deps = {}) {
   return route({ resource: "me", action: "read" }, async (ctx) => {
@@ -81,7 +82,7 @@ export function webhooksCollection(deps: Deps = {}, vault: () => Db = serviceDb)
       workspace_id: ctx.ws, url: b.url, description: b.description ?? null, event_types: b.event_types, secret_id: sid.data, created_by: ctx.auth.key.botUserId,
     }).select(WEBHOOK_COLS).single();
     if (ins.error) {
-      await (vault() as unknown as { rpc(f: string, a: Record<string, unknown>): PromiseLike<unknown> }).rpc("vault_delete_secret", { p_id: sid.data });
+      await rpcCall(vault(), "vault_delete_secret", { p_id: sid.data });
       throwIfError(ins.error);
     }
     // The signing secret is shown here once and never readable again.
@@ -98,7 +99,7 @@ export function webhooksItem(deps: Deps = {}, vault: () => Db = serviceDb) {
     throwIfError(del.error);
     if (((del.data as unknown[] | null) ?? []).length === 0) throw new ApiError("not_found", "Resource not found.");
     for (const sid of [row.secret_id, row.previous_secret_id]) {
-      if (typeof sid === "string") await (vault() as unknown as { rpc(f: string, a: Record<string, unknown>): PromiseLike<unknown> }).rpc("vault_delete_secret", { p_id: sid }).then(undefined, () => undefined);
+      if (typeof sid === "string") await rpcCall(vault(), "vault_delete_secret", { p_id: sid }).then(undefined, () => undefined);
     }
     return { status: 204 };
   }, deps);

@@ -6,12 +6,13 @@ import type { Db } from "@/lib/db/client";
 import { from } from "@/lib/db/query";
 import { notApplied } from "./consent-write";
 import type { TokenPeek, TokenPort, TokenUse } from "./tokens";
+import { rpcCall } from "@/lib/db/rpc";
 
 type Rpc = { rpc(fn: string, a: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }> };
 const REASONS = new Set(["unknown", "revoked", "expired", "used", "scope"]);
 
 export function supabaseTokenPort(db: Db): TokenPort {
-  const rpc = (fn: string, a: Record<string, unknown>) => (db as unknown as Rpc).rpc(fn, a);
+  const rpc = (fn: string, a: Record<string, unknown>) => rpcCall(db, fn, a);
   return {
     async issue(i) {
       const r = await from(db, "privacy_tokens").insert({

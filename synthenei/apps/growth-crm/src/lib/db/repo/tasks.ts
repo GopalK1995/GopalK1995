@@ -28,7 +28,7 @@ export function createTasksRepo(getDb: DbProvider = dbForRequest) {
         .update({ status: "open", completed_at: null })
         .eq("workspace_id", ws).in("id", ids).eq("status", "done").select("id, version");
       throwIfError(error);
-      return (data ?? []) as unknown as { id: string; version: number }[];
+      return (data ?? []) as { id: string; version: number }[];
     },
   };
 }

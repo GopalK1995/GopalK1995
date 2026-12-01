@@ -20,6 +20,7 @@ import { MAX_CSV_BYTES, MAX_CSV_ROWS, previewMetricsCsv, type MetricsPreview } f
 import { createCampaignSchema, editCampaignSchema, metricsEntrySchema, noteSchema, saveSegmentSchema, statusSchema, updateSegmentSchema } from "@/lib/segments/schemas";
 import { canMkt, type MktAction } from "./_lib/perm";
 import { tc } from "./_lib/strings";
+import { rpcCall } from "@/lib/db/rpc";
 
 type Ctx = Awaited<ReturnType<typeof pageCtx>>;
 export type { ActionResult };
@@ -277,7 +278,7 @@ export async function exportSegmentConsented(rules: unknown, channel?: string): 
     const csv = P.toCsv(["name", "email", "phone", "district"], rows.map((r) => [r.full_name, r.email, r.phone, r.district]));
     const skipped = ids.length - rows.length;
     try {
-      await (db as unknown as { rpc(f: string, a: Record<string, unknown>): PromiseLike<unknown> }).rpc("emit_event", { p_type: "audience.exported", p_object_type: "segment", p_object_id: null, p_data: { included: rows.length, skipped, purpose: purposeFor(channel) } });
+      await rpcCall(db, "emit_event", { p_type: "audience.exported", p_object_type: "segment", p_object_id: null, p_data: { included: rows.length, skipped, purpose: purposeFor(channel) } });
     } catch (e) { console.error("[exportSegmentConsented] emit_event failed", e); }
     return okResult(t("segmentExported", { n: rows.length }), { sub: `${t("segmentExportedSub", { skip: skipped })}${truncated ? ` ${t("segmentTruncated", { cap: CONSENT_CAP })}` : ""}`, data: { csv, filename: `segment-${c.now.slice(0, 10)}.csv`, included: rows.length, skipped } });
   });

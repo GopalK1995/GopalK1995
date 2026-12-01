@@ -8,6 +8,7 @@ import { buildAccessBundle } from "./bundle";
 import type { AuditEntry, DsrRequest, DsrStore } from "./dsr";
 import { supabaseIntakeStore } from "./store-supabase";
 import { isRequestKind, type RequestStatus } from "./types";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 type Rpc = { rpc(fn: string, a: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }> };
@@ -37,7 +38,7 @@ export function supabaseDsrStore(db: Db, warn: (m: string) => void = () => undef
 export function supabaseAuditWriter(db: Db, warn: (m: string) => void = () => undefined): (e: AuditEntry) => Promise<boolean> {
   return async (e) => {
     try {
-      const r = await (db as unknown as Rpc).rpc("audit_record_server", {
+      const r = await rpcCall(db, "audit_record_server", {
         p_actor: null, p_workspace: e.wsUuid, p_action: e.action, p_summary: redactLine(e.summary, 300), p_object_table: "privacy_requests", p_object_id: e.requestId,
         p_detail: redactDetail(e.detail ?? {}) as Record<string, unknown>, p_source: "ui", p_actor_kind: "system", p_request_id: null, p_ip: null, p_user_agent: null,
       });

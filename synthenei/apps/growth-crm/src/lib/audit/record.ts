@@ -13,6 +13,7 @@ import type { Principal } from "@/lib/authz/types";
 import type { DbProvider } from "@/lib/db/repo/base";
 import { ACTION_RE, AuditError, MAX_REASON, MAX_SUMMARY, MIN_REASON, REASON_REQUIRED_PREFIXES, type AuditActor, type AuditInput } from "./types";
 import { redactDetail, redactLine } from "./redact";
+import { rpcCall } from "@/lib/db/rpc";
 
 type Rpc = { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }> };
 
@@ -64,7 +65,7 @@ export async function audit(actor: AuditActor, input: AuditInput, getDb: DbProvi
   if (actor.demo) return { ok: true, id: null, demo: true };
   let db: Db;
   try { db = await getDb(); } catch { throw new AuditError("unavailable", "audit log is not available"); }
-  const { data, error } = await (db as unknown as Rpc).rpc("audit_record", args);
+  const { data, error } = await rpcCall(db, "audit_record", args);
   if (error) throw new AuditError("failed", `audit write failed${error.code ? ` (${error.code})` : ""}`);
   return { ok: true, id: data == null ? null : String(data), demo: false };
 }

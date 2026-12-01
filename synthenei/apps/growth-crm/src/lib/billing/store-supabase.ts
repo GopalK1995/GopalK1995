@@ -7,6 +7,7 @@ import { throwIfError } from "@/lib/db/errors";
 import type { Db } from "@/lib/db/client";
 import type { BillingStore, Entitlements } from "./store";
 import type { Interval, InvoiceRow, PlanRow, SubscriptionRow, TenantRow } from "./types";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 const num = (x: unknown) => (typeof x === "number" ? x : Number(x ?? 0));
@@ -64,7 +65,7 @@ export function supabaseBillingStore(db: Db = serviceDb()): BillingStore {
       if (r.error) console.error("[billing] could not cache the provider plan id (provider_plan_ids column missing? see T053 needs)");
     },
     async entitlements(t): Promise<Entitlements | null> {
-      const r = await (db as unknown as { rpc(f: string, a: R): PromiseLike<{ data: unknown; error: null | { message?: string } }> }).rpc("tenant_entitlements", { p_tenant: t });
+      const r = await rpcCall(db, "tenant_entitlements", { p_tenant: t });
       if (r.error || !r.data) return null;
       const j = r.data as R;
       return { limits: numMap(j.limits), usage: numMap(j.usage), modules: (j.modules as string[]) ?? [] };

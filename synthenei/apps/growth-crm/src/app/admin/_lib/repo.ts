@@ -4,10 +4,11 @@
 import type { Db } from "@/lib/db/client";
 import { isMissingFunction, mapPgError, throwIfError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
+import { rpcCall } from "@/lib/db/rpc";
 
 type PgErr = { code?: string; message?: string } | null;
 type Rpc = { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: PgErr }> };
-const rpc = (db: Db, fn: string, args?: Record<string, unknown>) => (db as unknown as Rpc).rpc(fn, args);
+const rpc = (db: Db, fn: string, args?: Record<string, unknown>) => rpcCall(db, fn, args);
 
 export interface TenantRow {
   id: string; slug: string; name: string; brandName: string; brandPrimary: string; supportEmail: string | null;
@@ -166,8 +167,7 @@ export async function listConnectorMatrix(db: Db): Promise<ConnectorRow[]> {
 }
 /** RLS: write allowed to platform super_admin only. */
 export async function setConnectorCell(db: Db, a: { connectorId: string; env: ConnectorEnv; mode: ConnectorMode; gate: GateStatus; note: string | null }): Promise<void> {
-  const q = from(db, "connector_availability") as unknown as { upsert(v: R, o: R): PromiseLike<{ error: PgErr }> };
-  const { error } = await q.upsert({ connector_id: a.connectorId, env: a.env, mode: a.mode, gate_status: a.gate, note: a.note }, { onConflict: "connector_id,env" });
+  const { error } = await from(db, "connector_availability").upsert({ connector_id: a.connectorId, env: a.env, mode: a.mode, gate_status: a.gate, note: a.note }, { onConflict: "connector_id,env" });
   throwIfError(error);
 }
 

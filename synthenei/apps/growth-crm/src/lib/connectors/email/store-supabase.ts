@@ -10,6 +10,7 @@ import { emitEvent } from "@/lib/events/emit";
 import { suppressionAdd, suppressionCheck, suppressionDisplay } from "./suppression-db";
 import { normaliseEmail, type SuppressionEntry, type SuppressionReason } from "./suppression";
 import type { ConsentEntry, EmailEvent, EmailStore, NewOutbound, NewSuppression, OutboundPatch, OutboundRow, Recipient, TemplateRow } from "./store";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -27,7 +28,7 @@ export function supabaseEmailStore(db: Db, warn: (m: string) => void = () => und
     if (!MISSING_COLUMN.has(String(first.error.code ?? "")) || !Object.keys(optional).length) throw failed(what);
     return rows(op({}), what);
   }
-  const rpc = (fn: string, a: R) => (db as unknown as { rpc(fn: string, a: R): PromiseLike<{ data: unknown; error: { code?: string } | null }> }).rpc(fn, a);
+  const rpc = (fn: string, a: R) => rpcCall(db, fn, a);
 
   async function convFor(m: { tenantId: string; workspaceId: string; leadId: string; email: string }): Promise<string> {
     const thread = normaliseEmail(m.email);

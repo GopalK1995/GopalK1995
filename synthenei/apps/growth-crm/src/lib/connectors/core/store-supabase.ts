@@ -8,6 +8,7 @@ import { from, type Qb } from "@/lib/db/query";
 import type { AvailabilityRow } from "./status";
 import type { ConnectionPatch, ConnectorStore, LinkRow, NewConnection, RunFinish, RunRow, RunStart } from "./ports";
 import type { ConnectionRow, ConnectorId, ConsentPurpose, FieldMapSpec, IntegrationStatus, TransformKey } from "./types";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -123,7 +124,7 @@ export function supabaseStore(db: Db, appEnv: string): ConnectorStore {
       return r[0] ? { mode: r[0].mode as AvailabilityRow["mode"], gateStatus: r[0].gate_status as AvailabilityRow["gateStatus"], note: str(r[0].note) } : null;
     },
     async canContact(leadId: string, purpose: ConsentPurpose) {
-      const { data, error } = await (db as unknown as { rpc(fn: string, a: R): PromiseLike<{ data: unknown; error: unknown }> }).rpc("can_contact", { p_lead: leadId, p_purpose: purpose });
+      const { data, error } = await rpcCall(db, "can_contact", { p_lead: leadId, p_purpose: purpose });
       if (error) throw failed("consent check");
       return data === true;
     },

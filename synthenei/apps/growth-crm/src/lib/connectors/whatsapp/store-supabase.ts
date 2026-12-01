@@ -8,6 +8,7 @@ import { from, type Qb } from "@/lib/db/query";
 import { emitEvent } from "@/lib/events/emit";
 import { consentRowsForSubject } from "@/lib/privacy/consent-lookup";
 import type { ConsentEntry, ConversationRef, InsertResult, NewInboundMessage, NumberUpsert, OutboundPatch, OutboundRow, TemplateRow, TemplateUpsert, WaStore } from "./store";
+import { rpcCall } from "@/lib/db/rpc";
 
 type R = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -113,7 +114,7 @@ export function supabaseWaStore(db: Db): WaStore {
     async leadPhone(leadId) { const r = await rows(q("leads").select("phone").eq("id", leadId).limit(1), "lead read"); return str(r[0]?.phone); },
 
     async canContact(leadId, purpose) {
-      const { data, error } = await (db as unknown as { rpc(fn: string, a: R): PromiseLike<{ data: unknown; error: unknown }> }).rpc("can_contact", { p_lead: leadId, p_purpose: purpose });
+      const { data, error } = await rpcCall(db, "can_contact", { p_lead: leadId, p_purpose: purpose });
       if (error) throw failed("consent check");   // fail closed: the job retries, nothing is sent
       return data === true;
     },

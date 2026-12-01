@@ -4,12 +4,13 @@
 // which is exactly the old behaviour, so the app works both before and after the owner applies the migration.
 import type { Db } from "@/lib/db/client";
 import { from, type Qb, type QResult } from "@/lib/db/query";
+import { rpcBuilder } from "@/lib/db/rpc";
 
 export async function consentRowsForSubject(
   db: Db, workspaceId: string, subjectRef: string, cols: string, opts: { ascending: boolean; limit: number },
 ): Promise<QResult> {
   try {
-    const rpc = (db as unknown as { rpc(fn: string, args: Record<string, unknown>): Qb }).rpc("consent_log_for_subject", { p_workspace: workspaceId, p_ref: subjectRef });
+    const rpc = rpcBuilder(db, "consent_log_for_subject", { p_workspace: workspaceId, p_ref: subjectRef });
     const r = await rpc.select(cols).order("occurred_at", { ascending: opts.ascending }).limit(opts.limit);
     if (!r.error) return r;
   } catch { /* function missing (migration not applied) or client without rpc: use the table */ }

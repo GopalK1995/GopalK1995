@@ -5,6 +5,7 @@ import type { Db } from "@/lib/db/client";
 import { from } from "@/lib/db/query";
 import { policyFromRow } from "./store";
 import { PROVIDER_IDS, type CapStatus, type PolicyRow, type ProviderId } from "./types";
+import { rpcCall } from "@/lib/db/rpc";
 
 export interface ProviderView { provider: ProviderId; enabled: boolean; defaultModel: string | null; allowedModels: string[]; hasSecret: boolean }
 export interface AuditView { id: string; at: string; feature: string; model: string; excerpt: string | null; principalId: string | null }
@@ -19,7 +20,7 @@ export async function loadAiOverview(db: Db, wsUuid: string, uid: string): Promi
     from(db, "ai_providers").select("provider, enabled, default_model, allowed_models, has_secret").eq("tenant_id", tenantId),
     from(db, "ai_usage").select("feature, at").eq("workspace_id", wsUuid).order("at", { ascending: false }).limit(60),
     from(db, "ai_audit").select("id, at, feature, model, output_excerpt, principal_id").eq("workspace_id", wsUuid).order("at", { ascending: false }).limit(8),
-    (db as unknown as { rpc(f: string, a: Record<string, unknown>): PromiseLike<{ data: unknown; error: unknown }> }).rpc("ai_cap_status", { p_tenant: tenantId, p_user: uid }),
+    rpcCall(db, "ai_cap_status", { p_tenant: tenantId, p_user: uid }),
   ]);
   const lastRun: Record<string, string> = {};
   for (const r of (usage.data as { feature: string; at: string }[] | null) ?? []) if (!lastRun[r.feature]) lastRun[r.feature] = r.at;
