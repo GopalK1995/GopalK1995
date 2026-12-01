@@ -33,7 +33,7 @@ export default async function ExportPage({ params, searchParams }: { params: Pro
   return shell(t("export.title"), t("export.body", { org: p.orgName }), (
     <form method="post" action={`/privacy/${encodeURIComponent(slug)}/export/${encodeURIComponent(token)}/download`} className="grid gap-2">
       <label htmlFor="export-email" className="text-13 font-medium text-ink">{t("export.emailLabel")}</label>
-      <input id="export-email" name="email" type="email" required autoComplete="email" className="h-9 rounded-control border border-line-strong bg-surface px-3 text-14 text-ink" data-testid="export-email" aria-invalid={err ? true : undefined} aria-describedby={err ? "export-err" : undefined} />
+      <input id="export-email" name="email" type="email" required autoComplete="email" className="h-9 rounded-control border border-field-line bg-surface px-3 text-14 text-ink" data-testid="export-email" aria-invalid={err ? true : undefined} aria-describedby={err ? "export-err" : undefined} />
       {err && <p id="export-err" role="alert" className="text-13 text-danger" data-testid="export-error">{err}</p>}
       <PendingButton className="h-9 rounded-control bg-accent px-4 text-14 font-medium text-accent-ink" data-testid="export-download">{t("export.confirm")}</PendingButton>
     </form>

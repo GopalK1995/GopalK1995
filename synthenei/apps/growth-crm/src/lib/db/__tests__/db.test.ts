@@ -142,7 +142,7 @@ describe("repo contract: every method", () => {
     accountsRepo: ["list", "get", "create", "update", "softDelete"],
     contactsRepo: ["list", "get", "create", "update", "softDelete"],
     dealsRepo: ["list", "get", "create", "update", "softDelete", "move"],
-    tasksRepo: ["list", "get", "create", "update", "complete"],
+    tasksRepo: ["list", "get", "create", "update", "complete", "reopen"],
     activitiesRepo: ["list", "get", "create", "update"],
     campaignsRepo: ["list", "get", "create", "update"],
     conversationsRepo: ["list", "get", "create", "update", "messages", "addMessage"],
