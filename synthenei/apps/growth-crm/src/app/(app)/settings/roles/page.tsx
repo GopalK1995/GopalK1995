@@ -58,7 +58,7 @@ function roleViews(d: AccessData): RoleView[] {
 
 function Members({ d, now }: { d: AccessData; now: string }) {
   const actor = { uid: d.uid, baseRole: d.baseRole, held: d.held };
-  const options: RoleOption[] = d.roles.map((r) => ({ id: r.id, name: r.name, baseRole: r.baseRole, custom: !r.isSystem,
+  const options: RoleOption[] = d.roles.map((r) => ({ id: r.id, name: r.name, baseRole: r.baseRole, custom: !r.isSystem, description: r.description ?? undefined,
     assignable: checkRoleAssignment(actor, { baseRole: r.baseRole, custom: !r.isSystem, grants: r.grants }).ok && (r.isSystem || d.policy.allowCustomRoles) }));
   const rows: MemberRow[] = d.members.map((m) => {
     const role = d.roles.find((r) => r.id === m.roleId) ?? d.roles.find((r) => r.isSystem && r.key === m.baseRole);

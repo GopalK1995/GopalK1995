@@ -120,6 +120,12 @@ describe("checkRoleAssignment (invite)", () => {
     expect(checkRoleAssignment(manager, sys("owner"))).toEqual({ ok: false, code: "owner_only" });
     expect(checkRoleAssignment(manager, sys("data"))).toEqual({ ok: false, code: "out_of_scope" });
   });
+  it("manager can never grant Owner or Manager (AUD-083)", () => {
+    expect(checkRoleAssignment(manager, sys("owner"))).toEqual({ ok: false, code: "owner_only" });
+    expect(checkRoleAssignment(manager, sys("sales_manager"))).toEqual({ ok: false, code: "out_of_scope" });
+    expect(checkMemberChange(manager, target(sys("sales_rep")), { kind: "role", to: sys("sales_manager") }, 2)).toEqual({ ok: false, code: "out_of_scope" });
+    expect(checkMemberChange(manager, target(sys("sales_manager"), "u-other"), { kind: "role", to: sys("viewer") }, 2)).toEqual({ ok: false, code: "out_of_scope" });
+  });
   it("grantsToInputs lists a system role", () => {
     expect(grantsToInputs(systemGrants("viewer")).length).toBeGreaterThan(0);
   });

@@ -12,7 +12,7 @@ import { Tip } from "@/components/ui/tooltip";
 import { toastResult } from "@/components/ui/toast";
 import { th, td } from "@/components/ui/misc";
 import { useSession, useVocab } from "@/components/shell/providers";
-import { ROLES, ROLE_LABEL, can } from "@/lib/auth/roles";
+import { ROLES, ROLE_LABEL, ROLE_BLURB, can } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/data/types";
 import { sa } from "../roles/_lib/strings";
@@ -26,7 +26,8 @@ export type MemberRow = {
   roleId?: string; roleName?: string; custom?: boolean; districts?: string[]; regions?: string[];
 };
 /** assignable is computed on the server with the same guards the actions run; the client only renders it. */
-export type RoleOption = { id: string; name: string; baseRole: Role; custom: boolean; assignable: boolean };
+export type RoleOption = { id: string; name: string; baseRole: Role; custom: boolean; assignable: boolean; description?: string };
+const describe = (o: RoleOption): string => o.description?.trim() || (o.custom ? "" : ROLE_BLURB[o.baseRole] ?? "");
 const STATUS = { active: { tone: "success", key: "statusActive" }, invited: { tone: "outline", key: "statusInvited" }, deactivated: { tone: "neutral", key: "statusDeactivated" } } as const;
 const selectCls = "h-8 rounded-chip border border-field-line bg-surface ps-2 pe-7 text-12 text-ink focus-ring focus:border-ring disabled:opacity-50";
 const inputCls = "h-9 rounded-chip border border-field-line bg-surface px-2.5 text-13 text-ink focus-ring focus:border-ring";
@@ -42,7 +43,7 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
   const vl = useVocab().role as Record<Role, string>;
   const { role, support, uid } = useSession();
   const manage = can("manageUsers", { role, support });
-  const options: RoleOption[] = roleOptions ?? ROLES.map((r) => ({ id: r, name: vl[r] ?? ROLE_LABEL[r], baseRole: r, custom: false, assignable: role === "owner" || (role === "sales_manager" && MANAGER_SCOPE.includes(r)) }));
+  const options: RoleOption[] = roleOptions ?? ROLES.map((r) => ({ id: r, name: vl[r] ?? ROLE_LABEL[r], baseRole: r, custom: false, description: ROLE_BLURB[r], assignable: role === "owner" || (role === "sales_manager" && MANAGER_SCOPE.includes(r)) }));
   const owners = activeOwners ?? rows.filter((r) => r.role === "owner" && r.status === "active").length;
   const [roles, setRoles] = useState<Record<string, string>>(() => Object.fromEntries(rows.map((r) => [r.userId, r.roleId ?? r.role])));
   const [, start] = useTransition();
@@ -68,7 +69,7 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
     const choices = why ? options.filter((o) => o.id === idOf(r)) : options.filter((o) => o.assignable || o.id === idOf(r));
     const sel = (
       <select aria-label={`${sa("colRole")}: ${r.name}`} value={roles[r.userId]} onChange={(e) => onRole(r, e.target.value)} className={selectCls}>
-        {(choices.length ? choices : [{ id: idOf(r), name: nameOfRole(r) } as RoleOption]).map((x) => <option key={x.id} value={x.id}>{x.name}{x.custom ? ` (${sa("customRole")})` : ""}</option>)}
+        {(choices.length ? choices : [{ id: idOf(r), name: nameOfRole(r) } as RoleOption]).map((x) => <option key={x.id} value={x.id} title={describe(x) || undefined}>{x.name}{x.custom ? ` (${sa("customRole")})` : ""}</option>)}
       </select>
     );
     return why ? <Blocked reason={why}>{sel}</Blocked> : sel;
@@ -77,10 +78,11 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
     const why = reason(r);
     const sus = r.status === "deactivated"
       ? <Button size="sm" variant="ghost" aria-label={`${sa("reactivate")} ${r.name}`}><UserCheck />{sa("reactivate")}</Button>
-      : <Button size="sm" variant="ghost" aria-label={`${sa("suspend")} ${r.name}`}><UserMinus />{sa("suspend")}</Button>;
+      : <Button size="sm" variant="ghost" className="text-danger" aria-label={`${sa("suspend")} ${r.name}`}><UserMinus />{sa("suspend")}</Button>;
     const terr = <Button size="sm" variant="ghost" aria-label={`${sa("territory")} ${r.name}`}><MapPin />{sa("territory")}</Button>;
-    if (why) return <span className="inline-flex gap-1"><Blocked reason={why}>{terr}</Blocked><Blocked reason={why}>{sus}</Blocked></span>;
-    return <span className="inline-flex gap-1"><TerritoryDialog r={r}>{terr}</TerritoryDialog>{r.status === "deactivated" ? <ReactivateButton r={r}>{sus}</ReactivateButton> : <SuspendDialog r={r} wsName={wsName}>{sus}</SuspendDialog>}</span>;
+    const sep = <span aria-hidden className="mx-2 h-5 w-px self-center bg-line" />;
+    if (why) return <span className="inline-flex"><Blocked reason={why}>{terr}</Blocked>{sep}<Blocked reason={why}>{sus}</Blocked></span>;
+    return <span className="inline-flex"><TerritoryDialog r={r}>{terr}</TerritoryDialog>{sep}{r.status === "deactivated" ? <ReactivateButton r={r}>{sus}</ReactivateButton> : <SuspendDialog r={r} wsName={wsName}>{sus}</SuspendDialog>}</span>;
   };
   const statusChip = (r: MemberRow) => <Badge tone={STATUS[r.status].tone}>{sa(STATUS[r.status].key)}</Badge>;
   const inviteBlockedWhy = support ? sa("reasonSupport") : sa("reasonNoManage");
@@ -95,6 +97,12 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
             {mayInvite && !support ? <InviteDialog options={options} wsName={wsName} managerOnly={role === "sales_manager"} /> : <Blocked reason={inviteBlockedWhy}><Button variant="primary" size="sm"><UserPlus />{sa("invite")}</Button></Blocked>}
           </span>
         } />
+      <details className="border-t border-line px-4 py-2 text-12 text-ink-2">
+        <summary className="cursor-pointer font-medium text-ink focus-ring">{sa("roleGuideTitle")}</summary>
+        <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
+          {options.filter((o) => !o.custom || describe(o)).map((o) => <div key={o.id} className="contents"><dt className="font-medium text-ink">{o.name}</dt><dd>{describe(o) || sa("customRole")}</dd></div>)}
+        </dl>
+      </details>
       {rows.length === 0 ? (
         <div className="zone-work"><EmptyState title={sa("emptyMembersTitle")} body={sa("emptyMembersBody")} /></div>
       ) : (
@@ -172,6 +180,7 @@ function InviteDialog({ options, wsName, managerOnly }: { options: RoleOption[];
             <select value={roleId} onChange={(e) => setRoleId(e.target.value)} className={cn(selectCls, "h-9 text-13")}>
               {choices.map((x) => <option key={x.id} value={x.id}>{x.name}{x.custom ? ` (${sa("customRole")})` : ""}</option>)}
             </select>
+            {describe(choices.find((o) => o.id === roleId) ?? ({} as RoleOption)) && <span className="font-normal text-ink-3">{describe(choices.find((o) => o.id === roleId) as RoleOption)}</span>}
             {managerOnly && <span className="font-normal text-ink-3">{sa("managerInviteHelp")}</span>}
           </label>
           <label className="flex flex-col gap-1 text-12 font-medium text-ink-2">{sa("fieldDistricts")}

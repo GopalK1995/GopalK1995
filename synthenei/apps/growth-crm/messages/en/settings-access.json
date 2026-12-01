@@ -94,6 +94,7 @@
   "fieldDistricts": "Districts (optional)",
   "fieldRegions": "Regions (optional)",
   "listHelp": "Separate with commas.",
+  "roleGuideTitle": "What each role can do",
   "managerInviteHelp": "As a Sales Manager you can invite Sales Reps and Viewers.",
   "sendInvite": "Send invite",
   "sending": "Sending",
