@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { makeCtx, makeShell, makePrincipal, makeT, renderPage, state, type Mode } from "@/test/empty-harness";
 
 vi.mock("server-only", () => ({}));
+// AUD-126: /settings now opens on Workspace configuration (it used to open on a members stub). That tab reads the signed-in session, which this harness does not model; it has its own tests.
+vi.mock("../settings/_components/config-tab", () => ({ ConfigTab: () => null }));
 vi.mock("@/lib/data/context", async () => ({ pageCtx: async () => (await import("@/test/empty-harness")).makeCtx(), maskName: (n: string) => n, maskEmail: (e: string) => e }));
 vi.mock("@/lib/authz/load", async () => ({ loadPrincipal: async () => (await import("@/test/empty-harness")).makePrincipal(), assertCan: async () => (await import("@/test/empty-harness")).makePrincipal() }));
 vi.mock("@/i18n/server", async () => ({ getT: async (ns: string) => (await import("@/test/empty-harness")).makeT(ns), pageTitle: () => async () => ({ title: "t" }), getLocale: async () => "en", getMessages: async () => ({ locale: "en", messages: {} }) }));

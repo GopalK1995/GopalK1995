@@ -43,11 +43,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   // AUD-126: /settings has no stub landing. Members and the audit log have their own pages (also in the menu); no tab means the role's first real page.
   if (!session.demo && sp.tab === "users") redirect("/settings/roles");
   if (!session.demo && sp.tab === "audit") redirect("/settings/audit");
-  if (!allowed.includes(sp.tab ?? "")) {
+  let tab = sp.tab ?? "";
+  if (!allowed.includes(tab)) {
+    // No (or a forbidden) tab: open the role's first real page. A page inside /settings renders in place; another route is a redirect.
     const landing = settingsLanding(role, active.tenant);
-    if (landing && landing !== "/settings") redirect(landing);
+    if (landing && !landing.startsWith("/settings?tab=")) redirect(landing);
+    tab = landing ? new URL(landing, "http://x").searchParams.get("tab")! : allowed[0];
   }
-  const tab = allowed.includes(sp.tab ?? "") ? sp.tab! : allowed[0];
   const tenantWs = WORKSPACES.filter((w) => w.tenantId === active.tenant.id);
 
   return (
