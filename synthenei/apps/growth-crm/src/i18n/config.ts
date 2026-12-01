@@ -24,11 +24,11 @@ export function parseAcceptLanguage(header?: string | null): Locale | null {
 }
 
 /**
- * Resolution order: the gcrm_lang cookie (an explicit choice on this device), then profiles.language, then the browser's Accept-Language,
+ * Resolution order: the gcrm_lang cookie (an explicit choice on this device), then profiles.language, then the tenant's default language (tenant_config branding.defaultLanguage, AUD-143), then the browser's Accept-Language,
  * then English. Tamil is ignored while the review gate is closed, so a stored "ta" falls back to English instead of half-translating.
  */
-export function resolveLocale(cookieValue?: string | null, profileLanguage?: string | null, acceptLanguage?: string | null, tamilEnabled = tamilUiEnabled()): Locale {
-  const pick = isLocale(cookieValue) ? cookieValue : isLocale(profileLanguage) ? profileLanguage : parseAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE;
+export function resolveLocale(cookieValue?: string | null, profileLanguage?: string | null, acceptLanguage?: string | null, tamilEnabled = tamilUiEnabled(), tenantDefault?: string | null): Locale {
+  const pick = isLocale(cookieValue) ? cookieValue : isLocale(profileLanguage) ? profileLanguage : isLocale(tenantDefault) ? tenantDefault : parseAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE;
   return pick === "ta" && !tamilEnabled ? DEFAULT_LOCALE : pick;
 }
 

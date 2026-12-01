@@ -17,6 +17,7 @@ import { UrlTabs } from "@/components/ui/tabs";
 import { UsersTab, type MemberRow } from "./_components/users-tab";
 import { BrandingTab } from "./_components/branding-tab";
 import { PipelineTab, type Stage } from "./_components/pipeline-tab";
+import { DefaultLanguageCard } from "./_components/default-language-card";
 import { ConfigTab } from "./_components/config-tab";
 import { EraseButton, PrivacyHubLink } from "./_components/privacy-controls";
 import { stageList } from "@/lib/config/types";
@@ -63,6 +64,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               <BrandingTab tenantName={active.tenant.name} workspaceCount={tenantWs.length} defaultHue={active.tenant.hue}
                 primaryOwnerName={userById(active.tenant.primaryOwnerId)?.name ?? "the primary owner"} />
             )}
+            {tab === "branding" && !session.demo && <div className="mt-4"><DefaultLanguageCard tenantId={active.tenant.id} current={cfg.branding.defaultLanguage ?? null} /></div>}
             {tab === "pipeline" && (
               <PipelineTab wsName={active.ws.name}
                 initial={stageList(cfg.stages.deal).map((key): Stage => { const s = cfg.stages.deal[key]; return { key, label: s.label, probability: s.probability, maxDays: s.slaHours ? Math.max(1, Math.ceil(s.slaHours / 24)) : null, terminal: s.outcome === "open" ? undefined : s.outcome }; })} />

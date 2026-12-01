@@ -2,6 +2,7 @@
 // Everything here is JSON-safe, versioned (`v`) and validated by hand (no zod). Validators are allow-list based:
 // unknown keys are errors on write (`strict`) and silently dropped on read, so a stale or tampered document can
 // never put arbitrary content on a page. Pure module: importable from server, client and edge.
+import { LOCALES, type Locale } from "../../i18n/config";
 import { LEGACY_DEAL_STAGES, LEGACY_LEAD_STAGES, type FirmSize } from "../data/types";
 
 export const CONFIG_VERSION = 1 as const;
@@ -81,7 +82,7 @@ export interface TenantConfig {
   modules: Record<ModuleId, boolean>;
   modulesLocked: ModuleId[];
   features: Record<VerticalFeature, boolean>;
-  branding: { name: string; product: string; hue: number; fonts: { heading: FontKey; body: FontKey } };
+  branding: { name: string; product: string; hue: number; fonts: { heading: FontKey; body: FontKey }; /** Language for members who have not chosen one (AUD-143). Absent: follow the browser, then English. */ defaultLanguage?: Locale };
   dashboard: { kpiTiles: string[]; charts: string[]; catalogueExtra: string[] };
   data: {
     sampleData: boolean; slaHours: number; targetPerRepMonthly: number | null; businessHours: BusinessHours;
@@ -270,8 +271,9 @@ export function validateOverrides(raw: unknown, opts: { strict?: boolean } = {})
       }
       case "branding": {
         const o: Record<string, unknown> = {};
-        obj(c, "branding", x, ["name", "product", "hue", "fonts"], (kk, xx) => {
-          if (kk === "name" || kk === "product") set(o, kk, str(c, `branding.${kk}`, xx, 40));
+        obj(c, "branding", x, ["name", "product", "hue", "fonts", "defaultLanguage"], (kk, xx) => {
+          if (kk === "defaultLanguage") set(o, kk, oneOf(c, "branding.defaultLanguage", xx, LOCALES));
+          else if (kk === "name" || kk === "product") set(o, kk, str(c, `branding.${kk}`, xx, 40));
           else if (kk === "hue") set(o, kk, int(c, "branding.hue", xx, 0, 359));
           else { const f: Record<string, unknown> = {}; obj(c, "branding.fonts", xx, ["heading", "body"], (fk, fv) => set(f, fk, oneOf(c, `branding.fonts.${fk}`, fv, FONT_KEYS))); o.fonts = f; }
         });

@@ -85,3 +85,14 @@ describe("formatters", () => {
     expect(formatters("en").time("2026-01-01T00:00:00Z")).toMatch(/5:30/);
   });
 });
+
+describe("tenant default language (AUD-143)", () => {
+  it("sits between the profile and Accept-Language", async () => {
+    const { resolveLocale } = await import("../config");
+    expect(resolveLocale(null, null, "en-GB", true, "ta")).toBe("ta");
+    expect(resolveLocale(null, "en", "ta", true, "ta")).toBe("en");
+    expect(resolveLocale("en", "ta", null, true, "ta")).toBe("en");
+    expect(resolveLocale(null, null, "en", true, "bogus")).toBe("en");
+    expect(resolveLocale(null, null, null, false, "ta")).toBe("en");
+  });
+});
