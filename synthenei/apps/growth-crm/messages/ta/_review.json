@@ -199,6 +199,7 @@
         "setupLead": true,
         "codeLead": true,
         "badCode": true,
+        "locked": true,
         "qrAlt": true,
         "cannotScan": true,
         "codeLabel": true,
