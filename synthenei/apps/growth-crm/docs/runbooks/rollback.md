@@ -19,7 +19,7 @@ Promoting an old deployment does not change the git branch. If the production br
 
 ## 3. Database migrations
 
-- Migrations are forward-only and mostly additive, so the previous app version normally runs on the new schema. Exceptions have down scripts in `supabase/rollback/`: `0016_down.sql`, `0019_down.sql`, `0020_down.sql`. Read the script and the migration header first; run in the SQL editor as one transaction; never run a down script on a guess.
+- Migrations are forward-only and mostly additive, so the previous app version normally runs on the new schema. Exceptions have down scripts in `supabase/rollback/` (named by migration number, e.g. `0039_down.sql`; policy in `supabase/README.md` section 18). Read the script and the migration header first; run in the SQL editor as one transaction; never run a down script on a guess.
 - Migrations 0030 and 0031 (consent HMAC peppers and backfill) change stored subject hashes. Before rolling the app back past the commit that reads `h2:` values, read the rollback comment lines in `0030_consent_hmac_pepper.sql`.
 - For anything else prefer a forward fix migration (next free number after the latest in `supabase/migrations`).
 

@@ -1,10 +1,10 @@
 // The 0028 trigger must understand every catalogue key the app enforces (src/lib/metadata/pipelines.ts REQUIRED_FIELD_CATALOGUE.deal), and stay idempotent.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REQUIRED_FIELD_CATALOGUE } from "../pipelines";
 
-const sql = readFileSync(join(process.cwd(), "supabase/migrations/0028_deal_required_fields_trigger.sql"), "utf8");
+const sql = readFileSync(join(process.cwd(), "supabase/migrations", readdirSync(join(process.cwd(), "supabase/migrations")).find((f) => f.endsWith("_0028_deal_required_fields_trigger.sql"))!), "utf8");
 
 describe("migration 0028 deals required-fields trigger", () => {
   it("handles every deal catalogue key", () => {

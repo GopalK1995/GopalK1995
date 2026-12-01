@@ -4,7 +4,7 @@
 |---|---|
 | Project | **Lawsome** · ref `evybdanqxgkjoybrvzru` · region `ap-southeast-1` · Postgres 17 |
 | API URL | `https://evybdanqxgkjoybrvzru.supabase.co` |
-| Source of truth | `supabase/migrations/` (applied in filename order). `schema.sql` is **generated** from them; do not edit it. |
+| Source of truth | `supabase/migrations/`, named `<14-digit version>_<NNNN[x]_name>.sql` (Supabase CLI format, applied in filename order = the live order). `schema.sql` is **generated** (`node scripts/gen-schema-sql.mjs`); do not edit it. Mapping, drift and rollback policy: section 18 and `docs/MIGRATIONS.md`. |
 | Generated types | `supabase/types.ts` (from the live project) |
 | Seed | `supabase/seed/seed.sql` (synthetic), `seed/assign_owners.sql`, `seed/reset_demo.sql` |
 
@@ -22,7 +22,7 @@
 | `0008_views.sql` | Aggregate views (`v_*`), workspace + role filtered |
 | `0009_grants.sql` | anon: intake RPCs only. authenticated: tables (RLS), helpers, app RPCs. Default privileges closed to anon |
 
-**Apply.** Use the Supabase MCP `apply_migration` (one call per file, name = file name without `.sql`). You can also paste the files into the SQL editor in order. Statements that contain `DROP`/`DELETE` (0004, 0007, `reset_demo.sql`) need explicit user confirmation in the MCP. Check what is live with `list_migrations`.
+**Apply.** Use the Supabase MCP `apply_migration` (one call per file, `name` = the file name without the version prefix and `.sql`, e.g. `0039_org_state_write_enforcement`; the MCP stamps its own version, so a file applied this way gets a NEW live version and `docs/MIGRATIONS.md` explains how to keep the history in step) or `supabase db push`. You can also paste the files into the SQL editor in order. Statements that contain `DROP`/`DELETE` (0004, 0007, `reset_demo.sql`) need explicit user confirmation in the MCP. Check what is live with `list_migrations`.
 
 **Local check (no Supabase needed).** You need PG 16+, a stub with the roles `anon`, `authenticated` and `service_role`, `auth.users(id, email, email_confirmed_at)`, `auth.uid()` (from `request.jwt.claim.sub`) and `auth.jwt()` (from `request.jwt.claims`). Apply `0001`..`0009`, then `seed/seed.sql`, with `psql -v ON_ERROR_STOP=1`.
 
@@ -205,3 +205,12 @@ Follow-ups folded in: last active owner of a workspace cannot be demoted, deacti
 
 ## 17. Entitlements, billing and privacy (0020, task T021)
 `plans` (global, readable; `trial` and `manual` seeded with price 0, real prices are an owner decision), `tenant_subscriptions` (every tenant has one: existing tenants `manual`, new tenants `trial` for 14 days), `invoices` (number `INV/<FY>/<6 digits>`, financial year April to March IST, issued invoices immutable and undeletable), `invoice_series`, `usage_counters` + `usage_bump(metric, n, tenant)` (one atomic upsert per IST month; `usage_set` for gauges is service only), `tenant_entitlements(tenant)` (plan limits overlaid with the org admin policy, plus this month's usage), `privacy_requests` (due date = received + `tenants.privacy_response_days`, default 30; `subject_ref` must be a hash; no client delete), `retention_policies`, and `tenants.trial_ends_at / data_region / dpo_contact / privacy_response_days`. Billing reads need `billing.read`; billing writes are platform `super_admin` or `billing` only. `ai_policies` is created by 0021 (T031).
+
+## 18. Reproducibility and rollback policy (AUD-062)
+
+- **Names.** `20261013034010_0001_core.sql`: version = the live `supabase_migrations.schema_migrations.version`, name = the live name, so `supabase migration list` shows local == remote with no repair. Full table (63 files, 60 applied, 3 pending: 0031, 0032, 0037) in `docs/MIGRATIONS.md`; machine-readable snapshot in `supabase/live-migration-history.json` (checked by `src/lib/db/__tests__/migrations.test.ts`). Order is by version; the 0021e group therefore runs in the order it was applied (whatsapp, payments, email, google, imports, custom_objects, pipelines, email_fk_index), not alphabetically.
+- **New migration.** Next number, version = UTC timestamp later than every existing one, one change per file, `begin; ... commit;`, idempotent, header says what live data was checked. Never edit an applied file: write a new one.
+- **schema.sql** is the concatenation of every migration in version order (`node scripts/gen-schema-sql.mjs`, `--check` fails when stale; the vitest suite runs the check). It is NOT a pg_dump. To prove a scratch database equals production: `supabase start` (or a scratch project), `supabase db reset`, then `supabase db dump --schema public` of both and diff. That drift check has not been run yet (needs Docker or a scratch project): UNVERIFIED.
+- **types.ts** is generated from the LIVE project (`supabase gen types typescript --project-id evybdanqxgkjoybrvzru`); regenerate it right after the owner applies migrations. It does not include columns of pending migrations.
+- **Rollback.** Default is **forward-fix**: migrations are additive (expand), the previous app build must keep working on the new schema, and a mistake is corrected by a new migration. A down script (`supabase/rollback/NNNN_down.sql`, one transaction, header states what it loses) is written for every migration that is not purely additive or that touches data or policy. Contract steps (drop or retype a column, drop an old unique index) ship one release after the app stopped using the old shape (expand / contract). Down scripts are never run automatically and never on a guess.
+- **Tests.** pgTAP files in `supabase/tests/` run against a branch database only (`node scripts/run-pgtap.mjs`), never production.

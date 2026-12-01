@@ -1,0 +1,263 @@
+{
+ "project": "evybdanqxgkjoybrvzru",
+ "snapshot": "2026-12-01 via list_migrations (read-only) = supabase_migrations.schema_migrations",
+ "applied": [
+  {
+   "version": "20261013034010",
+   "name": "0001_core"
+  },
+  {
+   "version": "20261013034156",
+   "name": "0002_triggers"
+  },
+  {
+   "version": "20261013034329",
+   "name": "0003_rls"
+  },
+  {
+   "version": "20261013042501",
+   "name": "0004_workspaces"
+  },
+  {
+   "version": "20261013042502",
+   "name": "0005_triggers_ws"
+  },
+  {
+   "version": "20261013042503",
+   "name": "0006_rls_ws"
+  },
+  {
+   "version": "20261013042504",
+   "name": "0007_rpcs"
+  },
+  {
+   "version": "20261013042505",
+   "name": "0008_views"
+  },
+  {
+   "version": "20261013042506",
+   "name": "0009_grants"
+  },
+  {
+   "version": "20261013042507",
+   "name": "0010_fk_indexes"
+  },
+  {
+   "version": "20261013042510",
+   "name": "0011_crm_views"
+  },
+  {
+   "version": "20261022014701",
+   "name": "0012_tenant_config"
+  },
+  {
+   "version": "20261108044903",
+   "name": "0013_authz_core"
+  },
+  {
+   "version": "20261108045024",
+   "name": "0014_event_bus_jobs_audit"
+  },
+  {
+   "version": "20261108045127",
+   "name": "0015_integrations_webhooks_api"
+  },
+  {
+   "version": "20261108045237",
+   "name": "0016_rls_v2"
+  },
+  {
+   "version": "20261108045421",
+   "name": "0017_metadata"
+  },
+  {
+   "version": "20261108045518",
+   "name": "0018_collab_realtime"
+  },
+  {
+   "version": "20261108045705",
+   "name": "0019_connector_domain"
+  },
+  {
+   "version": "20261108045801",
+   "name": "0020_entitlements_billing_privacy"
+  },
+  {
+   "version": "20261108050204",
+   "name": "0021_ai_hooks_embeddings"
+  },
+  {
+   "version": "20261108052203",
+   "name": "0021b_views_read_only"
+  },
+  {
+   "version": "20261121060707",
+   "name": "0021c_t036_meta_assets"
+  },
+  {
+   "version": "20261121060746",
+   "name": "0021d_social_metrics"
+  },
+  {
+   "version": "20261121073426",
+   "name": "0021e_batch4_needs_whatsapp"
+  },
+  {
+   "version": "20261121073431",
+   "name": "0021e_batch4_needs_payments"
+  },
+  {
+   "version": "20261121073435",
+   "name": "0021e_batch4_needs_email"
+  },
+  {
+   "version": "20261121073439",
+   "name": "0021e_batch4_needs_google"
+  },
+  {
+   "version": "20261121073444",
+   "name": "0021e_batch4_needs_imports"
+  },
+  {
+   "version": "20261121073448",
+   "name": "0021e_batch4_needs_custom_objects"
+  },
+  {
+   "version": "20261121073452",
+   "name": "0021e_batch4_needs_pipelines"
+  },
+  {
+   "version": "20261121073521",
+   "name": "0021e_batch4_needs_email_fk_index"
+  },
+  {
+   "version": "20261121074451",
+   "name": "0022_fk_indexes"
+  },
+  {
+   "version": "20261121074743",
+   "name": "0022b_audit_redacted_layouts_version"
+  },
+  {
+   "version": "20261121074908",
+   "name": "0022c_pipeline_stage_save_guards"
+  },
+  {
+   "version": "20261121074951",
+   "name": "0022d_soft_delete_purge_job"
+  },
+  {
+   "version": "20261121075030",
+   "name": "0022e_list_composite_indexes"
+  },
+  {
+   "version": "20261121075102",
+   "name": "0022f_revoke_trigger_fn_execute"
+  },
+  {
+   "version": "20261121075314",
+   "name": "0022g_search_trgm_indexes"
+  },
+  {
+   "version": "20261121134418",
+   "name": "0022h_event_types_batch5"
+  },
+  {
+   "version": "20261121134423",
+   "name": "0022i_linkedin_assets"
+  },
+  {
+   "version": "20261121134427",
+   "name": "0022j_gbp"
+  },
+  {
+   "version": "20261121134433",
+   "name": "0022k_ical"
+  },
+  {
+   "version": "20261121134437",
+   "name": "0022l_inbox_lookup_indexes"
+  },
+  {
+   "version": "20261121134441",
+   "name": "0022m_connector_gates_batch5"
+  },
+  {
+   "version": "20261121134446",
+   "name": "0022n_booking_field_defs"
+  },
+  {
+   "version": "20261201024819",
+   "name": "0023_tenants_update_guard"
+  },
+  {
+   "version": "20261201024841",
+   "name": "0024_meta_deletion_requests"
+  },
+  {
+   "version": "20261201024941",
+   "name": "0025_rpc_lockdown"
+  },
+  {
+   "version": "20261201025041",
+   "name": "0026_events_audit_privacy"
+  },
+  {
+   "version": "20261201025226",
+   "name": "0027_sync_status_skipped_no_data"
+  },
+  {
+   "version": "20261201025245",
+   "name": "0028_deal_required_fields_trigger"
+  },
+  {
+   "version": "20261201025305",
+   "name": "0029_sla_business_hours"
+  },
+  {
+   "version": "20261201025352",
+   "name": "0030_consent_hmac_pepper"
+  },
+  {
+   "version": "20261201025420",
+   "name": "0033_authz_ts_sql_parity"
+  },
+  {
+   "version": "20261201025451",
+   "name": "0034_ai_usage_reserve"
+  },
+  {
+   "version": "20261201025521",
+   "name": "0035_platform_admin_sessions"
+  },
+  {
+   "version": "20261201025552",
+   "name": "0036_db_exposure_hardening"
+  },
+  {
+   "version": "20261201161542",
+   "name": "0038_seat_limit_enforcement"
+  },
+  {
+   "version": "20261201161755",
+   "name": "0039_org_state_write_enforcement"
+  }
+ ],
+ "pending": [
+  {
+   "version": "20261201025400",
+   "name": "0031_consent_hmac_backfill",
+   "note": "reserved version in file order; NOT applied on the live project (as of 1 Dec 2026)"
+  },
+  {
+   "version": "20261201025410",
+   "name": "0032_consent_evidence_dsr_workflow",
+   "note": "reserved version in file order; NOT applied on the live project (as of 1 Dec 2026)"
+  },
+  {
+   "version": "20261201025600",
+   "name": "0037_invite_apikey_support_rules",
+   "note": "reserved version in file order; NOT applied on the live project (as of 1 Dec 2026)"
+  }
+ ]
+}

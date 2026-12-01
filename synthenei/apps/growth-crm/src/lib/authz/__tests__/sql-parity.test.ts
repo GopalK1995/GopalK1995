@@ -12,8 +12,11 @@ import { systemGrants } from "../system-grants";
 import { PAGE_PERMISSION } from "../pages";
 
 const DIR = resolve(process.cwd(), "supabase/migrations");
-const read = (f: string) => readFileSync(resolve(DIR, f), "utf8").split("\r").join("");
-const files = readdirSync(DIR).filter((f) => /^\d{4}.*\.sql$/.test(f)).sort();
+// Files are `<14-digit version>_<NNNN[x]_name>.sql` (Supabase CLI naming, AUD-062). This suite speaks LOGICAL names
+// (`0013_authz_core.sql`), resolved to the timestamped file; ordering is by the logical number (the authoring order).
+const PHYSICAL = new Map(readdirSync(DIR).filter((f) => /^\d{14}_\d{4}.*\.sql$/.test(f)).map((f) => [f.replace(/^\d{14}_/, ""), f] as const));
+const read = (f: string) => readFileSync(resolve(DIR, PHYSICAL.get(f) ?? f), "utf8").split("\r").join("");
+const files = [...PHYSICAL.keys()].sort();
 const BEGIN = "-- BEGIN GENERATED: system roles", END = "-- END GENERATED";
 
 type Perm = { resource: string; action: string; isPii: boolean; platformOnly: boolean; supportBlocked: boolean };

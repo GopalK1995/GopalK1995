@@ -126,9 +126,9 @@ describe("event catalogue", () => {
     for (const t of types) expect(t).toMatch(/^[a-z][a-z0-9_.]{1,80}$/);
   });
   it("covers every type seeded in migration 0014 and 0018", async () => {
-    const { readFileSync } = await import("node:fs");
+    const { readFileSync, readdirSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const sql = ["0014_event_bus_jobs_audit.sql", "0018_collab_realtime.sql"].map((f) => readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8")).join("\n");
+    const sql = ["0014_event_bus_jobs_audit.sql", "0018_collab_realtime.sql"].map((f) => readFileSync(join(process.cwd(), "supabase/migrations", readdirSync(join(process.cwd(), "supabase/migrations")).find((x) => x.endsWith("_" + f))!), "utf8")).join("\n");
     const seeded = [...sql.matchAll(/^\s*\('([a-z][a-z0-9_.]+)', '[a-z_]+', '/gm)].map((m) => m[1]);
     expect(seeded.length).toBeGreaterThan(40);
     const have = new Set<string>(ALL_EVENT_TYPES.map((d) => d.type));

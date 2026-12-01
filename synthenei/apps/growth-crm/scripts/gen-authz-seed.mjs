@@ -10,14 +10,15 @@
 //   node scripts/gen-authz-seed.mjs --verify   prove the seed reproduces CAN, PAGE_ACCESS and SUPPORT_BLOCKED exactly
 //
 // Needs Node >= 22.6 for type stripping: npx -y -p node@22 node scripts/gen-authz-seed.mjs --check
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SEED_TS = join(root, "src/lib/authz/catalog/system-roles.ts");
 const ROLES_TS = join(root, "src/lib/auth/roles.ts");
-const MIGRATION = join(root, "supabase/migrations/0013_authz_core.sql");
+// files are <14-digit version>_<logical name>.sql (AUD-062)
+const MIGRATION = join(root, "supabase/migrations", readdirSync(join(root, "supabase/migrations")).find((f) => f.endsWith("_0013_authz_core.sql")));
 const BEGIN = "-- BEGIN GENERATED: system roles (scripts/gen-authz-seed.mjs). Do not edit by hand.";
 const END = "-- END GENERATED";
 const lf = (t) => t.split(String.fromCharCode(13)).join(""); // tolerate CRLF checkouts
