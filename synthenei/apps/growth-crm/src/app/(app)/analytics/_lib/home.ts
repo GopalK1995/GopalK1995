@@ -73,7 +73,8 @@ export interface Decision { id: "unanswered" | "stale" | "closing" | "overdue" |
 export function decisions(i: { leads: Lead[]; deals: Deal[]; tasks: Task[]; stages: StageMap; now: string; slaHours: number }): Decision[] {
   const { leads, deals, tasks, stages, now } = i;
   const open = deals.filter((d) => isOpenDeal(stages, d));
-  const unanswered = leads.filter((l) => l.firstResponseMins === null && l.status !== "disqualified" && l.status !== "converted" && ageMs(l.createdAt, now) > i.slaHours * 3600e3);
+  const slaConfigured = Number.isFinite(i.slaHours) && i.slaHours > 0;
+  const unanswered = !slaConfigured ? [] : leads.filter((l) => l.firstResponseMins === null && Number.isFinite(Date.parse(l.createdAt)) && l.status !== "disqualified" && l.status !== "converted" && ageMs(l.createdAt, now) > i.slaHours * 3600e3);
   const stale = open.filter((d) => ageMs(d.stageEnteredAt, now) > (stages[d.stage]?.slaHours ?? DEFAULT_STAGE_SLA_HOURS) * 3600e3);
   const weekEnd = dayKey(new Date(new Date(now).getTime() + 7 * DAY_MS).toISOString()), today = dayKey(now);
   const closing = open.filter((d) => d.expectedClose && dayKey(d.expectedClose) >= today && dayKey(d.expectedClose) <= weekEnd);

@@ -666,6 +666,7 @@
       "fieldDistricts": true,
       "fieldRegions": true,
       "listHelp": true,
+      "roleGuideTitle": true,
       "managerInviteHelp": true,
       "sendInvite": true,
       "sending": true,

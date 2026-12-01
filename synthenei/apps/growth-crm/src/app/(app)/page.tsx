@@ -25,6 +25,7 @@ import { DecisionZone, PaidOrganicTable, StageFlow } from "./analytics/_componen
 import { CostChart, FunnelChart, MixChart, PairedChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, paidVsOrganic, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
+import { accessFor } from "@/lib/auth/roles";
 
 export const generateMetadata = pageTitle("home");
 export const dynamic = "force-dynamic";
@@ -118,7 +119,7 @@ export default async function Home() {
 
         {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
 
-        <DecisionZone t={t} ruler={ruler} items={todo} slaHours={slaHours} links={!masked} settingsHref={canSettings ? "/settings" : null} />
+        <DecisionZone t={t} ruler={ruler} items={todo} slaHours={slaHours} links={!masked} canOpen={(href) => accessFor(ctx.role, href.split("?")[0]) !== null} settingsHref={canSettings ? "/settings" : null} />
 
         <KpiLedger label={t("tilesAria")} noData={t("noData")} tiles={ledger} />
 

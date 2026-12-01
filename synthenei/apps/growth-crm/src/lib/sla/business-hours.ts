@@ -124,6 +124,19 @@ export function leadResponseBusinessMins(createdAt: string, firstResponseMins: n
   return businessMinutesBetween(c, end, h);
 }
 
+/**
+ * True only when a lead has genuinely breached a configured first-response SLA (AUD-053): a policy exists (slaMins finite and above 0),
+ * the lead has a usable creation time, and it is either answered late or still waiting in the "new" stage. Closed leads
+ * (disqualified, converted) that were never answered are not flagged.
+ */
+export function leadSlaBreached(l: { createdAt: string; firstResponseMins: number | null; stage: string; status?: string }, nowMs: number, h: SlaHours, slaMins: number): boolean {
+  if (!Number.isFinite(slaMins) || slaMins <= 0) return false;
+  if (!Number.isFinite(toMs(l.createdAt))) return false;
+  if (l.firstResponseMins !== null && !Number.isFinite(l.firstResponseMins)) return false;
+  if (l.firstResponseMins === null && (l.stage !== "new" || l.status === "disqualified" || l.status === "converted")) return false;
+  return leadResponseBusinessMins(l.createdAt, l.firstResponseMins, nowMs, h) > slaMins;
+}
+
 /** Honest one-line description of the clock for the UI, e.g. "2 business hours (Mon to Sat, 10:00 to 19:00 IST)". */
 export function describeSlaClock(slaMins: number, h: SlaHours): string {
   const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

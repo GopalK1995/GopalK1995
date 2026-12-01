@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SLA_HOURS, addBusinessMinutes, businessMinutesBetween, describeSlaClock, hasBusinessWindow, leadResponseBusinessMins, nextBusinessInstant, parseHm, slaHoursFrom, type SlaHours } from "../business-hours";
+import { DEFAULT_SLA_HOURS, addBusinessMinutes, businessMinutesBetween, describeSlaClock, hasBusinessWindow, leadResponseBusinessMins, leadSlaBreached, nextBusinessInstant, parseHm, slaHoursFrom, type SlaHours } from "../business-hours";
 
 // IST helper: local wall time in Asia/Kolkata (UTC+05:30) to an ISO instant. 2026-11-23 is a Monday.
 const ist = (date: string, hm: string) => new Date(`${date}T${hm}:00+05:30`).getTime();
@@ -138,5 +138,23 @@ describe("slaHoursFrom and describeSlaClock", () => {
     expect(describeSlaClock(120, H)).toBe("2 business hours (Mon to Sat, 10:00 to 19:00 IST)");
     expect(describeSlaClock(60, { ...H, days: [0, 1, 2, 3, 4, 5, 6] })).toBe("1 business hour (every day, 10:00 to 19:00 IST)");
     expect(describeSlaClock(45, { ...H, days: [1, 3, 5] })).toBe("45 business minutes (Mon, Wed, Fri, 10:00 to 19:00 IST)");
+  });
+});
+
+describe("leadSlaBreached (AUD-053)", () => {
+  const created = new Date(ist("2026-11-23", "10:00")).toISOString();
+  const now = ist("2026-11-23", "15:00");
+  const base = { createdAt: created, firstResponseMins: null as number | null, stage: "new" };
+  it("flags an unanswered new lead past the policy and nothing without a policy", () => {
+    expect(leadSlaBreached(base, now, H, 120)).toBe(true);
+    expect(leadSlaBreached(base, now, H, 0)).toBe(false);
+    expect(leadSlaBreached(base, now, H, Number.NaN)).toBe(false);
+  });
+  it("does not flag missing data, closed leads or answered-in-time leads", () => {
+    expect(leadSlaBreached({ ...base, createdAt: "garbage" }, now, H, 120)).toBe(false);
+    expect(leadSlaBreached({ ...base, status: "disqualified" }, now, H, 120)).toBe(false);
+    expect(leadSlaBreached({ ...base, stage: "qualified" }, now, H, 120)).toBe(false);
+    expect(leadSlaBreached({ ...base, firstResponseMins: 30 }, now, H, 120)).toBe(false);
+    expect(leadSlaBreached({ ...base, firstResponseMins: 300 }, now, H, 120)).toBe(true);
   });
 });

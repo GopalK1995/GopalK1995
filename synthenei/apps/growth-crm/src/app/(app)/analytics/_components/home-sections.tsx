@@ -9,8 +9,10 @@ export type T = (key: string, values?: Record<string, string | number>) => strin
 const ICON = { unanswered: UserX, slipped: CalendarX, stale: FileClock, closing: CalendarClock, overdue: ListChecks } as const;
 
 /** Decision zone: the page's first and densest-padded region. One readout (gap to target) and the things to act on today. */
-export function DecisionZone({ t, ruler, items, slaHours, links, settingsHref }: {
-  t: T; ruler: Ruler; items: Decision[]; slaHours: number; /** false for viewers: they see counts, not links into records they cannot open. */ links: boolean; settingsHref: string | null;
+export function DecisionZone({ t, ruler, items, slaHours, links, canOpen, settingsHref }: {
+  t: T; ruler: Ruler; items: Decision[]; slaHours: number; /** false for viewers: they see counts, not links into records they cannot open. */ links: boolean;
+  /** Role-aware: a row links only when the role may open its destination (a marketing user has no pipeline, say). Default: every href. */
+  canOpen?: (href: string) => boolean; settingsHref: string | null;
 }) {
   const met = ruler.gap === 0;
   return (
@@ -42,15 +44,17 @@ export function DecisionZone({ t, ruler, items, slaHours, links, settingsHref }:
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {items.slice(0, 5).map((d) => {
               const Icon = ICON[d.id];
+              const label = t(`d_${d.id}`, { count: d.count, hours: slaHours, value: inrCompact(d.value ?? 0) });
+              const linked = links && (canOpen ? canOpen(d.href) : true);
               const body = <>
                 <Icon className={cn("size-4 shrink-0", d.id === "unanswered" || d.id === "slipped" ? "text-danger" : "text-warn")} aria-hidden />
-                <span className="min-w-0 flex-1 text-[13px] leading-5 text-ink">{t(`d_${d.id}`, { count: d.count, hours: slaHours, value: inrCompact(d.value ?? 0) })}</span>
+                <span className="min-w-0 flex-1 text-[13px] leading-5 text-ink">{label}</span>
               </>;
               return (
                 <li key={d.id} data-decision={d.id}>
-                  {links ? (
-                    <Link href={d.href} className="group flex items-center gap-3 py-2.5 hover:bg-paper-2">
-                      {body}<span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent">{t("open")}<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+                  {linked ? (
+                    <Link href={d.href} aria-label={`${t(`a_${d.id}`)}: ${label}`} className="group flex items-center gap-3 py-2.5 hover:bg-paper-2">
+                      {body}<span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent">{t(`a_${d.id}`)}<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
                     </Link>
                   ) : <div className="flex items-center gap-3 py-2.5">{body}</div>}
                 </li>

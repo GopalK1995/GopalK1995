@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { pageCtx, maskName } from "@/lib/data/context";
 import { CHANNEL_LABEL, LEAD_STAGES } from "@/lib/data/metrics";
-import { describeSlaClock, leadResponseBusinessMins } from "@/lib/sla/business-hours";
+import { describeSlaClock, leadSlaBreached } from "@/lib/sla/business-hours";
 import { can, ROLE_LABEL } from "@/lib/auth/roles";
 import { dayKey } from "@/lib/format";
 import { getFormatters } from "@/i18n/formatters";
@@ -47,7 +47,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const customCols = cf ? cf.fields.slice(0, 3) : [];
   const acc = new Map(accounts.map((a) => [a.id, a]));
   const nowMs = new Date(now).getTime();
-  const slaBreached = (l: Lead) => leadResponseBusinessMins(l.createdAt, l.firstResponseMins, nowMs, slaHours) > slaMins && (l.firstResponseMins !== null || l.stage === "new");
+  const slaBreached = (l: Lead) => leadSlaBreached(l, nowMs, slaHours, slaMins);
 
   const view = (VIEWS.some((v) => v.key === sp.view) ? sp.view : defaultView(role)) as ViewKey;
   const inView = (l: Lead) =>

@@ -62,6 +62,15 @@ describe("stageFlow and decisions", () => {
   });
 });
 
+describe("decisions without an SLA policy (AUD-053)", () => {
+  it("does not flag unanswered leads when no first-response SLA is configured or the lead has no usable date", () => {
+    const l = lead({ createdAt: "2026-11-09T00:00:00Z" });
+    expect(decisions({ leads: [l], deals: [], tasks: [], stages, now: NOW, slaHours: 0 })).toEqual([]);
+    expect(decisions({ leads: [l], deals: [], tasks: [], stages, now: NOW, slaHours: Number.NaN })).toEqual([]);
+    expect(decisions({ leads: [lead({ createdAt: "not a date" })], deals: [], tasks: [], stages, now: NOW, slaHours: 2 })).toEqual([]);
+  });
+});
+
 describe("tiles", () => {
   const base = { stages, now: NOW, slaHours: 2, converted: () => false, rooms: null, days: [] as CampaignDay[] };
   it("returns null, not 0, when a reading cannot be computed", () => {
