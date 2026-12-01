@@ -7,12 +7,15 @@ export class DbError extends Error {
   code: DbErrorCode;
   detail?: string;
   current?: unknown;
-  constructor(code: DbErrorCode, message?: string, opts?: { detail?: string; current?: unknown }) {
+  /** Set when the database refused a write for a plan or organisation reason (migration 0038: seat limit). runAction turns it into the authz message key. */
+  reason?: "plan_limit";
+  constructor(code: DbErrorCode, message?: string, opts?: { detail?: string; current?: unknown; reason?: "plan_limit" }) {
     super(message ?? code);
     this.name = "DbError";
     this.code = code;
     this.detail = opts?.detail;
     this.current = opts?.current;
+    this.reason = opts?.reason;
   }
 }
 
@@ -25,13 +28,15 @@ const CODE_MAP: Record<string, DbErrorCode> = {
   "22P02": "invalid",
   "23502": "invalid",
   "23503": "invalid",
+  P0402: "denied", // seat_limit_reached (0038)
 };
 
 /** null in, null out; otherwise a DbError. `message` is just the code; the original text goes to `detail`. */
 export function mapPgError(e: PgErrorLike | null | undefined): DbError | null {
   if (!e) return null;
   const code = (e.code && CODE_MAP[e.code]) || "error";
-  return new DbError(code, code, { detail: [e.message, e.details].filter(Boolean).join(": ") || undefined });
+  const reason = e.code === "P0402" || /seat_limit_reached/.test(e.message ?? "") ? "plan_limit" : undefined;
+  return new DbError(code, code, { detail: [e.message, e.details].filter(Boolean).join(": ") || undefined, reason });
 }
 
 export function throwIfError(e: PgErrorLike | null | undefined): void {

@@ -23,6 +23,12 @@ describe("mapPgError", () => {
     expect(mapPgError({ code: pg, message: "m" })?.code).toBe(code);
   });
   it("null stays null", () => expect(mapPgError(null)).toBeNull());
+  it("seat limit (0038, P0402) is a denied error carrying the plan_limit reason", () => {
+    const e = mapPgError({ code: "P0402", message: "seat_limit_reached" });
+    expect(e?.code).toBe("denied");
+    expect(e?.reason).toBe("plan_limit");
+    expect(mapPgError({ code: "42501", message: "x" })?.reason).toBeUndefined();
+  });
 });
 
 describe("cursor", () => {

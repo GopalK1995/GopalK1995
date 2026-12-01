@@ -32,6 +32,7 @@ export async function runAction<T>(fn: () => Promise<ActionResult<T>>): Promise<
   } catch (e) {
     if (e instanceof AuthzError) return failResult<T>("denied", denyMessageKey(e.decision));
     if (e instanceof DbError) {
+      if (e.reason) return failResult<T>("denied", `errors.authz.${e.reason}`); // same key shape as AuthzError; surfaces translate it
       const code: ActionFailCode = e.code === "unique" ? "invalid" : e.code;
       return failResult<T>(code, DB_MESSAGES[e.code] ?? DB_MESSAGES.error, { current: e.current });
     }
