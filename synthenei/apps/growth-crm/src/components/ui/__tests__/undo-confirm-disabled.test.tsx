@@ -13,6 +13,7 @@ vi.mock("motion/react", async () => {
   return {
     AnimatePresence: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
     motion: { div: (p: Record<string, unknown>) => React.createElement("div", strip(p)) },
+    m: { div: (p: Record<string, unknown>) => React.createElement("div", strip(p)) },
     useReducedMotion: () => false,
   };
 });

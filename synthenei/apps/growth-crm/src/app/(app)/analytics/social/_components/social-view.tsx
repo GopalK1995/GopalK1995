@@ -4,7 +4,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LineTrend } from "@/components/charts/line-trend";
+import { LineTrend } from "@/components/charts/lazy";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Sheet, SheetContent } from "@/components/ui/sheet";

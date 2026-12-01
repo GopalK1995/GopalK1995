@@ -3,7 +3,7 @@
 // "Move to" menu on every card, and one column at a time on mobile (stage pills + horizontal swipe).
 // Won asks for plan, seats, value and start date; Lost asks for a reason. The server action re-checks everything.
 import Link from "next/link";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { LayoutGroup, m as motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent as RPE } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRightLeft, CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";

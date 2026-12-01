@@ -5,6 +5,9 @@
 export const SINGLE_KEY_PREF = "gcrm:single-key-shortcuts";
 export const PREF_EVENT = "gcrm:shortcut-pref";
 export const OPEN_SHORTCUTS_EVENT = "gcrm:open-shortcuts";
+export const OPEN_PALETTE_EVENT = "gcrm:open-palette";
+/** Lets any control (for example the top-bar chip) open the palette without importing it (the palette itself loads lazily). */
+export const openCommandPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 /** Lets any control (for example the palette footer) open the shortcut help without importing it. */
 export const openShortcutHelp = () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT));
 

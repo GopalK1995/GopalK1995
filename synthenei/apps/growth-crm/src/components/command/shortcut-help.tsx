@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Kbd } from "@/components/ui/kbd";
-import { openCommandPalette } from "./command-palette";
-import { OPEN_SHORTCUTS_EVENT, PREF_EVENT, setSingleKeyEnabled, singleKeyAction, singleKeyEnabled } from "./shortcuts";
+import { OPEN_SHORTCUTS_EVENT, openCommandPalette, PREF_EVENT, setSingleKeyEnabled, singleKeyAction, singleKeyEnabled } from "./shortcuts";
 
 /** One global listener for the bare "/" and "?" keys, with every guard from shortcuts.ts. Mounted once by the shell. */
 export function useSingleKeyShortcuts() {

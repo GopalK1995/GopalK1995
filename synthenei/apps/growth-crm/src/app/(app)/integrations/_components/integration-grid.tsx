@@ -4,7 +4,7 @@
 import { useVocab } from "@/components/shell/providers";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m as motion, useReducedMotion } from "motion/react";
 import { ChevronRight } from "lucide-react";
 import { StatusChip } from "@/components/ui/badge";
 import { EASE } from "@/components/ui/motion";

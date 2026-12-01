@@ -8,7 +8,7 @@ import { Card, CardBody, CardHeader, NavyPanel } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, ScoreChip } from "@/components/ui/misc";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
-import { Columns } from "@/components/charts/columns";
+import { Columns } from "@/components/charts/lazy";
 import { verdict } from "../accounts/_components/perms";
 import { QUESTIONS, ask, type QId } from "./_components/ask-engine";
 import { vocabFor } from "@/lib/vertical";

@@ -2,12 +2,15 @@
 // Client halves of the home dashboard: every chart sits in ChartWithTable so the same numbers are available as a real table.
 // Strings arrive as props (resolved on the server), numbers arrive as plain data.
 import { ChartWithTable, type ChartTableLabels, type TableColumn, type TableRow } from "@/components/charts/chart-table";
-import { MonthRuler, type RulerLabels, type RulerPoint } from "@/components/charts/month-ruler";
-import { PairedTrend, type PairedPoint } from "@/components/charts/paired-trend";
-import { LineTrend } from "@/components/charts/line-trend";
-import { Donut } from "@/components/charts/donut";
+import { MonthRuler } from "@/components/charts/lazy";
+import type { RulerLabels, RulerPoint } from "@/components/charts/month-ruler";
+import { PairedTrend } from "@/components/charts/lazy";
+import type { PairedPoint } from "@/components/charts/paired-trend";
+import { LineTrend } from "@/components/charts/lazy";
+import { Donut } from "@/components/charts/lazy";
 import { Funnel } from "@/components/charts/funnel";
-import { HBar, type HBarRow } from "@/components/charts/hbar";
+import { HBar } from "@/components/charts/lazy";
+import type { HBarRow } from "@/components/charts/hbar";
 
 export function RulerChart({ points, today, aria, caption, dayHeader, labels, tableLabels }: {
   points: RulerPoint[]; today: number; aria: string; caption: string; dayHeader: string; labels: RulerLabels; tableLabels: ChartTableLabels;

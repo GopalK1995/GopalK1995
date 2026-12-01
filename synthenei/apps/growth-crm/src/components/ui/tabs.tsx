@@ -6,7 +6,7 @@
 //  - UrlTabs: TabList whose selection is a search param (/settings?tab=users); the caller renders the one tabpanel.
 //  - Segmented: radiogroup toggle (not tabs: it switches a value, it does not reveal a panel).
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+import { m as motion, useReducedMotion } from "motion/react";
 import { useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { EASE } from "./motion";

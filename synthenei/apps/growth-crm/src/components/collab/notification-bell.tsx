@@ -5,7 +5,6 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getRealtime } from "@/lib/realtime/client";
 import { badgeLabel, UNREAD_CAP } from "@/lib/notify/badge";
 import { fill, type Strings } from "./strings";
 
@@ -17,16 +16,28 @@ export function NotificationBell({ initialCount, userId, workspaceId, demo, s }:
 
   useEffect(() => {
     if (demo) return;
-    const sb = getRealtime(); // the tab's single browser client (src/lib/realtime/client.ts), not a second one
-    if (!sb) return;
-    const refetch = async () => {
-      const { data, error } = await sb.from("notifications").select("id").eq("user_id", userId).eq("workspace_id", workspaceId).is("read_at", null).limit(UNREAD_CAP);
-      if (!error && data) setCount(data.length);
+    // AUD-106: the Supabase browser client (realtime socket) is fetched after first paint, not in the initial bundle.
+    let off = false, cleanup: (() => void) | undefined;
+    const start = async () => {
+      const { getRealtime } = await import("@/lib/realtime/client");
+      const sb = getRealtime(); // the tab's single browser client (src/lib/realtime/client.ts), not a second one
+      if (off || !sb) return;
+      const refetch = async () => {
+        const { data, error } = await sb.from("notifications").select("id").eq("user_id", userId).eq("workspace_id", workspaceId).is("read_at", null).limit(UNREAD_CAP);
+        if (!error && data) setCount(data.length);
+      };
+      const ch = sb.channel(`notif:${userId}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refetch(); })
+        .subscribe((status: string) => setLive(status === "SUBSCRIBED"));
+      cleanup = () => { void sb.removeChannel(ch); };
     };
-    const ch = sb.channel(`notif:${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refetch(); })
-      .subscribe((status: string) => setLive(status === "SUBSCRIBED"));
-    return () => { void sb.removeChannel(ch); };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    const idle = w.requestIdleCallback ? w.requestIdleCallback(() => { void start(); }, { timeout: 3000 }) : window.setTimeout(() => { void start(); }, 1500);
+    return () => {
+      off = true;
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle); else window.clearTimeout(idle);
+      cleanup?.();
+    };
   }, [demo, userId, workspaceId]);
 
   const label = badgeLabel(count);

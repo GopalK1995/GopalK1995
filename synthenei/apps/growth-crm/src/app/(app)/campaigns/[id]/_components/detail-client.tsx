@@ -1,8 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m as motion, useReducedMotion } from "motion/react";
 import { StickyNote } from "lucide-react";
-import { LineTrend } from "@/components/charts/line-trend";
+import { LineTrend } from "@/components/charts/lazy";
 import { Segmented } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";

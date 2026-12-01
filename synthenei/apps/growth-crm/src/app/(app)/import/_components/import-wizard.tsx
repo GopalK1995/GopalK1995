@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { toastResult } from "@/components/ui/toast";
-import { getRealtime } from "@/lib/realtime/client";
 import { useTableChanges } from "@/lib/realtime/hooks";
 import { ACCEPT_EXT, MAX_FILE_BYTES, MAX_ROWS } from "@/lib/import/limits";
 import type { ImportObject, Mapping } from "@/lib/import/types";
@@ -64,7 +63,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
       setInfo(t("uploading", { name: f.name }));
       const tk = await startUpload({ object, fileName: f.name, size: f.size });
       if (!tk.ok || !tk.data?.token || !tk.data.path) { setInfo(null); setErr(tk.message || t("uploadFailed")); return; }
-      const sb = getRealtime();
+      const sb = (await import("@/lib/realtime/client")).getRealtime(); // AUD-106: loaded when an upload starts
       const up = sb ? await sb.storage.from(tk.data.bucket ?? "imports").uploadToSignedUrl(tk.data.path, tk.data.token, f) : null;
       if (!up || up.error) { setInfo(null); setErr(t("uploadFailed")); return; }
       setJobId(tk.data.jobId);

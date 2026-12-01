@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m as motion, useReducedMotion } from "motion/react";
 import { Building2, ChevronDown, Gauge, LifeBuoy, LogOut, ScrollText, ShieldAlert, ShieldCheck, Plug, Users, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { endSupport, logout } from "@/lib/auth/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSep, MenuTrigger } from "@/components/ui/dropdown";
 import { Toaster } from "@/components/ui/toast";
+import { MotionFeatures } from "@/components/ui/lazy-motion";
 import { PendingButton } from "@/components/ui/submit-button";
 
 const NAV = [
@@ -33,7 +34,7 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
   // On a narrow screen the section strip scrolls: keep the current section in view so the last items are never stranded off screen.
   useEffect(() => { document.querySelector<HTMLElement>('nav[aria-label="Platform admin"] a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <MotionFeatures><div className="flex min-h-dvh flex-col">
       <a href="#admin-main" className="sr-only rounded-sm bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop focus-visible:not-sr-only focus-visible:fixed focus-visible:start-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">Skip to content</a>
       <header className="bg-navy-950 text-navy-ink">
         <div className="mx-auto flex h-12 max-w-page items-center gap-3 px-4 sm:px-6 lg:px-8">
@@ -86,6 +87,6 @@ export function AdminShell({ name, email, demo, support, children }: { name: str
       </nav>
       <Toaster />
       <main id="admin-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
-    </div>
+    </div></MotionFeatures>
   );
 }

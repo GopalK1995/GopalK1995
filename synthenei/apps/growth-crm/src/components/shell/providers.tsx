@@ -6,6 +6,7 @@ import { RealtimeProvider } from "@/components/realtime";
 import type { NavObject } from "./nav";
 import { TipProvider } from "@/components/ui/tooltip";
 import { MotionConfig } from "motion/react";
+import { MotionFeatures } from "@/components/ui/lazy-motion";
 import { FONT_STACKS, fontsFor, vocabFor, type TenantConfigOverrides, type Vertical, type Vocab } from "@/lib/vertical";
 
 /** What client components know about the viewer: identity, active workspace and the role held there. */
@@ -54,9 +55,9 @@ export function Providers({ session, children }: { session: ShellCtx; children: 
   return (
     <SessionCtx.Provider value={session}>
       <BrandCtx.Provider value={{ brand, setBrand, reset }}>
-        <MotionConfig reducedMotion="user"><TipProvider delayDuration={200}>
+        <MotionConfig reducedMotion="user"><MotionFeatures><TipProvider delayDuration={200}>
           <RealtimeProvider wsId={session.ws.id} me={{ id: session.uid, name: session.name }} demo={session.demo}>{children}</RealtimeProvider>
-        </TipProvider></MotionConfig>
+        </TipProvider></MotionFeatures></MotionConfig>
       </BrandCtx.Provider>
     </SessionCtx.Provider>
   );

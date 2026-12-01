@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { HBar } from "@/components/charts/hbar";
+import { HBar } from "@/components/charts/lazy";
 import { Segmented } from "@/components/ui/tabs";
 import { pct } from "@/lib/format";
 import { useVocab } from "@/components/shell/providers";

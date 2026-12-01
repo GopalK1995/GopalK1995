@@ -1,7 +1,7 @@
 "use client";
 // Vertical flow: provider -> our ingest step -> Postgres (and the outbound path back, if any).
 // Connectors draw in once (<= 280 ms each, staggered); reduced motion renders the final state.
-import { motion, useReducedMotion } from "motion/react";
+import { m as motion, useReducedMotion } from "motion/react";
 import { EASE } from "@/components/ui/motion";
 import type { Direction } from "./meta";
 

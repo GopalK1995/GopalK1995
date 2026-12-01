@@ -2,7 +2,7 @@
 // "Who is here" faces for a record page or board. The channel is joined only when `canRead` is true (the server page computed it
 // with assertCan read), so a viewer's presence never reveals records they cannot open. A face joining animates (a change the user
 // must notice); everything is instant under reduced motion. Sample colleagues (demo) are dashed and labelled.
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m as motion } from "motion/react";
 import { useSafeMotion } from "@/components/ui/motion";
 import { usePresence } from "@/lib/realtime/hooks";
 import type { PresenceUser } from "@/lib/realtime/types";

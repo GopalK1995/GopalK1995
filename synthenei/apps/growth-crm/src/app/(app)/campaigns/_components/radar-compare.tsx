@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { RadarCompare } from "@/components/charts/radar";
+import { RadarCompare } from "@/components/charts/lazy";
 import { SERIES } from "@/components/charts/kit";
 import { cn } from "@/lib/utils";
 import { useVocab } from "@/components/shell/providers";

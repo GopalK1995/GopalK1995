@@ -13,12 +13,10 @@ import { navFor, navLabel } from "@/components/shell/nav";
 import { Kbd } from "@/components/ui/kbd";
 import { MIN_QUERY, sanitizeQuery } from "@/lib/search/sanitize";
 import { pushRecent, readRecent, type KeyValueStore } from "@/lib/search/recent";
-import { openShortcutHelp, paletteChordAllowed } from "./shortcuts";
+import { OPEN_PALETTE_EVENT, openCommandPalette, openShortcutHelp, paletteChordAllowed } from "./shortcuts";
 import type { HitType, SearchAction, SearchHit, SearchResponse } from "@/lib/search/types";
 
-export const OPEN_PALETTE_EVENT = "gcrm:open-palette";
-/** Lets any control (for example the top-bar chip) open the palette without importing it. */
-export const openCommandPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+export { OPEN_PALETTE_EVENT, openCommandPalette };
 const DEBOUNCE_MS = 200;
 const ACTION_ICON = { "new-lead": UserPlus, "log-call": Phone, "new-task": CalendarPlus, "import-leads": Upload } as const;
 const HIT_ICON: Record<HitType, typeof Users> = { lead: Users, account: Building2, contact: Users, task: ListChecks, deal: Briefcase, campaign: Megaphone, record: FileText };
