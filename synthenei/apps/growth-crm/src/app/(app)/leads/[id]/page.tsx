@@ -27,6 +27,7 @@ import { Timeline, type TimelineCat, type TimelineItem } from "./_components/tim
 import { AiPanel, type Suggestion } from "./_components/ai-panel";
 import { truncate, langOf } from "@/lib/text";
 import { LeadBackLink, LeadPrevNext } from "./_components/list-nav";
+import { ContactButtons } from "../_components/contact-buttons";
 
 /** Presence topic for a record page; null when the workspace id is not a UUID (never throws into the page). */
 function topicFor(ws: string, type: string, id: string): string | null { try { return recordTopic(ws, type, id); } catch { return null; } }
@@ -222,6 +223,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             <CardBody className="space-y-2 text-[13px]">
               <a href={`tel:${lead.phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center gap-2 text-ink hover:text-accent num"><Phone className="size-4 text-ink-3" aria-hidden />{lead.phone}</a>
               <a href={`mailto:${lead.email}`} className="flex min-h-11 items-center gap-2 break-all text-ink hover:text-accent"><Mail className="size-4 shrink-0 text-ink-3" aria-hidden />{lead.email}</a>
+              <ContactButtons leadId={lead.id} name={lead.name} phone={lead.phone} canLog={canWork} />
               <p className="flex items-center gap-2 text-ink-2"><MessageCircle className="size-4 text-ink-3" aria-hidden />{lead.consent.whatsapp ? "WhatsApp opted in" : "No WhatsApp consent"}</p>
               <Dl className="pt-2" items={[
                 ["First response", lead.firstResponseMins === null ? <span className="text-danger">Not yet</span> : <span className={cn("num", bizMins > slaMins && "text-danger")} title={`SLA clock: ${describeSlaClock(slaMins, slaHours)}`}>{minsToHuman(lead.firstResponseMins)}{bizMins > slaMins ? " (SLA missed)" : ` (${minsToHuman(bizMins)} in business hours)`}</span>],

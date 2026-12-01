@@ -4,12 +4,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Download, Mail, MessageCircle, Phone, UserRoundCheck, X } from "lucide-react";
+import { Download, Mail, MessageCircle, UserRoundCheck, X } from "lucide-react";
 import type { Channel, LeadStage, ScoreFactor } from "@/lib/data/types";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Gate } from "@/components/ui/gate";
+import { ContactButtons } from "./contact-buttons";
 import { usePerm } from "./perm";
 import { Tip } from "@/components/ui/tooltip";
 import { ScoreChip, Empty } from "@/components/ui/misc";
@@ -125,8 +126,8 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
       </span>
     ) },
     ...customCols.map((c): DataGridColumn<LeadRow> => ({ id: `custom.${c.key}`, header: pickLabel(c.label, locale), label: pickLabel(c.label, locale), hideOnStack: true, className: "max-w-[160px] text-[12px]", cell: (r) => <FieldValue def={c} value={(r.custom ?? {})[c.key]} locale={locale} /> })),
-    // Phone shortcut for the stacked (small screen) layout only; on desktop the number is on the lead page.
-    ...(perms.work && !masked ? [{ id: "call", header: <span className="sr-only">Call</span>, label: "Call", className: "md:hidden", cell: (r: LeadRow) => (r.phone ? <a href={`tel:${r.phone.replace(/\s/g, "")}`} className="inline-flex h-11 items-center gap-1.5 rounded-sm border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink"><Phone className="size-4" aria-hidden />Call</a> : null) } satisfies DataGridColumn<LeadRow>] : []),
+    // Call / WhatsApp quick actions (E.164 links, logged as "started / opened"). Never rendered for masked roles; no number = no buttons.
+    ...(!masked ? [{ id: "call", header: <span className="sr-only">Call and WhatsApp</span>, label: "Call and WhatsApp", cell: (r: LeadRow) => <ContactButtons leadId={r.id} name={r.name} phone={r.phone} canLog={perms.work} variant="icon" /> } satisfies DataGridColumn<LeadRow>] : []),
   ];
 
   return (
