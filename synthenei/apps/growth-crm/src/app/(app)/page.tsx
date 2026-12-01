@@ -2,11 +2,10 @@
 // Real sessions read their own workspace only; demo sessions read the labelled sample dataset. A reading that cannot be
 // computed shows "No data", never 0. Viewers get the same page with names and record links removed.
 import Link from "next/link";
+import { Suspense } from "react";
 import { getT, pageTitle } from "@/i18n/server";
 import { loadPrincipal } from "@/lib/authz/load";
 import { can } from "@/lib/authz";
-import { loadSocialView } from "@/lib/connectors/meta/organic/read";
-import type { SocialView } from "@/lib/connectors/meta/organic/view";
 import { pageCtx } from "@/lib/data/context";
 import { channelMix, isDemo } from "@/lib/data/metrics";
 import type { Account, Campaign, CampaignDay, Deal, Lead, Task, TeamMember } from "@/lib/data/types";
@@ -14,6 +13,7 @@ import { TILE_CATALOGUE } from "@/lib/config/types";
 import { getFormatters } from "@/i18n/formatters";
 import { vocabFor } from "@/lib/vertical";
 import { loadList } from "./integrations/_lib/view";
+import { PvoFallback, PvoSection } from "./_components/home-pvo";
 import { buildChecklist, pending, type Step } from "./_lib/first-run";
 import { FirstRunChecklist, type ChecklistCopy } from "./_components/first-run-checklist";
 import { PageHeader } from "@/components/ui/misc";
@@ -21,10 +21,10 @@ import { StatusChip } from "@/components/ui/badge";
 import { KpiLedger } from "@/components/ui/kpi";
 import { PartialState } from "@/components/ui/states";
 import { ErrorState } from "@/components/ui/states";
-import { DecisionZone, PaidOrganicTable, StageFlow } from "./analytics/_components/home-sections";
-import { CostChart, FunnelChart, MixChart, PairedChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
+import { DecisionZone, StageFlow } from "./analytics/_components/home-sections";
+import { CostChart, FunnelChart, MixChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
 import { leadsInWindow } from "@/lib/data/lead-window";
-import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, paidVsOrganic, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
+import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
 import { accessFor } from "@/lib/auth/roles";
 
 export const generateMetadata = pageTitle("home");
@@ -51,9 +51,6 @@ export default async function Home() {
     optional<Account[]>("Accounts", () => ds.accounts(), []),
   ]);
   const canAnalytics = can(principal, "analytics.read");
-  const social: SocialView | null = canAnalytics ? await loadSocialView() : null;
-  if (social?.state === "error") failed.push(social.errorSource ?? t("pvoSource"));
-
   const leadCount = leads.length; // before role scoping: "has this workspace any leads at all"
   leads = scope.leads(leads); deals = scope.deals(deals);
   const myTasks = scope.tasks(tasks);
@@ -71,7 +68,6 @@ export default async function Home() {
   const ids = cfg.dashboard.kpiTiles;
   const tileLabel = (id: string) => TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id;
   const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
-  const pvo = social ? paidVsOrganic({ campaigns, days, leads, social, now }) : null;
 
   const month = f.monthYear(ruler.month + "-01T12:00:00Z");
   const tableLabels = { chart: t("chart"), table: t("table"), toggle: t("showAs"), noData: t("noData") };
@@ -104,18 +100,13 @@ export default async function Home() {
   const accRows = topAccounts(deals, stages, accNames).map((r, i) => ({ ...r, name: masked || !r.name ? t("account", { n: i + 1 }) : r.name }));
   const teamRows = teamVsTarget(team, deals, stages, now).map((r, i) => ({ ...r, name: masked ? t("rep", { n: i + 1 }) : r.name }));
 
-  const orgNote = pvo && ({
-    not_connected: [t("orgNotConnected"), "/integrations/meta-ads", t("orgConnect")], needs_vendor_approval: [t("orgApproval"), "/analytics/social", t("pvoOpen")],
-    needs_attention: [t("orgAttention"), "/integrations/meta-ads", t("orgConnect")], empty: [t("orgEmpty"), null, null], error: [t("orgError"), null, null],
-    permission_denied: [t("orgDenied"), null, null], ready: null,
-  } as Record<SocialView["state"], [string, string | null, string | null] | null>)[pvo.organicState];
 
   return (
     <>
       <PageHeader eyebrow={t("eyebrow", { weekday: fmtWeekday(now), date: fmtDate(now) })} title={t("title")} sub={t("sub")} />
       <div className="grid gap-6">
         {session.demo && <div role="note" className="flex flex-wrap items-center gap-3 rounded-control border border-dashed border-ink-3/60 bg-surface px-4 py-3 text-[13px] text-ink-2"><StatusChip status="sample" /><span>{t("sampleBand")}</span></div>}
-        {failed.length > 0 && <PartialState done={Math.max(0, 6 - failed.length)} total={6} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
+        {failed.length > 0 && <PartialState done={Math.max(0, 5 - failed.length)} total={5} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
 
         {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
 
@@ -146,27 +137,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {pvo && (
-          <section aria-labelledby="pvo-title" className={section}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h2 id="pvo-title" className={h2}>{t("pvoTitle")}</h2><p className={sub}>{t("pvoSub")}</p></div>
-              <Link href="/analytics/social" className="text-[12px] font-medium text-accent hover:underline">{t("pvoOpen")}</Link>
-            </div>
-            {(orgNote || !pvo.paidConnected) && (
-              <ul className="mt-3 space-y-1 text-[13px] text-ink-2">
-                {!pvo.paidConnected && <li>{t("paidNone")}</li>}
-                {orgNote && <li>{orgNote[0]}{orgNote[1] && <> <Link href={orgNote[1]} className="font-medium text-accent hover:underline">{orgNote[2]}</Link></>}</li>}
-              </ul>
-            )}
-            <div className="mt-3 grid gap-x-8 gap-y-6 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-5"><PaidOrganicTable t={t} data={pvo} /></div>
-              <div className="min-w-0 lg:col-span-7">
-                <h3 className="mb-2 text-[13px] font-semibold text-ink">{t("pvoWeeklyTitle")}</h3>
-                <PairedChart data={pvo.weekly} aLabel={t("paid")} bLabel={t("organic")} aria={t("pvoWeeklyAria")} caption={t("pvoWeeklyCaption")} weekHeader={t("colWeek")} tableLabels={tableLabels} />
-              </div>
-            </div>
-          </section>
-        )}
+        {canAnalytics && <Suspense fallback={<PvoFallback />}><PvoSection t={t} campaigns={campaigns} days={days} leads={leads} now={now} tableLabels={tableLabels} fallbackSource={t("pvoSource")} /></Suspense>}
 
         {chartIds.length > 0 && (
           <section aria-labelledby="charts-title" className={section}>
