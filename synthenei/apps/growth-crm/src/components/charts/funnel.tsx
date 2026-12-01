@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { num, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SmallSample } from "@/components/ui/misc";
 import { useVocab } from "@/components/shell/providers";
 import { localize } from "@/lib/vertical";
 
@@ -26,7 +27,7 @@ export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: note
               <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num text-ink" style={w > 30 ? { left: 8, color: i >= mutedSteps ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)` }}>{num(s.n)}</span>
             </div>
             <span className={cn("w-[88px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-              {i === 0 ? "—" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <span className="ms-1 text-12 text-ink-3">low n</span> : null}
+              {i === 0 ? "n/a" : pct(s.step, 1)}{i > 0 && s.n < lowN && i >= mutedSteps ? <SmallSample className="ms-1" threshold={lowN} /> : null}
             </span>
           </li>
         );

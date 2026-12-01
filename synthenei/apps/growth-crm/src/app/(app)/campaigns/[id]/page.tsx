@@ -188,8 +188,8 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         <StaggerItem className="lg:col-span-12">
           <Card>
             <dl className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
-              {([["Reach", numCompact(s.reach), "M8"], ["Impressions", numCompact(s.impressions), ""], ["CTR", pct(s.ctr, 2), "M7"], ["Engagement rate", pct(s.engagementRate, 1), "M46"]] as const).map(([k, v, m]) => (
-                <div key={k} className="px-4 py-3"><dt className="flex justify-between text-[12px] text-ink-3">{k}<span className="font-mono text-12">{m}</span></dt><dd className="mt-0.5 text-[18px] font-semibold text-ink num">{v}</dd></div>
+              {([["Reach", numCompact(s.reach)], ["Impressions", numCompact(s.impressions)], ["CTR", pct(s.ctr, 2)], ["Engagement rate", pct(s.engagementRate, 1)]] as const).map(([k, v]) => (
+                <div key={k} className="px-4 py-3"><dt className="text-[12px] text-ink-3">{k}</dt><dd className="mt-0.5 text-[18px] font-semibold text-ink num">{v}</dd></div>
               ))}
             </dl>
           </Card>
@@ -221,7 +221,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         </StaggerItem>
         <StaggerItem className="lg:col-span-6">
           <Card className="h-full">
-            <CardHeader title="How does it compare?" sub={`This campaign vs ${avgLabel === "All-campaign average" ? "the all-campaign average" : `the ${avgLabel}`} vs the strongest other campaign`} action={<span className="font-mono text-12 text-ink-3">M45</span>} />
+            <CardHeader title="How does it compare?" sub={`This campaign vs ${avgLabel === "All-campaign average" ? "the all-campaign average" : `the ${avgLabel}`} vs the strongest other campaign`} />
             <CardBody><RadarPicker campaigns={radar} initial={radar.map((r) => r.id)} total={stats.length} height={320} /></CardBody>
           </Card>
         </StaggerItem>

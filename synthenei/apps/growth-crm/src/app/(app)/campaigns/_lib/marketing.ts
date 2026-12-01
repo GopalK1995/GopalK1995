@@ -16,7 +16,7 @@ export const CAMPAIGN_CHANNELS: Campaign["channel"][] = ["linkedin", "whatsapp",
 export const campaignChannels = (hosp: boolean): Campaign["channel"][] => (hosp ? ["meta", "whatsapp", "google_ads", "referral", "email"] : CAMPAIGN_CHANNELS);
 export const CHANNEL_CHIP: Record<Campaign["channel"], string> = { linkedin: "LinkedIn", whatsapp: "WhatsApp", email: "Mailchimp", meta: "Meta", google_ads: "Google", referral: "Partner / OTA" };
 
-export const shortName = (name: string) => name.split(" — ")[0];
+export const shortName = (name: string) => name.split(/ [—·] /)[0];
 
 /** Source state per campaign channel: anything not connected wears a Showcase chip and links to its integration page. */
 export function sourceState(integrations: Integration[], channels: Campaign["channel"][] = CAMPAIGN_CHANNELS) {

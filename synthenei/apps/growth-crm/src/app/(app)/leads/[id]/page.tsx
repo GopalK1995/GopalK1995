@@ -240,7 +240,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 ["First touch", <ChannelMark key="f" channel={lead.firstTouch} withLabel />],
                 ["Last touch", <ChannelMark key="l" channel={lead.lastTouch} withLabel />],
                 ["Campaign", campaign ? <Link key="c" href={`/campaigns/${campaign.id}`} className="hover:text-accent">{campaign.name}</Link> : <span className="text-ink-3">None (untagged)</span>],
-                ["UTM", <span key="u" className="font-mono text-[12px] break-all">{[lead.utm.source, lead.utm.medium, lead.utm.campaign ?? "—"].join(" / ")}</span>],
+                ["UTM", <span key="u" className="font-mono text-[12px] break-all">{[lead.utm.source, lead.utm.medium, lead.utm.campaign ?? "n/a"].join(" / ")}</span>],
                 ["Created", `${fmtDateY(lead.createdAt)}, ${fmtTime(lead.createdAt)}`],
               ]} />
             </CardBody>

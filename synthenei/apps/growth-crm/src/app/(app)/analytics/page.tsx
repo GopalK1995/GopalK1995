@@ -46,7 +46,7 @@ export default async function Analytics() {
   const src = panelSources({ demo: session.demo, ga4Connected: connected });
   const ga4On = src.ga4 !== "none";
   const ga4 = ga4On ? ga4All : [], pages = ga4On ? pagesAll : [];
-  const srcTag = (s: PanelSource, id?: string) => <span className="font-mono text-12 text-ink-3">{id ? `${id} · ` : ""}{SOURCE_LABEL[s]}</span>;
+  const srcTag = (s: PanelSource) => <span className="font-mono text-12 text-ink-3">{SOURCE_LABEL[s]}</span>;
   const notConnected = (what: string) => <EmptyState title="GA4 not connected" body={<>{what} comes from GA4. <Link href="/integrations/ga4" className="font-medium text-accent hover:underline">Connect GA4</Link> to see it.</>} />;
   const nowMs = new Date(now).getTime();
   const today = dayKey(now);
@@ -119,7 +119,7 @@ export default async function Analytics() {
           <Kpi label="Engagement rate" metric="M21" value={er} format="pct" delta={er - erPrev} deltaLabel="" foot={<>points vs prior 30 days · engaged ÷ sessions</>} />
           <Kpi label="Avg engagement time · seconds" metric="M22" value={Number.isFinite(avgSecs) ? Math.round(avgSecs) : null} delta={deltaOf(avgSecs, avgPrev)} deltaLabel="" foot={<>vs prior 30 days · {secsToHuman(avgSecs)} per session</>} />
           <div className={cn("flex min-w-0 flex-col justify-between gap-3 rounded-md border bg-surface p-4 shadow-1", Math.abs(gap) > 0.25 ? "border-warn/50" : "border-line")}>
-            <div className="flex items-start justify-between gap-2"><span className="text-[12px] font-medium leading-4 text-ink-2">{a.formsKpi}</span><span className="font-mono text-12 text-ink-3">M23</span></div>
+            <div className="flex items-start justify-between gap-2"><span className="text-[12px] font-medium leading-4 text-ink-2">{a.formsKpi}</span></div>
             <div>
               <div className="text-[26px] font-semibold leading-8 tracking-[-0.02em] num">{Number.isFinite(gap) ? `${gap > 0 ? "+" : "−"}${Math.abs(gap * 100).toFixed(0)}%` : "No data"}</div>
               <div className="mt-1 text-[12px] text-ink-2 num">{ga4On ? `${keyEv} GA4 key events` : "GA4 not connected"} · {crmSubmits} {a.crmSubmits}</div>
@@ -130,7 +130,7 @@ export default async function Analytics() {
 
         <StaggerItem className="lg:col-span-8">
           <Card className="h-full">
-            <CardHeader title="Is site traffic growing?" sub="Sessions and engaged sessions per week, last 12 weeks" action={srcTag(src.ga4, "M20 · M21")} />
+            <CardHeader title="Is site traffic growing?" sub="Sessions and engaged sessions per week, last 12 weeks" action={srcTag(src.ga4)} />
             <CardBody>
               {!ga4On ? notConnected("Weekly traffic") : <LineTrend label={`Weekly sessions and engaged sessions. Latest week ${num(weeksG.at(-1)?.sessions ?? 0)} sessions, ${num(weeksG.at(-1)?.engaged ?? 0)} engaged.`} data={weeksG} xKey="week"
                 series={[{ key: "sessions", label: "Sessions", color: "var(--chart-1)" }, { key: "engaged", label: "Engaged sessions", color: "var(--chart-3)", dashed: true }]} yFormat="numCompact" height={240} />}
@@ -152,7 +152,7 @@ export default async function Analytics() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
-            <CardHeader title={a.weeklyTitle} sub={a.weeklySub(demoTotal)} action={srcTag(src.crm, "M10")} />
+            <CardHeader title={a.weeklyTitle} sub={a.weeklySub(demoTotal)} action={srcTag(src.crm)} />
             <CardBody>
               {bookedActs.length === 0 ? <EmptyState title="No demos booked yet" body="No demo-booked activity is recorded in the CRM for this workspace." /> : <><Columns label={`${a.weeklyAria} ${demoWeeks.map((w) => `${w.week}: ${STACK.reduce((a, o) => a + Number(w[o.key]), 0)}`).join(", ")}`} data={demoWeeks} xKey="week" series={colSeries} height={240} />
               <p className="mt-2 text-12 text-ink-3">{a.weeklyNote}</p></>}

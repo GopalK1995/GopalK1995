@@ -15,7 +15,7 @@ import { DisabledReason } from "@/components/ui/disabled-reason";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/dropdown";
-import { Empty, th, thNum, td, tdNum } from "@/components/ui/misc";
+import { Empty, SmallSample, th, thNum, td, tdNum } from "@/components/ui/misc";
 import { DealStageBadge } from "@/components/ui/domain";
 import { toast, toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -193,7 +193,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
             <li key={s} className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-line bg-surface px-2 py-1">
               <span>{DEAL_STAGE_LABEL[s]} → {DEAL_STAGE_LABEL[open[i + 1]]}</span>
               <span className="font-medium text-ink num">{reached(i) ? pct(reached(i + 1) / reached(i), 0) : "–"}</span>
-              {reached(i) < 20 && <span className="text-12">low n</span>}
+              {reached(i) < 20 && <SmallSample />}
             </li>
           ))}
         </ol>
@@ -231,7 +231,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
                   <td className={td}><DealStageBadge stage={d.stage} /></td>
                   <td className={tdNum}>{inr(d.value)}</td><td className={tdNum}>{d.seats}</td>
                   <td className={cn(td, "text-ink-2")}>{d.owner}</td>
-                  <td className={tdNum}>{outcomeOf(d.stage) !== "open" ? "—" : d.days}</td>
+                  <td className={tdNum}>{outcomeOf(d.stage) !== "open" ? "n/a" : d.days}</td>
                   <td className={cn(td, "text-ink-2 num")}>{fmtDate(d.close)}</td>
                   <td className={td}>{moveMenu(d)}</td>
                 </tr>

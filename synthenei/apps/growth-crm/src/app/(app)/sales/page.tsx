@@ -7,7 +7,7 @@ import { leadsInWindow } from "@/lib/data/lead-window";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Kpi } from "@/components/ui/kpi";
-import { PageHeader, ScoreChip } from "@/components/ui/misc";
+import { PageHeader, ScoreChip, SmallSample } from "@/components/ui/misc";
 import { EmptyState } from "@/components/ui/states";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { QuickActions } from "@/components/quick-actions";
@@ -125,7 +125,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                     </div>
                     <div className="text-end text-[12px]">
                       <div className={cn("font-medium num", late ? "text-danger" : "text-ink")}>{late ? `${Math.ceil((nowMs - new Date(t.dueAt).getTime()) / DAY)}d late` : fmtTime(t.dueAt)}</div>
-                      <div className="text-ink-3">last touch {l ? relTime(l.lastTouchAt, now) : "—"}</div>
+                      <div className="text-ink-3">last touch {l ? relTime(l.lastTouchAt, now) : "n/a"}</div>
                     </div>
                   </li>
                 );
@@ -194,7 +194,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                       <div className={cn("text-12 font-medium", isToday ? "text-accent" : "text-ink-3")}>{fmtWeekday(d + "T06:00:00Z")} {Number(d.slice(8))}</div>
                       <div className="mt-1.5 space-y-1">
                         {ds_.map((t) => <Link key={t.id} href={`/leads/${t.leadId}`} className="block rounded-[4px] bg-navy-900 px-1.5 py-1 text-12 leading-4 text-navy-ink hover:bg-navy-800">{!hosp && <span className="num text-accent-on-navy">{fmtTime(t.dueAt)}</span>}<span className="block truncate">{t.title.replace("Demo: ", "")}</span></Link>)}
-                        {!ds_.length && <span className="text-12 text-ink-3">—</span>}
+                        {!ds_.length && <span className="text-12 text-ink-3">n/a</span>}
                       </div>
                     </div>
                   );
@@ -231,7 +231,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                   <li key={label} className="grid grid-cols-[88px_1fr_64px] items-center gap-2 text-[12px]">
                     <span className="text-ink-2">{label}</span>
                     <div className="h-5 rounded-[3px] bg-paper-2"><div className="flex h-full items-center rounded-[3px] bg-seq-3 px-1.5 text-12 font-semibold text-ink num" style={{ width: `${Math.max(8, (n / conv[0][1]) * 100)}%` }}>{n}</div></div>
-                    <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "—"}{i && conv[i - 1][1] < 20 ? <span className="block text-12">low n</span> : null}</span>
+                    <span className="text-end num text-ink-3">{i ? pct(ratio(n, conv[i - 1][1]), 0) : "n/a"}{i && conv[i - 1][1] < 20 ? <SmallSample className="block" /> : null}</span>
                   </li>
                 ))}
               </ol>

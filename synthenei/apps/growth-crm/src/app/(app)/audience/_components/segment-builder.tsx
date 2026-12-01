@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/badge";
 import { num, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SmallSample } from "@/components/ui/misc";
 import type { SegLead } from "../../campaigns/_lib/marketing";
 import { exportSegment, saveSegment, sendSegmentToCampaign } from "../../campaigns/_actions";
 import { MktGate, notify } from "../../campaigns/_components/action";
@@ -79,8 +80,8 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
         <div className="text-[12px] text-ink-3">{a.matching}</div>
         <div className="text-[28px] font-semibold leading-9 text-ink num">{num(match.length)}<span className="ms-1 text-[13px] font-normal text-ink-3">of {num(leads.length)}</span></div>
         <dl className="mt-3 space-y-1.5 text-[12px]">
-          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <span className="ms-1 text-12 font-normal text-ink-3">low n</span>}</dd></div>
-          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <span className="ms-1 text-12 font-normal text-ink-3">low n</span>}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <SmallSample className="ms-1 font-normal" />}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <SmallSample className="ms-1 font-normal" />}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-3">Marketing consent</dt><dd className="font-medium text-ink num">{consented} <span className="font-normal text-ink-3">exportable</span></dd></div>
         </dl>
         <div className="mt-4 space-y-2 border-t border-line pt-4">

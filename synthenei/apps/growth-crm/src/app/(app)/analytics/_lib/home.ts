@@ -160,7 +160,7 @@ export function costPerConverted(campaigns: Campaign[], days: CampaignDay[], lea
   return campaigns.map((c) => {
     const ds = days.filter((d) => d.campaignId === c.id);
     const spend = ds.reduce((a, d) => a + d.spend, 0), n = leads.filter((l) => l.campaignId === c.id && converted(l)).length;
-    return { label: c.name.split(" — ")[0], value: n > 0 && ds.length > 0 && spend > 0 ? Math.round(spend / n) : null, note: `${n}` };
+    return { label: c.name.split(" · ")[0], value: n > 0 && ds.length > 0 && spend > 0 ? Math.round(spend / n) : null, note: `${n}` };
   }).filter((r): r is { label: string; value: number; note: string } => r.value !== null).sort((a, b) => a.value - b.value);
 }
 

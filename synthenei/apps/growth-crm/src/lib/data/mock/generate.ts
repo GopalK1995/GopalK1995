@@ -337,7 +337,7 @@ const AUDIT_ACTIONS: [string, string, string][] = [
   ["u-arun", "Moved deal to Proposal", "DL-305"],
   ["u-sanjay", "Ran CSV import", "LinkedIn lead-gen export (41 rows, 2 rejected)"],
   ["u-meenakshi", "Changed role", "Divya Sekar: Sales Rep (unchanged scope)"],
-  ["u-nithya", "Paused campaign", "Cause-list alerts — Trichy & Salem"],
+  ["u-nithya", "Paused campaign", "Cause-list alerts · Trichy & Salem"],
   ["u-sanjay", "Exported CSV", "Consent log (DPDP access request PR-012)"],
   ["u-priya", "Edited pipeline stage", "Renamed 'Trial' to 'Demo done'"],
   ["u-karthik", "Logged call", "LD-1033"],

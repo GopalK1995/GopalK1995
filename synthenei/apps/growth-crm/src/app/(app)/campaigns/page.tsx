@@ -6,7 +6,7 @@ import { getFormatters } from "@/i18n/formatters";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge, StatusChip } from "@/components/ui/badge";
 import { Kpi } from "@/components/ui/kpi";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader, SmallSample } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { ChannelMark } from "@/components/ui/domain";
@@ -104,8 +104,8 @@ export default async function Campaigns() {
     { key: "cpl", header: "CPL", align: "right", cell: (s) => (s.spend === 0 ? <span className="text-ink-3" title="Tool cost only">₹0</span> : money(s.cpl)) },
     { key: "leads", header: m.th.leads, align: "right", mobile: "fact", className: "font-medium", cell: (s) => <span>{s.leads}<span className="md:hidden"> {m.mobileFact(s.leads, s.demos).replace(`${s.leads} `, "")}</span></span> },
     { key: "demos", header: m.th.demos, align: "right", cell: (s) => s.demos },
-    { key: "conv", header: m.th.conv, align: "right", cell: (s) => <span className={cn(s.leads < 20 && "text-ink-2")}>{pct(s.leadToDemo, 0)}{s.leads < 20 && <span className="ms-1 text-12 text-ink-3">low n</span>}</span> },
-    { key: "gap", header: <span title="Platform leads minus CRM leads (M13)">Gap</span>, align: "right", cell: (s) => <span className={cn(s.gap !== 0 && "text-warn-ink")} title="Platform-reported leads minus leads found in the CRM">{s.gap > 0 ? `+${s.gap}` : s.gap}</span> },
+    { key: "conv", header: m.th.conv, align: "right", cell: (s) => <span className={cn(s.leads < 20 && "text-ink-2")}>{pct(s.leadToDemo, 0)}{s.leads < 20 && <SmallSample className="ms-1" />}</span> },
+    { key: "gap", header: <span title="Platform leads minus CRM leads">Gap</span>, align: "right", cell: (s) => <span className={cn(s.gap !== 0 && "text-warn-ink")} title="Platform-reported leads minus leads found in the CRM">{s.gap > 0 ? `+${s.gap}` : s.gap}</span> },
     { key: "open", header: <span className="sr-only">Open</span>, mobile: "action", className: "md:hidden", cell: (s) => <Link href={`/campaigns/${s.id}`} className="font-medium text-accent">Open</Link> },
   ];
 
@@ -126,7 +126,7 @@ export default async function Campaigns() {
 
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
-            <CardHeader title={m.cheapest} sub={m.cheapestSub} action={<span className="font-mono text-12 text-ink-3">M9</span>} />
+            <CardHeader title={m.cheapest} sub={m.cheapestSub} />
             <CardBody>
               <HBar label={`${m.cplAria}, lowest first. ${cplRows.map((r) => `${r.label} ${inr(r.value)}`).join(", ")}`} data={cplRows} format="inr" highlight={cplRows[0]?.label} labelWidth={176} valueLabel={m.cplValue} />
               {best && <p className="mt-3 rounded-sm bg-accent-soft px-3 py-2 text-[12px] leading-5 text-ink-2"><Link href={`/campaigns/${best.id}`} className="font-medium text-ink hover:text-accent">{best.name}</Link>{m.best(inr(best.costPerDemo))}{email && <>{m.email(shortName(email.name), inr(email.costPerDemo))}</>}</p>}
@@ -161,7 +161,7 @@ export default async function Campaigns() {
 
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
-            <CardHeader title="How do campaigns differ in reach profile?" sub="Reach, engagement, CTR, lead rate and cost efficiency, scored 0–100 by position among campaigns. Pick up to 3." action={<span className="font-mono text-12 text-ink-3">M45</span>} />
+            <CardHeader title="How do campaigns differ in reach profile?" sub="Reach, engagement, CTR, lead rate and cost efficiency, scored 0–100 by position among campaigns. Pick up to 3." />
             <CardBody>
               <RadarPicker campaigns={radarCampaigns} initial={radarInit} total={stats.length} />
             </CardBody>
@@ -169,7 +169,7 @@ export default async function Campaigns() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
-            <CardHeader title="Imports and sources"  sub="Platform rows arrive by CSV export. Showcase = API not connected." action={<span className="font-mono text-12 text-ink-3">M27</span>} />
+            <CardHeader title="Imports and sources"  sub="Platform rows arrive by CSV export. Showcase = API not connected." />
             <CardBody className="space-y-0 px-0 sm:px-0">
               <ul className="divide-y divide-line border-y border-line">
                 {imports.map((r) => (

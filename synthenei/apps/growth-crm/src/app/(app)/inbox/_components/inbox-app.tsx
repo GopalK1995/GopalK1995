@@ -332,7 +332,7 @@ function Composer({ c, env, windowClosed, onSent, now }: { c: InboxConv; env: En
           <motion.div initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }} className="overflow-hidden">
             <div className="m-3 mb-0 rounded-md border border-accent/30 bg-accent-soft/40 p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-[13px] font-semibold text-ink">Suggested reply — review before sending</h3>
+                <h3 className="text-[13px] font-semibold text-ink">Suggested reply: review before sending</h3>
                 <Badge tone="accent">AI draft</Badge>
                 {lang === "ta" && <Badge tone="warn">Check translation</Badge>}
                 <div className="ms-auto flex items-center gap-1">

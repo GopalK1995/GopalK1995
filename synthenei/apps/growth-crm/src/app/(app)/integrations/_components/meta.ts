@@ -104,7 +104,7 @@ export const META: Record<string, ConnectorMeta> = {
     tables: ["ga4_daily"],
     blockers: [
       { label: "No GA4 property yet", who: "Client", detail: "The landing site needs a GA4 property before anything can sync." },
-      { label: "Counts will differ", who: "Us", detail: "Consent-gated tracking means GA4 and CRM lead counts never match exactly (M23)." },
+      { label: "Counts will differ", who: "Us", detail: "Consent-gated tracking means GA4 and CRM lead counts never match exactly." },
     ],
     neverStore: ["User-level or client-id data"], flow: { source: "GA4 Data API", ingest: "sync-ga4", outbound: "MP events" },
   },

@@ -66,7 +66,7 @@ export function answer(qid: QId, d: AskData, question?: string): Answer {
       const l30 = d.leads.filter((l) => nowMs - new Date(l.createdAt).getTime() < 30 * DAY);
       const s = slaStats(l30, d.now);
       const owners = [...new Set(l30.map((l) => l.ownerId))];
-      const rows = owners.map((o) => { const x = slaStats(l30.filter((l) => l.ownerId === o), d.now); return [nameOf(o), x.n, pct(x.within, 0), Number.isFinite(x.median) ? minsToHuman(x.median) : "—"] as (string | number)[]; });
+      const rows = owners.map((o) => { const x = slaStats(l30.filter((l) => l.ownerId === o), d.now); return [nameOf(o), x.n, pct(x.within, 0), Number.isFinite(x.median) ? minsToHuman(x.median) : "n/a"] as (string | number)[]; });
       return { ...base, headline: `${pct(s.within, 0)} of ${s.n} new leads in the last 30 days got a first response within 2 business hours (median ${minsToHuman(s.median)}). ${s.breached} breached.`,
         table: { cols: ["Owner", "Leads", "Within SLA", "Median"], numeric: [false, true, true, true], rows }, filters: ["created in last 30 days", "business hours 10:00–19:00 IST, Mon–Sat", "SLA 120 min"], sources: ["leads", "tenants.sla_first_response_mins"] };
     }
@@ -91,7 +91,7 @@ export function answer(qid: QId, d: AskData, question?: string): Answer {
       if (!accessFor(d.role, "/campaigns")) return { question: question ?? meta.q, qid, refused: "Your role cannot read campaign metrics, so this question was not run. Ask Marketing or your Owner." };
       const stats = d.campaigns.map((c) => campaignStats(c, d.days, d.leads, d.deals)).filter((s) => s.demos > 0 && s.spend > 0).sort((a, b) => a.costPerDemo - b.costPerDemo);
       return { ...base, headline: stats.length ? `${stats[0].name} books demos cheapest at ${inr(stats[0].costPerDemo)} per demo (${stats[0].demos} demos from ${inrCompact(stats[0].spend)}).` : "No campaign has booked a demo yet.",
-        table: { cols: ["Campaign", "Spend", "Demos", "Cost per demo"], numeric: [false, true, true, true], rows: stats.slice(0, 6).map((s) => [s.name.split(" — ")[0], inrCompact(s.spend), num(s.demos), inr(s.costPerDemo)]) },
+        table: { cols: ["Campaign", "Spend", "Demos", "Cost per demo"], numeric: [false, true, true, true], rows: stats.slice(0, 6).map((s) => [s.name.split(" · ")[0], inrCompact(s.spend), num(s.demos), inr(s.costPerDemo)]) },
         filters: ["last 90 days", "first-touch attribution", "campaigns with spend > 0"], sources: ["campaign_daily_metrics", "leads", "deal_stage_history"] };
     }
   }

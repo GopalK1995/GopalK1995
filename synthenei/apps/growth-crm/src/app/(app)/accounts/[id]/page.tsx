@@ -231,7 +231,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
               <Dl items={[
                 [d_.glance, <span key="h" className="num">{hosp ? num(acc.stays ?? 0) : `~${num(hearingsPerMonth(acc))}`}</span>],
                 ["Contacts", <span key="c" className="num">{firmLeads.length}</span>],
-                ["Best score", masked ? "—" : contacts[0] ? <ScoreChip key="s" score={contacts[0].score} /> : "—"],
+                ["Best score", masked ? "n/a" : contacts[0] ? <ScoreChip key="s" score={contacts[0].score} /> : "n/a"],
                 ["Owner", <span key="o" className="inline-flex items-center gap-1.5"><Avatar name={owner} size={20} />{owner}</span>],
               ]} />
             </CardBody>

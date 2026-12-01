@@ -3,7 +3,7 @@ import { CHANNEL_LABEL, ICP_TITLES, icpMatch, isDemo } from "@/lib/data/metrics"
 import { num, pct, ratio } from "@/lib/format";
 import { Card, CardBody, CardHeader, NavyPanel } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/badge";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader, SmallSample } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { HBar } from "@/components/charts/lazy";
@@ -43,7 +43,7 @@ export default async function Audience() {
     return m;
   };
   const dist = agg((l) => l.district);
-  const districtRows = [...dist.entries()].sort((a, b) => b[1].n - a[1].n).map(([label, r]) => ({ label, value: r.n, note: `${r.demos} ${a.demosWord} · ${pct(r.demos / r.n, 0)} ${a.convWord}${r.n < 20 ? " (low n)" : ""}` }));
+  const districtRows = [...dist.entries()].sort((a, b) => b[1].n - a[1].n).map(([label, r]) => ({ label, value: r.n, note: `${r.demos} ${a.demosWord} · ${pct(r.demos / r.n, 0)} ${a.convWord}${r.n < 20 ? " (small sample)" : ""}` }));
   const topDistrict = districtRows[0];
   const size = agg((l) => l.size);
   const sizeRows = [...SIZE_ORDER, "Unknown"].filter((s) => size.has(s)).map((s) => ({ label: s === "Unknown" ? s : v.partySize[s as keyof typeof v.partySize], value: size.get(s)!.n, note: `${pct(size.get(s)!.demos / size.get(s)!.n, 0)} ${a.convWord}` }));
@@ -73,8 +73,8 @@ export default async function Audience() {
     { key: "name", header: "Segment", mobile: "title", cell: (s) => <div className="min-w-0"><div className="truncate font-medium text-ink">{s.name}</div><div className="hidden truncate text-12 text-ink-3 md:block">{s.rule}</div></div> },
     { key: "size", header: a.colLeads, align: "right", mobile: "fact", cell: (s) => <span>{s.size}<span className="md:hidden">{a.mobileLeads}</span></span> },
     { key: "recent", header: a.colLeads30, align: "right", cell: (s) => s.recent },
-    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <span className="ms-1 text-12 text-ink-3">low n</span>}</span> },
-    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <span className="ms-1 text-12 text-ink-3">low n</span>}</span> },
+    { key: "l2d", header: a.colConv, align: "right", mobile: "fact", cell: (s) => <span>{pct(s.l2d, 0)}<span className="md:hidden">{a.mobileConv}</span>{s.size < 20 && <SmallSample className="ms-1" />}</span> },
+    { key: "win", header: "Win rate", align: "right", cell: (s) => <span className={cn(!s.closed && "text-ink-3")}>{s.closed ? pct(s.win, 0) : "–"}{s.closed > 0 && s.closed < 20 && <SmallSample className="ms-1" />}</span> },
   ];
 
   const options = {
@@ -99,7 +99,6 @@ export default async function Audience() {
                 <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.02em] num">{pct(icp.length / (n || 1), 0)}</div>
                 <div className="text-[12px] text-navy-ink-3 num">{a.icpFoot(icp.length, n)}</div>
               </div>
-              <span className="font-mono text-12 text-navy-ink-3">M15</span>
             </div>
             <ul className="mt-4 space-y-1.5 text-[13px] text-navy-ink-2">
               {a.icpLines.map(([k, t]) => <li key={k}><span className="text-navy-ink-3">{k}</span> {t}</li>)}
@@ -112,7 +111,7 @@ export default async function Audience() {
         </StaggerItem>
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
-            <CardHeader title={a.distTitle} sub={topDistrict ? a.distSub(topDistrict.label, topDistrict.value, n) : a.distSubNone} action={<span className="font-mono text-12 text-ink-3">M54</span>} />
+            <CardHeader title={a.distTitle} sub={topDistrict ? a.distSub(topDistrict.label, topDistrict.value, n) : a.distSubNone} />
             <CardBody>
               <HBar label={`${a.distAria} ${districtRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={districtRows} highlight={topDistrict?.label} labelWidth={112} valueLabel={a.colLeads} />
             </CardBody>

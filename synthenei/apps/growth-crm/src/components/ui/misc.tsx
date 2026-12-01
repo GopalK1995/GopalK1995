@@ -56,3 +56,8 @@ export function Table({ children, className, minWidth = 720 }: { children: React
     </div>
   );
 }
+
+/** Plain-words replacement for the old "low n" tag: the figure rests on too few records to trust. */
+export function SmallSample({ className, threshold = 20 }: { className?: string; threshold?: number }) {
+  return <span className={cn("text-12 text-ink-3", className)} title={`Based on fewer than ${threshold} records, so read it with care.`}>Small sample</span>;
+}

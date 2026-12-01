@@ -83,7 +83,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     { key: "size", header: ac.colSize, cell: (r) => <span className="num text-ink-2">{v.partySize[r.size]}</span>, className: "hidden xl:table-cell" },
     { key: "lawyers", header: ac.colLawyers, align: "right", cell: (r) => num(r.lawyers) },
     { key: "sites", header: ac.colSites, align: "right", cell: (r) => num(r.sites) },
-    { key: "open", header: ac.colOpen(rep), align: "right", mobile: "fact", cell: (r) => r.openValue ? <span title={ac.openTitle(r.openCount)}>{inrCompact(r.openValue)}</span> : <span className="text-ink-3">—</span> },
+    { key: "open", header: ac.colOpen(rep), align: "right", mobile: "fact", cell: (r) => r.openValue ? <span title={ac.openTitle(r.openCount)}>{inrCompact(r.openValue)}</span> : <span className="text-ink-3">n/a</span> },
     { key: "owner", header: "Owner", cell: (r) => <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2" title={r.ownerName}><Avatar name={r.ownerName} size={20} />{r.ownerName.split(" ")[0]}</span> },
     { key: "last", header: "Last touch", align: "right", cell: (r) => <span className="text-[12px] text-ink-2">{relTime(r.lastActivityAt, now)}</span> },
     { key: "status", header: "Status", mobile: "action", cell: (r) => <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge> },
@@ -123,14 +123,14 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
 
         <StaggerItem className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader title={ac.chartA} sub={ac.chartASub(rep)} action={<span className="font-mono text-12 text-ink-3">M34 · M54</span>} />
+            <CardHeader title={ac.chartA} sub={ac.chartASub(rep)} />
             <CardBody>
               {byDistrict.length ? <BarList rows={byDistrict} format="inrCompact" label={ac.chartAria} />
                 : <p className="py-6 text-center text-[13px] text-ink-3">{ac.chartAEmpty}</p>}
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title={ac.chartB} sub={ac.chartBSub(rep)} action={<span className="font-mono text-12 text-ink-3">M54</span>} />
+            <CardHeader title={ac.chartB} sub={ac.chartBSub(rep)} />
             <CardBody><BarList rows={leadsByDistrict} format="num" label={ac.chartBAria} /></CardBody>
             <p className="border-t border-line px-4 py-2.5 text-[12px] text-ink-3 sm:px-5">{ac.chartBFoot(pct(ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length), 0))}</p>
           </Card>

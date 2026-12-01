@@ -41,9 +41,9 @@ export const KERALA: DatasetConfig = {
   ],
   team: KL_TEAM,
   campaigns: [
-    klCampaign({ id: "cmp-kl-hc-diary", name: "Kerala High Court diary — Kochi partners", channel: "linkedin", utmCampaign: "li_klhc_diary", budget: 90000, dailyBudget: 2100 }),
-    klCampaign({ id: "cmp-kl-wa-malayalam", name: "Malayalam WhatsApp pilot — Kozhikode", channel: "whatsapp", utmCampaign: "wa_ml_kzk", budget: 25000, dailyBudget: 600, startOffset: -28 }),
-    klCampaign({ id: "cmp-kl-search", name: "Google Search — Kerala", channel: "google_ads", utmCampaign: "gads_kerala", budget: 70000, dailyBudget: 1700 }),
+    klCampaign({ id: "cmp-kl-hc-diary", name: "Kerala High Court diary · Kochi partners", channel: "linkedin", utmCampaign: "li_klhc_diary", budget: 90000, dailyBudget: 2100 }),
+    klCampaign({ id: "cmp-kl-wa-malayalam", name: "Malayalam WhatsApp pilot · Kozhikode", channel: "whatsapp", utmCampaign: "wa_ml_kzk", budget: 25000, dailyBudget: 600, startOffset: -28 }),
+    klCampaign({ id: "cmp-kl-search", name: "Google Search · Kerala", channel: "google_ads", utmCampaign: "gads_kerala", budget: 70000, dailyBudget: 1700 }),
   ],
   cityMeta: {
     Ernakulam: { district: "Ernakulam", courts: ["High Court of Kerala", "District Court, Ernakulam", "Family Court, Ernakulam"] },
@@ -72,8 +72,8 @@ export const KAVERI: DatasetConfig = {
   ],
   team: KAVERI_TEAM,
   campaigns: [
-    { ...CAMPAIGNS[3], id: "cmp-kv-meta", name: "Coimbatore advocates — Meta lead ads", utmCampaign: "kv_meta_cbe", budget: 40000, dailyBudget: 1100, startOffset: -21, ownerId: "u-lavanya", audience: "Advocates, Coimbatore + Tiruppur" },
-    { ...CAMPAIGNS[4], id: "cmp-kv-search", name: "Google Search — e-filing software", utmCampaign: "kv_gads_efiling", budget: 30000, dailyBudget: 900, startOffset: -21, ownerId: "u-lavanya", audience: "Keywords: e-filing software, madras high court e-filing" },
+    { ...CAMPAIGNS[3], id: "cmp-kv-meta", name: "Coimbatore advocates · Meta lead ads", utmCampaign: "kv_meta_cbe", budget: 40000, dailyBudget: 1100, startOffset: -21, ownerId: "u-lavanya", audience: "Advocates, Coimbatore + Tiruppur" },
+    { ...CAMPAIGNS[4], id: "cmp-kv-search", name: "Google Search · e-filing software", utmCampaign: "kv_gads_efiling", budget: 30000, dailyBudget: 900, startOffset: -21, ownerId: "u-lavanya", audience: "Keywords: e-filing software, madras high court e-filing" },
   ],
   cityMeta: { Coimbatore: CITY_META.Coimbatore },
   repForCity: () => "u-suresh",

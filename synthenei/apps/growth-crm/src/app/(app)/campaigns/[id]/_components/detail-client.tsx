@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { inr, num, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SmallSample } from "@/components/ui/misc";
 import { addCampaignNote } from "../../_actions";
 import { MktGate, notify } from "../../_components/action";
 import { useVocab } from "@/components/shell/providers";
@@ -64,7 +65,7 @@ export function CampaignFunnel({ steps }: { steps: { key: string; label: string;
                 <span className="absolute inset-y-0 flex items-center text-[12px] font-semibold num" style={w > 30 ? { left: 8, color: i >= 3 ? "var(--accent-ink)" : "var(--ink)" } : { left: `calc(${w}% + 6px)`, color: "var(--ink)" }}>{num(s.n)}</span>
               </div>
               <span className={cn("w-[72px] text-end text-[12px] num", worst === i ? "font-semibold text-danger" : "text-ink-3")}>
-                {i === 0 ? "—" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <span className="ms-1 text-12 font-normal text-ink-3">low n</span>}
+                {i === 0 ? "n/a" : pct(conv[i], conv[i] < 0.01 ? 2 : 1)}{i >= 3 && steps[i - 1].n < 20 && <SmallSample className="ms-1 font-normal" />}
               </span>
             </li>
           );

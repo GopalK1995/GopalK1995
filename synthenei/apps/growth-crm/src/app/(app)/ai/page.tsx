@@ -87,11 +87,11 @@ export default async function Copilot() {
   const weekLabel = `${fmtDate(new Date(endMs - 6 * DAY).toISOString())}–${fmtDate(new Date(endMs).toISOString())}`;
   const digest: { text: React.ReactNode; m: string; href: string }[] = [
     { text: <>{a_.digestText.spend(inrCompact(spendT), delta(spendT, spendL), leadsT, delta(leadsT, leadsL))}</>, m: "M9", href: "/campaigns" },
-    ...(bestCpl ? [{ text: <>{a_.digestText.cheapest(bestCpl.c.name.split(" — ")[0], inr(bestCpl.cpl), bestCpl.leads)}</>, m: "M9", href: `/campaigns/${bestCpl.c.id}` }] : []),
-    ...(drop && drop.d < -0.05 ? [{ text: <>Click-through on <b>{drop.x.c.name.split(" — ")[0]}</b> fell {pct(-drop.d, 0)} ({pct(drop.prev.ctr, 2)} to {pct(drop.x.ctr, 2)}).</>, m: "M7", href: `/campaigns/${drop.x.c.id}` }] : []),
-    ...(rise && rise.d > 0.05 ? [{ text: <>Click-through on <b>{rise.x.c.name.split(" — ")[0]}</b> rose {pct(rise.d, 0)} to {pct(rise.x.ctr, 2)}.</>, m: "M7", href: `/campaigns/${rise.x.c.id}` }] : []),
-    ...(dry.length ? [{ text: <>{a_.digestText.dry(dry[0].c.name.split(" — ")[0], inrCompact(dry[0].spend))}</>, m: "M13", href: `/campaigns/${dry[0].c.id}` }] : []),
-    ...(stats90[0] ? [{ text: <>{a_.digestText.over90(stats90[0].name.split(" — ")[0], inr(stats90[0].costPerDemo))}</>, m: "M11", href: `/campaigns/${stats90[0].id}` }] : []),
+    ...(bestCpl ? [{ text: <>{a_.digestText.cheapest(bestCpl.c.name.split(" · ")[0], inr(bestCpl.cpl), bestCpl.leads)}</>, m: "M9", href: `/campaigns/${bestCpl.c.id}` }] : []),
+    ...(drop && drop.d < -0.05 ? [{ text: <>Click-through on <b>{drop.x.c.name.split(" · ")[0]}</b> fell {pct(-drop.d, 0)} ({pct(drop.prev.ctr, 2)} to {pct(drop.x.ctr, 2)}).</>, m: "M7", href: `/campaigns/${drop.x.c.id}` }] : []),
+    ...(rise && rise.d > 0.05 ? [{ text: <>Click-through on <b>{rise.x.c.name.split(" · ")[0]}</b> rose {pct(rise.d, 0)} to {pct(rise.x.ctr, 2)}.</>, m: "M7", href: `/campaigns/${rise.x.c.id}` }] : []),
+    ...(dry.length ? [{ text: <>{a_.digestText.dry(dry[0].c.name.split(" · ")[0], inrCompact(dry[0].spend))}</>, m: "M13", href: `/campaigns/${dry[0].c.id}` }] : []),
+    ...(stats90[0] ? [{ text: <>{a_.digestText.over90(stats90[0].name.split(" · ")[0], inr(stats90[0].costPerDemo))}</>, m: "M11", href: `/campaigns/${stats90[0].id}` }] : []),
   ].slice(0, 5);
 
   const runInfo: Record<string, { status: Feature["status"]; lastRun: string; acceptance: string; note?: string }> = {
@@ -122,7 +122,7 @@ export default async function Copilot() {
   const realLog = (ov?.audit ?? []).map((a) => ({ at: a.at, feature: tAi(`feature.${a.feature}`), object: a.id.slice(0, 8), for: a.model, outcome: a.excerpt?.startsWith("[failed") ? tAi("log.failed") : tAi("log.shown"), basedOn: a.model }));
   const log = real ? realLog : convs.slice(0, 6).map((c) => {
     const l = allLeads.find((x) => x.id === c.leadId); const lastIn = [...c.messages].reverse().find((m) => m.from === "lead");
-    return { at: lastIn?.at ?? c.lastAt, feature: "Reply draft", object: `${c.id} · ${l?.name ?? ""}`, for: team.find((t) => t.id === l?.ownerId)?.name ?? "—", outcome: c.aiDraft.needsReview ? a_.logHeld : "Shown, awaiting review", basedOn: c.aiDraft.basedOn };
+    return { at: lastIn?.at ?? c.lastAt, feature: "Reply draft", object: `${c.id} · ${l?.name ?? ""}`, for: team.find((t) => t.id === l?.ownerId)?.name ?? "n/a", outcome: c.aiDraft.needsReview ? a_.logHeld : "Shown, awaiting review", basedOn: c.aiDraft.basedOn };
   });
   const copilot = hosp ? hospitalityCopilot(datasetFor(active.ws.dataset)) : [];
   const questions = real ? [] : hosp ? copilot.map((c) => ({ id: c.id as QId, q: c.question, metric: "" })) : QUESTIONS;
@@ -185,7 +185,7 @@ export default async function Copilot() {
 
         <StaggerItem className="lg:col-span-12">
           <Card>
-            <CardHeader title={a_.scoreTitle} sub={a_.scoreSub(leads.length, rep)} action={<span className="font-mono text-12 text-ink-3">M32 · M51</span>} />
+            <CardHeader title={a_.scoreTitle} sub={a_.scoreSub(leads.length, rep)} />
             <CardBody className="space-y-6">
               <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
                 {hot ? (
@@ -210,7 +210,7 @@ export default async function Copilot() {
                   <p className="text-[12px] text-ink-3">{a_.winBand}</p>
                   <div className="mt-3"><Columns data={bands.map((b) => ({ band: b.band, rate: Math.round(b.rate * 100) }))} series={[{ key: "rate", label: "Win rate %", color: "var(--chart-1)" }]} xKey="band" label="Win rate by score band, percent" format="num" height={180} /></div>
                   <ul className="mt-2 space-y-1 text-[12px]">
-                    {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ms-1.5">low n</Badge>}</span></li>)}
+                    {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ms-1.5" title="Based on fewer than 30 leads, so read it with care.">Small sample</Badge>}</span></li>)}
                   </ul>
                   <p className="mt-2 text-12 text-ink-3">{a_.needs30}</p>
                 </div>
@@ -229,7 +229,7 @@ export default async function Copilot() {
                   {digest.map((b, i) => (
                     <li key={i} className="flex gap-3 text-[13px] leading-5 text-ink">
                       <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-paper-2 text-12 font-semibold text-ink-2 num">{i + 1}</span>
-                      <span className="min-w-0 flex-1 [&_b]:font-semibold">{b.text} <Link href={b.href} className="font-mono text-12 text-accent hover:underline">{b.m}</Link></span>
+                      <span className="min-w-0 flex-1 [&_b]:font-semibold">{b.text} <Link href={b.href} className="text-12 text-accent hover:underline">View</Link></span>
                     </li>
                   ))}
                 </ol>
@@ -253,7 +253,7 @@ export default async function Copilot() {
                   </li>
                 ))}
               </ul>
-              <p className="flex items-center gap-1.5 px-4 py-2.5 text-[12px] text-ink-3 sm:px-5"><CircleCheck className="size-3.5" aria-hidden />Acceptance rate (M52) starts once a draft is accepted, edited or dismissed: {num(0)} so far.</p>
+              <p className="flex items-center gap-1.5 px-4 py-2.5 text-[12px] text-ink-3 sm:px-5"><CircleCheck className="size-3.5" aria-hidden />Acceptance rate starts once a draft is accepted, edited or dismissed: {num(0)} so far.</p>
             </Card>
           </StaggerItem>
         )}

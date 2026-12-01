@@ -93,7 +93,7 @@ describe("secondary breakdowns", () => {
     expect(f.map((s) => [s.label, s.n])).toEqual([["All", 3], ["New", 2], ["Won", 1]]);
   });
   it("cost per converted lead skips campaigns with no spend or no conversion", () => {
-    const camps = [{ id: "c1", name: "A — x" }, { id: "c2", name: "B" }] as Campaign[];
+    const camps = [{ id: "c1", name: "A · x" }, { id: "c2", name: "B" }] as Campaign[];
     const days = [{ campaignId: "c1", spend: 1000 }] as CampaignDay[];
     const rows = costPerConverted(camps, days, [lead({ campaignId: "c1", stage: "won" }), lead({ campaignId: "c2", stage: "won" })], (l) => l.stage === "won");
     expect(rows).toEqual([{ label: "A", value: 1000, note: "1" }]);

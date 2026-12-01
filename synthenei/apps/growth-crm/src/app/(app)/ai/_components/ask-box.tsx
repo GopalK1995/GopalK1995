@@ -30,7 +30,7 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
         {questions.map((q) => (
           <button key={q.id} onClick={() => run("", q.id)} disabled={pending}
             className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-start text-[12px] text-ink-2 transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60">
-            {q.q}{q.metric && <span className="font-mono text-12 text-ink-3">{q.metric}</span>}
+            {q.q}
           </button>
         ))}
       </div>
@@ -41,7 +41,6 @@ export function AskBox({ questions, initial }: { questions: { id: QId; q: string
               className={cn("rounded-md border p-4", i === 0 ? "border-line-strong bg-surface" : "border-line bg-paper/50")}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="text-[12px] font-medium text-ink-3">{a.question || "Question"}</p>
-                {a.metric && <Badge tone="outline" className="font-mono">{a.metric}</Badge>}
               </div>
               {a.refused ? (
                 <p className="mt-2 flex items-start gap-2 text-[13px] text-ink-2"><CircleSlash className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />{a.refused}</p>

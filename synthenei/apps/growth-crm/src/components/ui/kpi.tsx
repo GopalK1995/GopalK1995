@@ -37,7 +37,7 @@ export function Kpi({
   return (
     <div className={cn("flex min-w-0 flex-col justify-between gap-3 rounded-md border p-4", navy ? "border-navy-line bg-navy-900 text-navy-ink" : "border-line bg-surface", className)}>
       <div className="flex items-start justify-between gap-2">
-        <span className={cn("text-[12px] font-medium leading-4", navy ? "text-navy-ink-2" : "text-ink-2")} title={metric ? `Metric ${metric} (product spec, section 6)` : undefined}>{label}</span>
+        <span className={cn("text-[12px] font-medium leading-4", navy ? "text-navy-ink-2" : "text-ink-2")}>{label}</span>
         
       </div>
       <div className="flex items-end justify-between gap-3">
@@ -49,7 +49,7 @@ export function Kpi({
               <span className={cn("inline-flex items-center gap-0.5 font-medium num", good === null ? (navy ? "text-navy-ink-2" : "text-ink-3") : good ? (navy ? "text-success-on-navy" : "text-success") : navy ? "text-danger-on-navy" : "text-danger")}>
                 <Icon className="size-3.5" aria-hidden />{dv.text}<span className="sr-only">{dv.word ? ` ${dv.word}` : ""}</span>
               </span>
-              <span className={navy ? "text-navy-ink-3" : "text-ink-3"}>{deltaLabel ?? "vs prev. period"}</span>
+              <span className={navy ? "text-navy-ink-3" : "text-ink-3"}>{deltaLabel ?? "vs previous period"}</span>
             </div>
           )}
         </div>
@@ -83,7 +83,7 @@ export function KpiLedger({ tiles, noData = NO_DATA, label }: { tiles: LedgerTil
               {!missing && d !== undefined && Number.isFinite(d) && (
                 <span className={cn("ms-2 inline-flex items-center gap-0.5 text-[12px] font-medium num-mono", good === null ? "text-ink-3" : good ? "text-success" : "text-danger")}>
                   {dir > 0 ? <ArrowUpRight className="size-3" aria-hidden /> : dir < 0 ? <ArrowDownRight className="size-3" aria-hidden /> : <Minus className="size-3" aria-hidden />}
-                  {fmtFor(loc).percent(Math.abs(d), 1)}<span className="sr-only">{dir > 0 ? " up" : dir < 0 ? " down" : ""}</span>
+                  {fmtFor(loc).percent(Math.abs(d), 1)}<span className="sr-only">{dir > 0 ? " up" : dir < 0 ? " down" : ""}</span><span className="ms-1 font-normal text-ink-3">{t.deltaLabel ?? "vs previous period"}</span>
                 </span>
               )}
               {t.foot && <div className="mt-0.5 text-[12px] leading-4 text-ink-3">{t.foot}</div>}
