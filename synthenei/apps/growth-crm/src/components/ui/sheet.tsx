@@ -18,7 +18,7 @@ export function SheetContent({ title, description, children, side = "right", cla
             <D.Title className="text-15 font-bold tracking-[-0.015em] text-ink">{title}</D.Title>
             {description ? <D.Description className="mt-1 text-13 text-ink-2">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
           </div>
-          <D.Close className="rounded-chip p-1 text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Close"><X className="size-3.5" strokeWidth={1.75} /></D.Close>
+          <D.Close className="touch-target grid place-items-center rounded-chip p-1 text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Close"><X className="size-3.5" strokeWidth={1.75} /></D.Close>
         </header>
         <div className="zone-work min-h-0 flex-1 overflow-y-auto">{children}</div>
       </D.Content>

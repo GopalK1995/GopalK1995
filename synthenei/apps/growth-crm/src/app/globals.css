@@ -103,6 +103,13 @@
   :focus-visible { outline: var(--focus-ring-width) solid var(--ring); outline-offset: var(--focus-ring-offset); }
   ::selection { background: var(--accent-soft); color: var(--ink); }
   h1, h2, h3 { letter-spacing: -0.015em; }
+  /* AUD-156: native checkboxes and radios are never smaller than the minimum target (a size-* utility may enlarge, not shrink) */
+  input[type="checkbox"], input[type="radio"] { inline-size: var(--target-min); block-size: var(--target-min); accent-color: var(--accent); }
+  /* Under a coarse pointer controls reach the touch height. :where() keeps specificity at zero so an explicit larger height wins. */
+  @media (pointer: coarse) {
+    :where(button, select, summary, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]) { min-block-size: var(--target-touch); }
+    :where([role="switch"], [role="checkbox"], [role="radio"]) { min-inline-size: var(--target-touch); }
+  }
 }
 
 @utility num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
@@ -117,6 +124,16 @@
 /* Same ring drawn inside the box, for controls that sit flush against an overflow-hidden parent (dialog search inputs, table cells). */
 @utility focus-ring-inset {
   &:focus-visible { outline: var(--focus-ring-width) solid var(--ring); outline-offset: calc(var(--focus-ring-width) * -1); }
+}
+/* Minimum interactive target: 24 px for any pointer, 44 px under a coarse pointer. Add to icon-only buttons. */
+@utility touch-target {
+  min-block-size: var(--target-min); min-inline-size: var(--target-min);
+  @media (pointer: coarse) { min-block-size: var(--target-touch); min-inline-size: var(--target-touch); }
+}
+/* Standalone text link or filter: height only, so the label keeps its width. */
+@utility touch-target-y {
+  display: inline-flex; align-items: center; min-block-size: var(--target-min);
+  @media (pointer: coarse) { min-block-size: var(--target-touch); }
 }
 @utility eyebrow {
   font-size: 12px; line-height: 16px; font-weight: 550; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);

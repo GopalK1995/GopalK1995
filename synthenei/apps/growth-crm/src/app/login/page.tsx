@@ -55,14 +55,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <>
             <div className="max-w-sm">
               <p className="text-[24px] font-semibold leading-8 tracking-[-0.02em]">{lv.line}</p>
-              <div className="mt-8 mb-2 text-[11px] uppercase tracking-[0.08em] text-navy-ink-3">{ws.name} workspace · sample data</div>
+              <div className="mt-8 mb-2 text-12 uppercase tracking-[0.08em] text-navy-ink-3">{ws.name} workspace · sample data</div>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-navy-line bg-navy-line text-[12px]">
                 {lv.facts(d.leads.length, d.accounts.length, d.deals.filter((x) => x.stage !== "won" && x.stage !== "lost").length, `${districts} · ${ws.region.split(" · ").slice(0, 3).join(", ")}`).map(([k, v]) => (
                   <div key={k} className="bg-navy-900 p-3"><dt className="text-navy-ink-3">{k}</dt><dd className="mt-1 font-medium text-navy-ink num">{v}</dd></div>
                 ))}
               </dl>
             </div>
-            <p className="text-[11px] leading-4 text-navy-ink-3">{lv.foot}</p>
+            <p className="text-12 leading-4 text-navy-ink-3">{lv.foot}</p>
           </>
         ) : <div aria-hidden />}
       </aside>
@@ -82,13 +82,13 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t("password")}</span>
               <Input name="password" type="password" autoComplete="current-password" required aria-required="true" {...fieldErr} disabled={!live} className="h-10 w-full rounded-sm px-3 text-[14px] disabled:bg-paper-2" /></label>
             <SubmitButton variant="primary" size="lg" className="w-full" disabled={!live} pendingLabel={t("login.signingIn")}>{t("login.title")}</SubmitButton>
-            {live && <p className="text-[12px]"><Link href="/auth/reset" className="font-medium text-accent hover:underline">{t("forgotPassword")}</Link></p>}
+            {live && <p className="text-[12px]"><Link href="/auth/reset" className="touch-target-y font-medium text-accent hover:underline">{t("forgotPassword")}</Link></p>}
             {!live && showDemo && <p className="text-[12px] text-ink-3">{t("login.noBackend")}</p>}
           </form>
 
           {demo && (
             <section className="mt-8" aria-labelledby="demo-h">
-              <div className="mb-3 flex items-center gap-3"><h2 id="demo-h" className="eyebrow">{t("login.demoHeading")}</h2><span className="rounded-[3px] border border-dashed border-line-strong px-1.5 text-[10px] text-ink-3">{t("login.demoNote")}</span><span className="h-px flex-1 bg-line" /></div>
+              <div className="mb-3 flex items-center gap-3"><h2 id="demo-h" className="eyebrow">{t("login.demoHeading")}</h2><span className="rounded-[3px] border border-dashed border-line-strong px-1.5 text-12 text-ink-3">{t("login.demoNote")}</span><span className="h-px flex-1 bg-line" /></div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {PERSONAS.filter((p) => !p.secondary).map((p) => {
                   const I = ICON[p.key] ?? UserRound;
@@ -100,7 +100,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-ink">{p.label}</span><ArrowRight className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden /></span>
                           <span className="block text-[12px] leading-4 text-ink-3">{p.detail}</span>
-                          <span className="mt-1 block text-[11px] text-ink-3">{t("login.as", { name: userById(p.userId)?.name ?? "" })}</span>
+                          <span className="mt-1 block text-12 text-ink-3">{t("login.as", { name: userById(p.userId)?.name ?? "" })}</span>
                         </span>
                       </PendingButton>
                     </form>
@@ -110,14 +110,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
                 <span>{t("login.moreRoles")}</span>
                 {PERSONAS.filter((p) => p.secondary).map((p) => (
-                  <form key={p.key} action={demoLogin}><input type="hidden" name="persona" value={p.key} /><PendingButton data-persona={p.key} className="font-medium text-accent hover:underline">{p.label}</PendingButton></form>
+                  <form key={p.key} action={demoLogin}><input type="hidden" name="persona" value={p.key} /><PendingButton data-persona={p.key} className="touch-target-y font-medium text-accent hover:underline">{p.label}</PendingButton></form>
                 ))}
               </div>
             </section>
           )}
           <div className="mt-8 flex items-center justify-between border-t border-line pt-4 text-[12px] text-ink-3">
             <span>{t("login.staff", { platform: platformName(locale) })}</span>
-            <Link href="/admin/login" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-accent"><ShieldCheck className="size-3.5" aria-hidden />{t("login.platformAdmin")}</Link>
+            <Link href="/admin/login" className="touch-target-y gap-1.5 font-medium text-ink-2 hover:text-accent"><ShieldCheck className="size-3.5" aria-hidden />{t("login.platformAdmin")}</Link>
           </div>
           <LegalFooter className="mt-3" />
         </div>

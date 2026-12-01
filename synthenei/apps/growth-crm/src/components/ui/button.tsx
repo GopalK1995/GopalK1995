@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { DisabledReason } from "./disabled-reason";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:pointer-events-none disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:pointer-events-none disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 select-none pointer-coarse:min-h-(--target-touch)",
   {
     variants: {
       variant: {
@@ -18,7 +18,7 @@ export const buttonVariants = cva(
         danger: "bg-surface text-danger border border-line-strong hover:bg-danger-soft",
         link: "text-accent hover:underline underline-offset-4 px-0",
       },
-      size: { sm: "h-7 px-2.5 text-13 rounded-control", md: "h-8 px-3 text-13 rounded-control", lg: "h-10 px-5 text-14 rounded-control", icon: "size-8 rounded-control" },
+      size: { sm: "h-7 px-2.5 text-13 rounded-control", md: "h-8 px-3 text-13 rounded-control", lg: "h-10 px-5 text-14 rounded-control", icon: "size-8 pointer-coarse:min-w-(--target-touch) rounded-control" },
     },
     defaultVariants: { variant: "secondary", size: "md" },
   },

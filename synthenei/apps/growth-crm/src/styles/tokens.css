@@ -108,6 +108,8 @@
   --space-24: 24px;
   --space-36: 36px;
   --space-40: 40px;
+  --target-24: 24px;
+  --target-44: 44px;
 
   /* breakpoints and widths (mirrored into @theme in globals.css so sm:/md:/lg:/xl: stay in step) */
   --size-page-max: 1400px;
@@ -210,6 +212,10 @@
   --zone-ledger-pad: var(--space-8);
   --row-ledger: var(--space-36);
   --row-list: var(--space-40);
+
+  /* interactive target sizes (WCAG 2.5.8): the minimum for any pointer, and the touch size under (pointer: coarse) */
+  --target-min: var(--target-24);
+  --target-touch: var(--target-44);
 
   /* motion: user-caused changes only */
   --motion-fast: var(--dur-150);

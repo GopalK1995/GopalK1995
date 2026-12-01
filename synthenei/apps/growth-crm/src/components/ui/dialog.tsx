@@ -17,7 +17,7 @@ export function DialogContent({ title, description, children, className, role }:
             <D.Title className="text-[15px] font-semibold text-ink">{title}</D.Title>
             {description && <D.Description className="mt-1 text-[13px] text-ink-2">{description}</D.Description>}
           </div>
-          <D.Close className="rounded-sm p-1 text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Close"><X className="size-4" /></D.Close>
+          <D.Close className="touch-target grid place-items-center rounded-sm p-1 text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label="Close"><X className="size-4" /></D.Close>
         </div>
         {children}
       </D.Content>
