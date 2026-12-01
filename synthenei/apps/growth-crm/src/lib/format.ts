@@ -97,6 +97,14 @@ export const fmtFor = (locale: FormatLocale = "en"): Formatters => (cache[locale
 
 /** ₹12,34,567. Sign first for negatives. */
 export const inr = (n: Maybe, locale: FormatLocale = "en") => fmtFor(locale).inr(n);
+/** Amount in any currency: INR keeps the rupee sign and lakh grouping; every other currency shows its ISO code first (USD 1,200), never a rupee sign. */
+export const money = (n: Maybe, currency: string = "INR", locale: FormatLocale = "en") => {
+  const code = (currency || "INR").toUpperCase();
+  if (code === "INR") return fmtFor(locale).inr(n);
+  if (!isNum(n)) return NO_DATA;
+  const f = new Intl.NumberFormat("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+  return `${n < 0 ? "-" : ""}${code} ${f.format(Math.abs(n))}`;
+};
 /** Compact INR: ₹4.2L, ₹1.3Cr, ₹8.4K. Rounds before choosing the unit (99,999.6 -> ₹1L). */
 export const inrCompact = (n: Maybe, locale: FormatLocale = "en") => fmtFor(locale).inrCompact(n);
 export const num = (n: Maybe, locale: FormatLocale = "en") => fmtFor(locale).number(n);

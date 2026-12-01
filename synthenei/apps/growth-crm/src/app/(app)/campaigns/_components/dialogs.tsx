@@ -1,4 +1,6 @@
 "use client";
+import { stdFieldDef } from "@/components/fields/form-field";
+import { FieldInput } from "@/components/fields/field-input";
 import { fieldCls } from "@/components/ui/field-styles";
 import { useMemo, useState, useTransition } from "react";
 import { Plus } from "lucide-react";
@@ -43,7 +45,7 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
             <div><label className={lbl} htmlFor="nc-d">{v.dlgDistrict}</label>
               <Select id="nc-d" className={field} value={district} onValueChange={setDistrict} options={[{ value: "statewide", label: v.dlgStatewide }, ...districts.map((d) => ({ value: d, label: d }))]} /></div>
             <div><label className={lbl} htmlFor="nc-t">Theme</label><Input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
-            <div><label className={lbl} htmlFor="nc-b">Budget (₹)</label><Input id="nc-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder="75000" required /></div>
+            <FieldInput def={stdFieldDef("budget", "Budget", "money", { required: true })} value={budget} onChange={(v) => setBudget(String(v ?? "").replace(/[^\d]/g, ""))} />
           </div>
           <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-12 text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
           <div className="flex justify-end gap-2 pt-1">

@@ -3,11 +3,11 @@
 // (custom field "key" must be a number). coerceValue is the extra step the DB does not do: it turns what a form
 // or CSV delivers into what the DB accepts (E.164 phones, rupees, IST instants).
 import { dmyToIso, isIsoDate, istInputToIso, normalizePhone, parseRupees } from "./format";
+import { parsePhone } from "@/lib/phone";
 import type { Choice, FieldDef, Issue, ValidateMode } from "./types";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const PHONE_RE = /^\+?[0-9 ()-]{7,20}$/;
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 const isNil = (v: unknown): v is null | undefined => v === null || v === undefined;
 const len = (s: string) => [...s].length;
@@ -25,7 +25,7 @@ export function checkValue(def: Pick<FieldDef, "type" | "options" | "validation"
       const cap = typeof v.maxLength === "number" ? v.maxLength : def.type === "long_text" ? 20000 : 2000;
       if (len(val) > cap) return "is too long";
       if (def.type === "email" && !EMAIL_RE.test(val)) return "must be an email address";
-      if (def.type === "phone" && !PHONE_RE.test(val)) return "must be a phone number";
+      if (def.type === "phone" && !parsePhone(val).ok) return "must be a phone number"; // per-country rules, India strict (src/lib/phone.ts)
       if (def.type === "url" && !URL_RE.test(val)) return "must be an http(s) URL";
       const pattern = v.pattern ?? v.regex;
       if (pattern) {

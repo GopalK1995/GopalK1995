@@ -1,5 +1,6 @@
 "use client";
 // Edit lead fields with the version the page was rendered from. A 409 shows the conflict banner instead of overwriting.
+import { FormField } from "@/components/fields/form-field";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -9,10 +10,8 @@ import { Gate } from "@/components/ui/gate";
 import { toastResult } from "@/components/ui/toast";
 import { useVocab } from "@/components/shell/providers";
 import { lt } from "../../_lib/strings";
-import { field } from "../../_lib/sales";
 import { updateLead } from "../../actions";
 import { ConflictBanner } from "../../_components/conflict-banner";
-import { Input } from "@/components/ui/form";
 
 export type EditableLead = { id: string; version: number | null; fullName: string; roleTitle: string; firmName: string; email: string; phone: string; city: string };
 const KEYS = ["fullName", "roleTitle", "firmName", "email", "phone", "city"] as const;
@@ -48,9 +47,7 @@ export function EditLead({ lead }: { lead: EditableLead }) {
             <form className="space-y-3" action={submit}>
               <div className="grid grid-cols-2 gap-3">
                 {KEYS.map((k) => (
-                  <label key={k} className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{labels[k]}</span>
-                    <Input name={k} defaultValue={lead[k]} className={field} aria-invalid={!!issues[k]} />
-                    {issues[k] && <span className="mt-1 block text-[12px] text-danger">{issues[k]}</span>}</label>
+                  <FormField key={k} name={k} type={k === "phone" ? "phone" : k === "email" ? "email" : "text"} label={labels[k]} defaultValue={lead[k]} error={issues[k]} />
                 ))}
               </div>
               {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}

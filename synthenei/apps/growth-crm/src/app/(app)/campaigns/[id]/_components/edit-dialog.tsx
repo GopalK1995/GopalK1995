@@ -1,5 +1,7 @@
 "use client";
 // Edit a campaign. The UTM and channel are fixed so attribution holds. A version conflict says so and offers a reload.
+import { stdFieldDef } from "@/components/fields/form-field";
+import { FieldInput } from "@/components/fields/field-input";
 import { fieldCls } from "@/components/ui/field-styles";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -34,7 +36,7 @@ export function EditCampaignDialog({ c }: { c: C }) {
           <div><label className={lbl} htmlFor="ec-name">Name</label><Input id="ec-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required /></div>
           <div><label className={lbl} htmlFor="ec-obj">Objective</label><Input id="ec-obj" className={field} value={objective} onChange={(e) => setObjective(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div><label className={lbl} htmlFor="ec-b">Budget (₹)</label><Input id="ec-b" inputMode="numeric" className={field + " num text-end"} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} required /></div>
+            <FieldInput def={stdFieldDef("budget", "Budget", "money", { required: true })} value={budget} onChange={(v) => setBudget(String(v ?? "").replace(/[^\d.]/g, ""))} />
             <div><label className={lbl} htmlFor="ec-s">Starts</label><Input id="ec-s" type="date" className={field} value={starts} onChange={(e) => setStarts(e.target.value)} /></div>
             <div><label className={lbl} htmlFor="ec-e">Ends</label><Input id="ec-e" type="date" className={field} value={ends} onChange={(e) => setEnds(e.target.value)} /></div>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { formatPhone } from "@/lib/phone";
 import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -449,7 +450,7 @@ function ContextPanel({ c, env, status, linkable, reps, assign, onClosed }: {
         {c.lead.id && <div className="mt-2 flex flex-wrap items-center gap-1.5"><Badge tone="neutral">{c.lead.stage}</Badge><ScoreChip score={c.lead.score} /></div>}
         {c.firm && <div className="mt-2 text-[12px] text-ink-2"><Link href={`/accounts/${c.firm.id}`} className="font-medium hover:text-accent">{c.firm.name}</Link>{ib.firmMeta(c.firm.district, c.firm.lawyers)}</div>}
         {c.lead.phone && <div className="mt-2 flex flex-wrap gap-2 text-[12px]">
-          <a href={`tel:${c.lead.phone.replace(/[^\d+]/g, "")}`} className="text-accent hover:underline num">{c.lead.phone}</a>
+          <a href={`tel:${c.lead.phone.replace(/[^\d+]/g, "")}`} className="text-accent hover:underline num">{formatPhone(c.lead.phone)}</a>
         </div>}
       </div>
       <div className="p-4">

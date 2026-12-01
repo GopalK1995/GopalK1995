@@ -7,7 +7,7 @@ import type { Choice, FieldDef, FieldType, I18nLabel } from "./types";
 /** A definition as the client sees it. */
 export interface ClientField {
   key: string; label: I18nLabel; type: FieldType; help?: I18nLabel; section: string | null; required: boolean; isPii: boolean;
-  isFilterable: boolean; choices?: Choice[]; lookupObject?: string; min?: number; max?: number; maxLength?: number;
+  isFilterable: boolean; choices?: Choice[]; lookupObject?: string; currency?: string; min?: number; max?: number; maxLength?: number;
   edit: boolean; default: unknown;
 }
 
@@ -23,7 +23,7 @@ export function toClientField(def: FieldDef, edit: boolean): ClientField {
   return {
     key: def.key, label: def.label, type: def.type, help: def.help, section: def.section, required: def.required, isPii: def.isPii,
     isFilterable: def.isFilterable, edit, default: def.default ?? null,
-    ...(def.options.choices ? { choices: def.options.choices } : {}), ...(def.options.lookup ? { lookupObject: def.options.lookup.objectKey } : {}),
+    ...(def.options.choices ? { choices: def.options.choices } : {}), ...(def.options.lookup ? { lookupObject: def.options.lookup.objectKey } : {}), ...(def.options.currency && def.options.currency !== "INR" ? { currency: def.options.currency } : {}),
     ...(typeof v.min === "number" ? { min: v.min } : {}), ...(typeof v.max === "number" ? { max: v.max } : {}), ...(typeof v.maxLength === "number" ? { maxLength: v.maxLength } : {}),
   };
 }

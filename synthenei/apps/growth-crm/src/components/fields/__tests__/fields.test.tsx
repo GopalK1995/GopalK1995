@@ -58,11 +58,11 @@ describe("FieldInput, one control per type", () => {
     await user.keyboard(" ");
     expect(onChange).toHaveBeenCalledWith(true);
   });
-  it("phone normalises to E.164 on blur", async () => {
+  it("phone is tidied to +91 98765 43210 on blur (saved as E.164 by the server)", async () => {
     const onChange = vi.fn();
     render(<FieldInput def={f({ key: "mobile", type: "phone" })} value="98765 43210" onChange={onChange} />);
     fireEvent.blur(screen.getByLabelText(/Mobile/));
-    expect(onChange).toHaveBeenCalledWith("+919876543210");
+    expect(onChange).toHaveBeenCalledWith("+91 98765 43210");
   });
   it("datetime is entered in IST and emitted as a UTC instant", () => {
     const onChange = vi.fn();

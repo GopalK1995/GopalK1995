@@ -1,18 +1,10 @@
 // Pure value helpers: E.164 phones, INR amounts (stored as rupees, a JSON number; paise helpers for arithmetic), IST dates.
+import { parsePhone } from "@/lib/phone";
 
-/** E.164 for the digits typed by a user; bare 10-digit Indian mobiles get +91. Returns null when it cannot be a phone number. */
+/** E.164 for the digits typed by a user, validated per country (src/lib/phone.ts). Bare 10-digit Indian mobiles get +91. Returns null when it is not a valid number. */
 export function normalizePhone(input: string): string | null {
-  const raw = input.trim();
-  if (!raw) return null;
-  if (/[^0-9+()\-.\s]/.test(raw)) return null;
-  const hasPlus = raw.startsWith("+");
-  let digits = raw.replace(/\D/g, "");
-  if (!hasPlus && digits.startsWith("00")) digits = digits.slice(2);
-  else if (!hasPlus) {
-    if (digits.length === 10 && /^[6-9]/.test(digits)) digits = `91${digits}`;
-    else if (digits.length === 11 && digits.startsWith("0") && /^[6-9]/.test(digits.slice(1))) digits = `91${digits.slice(1)}`;
-  }
-  return /^[1-9]\d{6,14}$/.test(digits) ? `+${digits}` : null;
+  const p = parsePhone(input);
+  return p.ok ? p.e164 : null;
 }
 export const isE164 = (s: string): boolean => /^\+[1-9]\d{6,14}$/.test(s);
 
@@ -27,6 +19,14 @@ export function parseRupees(input: string | number): number {
   if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
   return paiseToRupees(rupeesToPaise(Number(s)));
 }
+/** INR keeps the rupee sign and lakh grouping. Any other currency is shown with its ISO code in front ("USD 1,200"), so an amount is never mistaken for rupees. */
+export const formatMoney = (amount: number, currency: string = "INR"): string => {
+  const code = (currency || "INR").toUpperCase();
+  if (code === "INR") return formatInr(amount);
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  return `${code} ${new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: 2 }).format(amount)}`;
+};
+export const currencyPrefix = (currency?: string): string => (!currency || currency.toUpperCase() === "INR" ? "₹" : currency.toUpperCase());
 export const formatInr = (rupees: number): string =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: Number.isInteger(rupees) ? 0 : 2, maximumFractionDigits: 2 }).format(rupees);
 

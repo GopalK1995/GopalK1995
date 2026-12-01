@@ -29,7 +29,8 @@ export interface FieldAccess {
 export interface FieldOptions {
   choices?: Choice[];
   lookup?: { objectKey: string };
-  currency?: "INR";
+  /** ISO 4217 code. Absent means INR. Non-INR amounts are shown with their code (USD 1,200), never with the rupee sign. */
+  currency?: string;
   min?: number;
   max?: number;
   precision?: number;

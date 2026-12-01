@@ -1,5 +1,6 @@
 "use client";
 // Contact create / edit / remove / export. Versioned writes with the conflict banner, like the account dialogs.
+import { FormField } from "@/components/fields/form-field";
 import { useTransition } from "react";
 import { Download, Pencil, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,8 @@ function Fields({ w, t, c, accounts, lockAccount }: { w: ReturnType<typeof useWr
       <Lbl t={t("ui.contactName")} issue={w.issues.fullName}><Input name="fullName" required maxLength={120} defaultValue={c?.fullName} className={field} /></Lbl>
       <div className="grid grid-cols-2 gap-3">
         <Lbl t={t("ui.contactRole")}><Input name="roleTitle" maxLength={120} defaultValue={c?.roleTitle} className={field} /></Lbl>
-        <Lbl t={t("ui.contactPhone")} issue={w.issues.phone}><Input name="phone" inputMode="tel" maxLength={20} defaultValue={c?.phone} className={field} /></Lbl>
-        <Lbl t={t("ui.contactEmail")} issue={w.issues.email}><Input name="email" type="email" maxLength={200} defaultValue={c?.email} className={field} /></Lbl>
+        <FormField name="phone" type="phone" label={t("ui.contactPhone")} error={w.issues.phone} maxLength={20} defaultValue={c?.phone} />
+        <FormField name="email" type="email" label={t("ui.contactEmail")} error={w.issues.email} maxLength={200} defaultValue={c?.email} />
         <Lbl t={t("ui.contactAccount")}>
           <Select name="accountId" className={field} defaultValue={c?.accountId ?? ""} disabled={lockAccount}
             options={[...(lockAccount ? [] : [{ value: "", label: "-" }]), ...accounts.map((a) => ({ value: a.id, label: a.name }))]} />

@@ -1,5 +1,6 @@
 "use client";
 // Create a lead (enquiry in hospitality). "Saved" only after the server commit; field errors come from the zod issues.
+import { FormField } from "@/components/fields/form-field";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -50,8 +51,8 @@ export function CreateLead({ owners }: { owners: { id: string; name: string }[] 
             <div className="grid grid-cols-2 gap-3">
               <F k="roleTitle" name="roleTitle" label={t("create.role")} issue={issues.roleTitle} maxLength={120} />
               <F k="firmName" name="firmName" label={t("create.firm")} issue={issues.firmName} maxLength={160} />
-              <F k="phone" name="phone" label={t("create.phone")} issue={issues.phone} inputMode="tel" maxLength={20} />
-              <F k="email" name="email" label={t("create.email")} issue={issues.email} type="email" maxLength={200} />
+              <FormField name="phone" type="phone" label={t("create.phone")} error={issues.phone} maxLength={20} />
+              <FormField name="email" type="email" label={t("create.email")} error={issues.email} maxLength={200} />
               <F k="city" name="city" label={t("create.city")} issue={issues.city} maxLength={80} />
               <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t("create.owner")}</span>
                 <Select name="ownerId" className={field} defaultValue="" options={[{ value: "", label: "You" }, ...owners.map((o) => ({ value: o.id, label: o.name }))]} /></label>

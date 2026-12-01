@@ -1,4 +1,5 @@
 // Server component: contacts rows with per-row edit/remove (record-level hints; the server action re-checks with assertCan).
+import { formatPhone } from "@/lib/phone";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/states";
 import { Table, td, th } from "@/components/ui/misc";
@@ -32,7 +33,7 @@ export function ContactsTable({ rows, accounts, t, role, support, uid, showAccou
             <td className={cn(td, "font-medium")}>{c.fullName}{c.isDecisionMaker && <Badge tone="navy" className="ms-2">{t("ui.contactDecision")}</Badge>}</td>
             <td className={cn(td, "text-ink-2")}>{c.roleTitle ?? "-"}</td>
             {showAccount && <td className={td}>{name(c.accountId)}</td>}
-            <td className={td}>{c.phone ?? "-"}</td><td className={td}>{c.email ?? "-"}</td>
+            <td className={td}>{c.phone ? formatPhone(c.phone) : "-"}</td><td className={td}>{c.email ?? "-"}</td>
             <td className={td}><span className="inline-flex gap-1">
               <EditContactDialog v={verdict("addContact", ctx)} c={ec} accounts={accounts} />
               <DeleteContactDialog v={verdict("deleteAccount", ctx)} c={ec} />

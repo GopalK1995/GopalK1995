@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPhone } from "@/lib/phone";
 import { EmptyState } from "@/components/ui/states";
 import { RecordCustomFields } from "@/components/fields/record-custom-fields";
 import { RecordCollab } from "@/components/collab/record-collab";
@@ -222,7 +223,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           <Card className="order-1 lg:order-none">
             <CardHeader title="Contact" />
             <CardBody className="space-y-2 text-[13px]">
-              <a href={`tel:${lead.phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center gap-2 text-ink hover:text-accent num"><Phone className="size-4 text-ink-3" aria-hidden />{lead.phone}</a>
+              <a href={`tel:${lead.phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center gap-2 text-ink hover:text-accent num"><Phone className="size-4 text-ink-3" aria-hidden />{formatPhone(lead.phone)}</a>
               <a href={`mailto:${lead.email}`} className="flex min-h-11 items-center gap-2 break-all text-ink hover:text-accent"><Mail className="size-4 shrink-0 text-ink-3" aria-hidden />{lead.email}</a>
               <ContactButtons leadId={lead.id} name={lead.name} phone={lead.phone} canLog={canWork} />
               <p className="flex items-center gap-2 text-ink-2"><MessageCircle className="size-4 text-ink-3" aria-hidden />{lead.consent.whatsapp ? "WhatsApp opted in" : "No WhatsApp consent"}</p>

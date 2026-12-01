@@ -6,7 +6,8 @@
 import { useId } from "react";
 import { Checkbox, Select, type Option } from "@/components/ui/controls";
 import { Field, Input, Textarea } from "@/components/ui/form";
-import { isoToIstInput, istInputToIso, normalizePhone } from "@/lib/metadata/format";
+import { currencyPrefix, isoToIstInput, istInputToIso } from "@/lib/metadata/format";
+import { tidyPhoneInput } from "@/lib/phone";
 import { ft, type FieldsLocale } from "@/lib/metadata/strings";
 import type { ClientField } from "@/lib/metadata/runtime";
 import { choiceLabel, pickableChoices, pickLabel } from "./labels";
@@ -26,12 +27,15 @@ export interface FieldInputProps {
   options?: Option[];
   /** Hide the label (table cells, filter rows). The control keeps an aria-label. */
   bare?: boolean;
+  /** Form field name, so a dialog that reads a <form> with FormData receives the value. */
+  name?: string;
 }
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export function FieldInput(p: FieldInputProps) {
-  const { def, value, onChange, disabled, disabledReason, error, locale = "en", options, bare } = p;
+  const { def, value, onChange, disabled, disabledReason, error, locale = "en", options, bare, name } = p;
+  const nm = name ? { name } : {};
   const label = pickLabel(def.label, locale);
   const help = [pickLabel(def.help, locale), disabledReason].filter(Boolean).join(" ") || undefined;
   const off = disabled || !!disabledReason;
@@ -78,27 +82,29 @@ export function FieldInput(p: FieldInputProps) {
   const control = (c: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => {
     switch (def.type) {
       case "long_text":
-        return <Textarea {...c} value={str(value)} disabled={off} maxLength={def.maxLength} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
+        return <Textarea {...c} {...nm} value={str(value)} disabled={off} maxLength={def.maxLength} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
       case "number": case "percent": case "rating":
-        return <Input {...c} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono" aria-label={bare ? label : undefined} />;
-      case "money":
+        return <Input {...c} {...nm} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono" aria-label={bare ? label : undefined} />;
+      case "money": {
+        const cur = currencyPrefix(def.currency);
         return (
           <div className="relative">
-            <span className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-13 text-ink-3" aria-hidden>₹</span>
-            <Input {...c} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono ps-6" aria-label={bare ? label : `${label} (INR)`} />
+            <span className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-13 text-ink-3" aria-hidden>{cur}</span>
+            <Input {...c} {...nm} inputMode="decimal" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className={cur === "₹" ? "num-mono ps-6" : "num-mono ps-11"} aria-label={bare ? label : `${label} (${cur === "₹" ? "INR" : cur})`} />
           </div>
         );
+      }
       case "date":
-        return <Input {...c} type="date" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono" aria-label={bare ? label : undefined} />;
+        return <Input {...c} {...nm} type="date" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} className="num-mono" aria-label={bare ? label : undefined} />;
       case "datetime":
-        return <Input {...c} type="datetime-local" value={isoToIstInput(str(value))} disabled={off} onChange={(e) => onChange(istInputToIso(e.target.value) ?? "")} className="num-mono" aria-label={bare ? `${label} (IST)` : undefined} />;
+        return <Input {...c} {...nm} type="datetime-local" value={isoToIstInput(str(value))} disabled={off} onChange={(e) => onChange(istInputToIso(e.target.value) ?? "")} className="num-mono" aria-label={bare ? `${label} (IST)` : undefined} />;
       case "phone":
-        return <Input {...c} type="tel" inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)}
-          onBlur={(e) => { const n = normalizePhone(e.target.value); if (n && n !== e.target.value) onChange(n); }} className="num-mono" aria-label={bare ? label : undefined} />;
+        return <Input {...c} {...nm} type="tel" inputMode="tel" autoComplete="off" maxLength={def.maxLength} placeholder="+91 98765 43210" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => { const n = tidyPhoneInput(e.target.value); if (n !== e.target.value) onChange(n); }} className="num-mono" aria-label={bare ? label : undefined} />;
       case "email":
-        return <Input {...c} type="email" autoComplete="off" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
+        return <Input {...c} {...nm} type="email" autoComplete="off" maxLength={def.maxLength} value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
       case "url":
-        return <Input {...c} type="url" placeholder="https://" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
+        return <Input {...c} {...nm} type="url" placeholder="https://" value={str(value)} disabled={off} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
       case "select": {
         const opts: Option[] = [...(def.required ? [] : [{ value: NONE, label: ft("none", {}, locale) }]),
           ...pickableChoices(def.choices, value).map((ch) => ({ value: ch.key, label: choiceLabel(ch, locale) + (ch.archived ? ` (${ft("retiredOption", {}, locale)})` : "") }))];
@@ -112,7 +118,7 @@ export function FieldInput(p: FieldInputProps) {
           value={value ? String(value) : undefined} placeholder={ft("choose", {}, locale)} options={opts} onValueChange={(v) => onChange(v === NONE ? "" : v)} />;
       }
       default:
-        return <Input {...c} value={str(value)} disabled={off} maxLength={def.maxLength} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
+        return <Input {...c} {...nm} value={str(value)} disabled={off} maxLength={def.maxLength} onChange={(e) => onChange(e.target.value)} aria-label={bare ? label : undefined} />;
     }
   };
 
