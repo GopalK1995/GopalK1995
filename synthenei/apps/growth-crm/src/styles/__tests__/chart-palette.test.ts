@@ -1,5 +1,5 @@
 // @vitest-environment node
-// AUD-147: the chart palette is validated, not eyeballed. Every colour theme found in tokens.css is swept over all 360 brand hues.
+// AUD-147/182: the chart palette is validated, not eyeballed. Every theme found in tokens.css (light = default, dark, any later one) is swept over all 360 brand hues.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,8 @@ describe.each(themeNames(css))("chart palette, theme %s, all 360 hues", { timeou
   it("any two categorical colours stay apart under protanopia, deuteranopia and tritanopia", () => {
     expect(report.cvd.min, `pair ${report.cvd.pair} (${report.cvd.kind}) at hue ${report.cvd.hue}`).toBeGreaterThanOrEqual(CVD_MIN);
   });
-  it("the sequential ramp is at least 3:1 at every step and steps down in lightness", () => {
+  it("the sequential ramp is at least 3:1 at every step and keeps one lightness direction", () => {
+    expect(report.seqDirection).toBe(theme === "dark" ? "up" : "down");
     expect(report.seqContrast.min, `${report.seqContrast.token} at hue ${report.seqContrast.hue}`).toBeGreaterThanOrEqual(GRAPHIC_MIN);
     expect(report.seqStep.min, `hue ${report.seqStep.hue}`).toBeGreaterThanOrEqual(SEQ_STEP_MIN);
   });

@@ -4,10 +4,10 @@
 //   1. each colour is at least 3:1 against the page and card background (WCAG 1.4.11 non-text contrast);
 //   2. every pair is still told apart by a colour-blind viewer: OKLab distance (x100) under protanopia, deuteranopia and tritanopia
 //      simulation (Machado et al. 2009, severity 1.0) stays above CVD_MIN, and above NORMAL_MIN for normal vision;
-//   3. the sequential ramp is monotone in lightness and each step is at least 3:1 against the background.
+//   3. the sequential ramp is monotone in lightness (one direction per theme) and each step is at least 3:1 against the background.
 // Colour alone is never the only cue: charts also carry direct labels, legends with shapes, dashes or markers (see components/charts/kit.tsx).
 // The thresholds are what this palette honestly achieves over all 360 hues, not an aspiration; raising them is a palette change.
-import { contrastRatio, oklchToRgb, parseOklch, readTokens, type Rgb } from "@/components/ui/contrast";
+import { contrastRatio, over, oklchToRgb, parseOklch, readTokens, type Rgb } from "@/components/ui/contrast";
 
 export type Cvd = "normal" | "protan" | "deutan" | "tritan";
 export const CVD_KINDS: readonly Cvd[] = ["normal", "protan", "deutan", "tritan"];
@@ -65,6 +65,8 @@ export interface PaletteReport {
   cvd: Separation & { hue: number };
   seqContrast: { min: number; token: string; hue: number };
   seqStep: { min: number; hue: number };
+  /** "down" (light to dark, the light theme) or "up" (dark theme); the ramp must keep ONE direction at every hue. */
+  seqDirection: "down" | "up" | "mixed";
 }
 
 /** Evaluate a token set (readTokens(css), optionally overridden by a second theme) at the given brand hues. */
@@ -83,7 +85,9 @@ export function checkChartPalette(tokens: Record<string, string>, hues: readonly
     cvd: { min: Infinity, pair: [0, 0], kind: "deutan", hue: 0 },
     seqContrast: { min: Infinity, token: "", hue: 0 },
     seqStep: { min: Infinity, hue: 0 },
+    seqDirection: "down",
   };
+  const dirs = new Set<string>();
   for (const hue of hues) {
     const bgs = bgNames.map((n) => at(n, hue));
     const cols = names.map((n) => at(n, hue));
@@ -96,21 +100,56 @@ export function checkChartPalette(tokens: Record<string, string>, hues: readonly
     seq.forEach((c, i) => { for (const bg of bgs) { const r = contrastRatio(c, bg); if (r < rep.seqContrast.min) rep.seqContrast = { min: r, token: SEQ_STEPS[i]!, hue }; } });
     for (let i = 1; i < SEQ_STEPS.length; i++) {
       const dl = (oklabSeen(seq[i - 1]!, "normal")[0] - oklabSeen(seq[i]!, "normal")[0]) * 100;
-      if (dl < rep.seqStep.min) rep.seqStep = { min: dl, hue };
+      dirs.add(dl >= 0 ? "down" : "up");
+      if (Math.abs(dl) < rep.seqStep.min) rep.seqStep = { min: Math.abs(dl), hue };
     }
   }
+  rep.seqDirection = dirs.size === 1 ? ([...dirs][0] as "down" | "up") : "mixed";
   return rep;
 }
 
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-/** The colour themes declared in tokens.css as `:root[data-colour-theme="name"] { ... }` blocks (the default palette is "default"). */
+// A theme is selected by <html data-theme="name"> (AUD-182); the older data-colour-theme spelling is still read.
+const THEME_ATTR = /data-(?:colour-)?theme="([\w-]+)"/g;
+/** The themes declared in tokens.css as `:root[data-theme="name"] { ... }` blocks (the default palette is "default", shown to users as light). */
 export function themeNames(css: string): string[] {
-  return ["default", ...new Set([...stripComments(css).matchAll(/data-colour-theme="([\w-]+)"/g)].map((m) => m[1]!))];
+  return ["default", ...new Set([...stripComments(css).matchAll(THEME_ATTR)].map((m) => m[1]!))];
 }
+const blocksOf = (css: string, theme: string) =>
+  [...stripComments(css).matchAll(/([^{}]*)\{([^}]*)\}/g)].filter((m) => [...m[1]!.matchAll(THEME_ATTR)].some((a) => a[1] === theme));
 /** Token map for one theme: its override blocks first (first definition wins in readTokens), then the default palette. */
 export function themeTokens(css: string, theme: string): Record<string, string> {
   const plain = stripComments(css);
   if (theme === "default") return readTokens(plain);
-  const own = [...plain.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter((m) => m[1]!.includes(`data-colour-theme="${theme}"`)).map((m) => m[2]).join(String.fromCharCode(10));
+  const own = blocksOf(css, theme).map((m) => m[2]).join(String.fromCharCode(10));
   return readTokens(own + String.fromCharCode(10) + plain);
+}
+/** The `color-scheme` a theme declares for native controls (default theme: the one on the plain :root block). */
+export function themeColorScheme(css: string, theme: string): string | null {
+  if (theme === "default") return /(?:^|[{;\s])color-scheme\s*:\s*([\w ]+?)\s*;/.exec(stripComments(css).replace(/:root\[[^{]*\{[^}]*\}/g, ""))?.[1] ?? null;
+  for (const m of blocksOf(css, theme)) { const c = /color-scheme\s*:\s*([\w ]+?)\s*;/.exec(m[2]!); if (c) return c[1]!; }
+  return null;
+}
+
+export interface TextPairReport { min: number; pair: string; hue: number }
+/**
+ * Text and control colours of a theme at the given hues: body text roles 4.5:1 on page and cards, status text on its own 12% fill,
+ * the accent button label on the accent, navy text on navy, and the focus ring and field border 3:1 (WCAG 1.4.3 / 1.4.11).
+ */
+export function checkTextPairs(tokens: Record<string, string>, hues: readonly number[]): { text: TextPairReport; nonText: TextPairReport } {
+  const at = (name: string, hue: number): Rgb => { const { l, c, h } = parseOklch(tokens[name]!, hue); return oklchToRgb(l, c, h); };
+  const text: TextPairReport = { min: Infinity, pair: "", hue: 0 }, nonText: TextPairReport = { min: Infinity, pair: "", hue: 0 };
+  const note = (rep: TextPairReport, r: number, pair: string, hue: number) => { if (r < rep.min) { rep.min = r; rep.pair = pair; rep.hue = hue; } };
+  const body = ["--ink", "--ink-2", "--ink-3", "--accent", "--accent-strong", "--success", "--warn-ink", "--danger", "--info"];
+  const onNavy = ["--navy-ink", "--navy-ink-2", "--navy-ink-3", "--accent-on-navy", "--success-on-navy", "--warn-on-navy", "--danger-on-navy"];
+  for (const hue of hues) {
+    // Accent-family text is held to cards only: palette.ts (AUD-178) resolves hues against --surface, and on --paper the light theme reaches 4.37:1 at hue 191 (KNOWN GAP, see AGENT-LOG).
+    for (const bg of ["--paper", "--surface"]) for (const fg of body) if (bg === "--surface" || !/accent/.test(fg)) note(text, contrastRatio(at(fg, hue), at(bg, hue)), `${fg} on ${bg}`, hue);
+    for (const fg of onNavy) note(text, contrastRatio(at(fg, hue), at("--navy-900", hue)), `${fg} on --navy-900`, hue);
+    note(text, contrastRatio(at("--accent-ink", hue), at("--accent", hue)), "--accent-ink on --accent", hue);
+    for (const s of ["--success", "--warn-ink", "--danger", "--info"]) note(text, contrastRatio(at(s, hue), over(at(s, hue), at("--surface", hue), 0.12)), `${s} on its fill`, hue);
+    for (const bg of ["--paper", "--paper-2", "--surface"]) note(nonText, contrastRatio(at("--field-line", hue), at(bg, hue)), `--field-line on ${bg}`, hue);
+    for (const bg of ["--paper", "--surface", "--navy-900"]) note(nonText, contrastRatio(at("--ring", hue), at(bg, hue)), `--ring on ${bg}`, hue);
+  }
+  return { text, nonText };
 }

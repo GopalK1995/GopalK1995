@@ -22,12 +22,16 @@
  * src/lib/brand/palette.ts (BRAND_FORMULA); palette.test.ts fails if this file drifts from it. A tenant hue is injected
  * once per page by <BrandTheme> and per subtree with [data-brand-scope] (see the hue-dependent block below).
  *
- * SWAPPABLE PALETTE LAYER (colour themes, AUD-146/147; no theme switcher exists yet, and dark mode is NOT planned)
- *   The colour primitives (--prim-*) are the palette. A second colour theme is added by appending, after this file's blocks:
- *     :root[data-colour-theme="name"] { --prim-paper: ...; --prim-chart-2: ...; }                      (hue-independent primitives)
- *     :root[data-colour-theme="name"], :root[data-colour-theme="name"] [data-brand-scope] { --prim-accent: ...; }   (hue-dependent ones)
- *   Tiers 2 and 3 are never touched by a theme. chart-palette.test.ts runs the contrast and colour-blind checks on every
- *   theme block it finds, so a theme that fails them cannot merge.
+ * SWAPPABLE PALETTE LAYER (themes, AUD-146/147/182; no switcher UI exists yet and dark mode is NOT planned, only the groundwork)
+ *   The colour primitives (--prim-*) are the palette. A theme is a block that re-declares primitives, selected by <html data-theme="name">
+ *   (default: no attribute = "light"). It is added after this file's blocks:
+ *     :root[data-theme="name"] { color-scheme: light|dark; --prim-paper: ...; --prim-chart-2: ...; }       (hue-independent primitives)
+ *     :root[data-theme="name"], :root[data-theme="name"] [data-brand-scope] { --prim-accent: ...; }           (hue-dependent ones)
+ *   Tiers 2 and 3 are never touched by a theme. Every theme block must set `color-scheme` so native controls (inputs, scrollbars,
+ *   date pickers) follow it. The older attribute name data-colour-theme is still read by the validators.
+ *   chart-palette.test.ts and theme-contrast.test.ts run the contrast and colour-blind checks on every theme block they find,
+ *   so a theme that fails them cannot merge. The preference helper is src/lib/theme.ts (cookie, off until a switcher ships).
+ *   "dark" below is a complete stub that proves the machinery; its values are a first pass for contrast, not a finished design.
  *
  * CHART COLOURS (AUD-147)
  *   Series 1 is the brand hue, dark (L 0.40) so it stays distinct from the others at every hue. Series 2-5 keep FIXED hues and
@@ -41,6 +45,8 @@
  *   10%  accent cobalt: primary buttons, active nav, focus rings, the one series a chart is about.
  */
 :root {
+  color-scheme: light; /* native controls follow the theme; a theme block below re-declares it */
+
   /* ===================================================================== */
   /* TIER 1: PRIMITIVES. Raw values, no meaning. Do not use outside tokens.css. */
   /* ===================================================================== */
@@ -291,4 +297,62 @@
   --button-bg: var(--accent);
   --button-fg: var(--fg-on-accent);
   --focus-ring-color: var(--border-focus);
+}
+
+/* ===================================================================== */
+/* THEME: dark (AUD-182 groundwork stub). Selected by <html data-theme="dark">. Primitives only; tiers 2 and 3 are inherited.   */
+/* Navy structure stays dark, so the navy text colours and the *-on-navy status colours are inherited unchanged.                  */
+/* ===================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --prim-paper: oklch(0.19 0.012 255);
+  --prim-paper-2: oklch(0.155 0.012 255);
+  --prim-surface: oklch(0.235 0.014 255);
+  --prim-line: oklch(0.3 0.015 255);
+  --prim-line-strong: oklch(0.38 0.016 255);
+  --prim-field-line: oklch(0.62 0.015 255);
+  --prim-chart-2: oklch(0.63 0.146 236);
+  --prim-chart-3: oklch(0.733 0.13 67);
+  --prim-chart-4: oklch(0.847 0.131 119);
+  --prim-chart-5: oklch(0.778 0.156 315);
+  --prim-chart-other: oklch(0.64 0.012 255);
+  --prim-chart-grid: oklch(0.3 0.01 255);
+  --prim-success: oklch(0.76 0.14 155);
+  --prim-success-soft: oklch(0.3 0.05 155);
+  --prim-warn: oklch(0.8 0.14 75);
+  --prim-warn-ink: oklch(0.84 0.12 80);
+  --prim-warn-soft: oklch(0.32 0.06 85);
+  --prim-danger: oklch(0.74 0.16 27);
+  --prim-danger-soft: oklch(0.32 0.06 25);
+  --prim-info: oklch(0.76 0.1 220);
+  --prim-info-ink: oklch(0.84 0.08 220);
+  --prim-info-soft: oklch(0.3 0.04 220);
+
+  --elev-low: 0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px -8px oklch(0 0 0 / 0.5);
+  --elev-pop: 0 12px 40px -12px oklch(0 0 0 / 0.7), 0 2px 6px oklch(0 0 0 / 0.4);
+}
+:root[data-theme="dark"],
+:root[data-theme="dark"] [data-brand-scope] {
+  --prim-ink: oklch(0.95 0.008 var(--brand-h));
+  --prim-ink-2: oklch(0.8 0.012 var(--brand-h));
+  --prim-ink-3: oklch(0.7 0.014 var(--brand-h));
+  --prim-navy-950: oklch(0.14 0.04 var(--brand-h));
+  --prim-navy-900: oklch(0.17 0.042 var(--brand-h));
+  --prim-navy-800: oklch(0.21 0.045 var(--brand-h));
+  --prim-navy-700: oklch(0.26 0.05 var(--brand-h));
+  --prim-navy-line: oklch(0.27 0.04 var(--brand-h));
+  --prim-accent: oklch(0.74 0.13 var(--brand-h));
+  --prim-accent-strong: oklch(0.8 0.12 var(--brand-h));
+  --prim-accent-soft: oklch(0.3 0.05 var(--brand-h));
+  --prim-accent-ink: oklch(0.18 0.03 var(--brand-h));
+  --prim-ring: oklch(0.75 0.13 var(--brand-h));
+  --prim-chart-1: oklch(0.96 0.07 var(--brand-h)); /* dark theme: the brand series is the pale outlier (mirror of the dark L 0.40 one in light), which keeps it apart from series 2-5 at every hue */
+  --prim-chart-muted: oklch(0.64 0.03 var(--brand-h));
+  --prim-chart-axis: oklch(0.66 0.012 var(--brand-h));
+  --prim-seq-1: oklch(0.64 0.07 var(--brand-h));
+  --prim-seq-2: oklch(0.71 0.09 var(--brand-h));
+  --prim-seq-3: oklch(0.78 0.1 var(--brand-h));
+  --prim-seq-4: oklch(0.85 0.1 var(--brand-h));
+  --prim-seq-5: oklch(0.92 0.08 var(--brand-h));
 }
