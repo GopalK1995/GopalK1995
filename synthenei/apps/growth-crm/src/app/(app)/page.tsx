@@ -2,6 +2,7 @@
 // Real sessions read their own workspace only; demo sessions read the labelled sample dataset. A reading that cannot be
 // computed shows "No data", never 0. Viewers get the same page with names and record links removed.
 import { Callout } from "@/components/ui/callout";
+import { TeamChart } from "./analytics/_components/team-chart";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getT, pageTitle } from "@/i18n/server";
@@ -164,9 +165,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
                         <tbody>{accRows.map((r) => <tr key={r.id} className="h-9 border-b border-line last:border-0"><th scope="row" className="text-start font-normal text-ink">{r.name}</th><td className="num-mono text-end">{r.deals}</td><td className="num-mono text-end">{inr(r.value)}</td></tr>)}</tbody></table>
                     ) : <p className="text-[13px] text-ink-3">{t("accountsEmpty")}</p>}</div></>}
                     {id === "team" && <>{head(t("teamTitle"), t("teamSub"))}<div className="mt-3">{teamRows.length ? (
-                      <table className="w-full border-collapse text-[12px]"><caption className="sr-only">{t("teamTitle")}</caption>
-                        <thead><tr className="border-b border-line text-ink-3"><th scope="col" className="h-8 text-start font-medium">{t("colRep")}</th><th scope="col" className="h-8 text-end font-medium">{t("colWon")}</th><th scope="col" className="h-8 text-end font-medium">{t("colTarget")}</th></tr></thead>
-                        <tbody>{teamRows.map((r) => <tr key={r.id} className="h-9 border-b border-line last:border-0"><th scope="row" className="text-start font-normal text-ink">{r.name}</th><td className="num-mono text-end">{inr(r.won)}</td><td className="num-mono text-end">{r.target === null ? <span className="text-ink-3">{t("noData")}</span> : <>{inr(r.target)} <span className="text-ink-3">{pct(r.won / r.target, 0)}</span></>}</td></tr>)}</tbody></table>
+                      <TeamChart rows={teamRows} pace={ruler.today / ruler.days} caption={t("teamTitle")} tableLabels={tableLabels} headers={{ rep: t("colRep"), won: t("colWon"), target: t("colTarget"), attain: t("colAttain") }} />
                     ) : <p className="text-[13px] text-ink-3">{t("teamEmpty")}</p>}</div></>}
                   </div>
                 );

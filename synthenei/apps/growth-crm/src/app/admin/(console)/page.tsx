@@ -7,7 +7,7 @@ import { SUPPORT_COOKIE, verifySupport } from "@/lib/auth/session";
 import { getBackupAdapter } from "@/lib/data/backup";
 import { USERS, WORKSPACES } from "@/lib/tenancy";
 import { fmtDateTime, num, relTime } from "@/lib/format";
-import { PageHeader, Meter } from "@/components/ui/misc";
+import { PageHeader } from "@/components/ui/misc";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Kpi } from "@/components/ui/kpi";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ACTION_LABEL, ADMIN_NOW, adminNow, allTenants, auditRows, supportSessions, wsLabelById } from "../_components/data";
 import { SessionState, TenantMark } from "../_components/bits";
 import { seatView } from "../_lib/billing-truth";
+import { LeadMultiples, SeatBullet, SeatBullets } from "../_components/overview-charts";
 
 export const metadata = { title: "Overview" };
 
@@ -57,42 +58,30 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         <Card>
           <CardHeader title="Which workspaces are bringing in leads?" sub="New leads created in the last 30 days, per workspace. Aggregate count only." />
           <CardBody>
-{(() => {
-              const max = Math.max(1, ...ws.map((w) => w.leads30d));
-              return (
-                <ul aria-label="New leads in the last 30 days by workspace" className="space-y-3">
-                  {ws.map((w) => (
-                    <li key={w.ws.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)_48px]">
-                      <span className="truncate text-[12px] text-ink-2">{wsLabelById(w.ws.id)}</span>
-                      <span className="order-3 col-span-2 h-[18px] rounded-e-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden>
-                        <span className="block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} />
-                      </span>
-                      <span className="text-end text-[12px] font-semibold text-ink-2 num">{w.unavailable ? "—" : num(w.leads30d)}</span>
-                    </li>
-                  ))}
-                </ul>
-              );
-            })()}
+            <LeadMultiples groups={tenants.map((t) => ({ tenant: t.tenant.name, workspaces: t.workspaces.map((w) => ({ id: w.ws.id, name: w.ws.name, leads: w.unavailable ? null : w.leads30d })) }))} />
             <p className="mt-2 text-[12px] text-ink-3">Per tenant: {tenants.map((t) => `${t.tenant.name}: ${num(t.leads30d)}`).join(" · ")}</p>
           </CardBody>
         </Card>
         <Card>
           <CardHeader title="Seats used vs plan" sub="Distinct people with a membership in any of the tenant's workspaces." />
-          <CardBody className="space-y-4">
+          <CardBody>
+            <SeatBullets rows={tenants.map((t) => { const sv = seatView(t); return { id: t.tenant.id, name: t.tenant.name, used: sv.used, limit: sv.limit }; })}>
+            <div className="space-y-4">
             {tenants.map((t) => {
               const sv = seatView(t);
-              const ratio = sv.ratio ?? 0;
               return (
                 <div key={t.tenant.id}>
                   <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px]">
                     <Link href={`/admin/tenants/${t.tenant.id}`} className="flex min-w-0 items-center gap-2 font-medium text-ink hover:underline"><TenantMark tenant={t.tenant} size={20} /><span className="truncate">{t.tenant.name}</span></Link>
                     <span className="shrink-0 num text-ink-2">{sv.label}</span>
                   </div>
-                  <Meter value={sv.used} max={sv.limit ?? Math.max(sv.used, 1)} tone={ratio >= 0.9 ? "warn" : "accent"} />
+                  <SeatBullet used={sv.used} limit={sv.limit} />
                   <div className="mt-1 text-12 text-ink-3">{sv.plan} plan · {sv.status}{sv.free == null ? "" : ` · ${sv.free} free`}</div>
                 </div>
               );
             })}
+            </div>
+            </SeatBullets>
           </CardBody>
         </Card>
       </div>

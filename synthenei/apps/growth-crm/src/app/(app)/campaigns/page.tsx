@@ -17,6 +17,8 @@ import { vocabFor } from "@/lib/vertical";
 import type { CampaignStats } from "@/lib/data/metrics";
 import { CHANNEL_CHIP, campaignChannels, allStats, kpiSeries, radarScores, meanScore as meanOf, shortName, sourceState } from "./_lib/marketing";
 import { RadarPicker, type RadarCampaign } from "./_components/radar-compare";
+import { SpendLeads } from "@/components/charts/spend-leads";
+import { spendVsLeads } from "@/lib/chart-data-200";
 import { ImportCsvDialog, NewCampaignDialog } from "./_components/dialogs";
 import { loadCampaigns, loadDays } from "./_lib/load";
 import { EmptyState } from "@/components/ui/states";
@@ -74,6 +76,9 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
   // Top 3 + Other keeps the donut to 4 slices; the list under it carries every channel.
   const donut = [...byCh.slice(0, 3).map((c) => ({ key: c.ch as string, label: CHANNEL_CHIP[c.ch], n: c.spend })), ...(byCh.length > 3 ? [{ key: "other", label: `Other (${byCh.slice(3).map((c) => CHANNEL_CHIP[c.ch]).join(", ")})`, n: byCh.slice(3).reduce((a, c) => a + c.spend, 0) }] : [])];
 
+  // AUD-200 (UXA-067): spend against leads, one point per campaign, with a median cost-per-lead guide.
+  const scatter = spendVsLeads(stats.map((s) => ({ id: s.id, label: shortName(s.name), spend: s.spend, leads: s.leads })));
+
   // Radar: scores + the raw value behind each score.
   const scores = radarScores(stats);
   const radarCampaigns: RadarCampaign[] = ranked.map((s) => ({
@@ -129,6 +134,15 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Kpi label={m.kCpl} metric="M9" value={k.cur.cpl} format="inr" spark={k.cplW} delta={k.d.cpl} deltaLabel="" goodWhen="down" foot={<>vs {range.prior} · first touch</>} />
           <Kpi label={m.kDemos} metric="M10" value={k.cur.demos} spark={k.demosW} delta={k.d.demos} deltaLabel="" foot={<>{m.kDemosFoot}</>} />
           <Kpi label={m.kCpd} metric="M11" value={k.cur.cpd} format="inr" spark={k.cpdW} delta={k.d.cpd} deltaLabel="" goodWhen="down" className="col-span-2 lg:col-span-1" foot={<>vs {range.prior} · {inrCompact(ratio(tot.spend, tot.demos))} over {range.short}</>} />
+        </StaggerItem>
+
+        <StaggerItem className="lg:col-span-12">
+          <Card>
+            <CardBody>
+              <SpendLeads points={scatter.points} medianCpl={scatter.medianCpl} excluded={scatter.excluded} period={range.short} title={`Spend against ${m.th.leads.toLowerCase()}`}
+                question="Which campaigns cost more than they return?" campaignHeader="Campaign" leadsLabel={m.th.leads} />
+            </CardBody>
+          </Card>
         </StaggerItem>
 
         <StaggerItem className="lg:col-span-7">

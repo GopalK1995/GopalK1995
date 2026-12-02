@@ -151,6 +151,7 @@
   "teamSub": "Per sales rep",
   "teamEmpty": "No sales reps in this workspace.",
   "colRep": "Rep",
+  "colAttain": "Share of target",
   "colWon": "Won",
   "colTarget": "Target",
   "rep": "Rep {n}",

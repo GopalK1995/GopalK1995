@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LifeBuoy } from "lucide-react";
 import { relTime } from "@/lib/format";
-import { PageHeader, Meter } from "@/components/ui/misc";
+import { PageHeader } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import { roleCan, type PlatformRole } from "../_lib/platform-authz";
 import { at } from "../_lib/strings";
 import { realDb, loadTenantSummaries } from "../_lib/view";
 import { seatView } from "../_lib/billing-truth";
+import { LeadMultiples, SeatBullet, SeatBullets } from "./overview-charts";
 import * as repo from "../_lib/repo";
 
 export async function RealOverview({ role }: { role: PlatformRole }) {
@@ -43,7 +44,6 @@ export async function RealOverview({ role }: { role: PlatformRole }) {
   const by = (st: string) => tenants.filter((t) => t.tenant.status === st).length;
   const open = sessions?.filter((s) => s.state === "active").length ?? 0;
   const attention = ws.reduce((a, w) => a + w.integrationsAttention, 0), failed = ws.reduce((a, w) => a + w.failedSyncs24h, 0);
-  const max = Math.max(1, ...ws.map((w) => w.leads30d));
   const sCols: Column<repo.SupportSessionRow>[] = [
     { key: "id", header: "Session", cell: (s) => <span className="font-mono text-[12px] text-ink-2">{s.id.slice(0, 8)}</span> },
     { key: "mode", header: "Mode", cell: (s) => <Badge tone="outline">{s.mode === "read_write" ? "read-write" : "read-only"}</Badge> },
@@ -66,22 +66,14 @@ export async function RealOverview({ role }: { role: PlatformRole }) {
           <CardHeader title="Which workspaces are bringing in leads?" sub="New leads created in the last 30 days, per workspace. Aggregate count only." />
           <CardBody>
             {ws.length && ws.every((w) => w.leads30d === 0) ? <p className="mb-3 text-[13px] text-ink-3">No new leads in the last 30 days in any workspace yet.</p> : null}
-            {ws.length ? (
-              <ul aria-label="New leads in the last 30 days by workspace" className="space-y-3">
-                {ws.map((w) => (
-                  <li key={w.ws.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)_48px]">
-                    <span className="truncate text-[12px] text-ink-2">{w.ws.tenantId} · {w.ws.name}</span>
-                    <span className="order-3 col-span-2 h-[18px] rounded-e-[4px] bg-paper-2 sm:order-none sm:col-span-1" aria-hidden><span className="block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(w.leads30d / max) * 100}%` }} /></span>
-                    <span className="text-end text-[12px] font-semibold text-ink-2 num">{w.leads30d}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-[13px] text-ink-3">No workspace counts available.</p>}
+            <LeadMultiples groups={tenants.map((t) => ({ tenant: t.tenant.name, workspaces: t.workspaces.map((w) => ({ id: w.ws.id, name: w.ws.name, leads: w.unavailable ? null : w.leads30d })) }))} />
           </CardBody>
         </Card>
         <Card>
           <CardHeader title="Seats used vs plan" sub="Distinct people with an active membership, against the seat limit on each tenant's billing subscription. Same numbers as Billing." />
-          <CardBody className="space-y-4">
+          <CardBody>
+            <SeatBullets rows={tenants.map((t) => { const sv = seatView(t); return { id: t.tenant.id, name: t.tenant.name, used: sv.used, limit: sv.limit }; })}>
+            <div className="space-y-4">
             {tenants.map((t) => {
               const sv = seatView(t);
               return (
@@ -90,11 +82,13 @@ export async function RealOverview({ role }: { role: PlatformRole }) {
                     <Link href={`/admin/tenants/${t.tenant.id}`} className="flex min-w-0 items-center gap-2 font-medium text-ink hover:underline"><TenantMark tenant={t.tenant} size={20} /><span className="truncate">{t.tenant.name}</span></Link>
                     <span className="shrink-0 num text-ink-2">{sv.label}</span>
                   </div>
-                  <Meter value={sv.used} max={sv.limit ?? Math.max(sv.used, 1)} tone={(sv.ratio ?? 0) >= 0.9 ? "warn" : "accent"} />
+                  <SeatBullet used={sv.used} limit={sv.limit} />
                   <div className="mt-1 text-12 text-ink-3">{sv.plan} plan · {sv.status}{sv.free == null ? "" : ` · ${sv.free} free`}</div>
                 </div>
               );
             })}
+            </div>
+            </SeatBullets>
           </CardBody>
         </Card>
       </div>

@@ -15,6 +15,7 @@ import type { AuditView } from "../types";
 import { exportOrgAudit } from "../actions";
 import { AuditCard, AuditViewBody, type AuditScreen } from "./audit-view";
 import { ExportButton } from "./export-button";
+import { AuditActivity } from "./activity-chart";
 
 export type OrgAuditSearch = Record<string, string | string[] | undefined>;
 
@@ -78,6 +79,11 @@ export async function OrgAuditPanel({ sp, basePath = "/settings/audit", withHead
           <p className="max-w-2xl text-13 text-ink-2">{t("subtitleOrg", { workspace: active.ws.name })}</p>
           <ExportButton action={exportOrgAudit} filters={filters} label={t("export")} workingLabel={t("exporting")} disabledReason={exportReason} />
         </div>
+      )}
+      {screen.kind === "ok" && screen.rows.length > 0 && (
+        <AuditActivity rows={screen.rows} hasMore={!!screen.nextCursor || !!cursor}
+          labelFor={(s) => (t(`source_${s}`) === `source_${s}` ? s : t(`source_${s}`))}
+          hrefFor={(s) => `${basePath}?${new URLSearchParams(Object.entries({ ...shown, ...fixed, source: s }).filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== ""))}`} />
       )}
       <AuditCard t={t} basePath={basePath} filters={shown} fixed={fixed}>
         <AuditViewBody t={t} basePath={basePath} filters={shown} systemHidden={!filters.system && filters.kind === "human"} screen={screen} piiMasked={!piiRead} cursor={cursor} fixed={fixed} />

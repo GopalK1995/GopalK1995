@@ -8,7 +8,8 @@ const Placeholder = () => <div aria-hidden className="min-h-[200px] w-full anima
 
 export const Columns = dynamic(() => import("./columns").then((m) => m.Columns), { ssr: false, loading: Placeholder });
 export const HBar = dynamic(() => import("./hbar").then((m) => m.HBar), { ssr: false, loading: Placeholder });
-export const LineTrend = dynamic(() => import("./line-trend").then((m) => m.LineTrend), { ssr: false, loading: Placeholder });
+export const SpendScatter = dynamic(() => import("./spend-scatter").then((m) => m.SpendScatter), { ssr: false, loading: Placeholder });
+export const LineTrend =dynamic(() => import("./line-trend").then((m) => m.LineTrend), { ssr: false, loading: Placeholder });
 export const MonthRuler = dynamic(() => import("./month-ruler").then((m) => m.MonthRuler), { ssr: false, loading: Placeholder });
 export const PairedTrend = dynamic(() => import("./paired-trend").then((m) => m.PairedTrend), { ssr: false, loading: Placeholder });
 export const GroupedBars = dynamic(() => import("./grouped-bars").then((m) => m.GroupedBars), { ssr: false, loading: Placeholder });

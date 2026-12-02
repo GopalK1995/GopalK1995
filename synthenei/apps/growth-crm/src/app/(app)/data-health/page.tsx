@@ -13,6 +13,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { ErrorState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { DefaultRulesButton, HeartbeatButton, LogDrillButton, RuleToggle, RunCheckButton } from "./_components/controls";
+import { SyncStrip } from "./_components/sync-strip";
 import type { SyncRun } from "@/lib/data/types";
 import type { ConnectorFreshness } from "@/lib/backups/types";
 import { pageTitle } from "@/i18n/server";
@@ -157,6 +158,13 @@ export default async function DataHealth() {
               </ul>
             )}
             <p className="mt-3 border-t border-line pt-3 text-[12px] text-ink-3">Connectors that were never connected are not listed. Only live connections raise alerts; sandbox runs are shown but never alert.</p>
+          </CardBody>
+        </Card>
+
+        <Card className="lg:col-span-12">
+          <CardBody>
+            <SyncStrip now={now} simulated={snap.isMock} names={Object.fromEntries(names)}
+              runs={runs.map((r) => ({ id: r.id, source: r.integrationId, at: r.startedAt, status: r.status }))} />
           </CardBody>
         </Card>
 
