@@ -250,7 +250,7 @@ export async function exportList(input: { object: string; ids?: string[]; maskPe
     if (session.demo) {
       const { pageCtx } = await import("@/lib/data/context");
       const ctx = await pageCtx();
-      if (object === "lead") rows = ctx.scope.leads(await ctx.ds.leads()).filter((l) => !input.ids || input.ids.includes(l.id)).map((l) => ({ full_name: l.name, role_title: l.title, email: l.email, phone: l.phone, city: l.city, source: l.channel }));
+      if (object === "lead") rows = ctx.scope.leads(await ctx.ds.leads()).filter((l) => !input.ids || input.ids.includes(l.id)).map((l) => ({ full_name: l.name, role_title: l.title, email: l.email, phone: l.phone, city: l.city, source: l.channel === "unknown" ? "" : l.channel }));
       else if (object === "account") rows = (await ctx.ds.accounts()).filter((a) => !input.ids || input.ids.includes(a.id)).map((a) => ({ name: a.name, city: a.city, district: a.district, website: a.website }));
     } else {
       const db = await dbForRequest();
