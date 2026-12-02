@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
+import { SizeBars } from "./size-bars";
 import { Download, Save, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/badge";
@@ -79,6 +80,7 @@ export function SegmentBuilder({ leads, options, campaigns, channelLabel }: {
       <div className="rounded-md border border-line bg-paper p-4" aria-live="polite">
         <div className="text-[12px] text-ink-3">{a.matching}</div>
         <div className="text-[28px] font-semibold leading-9 text-ink num">{num(match.length)}<span className="ms-1 text-[13px] font-normal text-ink-3">of {num(leads.length)}</span></div>
+        <SizeBars match={match.length} everyone={leads.length} consented={consented} />
         <dl className="mt-3 space-y-1.5 text-[12px]">
           <div className="flex justify-between"><dt className="text-ink-3">{a.convRow}</dt><dd className="font-medium text-ink num">{pct(match.length ? demos / match.length : NaN, 0)}{match.length < 20 && <SmallSample className="ms-1 font-normal" />}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-3">Win rate (closed)</dt><dd className="font-medium text-ink num">{closed ? pct(won / closed, 0) : "–"}{closed > 0 && closed < 20 && <SmallSample className="ms-1 font-normal" />}</dd></div>

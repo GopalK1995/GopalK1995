@@ -10,6 +10,18 @@ export function TargetBar({ value, target, pace, label, format, className, tone 
   const w = hasTarget ? Math.min(1, Math.max(0, attain)) * 100 : 0, p = (Number.isFinite(pace) ? Math.min(1, Math.max(0, pace)) : 0) * 100;
   const ahead = hasTarget && attain >= pace;
   const navy = tone === "navy";
+  // AUD-198 (UXB-059): with no target there is nothing to measure against. Say so; do not draw an empty bar next to "₹0 / ₹0".
+  if (!hasTarget) {
+    return (
+      <div className={className}>
+        <div className="flex items-baseline justify-between gap-2 text-[12px]">
+          <span className={navy ? "text-navy-ink-2" : "text-ink-2"}>{label}</span>
+          <span className="num"><span className={cn("font-semibold", navy ? "text-navy-ink" : "text-ink")}>{f(value)}</span></span>
+        </div>
+        <div className={cn("mt-1 text-12", navy ? "text-navy-ink-3" : "text-ink-3")}>No target set</div>
+      </div>
+    );
+  }
   return (
     <div className={className}>
       <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12px]">

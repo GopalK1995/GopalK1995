@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/misc";
 import { vocabFor } from "@/lib/vertical";
 import { verdict } from "../accounts/_components/perms";
 import { InboxApp } from "./_components/inbox-app";
+import { ResponseTime } from "./_components/response-time";
 import { buildRealItems } from "./_lib/items";
 import { readInbox } from "./_lib/reads";
 import { itAll } from "./_lib/strings";
@@ -77,6 +78,7 @@ export default async function Inbox() {
       <PageHeader eyebrow="Conversations"
         title={<span className="inline-flex flex-wrap items-center gap-2">Inbox {demo ? <StatusChip status="showcase" /> : <Badge tone="outline">Queue only</Badge>}</span>}
         sub={demo ? v.ib.sub(items.length, unread) : `${items.length} conversations, ${unread} unread. ${strings.queuedBannerHint}`} />
+      {!loadError && <ResponseTime items={items} queueOnly={!demo} />}
       {loadError ? (
         <ErrorState source="conversations" message={strings.loadError} />
       ) : (

@@ -11,6 +11,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { BarList } from "./_components/bar-list";
+import { Chart } from "@/components/charts/chart";
 import { pipelineTotals } from "@/lib/data/metrics";
 import type { Account, FirmSize } from "@/lib/data/types";
 import { COURT_FILTERS, STATUS_TONE, courtFocus, firmSites, shortCity } from "./_components/firm";
@@ -64,6 +65,13 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     .filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
   const leadsByDistrict = districts.map((d) => ({ label: d, value: leads.filter((l) => accounts.find((a) => a.id === l.accountId)?.district === d).length })).sort((a, b) => b.value - a.value);
 
+  // AUD-198 (UXB-079): how many firms sit in each district. Counted from the same RLS-scoped accounts the list uses; a firm with no district is
+  // counted as "No district", never dropped.
+  const firmCounts = new Map<string, number>();
+  accounts.forEach((a) => { const k = a.district?.trim() || "No district"; firmCounts.set(k, (firmCounts.get(k) ?? 0) + 1); });
+  const firmsByDistrict = [...firmCounts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  const firmNoun = v.n.firm.many;
+
   const ctx = { role, support, uid: session.uid };
   const cols: Column<Row>[] = [
     { key: "name", header: ac.colName, mobile: "title", cell: (r) => (
@@ -101,6 +109,19 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           <Kpi label={hosp ? (rep ? "My open bookings value" : "Open enquiry value") : rep ? "My open pipeline" : "Open pipeline"} metric="M34" value={pipelineTotals(deals, now).openValue} format="inrCompact" foot={<>{ac.kOpenFoot(rows.reduce((s, r) => s + r.openCount, 0))}</>} />
           <Kpi label={ac.kMulti} metric="M55" value={ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)} format="pct" foot={<>{ac.kMultiFoot(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)}</>} />
           <Kpi label={ac.kArr} value={arr} format="inrCompact" foot={<>{ac.kArrFoot(customers.length)}</>} />
+        </StaggerItem>
+
+        <StaggerItem>
+          <Card>
+            <CardBody>
+              <Chart title={`${firmNoun[0].toUpperCase()}${firmNoun.slice(1)} by ${ac.colDistrict.toLowerCase()}`} headingAs="h2" n={accounts.length} lowN={0} source={ac.title}
+                question={`Where are our ${firmNoun} concentrated?`}
+                columns={[{ key: "label", header: ac.colDistrict }, { key: "value", header: `Number of ${firmNoun}`, format: "num" }]} rows={firmsByDistrict}
+                empty={{ title: `No ${firmNoun} yet` }}>
+                <BarList rows={firmsByDistrict} format="num" label={`${firmNoun} by ${ac.colDistrict.toLowerCase()}`} />
+              </Chart>
+            </CardBody>
+          </Card>
         </StaggerItem>
 
         <StaggerItem>

@@ -25,6 +25,7 @@ import { LeadsTable, type LeadRow } from "./_components/leads-table";
 import { parseLeadSort, sortLeads } from "./_lib/sort";
 import { ImportDialog } from "./_components/import-dialog";
 import { CreateLead } from "./_components/create-lead";
+import { LeadInsights } from "./_components/lead-insights";
 
 export const generateMetadata = pageTitle("leads");
 const PAGE = 40;
@@ -162,6 +163,9 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
       {view === "sla" && <p className="mb-3 text-[12px] text-ink-2">SLA clock: {describeSlaClock(slaMins, slaHours)}. Time outside these hours does not count.</p>}
+
+      <LeadInsights nowMs={nowMs} stages={stageOrder.lead.map((s: LeadStage) => ({ key: s, label: vc.leadStage[s] }))}
+        leads={visible.map((l) => ({ createdAt: l.createdAt, open: l.stage !== "won" && l.stage !== "lost", breached: slaBreached(l), source: CHANNEL_LABEL[l.channel] ?? String(l.channel), stage: l.stage }))} />
 
       <Card>
         <div className="flex flex-col gap-3 p-3 sm:p-4">

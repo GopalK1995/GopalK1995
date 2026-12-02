@@ -24,6 +24,7 @@ import { field } from "../../leads/_lib/sales";
 import { ConflictBanner } from "../../leads/_components/conflict-banner";
 import { KIND_ICON, blockedReason, istHm, istIso, snoozeTargets, sub, useTaskPerm, type TaskRow, type TaskStrings } from "./shared";
 import { WeekCalendar, type Holiday } from "./week-calendar";
+import { OverdueAge } from "./overdue-age";
 import { Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
 
@@ -243,6 +244,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
           </DisabledReason>
         </div>
       </div>
+      <OverdueAge rows={rows} now={now} />
       {!rows.length && <EmptyState variant="inline" icon={false} title={emptyHint} className="mb-4" />}
       <Tabs defaultValue={defaultTab} tabs={[
         { value: "list", label: t.tabList, content: list },

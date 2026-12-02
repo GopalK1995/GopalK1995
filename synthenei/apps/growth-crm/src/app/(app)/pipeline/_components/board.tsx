@@ -17,11 +17,13 @@ import { DisabledReason } from "@/components/ui/disabled-reason";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/dropdown";
-import { Empty, SmallSample, th, thNum, td, tdNum } from "@/components/ui/misc";
+import { Empty, th, thNum, td, tdNum } from "@/components/ui/misc";
 import { DealStageBadge } from "@/components/ui/domain";
 import { toast, toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { Segmented, TabCount, TabList } from "@/components/ui/tabs";
+import { Chart } from "@/components/charts/chart";
+import { Funnel } from "@/components/charts/funnel";
 import { moveDeal } from "../actions";
 import { field } from "../../leads/_lib/sales";
 import { StageAgeTicks } from "./stage-age";
@@ -39,7 +41,7 @@ export type DealCard = {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason, masked, today, labels }: { deals: DealCard[]; stages: BoardStage[]; /** Empty state instead of empty columns (default pipeline only: a new pipeline shows its stages). */ showEmpty?: boolean; canMove: boolean; canMoveReason?: string | null; masked: boolean; today: string; labels: PipelineLabels }) {
-  const { inr, inrCompact, percent: pct, dateShort: fmtDate } = useFormatters();
+  const { inr, inrCompact, dateShort: fmtDate } = useFormatters();
   const router = useRouter();
   const DEAL_STAGES = useMemo(() => stages.map((x) => x.key), [stages]);
   const meta = useMemo(() => Object.fromEntries(stages.map((x) => [x.key, x])) as Record<string, BoardStage>, [stages]);
@@ -183,22 +185,22 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
   const open = DEAL_STAGES.filter((s) => outcomeOf(s) !== "lost");
   const reached = (i: number) => items.filter((d) => outcomeOf(d.stage) !== "lost" && open.indexOf(d.stage) >= i).length;
 
+  // Linear funnel: each step is the deals that reached that stage or later (bar width = share of the first step).
+  const funnel = open.map((s, i) => ({ key: s, label: DEAL_STAGE_LABEL[s], n: reached(i), step: i === 0 ? 1 : reached(i - 1) ? reached(i) / reached(i - 1) : Number.NaN, cum: reached(0) ? reached(i) / reached(0) : Number.NaN }));
+
   if (!items.length && (showEmpty || !stages.length)) return <div className="rounded-md border border-line bg-surface p-4"><Empty title={pl.emptyTitle}>{pl.emptyHint}</Empty></div>;
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        {/* tabIndex so this scrollable strip is keyboard-reachable (axe scrollable-region-focusable): arrow/Tab-scrollable
-            without a mouse, same as the board's other overflow-x-auto regions. */}
-        <ol tabIndex={0} aria-label={pl.shareAria} className="scrollbar-thin flex min-w-0 items-center gap-1 overflow-x-auto text-12 text-ink-3">
-          {open.slice(0, -1).map((s, i) => (
-            <li key={s} className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-line bg-surface px-2 py-1">
-              <span>{DEAL_STAGE_LABEL[s]} → {DEAL_STAGE_LABEL[open[i + 1]]}</span>
-              <span className="font-medium text-ink num">{reached(i) ? pct(reached(i + 1) / reached(i), 0) : "–"}</span>
-              {reached(i) < 20 && <SmallSample />}
-            </li>
-          ))}
-        </ol>
+        <div className="min-w-0 basis-full lg:basis-[28rem]" data-testid="stage-funnel">
+          <Chart title={pl.shareAria} headingAs="h2" n={funnel[0]?.n ?? 0} lowN={20}
+            columns={[{ key: "label", header: "Stage" }, { key: "n", header: "Deals that reached it", format: "num" }, { key: "rate", header: "From previous stage", format: "pct0" }]}
+            rows={funnel.map((f) => ({ label: f.label, n: f.n, rate: Number.isFinite(f.step) ? f.step : null }))}
+            empty={{ title: "No deals in this view yet" }}>
+            <Funnel steps={funnel} mutedSteps={0} note={null} lowN={20} />
+          </Chart>
+        </div>
         <div className="flex items-center gap-2">
           {view === "board" && (
             <span className="hidden items-center gap-1 md:inline-flex">

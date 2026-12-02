@@ -2,6 +2,7 @@
 // Persisted segment builder. The live size comes from the server (real leads query, RLS applied); the consented count is shown
 // separately from the total. Export includes only contacts passing public.can_contact(). Push is disabled with its reason.
 import { Callout } from "@/components/ui/callout";
+import { SizeBars } from "./size-bars";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Download, Link2, Save, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
               {size?.partial && <p className="text-[12px] text-ink-3">Consent checked for the first {num(size.checked)} only.</p>}</div>
           </dl>
         )}
+        {state !== "error" && <SizeBars match={size ? size.total : null} everyone={null} consented={size && !size.partial ? size.consented : null} />}
         <div className="mt-4 space-y-2 border-t border-line pt-4">
           <MktGate can="editSegments">
             <DisabledReason reason={name.trim().length < 3 ? "Give the segment a name of at least 3 characters to save it." : null} visible>
