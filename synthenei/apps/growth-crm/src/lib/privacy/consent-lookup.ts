@@ -17,3 +17,21 @@ export async function consentRowsForSubject(
   return from(db, "consent_log").select(cols).eq("workspace_id", workspaceId).eq("subject_ref", subjectRef)
     .order("occurred_at", { ascending: opts.ascending }).limit(opts.limit);
 }
+
+/** Pages through every consent row of one subject. The path (RPC or direct table) is chosen on the first page and kept, so a later
+ *  failure is returned as an error instead of silently switching to a query that finds a different set of rows. */
+export function consentPager(db: Db, workspaceId: string, subjectRef: string, cols: string): (first: number, last: number) => Promise<QResult> {
+  let viaTable = false;
+  const table = async (a: number, b: number): Promise<QResult> => from(db, "consent_log").select(cols).eq("workspace_id", workspaceId).eq("subject_ref", subjectRef)
+    .order("occurred_at", { ascending: true }).order("id", { ascending: true }).range(a, b);
+  return async (a, b) => {
+    if (viaTable) return table(a, b);
+    try {
+      const r = await rpcBuilder(db, "consent_log_for_subject", { p_workspace: workspaceId, p_ref: subjectRef }).select(cols)
+        .order("occurred_at", { ascending: true }).order("id", { ascending: true }).range(a, b);
+      if (!r.error || a > 0) return r;
+    } catch (e) { if (a > 0) throw e; }
+    viaTable = true;
+    return table(a, b);
+  };
+}

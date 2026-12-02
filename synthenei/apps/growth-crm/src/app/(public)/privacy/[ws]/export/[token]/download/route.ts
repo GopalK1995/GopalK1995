@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientKey } from "@/lib/security/rate-limit";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { redeemExport } from "@/lib/privacy/dsr";
+import { bundleBody } from "@/lib/privacy/bundle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ ws: string
     r = await redeemExport(dsrDeps(), { slug, token, email, ip: clientKey(req.headers) });
   } catch { return back("unavailable"); }
   if (r.status === "ok") {
-    return new NextResponse(JSON.stringify(r.bundle, null, 2), {
+    return new NextResponse(bundleBody(r.bundle), {
       status: 200, headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="${r.filename}"` },
     });
   }

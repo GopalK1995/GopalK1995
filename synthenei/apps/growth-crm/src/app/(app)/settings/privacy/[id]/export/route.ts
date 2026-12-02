@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AuthzError } from "@/lib/authz";
 import { actorFromPrincipal, audit } from "@/lib/audit/record";
-import { buildAccessBundle } from "@/lib/privacy/bundle";
+import { buildAccessBundle, bundleBody } from "@/lib/privacy/bundle";
 import { ownerRepo, RequestError } from "@/lib/privacy/owner";
 import { fulfilCtx } from "../../_lib/ctx";
 
@@ -25,8 +25,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     if (req.kind !== "access") return fail(400, "not an access request");
     if (!req.leadId) return fail(409, "link a record first");
     await audit(actorFromPrincipal(c.principal), { action: "privacy.access_export", summary: "Access bundle downloaded", object: { table: "privacy_requests", id }, detail: { leadId: req.leadId } });
-    const bundle = await buildAccessBundle(c.db, { workspaceId: c.ws, requestId: id, subjectRef: req.subjectRef, leadId: req.leadId });
-    return new NextResponse(JSON.stringify(bundle, null, 2), {
+    // The service client only reads what the caller's own client cannot see about this person (see bundle.ts). Without it the bundle says so.
+    let svc;
+    try { svc = (await import("@/lib/db/service-access")).serviceAs({ uid: c.uid, tenantId: c.tenant, workspaceId: c.ws }, "privacy-fulfilment"); } catch { svc = undefined; }
+    const bundle = await buildAccessBundle(c.db, { workspaceId: c.ws, requestId: id, subjectRef: req.subjectRef, leadId: req.leadId, svc });
+    return new NextResponse(bundleBody(bundle), {
       status: 200, headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="access-bundle-${id.slice(0, 8)}.json"` },
     });
   } catch (e) {
