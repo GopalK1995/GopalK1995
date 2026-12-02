@@ -12,6 +12,7 @@ import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { ChannelMark } from "@/components/ui/domain";
 import { HBar } from "@/components/charts/lazy";
 import { ShareBars } from "@/components/charts/share-bars";
+import { Chart } from "@/components/charts/chart";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
 import type { CampaignStats } from "@/lib/data/metrics";
@@ -149,7 +150,10 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Card className="h-full">
             <CardHeader title={m.cheapest} sub={m.cheapestSub} />
             <CardBody>
-              <HBar label={`${m.cplAria}, lowest first. ${cplRows.map((r) => `${r.label} ${inr(r.value)}`).join(", ")}`} data={cplRows} format="inr" highlight={cplRows[0]?.label} labelWidth={176} valueLabel={m.cplValue} />
+              <Chart hideTitle title={m.cheapest} period={range.short} source="Platform exports and CRM leads" empty={{ title: "No campaign with both spend and leads yet", body: "Cost per lead needs spend and at least one CRM lead in this period." }}
+                columns={[{ key: "label", header: "Campaign" }, { key: "value", header: m.cplValue, format: "inr" }]} rows={cplRows}>
+                <HBar label={`${m.cplAria}, lowest first. ${cplRows.map((r) => `${r.label} ${inr(r.value)}`).join(", ")}`} data={cplRows} format="inr" highlight={cplRows[0]?.label} labelWidth={176} valueLabel={m.cplValue} />
+              </Chart>
               {best && <p className="mt-3 rounded-sm bg-accent-soft px-3 py-2 text-[12px] leading-5 text-ink-2"><Link href={`/campaigns/${best.id}`} className="font-medium text-ink hover:text-accent">{best.name}</Link>{m.best(inr(best.costPerDemo))}{email && <>{m.email(shortName(email.name), inr(email.costPerDemo))}</>}</p>}
             </CardBody>
           </Card>
@@ -158,7 +162,10 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Card className="h-full">
             <CardHeader title="Where did the spend go?" sub={`Share of spend by channel, ${range.short}`} />
             <CardBody>
-              <ShareBars label={`Spend share by channel. ${donut.map((d) => `${d.label} ${inrCompact(d.n)}`).join(", ")}`} data={donut} format="inrCompact" total={{ value: inrCompact(tot.spend), label: "total spend" }} />
+              <Chart hideTitle title="Spend share by channel" period={range.short} emptyWhenAllZero empty={{ title: "No spend in this period" }}
+                columns={[{ key: "label", header: "Channel" }, { key: "n", header: "Spend", format: "inr" }]} rows={donut}>
+                <ShareBars label={`Spend share by channel. ${donut.map((d) => `${d.label} ${inrCompact(d.n)}`).join(", ")}`} data={donut} format="inrCompact" total={{ value: inrCompact(tot.spend), label: "total spend" }} />
+              </Chart>
               <ul className="mt-4 space-y-1.5 border-t border-line pt-3 text-[12px]">
                 {byCh.map((c) => (
                   <li key={c.ch} className="flex items-center justify-between gap-2">

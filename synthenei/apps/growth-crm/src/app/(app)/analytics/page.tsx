@@ -21,6 +21,7 @@ import { HBar } from "@/components/charts/lazy";
 import { ShareBars } from "@/components/charts/share-bars";
 import { Columns } from "@/components/charts/lazy";
 import { OTHER } from "@/components/charts/kit";
+import { Chart } from "@/components/charts/chart";
 import type { Ga4Channel, Ga4Page } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
@@ -138,30 +139,48 @@ export default async function Analytics({ searchParams }: { searchParams?: Promi
           <Card className="h-full">
             <CardHeader title="Is site traffic growing?" sub="Sessions and engaged sessions per week, last 12 weeks" action={srcTag(src.ga4)} />
             <CardBody>
-              {!ga4On ? notConnected("Weekly traffic") : <LineTrend label={`Weekly sessions and engaged sessions. Latest week ${num(weeksG.at(-1)?.sessions ?? 0)} sessions, ${num(weeksG.at(-1)?.engaged ?? 0)} engaged.`} data={weeksG} xKey="week"
-                series={[{ key: "sessions", label: "Sessions", color: "var(--chart-1)" }, { key: "engaged", label: "Engaged sessions", color: "var(--chart-3)", dashed: true }]} yFormat="numCompact" height={240} />}
+              {!ga4On ? notConnected("Weekly traffic") : (
+                <Chart hideTitle title="Weekly sessions and engaged sessions" period="Last 12 weeks" source="GA4" emptyWhenAllZero empty={{ title: "No sessions in the last 12 weeks", body: "GA4 reported no sessions for this period." }}
+                  columns={[{ key: "week", header: "Week" }, { key: "sessions", header: "Sessions", format: "num" }, { key: "engaged", header: "Engaged sessions", format: "num" }]} rows={weeksG}>
+                  <LineTrend label={`Weekly sessions and engaged sessions. Latest week ${num(weeksG.at(-1)?.sessions ?? 0)} sessions, ${num(weeksG.at(-1)?.engaged ?? 0)} engaged.`} data={weeksG} xKey="week"
+                    series={[{ key: "sessions", label: "Sessions", color: "var(--chart-1)" }, { key: "engaged", label: "Engaged sessions", color: "var(--chart-3)", dashed: true }]} yFormat="numCompact" height={240} />
+                </Chart>
+              )}
             </CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title="What device are they on?" sub={`Sessions, ${range.short}`} action={srcTag(src.ga4)} />
-            <CardBody>{!ga4On ? notConnected("Device split") : <ShareBars label={`Sessions by device. ${devRows.map((d) => `${d.label} ${d.n}`).join(", ")}`} data={devRows} total={{ value: numCompact(sum(g30, "sessions")), label: "sessions" }} />}</CardBody>
+            <CardBody>{!ga4On ? notConnected("Device split") : (
+              <Chart hideTitle title="Sessions by device" period={range.short} source="GA4" emptyWhenAllZero empty={{ title: "No sessions in this period" }}
+                columns={[{ key: "label", header: "Device" }, { key: "n", header: "Sessions", format: "num" }]} rows={devRows}>
+                <ShareBars label={`Sessions by device. ${devRows.map((d) => `${d.label} ${d.n}`).join(", ")}`} data={devRows} total={{ value: numCompact(sum(g30, "sessions")), label: "sessions" }} />
+              </Chart>
+            )}</CardBody>
           </Card>
         </StaggerItem>
 
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
             <CardHeader title="Where do visitors come from?" sub={`GA4 default channel group, sessions, ${range.short}`} action={srcTag(src.ga4)} />
-            <CardBody>{!ga4On ? notConnected("Traffic by channel") : <HBar label={`Sessions by channel group. ${chTotals.map((c) => `${c.label} ${c.value}`).join(", ")}`} data={chTotals} format="num" highlight={chTotals[0]?.label} labelWidth={112} valueLabel="Sessions" />}</CardBody>
+            <CardBody>{!ga4On ? notConnected("Traffic by channel") : (
+              <Chart hideTitle title="Sessions by channel group" period={range.short} source="GA4" emptyWhenAllZero empty={{ title: "No sessions in this period" }}
+                columns={[{ key: "label", header: "Channel group" }, { key: "value", header: "Sessions", format: "num" }]} rows={chTotals}>
+                <HBar label={`Sessions by channel group. ${chTotals.map((c) => `${c.label} ${c.value}`).join(", ")}`} data={chTotals} format="num" highlight={chTotals[0]?.label} labelWidth={112} valueLabel="Sessions" />
+              </Chart>
+            )}</CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-7">
           <Card className="h-full">
             <CardHeader title={a.weeklyTitle} sub={a.weeklySub(demoTotal)} action={srcTag(src.crm)} />
             <CardBody>
-              {bookedActs.length === 0 ? <EmptyState title="No demos booked yet" body="No demo-booked activity is recorded in the CRM for this workspace." /> : <><Columns label={`${a.weeklyAria} ${demoWeeks.map((w) => `${w.week}: ${STACK.reduce((a, o) => a + Number(w[o.key]), 0)}`).join(", ")}`} data={demoWeeks} xKey="week" series={colSeries} height={240} />
-              <p className="mt-2 text-12 text-ink-3">{a.weeklyNote}</p></>}
+              {bookedActs.length === 0 ? <EmptyState title="No demos booked yet" body="No demo-booked activity is recorded in the CRM for this workspace." /> : <>
+                <Chart hideTitle title={a.weeklyTitle} period="Last 12 weeks" source="CRM" columns={[{ key: "week", header: "Week" }, ...colSeries.map((c) => ({ key: c.key, header: c.label, format: "num" as const }))]} rows={demoWeeks}>
+                  <Columns label={`${a.weeklyAria} ${demoWeeks.map((w) => `${w.week}: ${STACK.reduce((a, o) => a + Number(w[o.key]), 0)}`).join(", ")}`} data={demoWeeks} xKey="week" series={colSeries} height={240} />
+                </Chart>
+                <p className="mt-2 text-12 text-ink-3">{a.weeklyNote}</p></>}
             </CardBody>
           </Card>
         </StaggerItem>

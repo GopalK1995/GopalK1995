@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { m as motion, useReducedMotion } from "motion/react";
 import { StickyNote } from "lucide-react";
 import { LineTrend } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { Segmented } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -33,12 +34,18 @@ export function TrendPanel({ days, name }: { days: Day[]; name: string }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
           <h3 className="mb-2 text-[12px] font-medium text-ink-2">Spend per day (₹)</h3>
-          <LineTrend label={`${name}: daily spend over the last ${p} days`} data={xs} series={[{ key: "spend", label: "Spend", color: "var(--chart-1)", area: true }]} yFormat="inrCompact" height={200} />
+          <Chart hideTitle title={`${name}: daily spend`} period={`Last ${p} days`} emptyWhenAllZero empty={{ title: "No spend recorded", body: "No spend rows in this period." }}
+            columns={[{ key: "date", header: "Date" }, { key: "spend", header: "Spend", format: "inr" }]} rows={xs}>
+            <LineTrend label={`${name}: daily spend over the last ${p} days`} data={xs} series={[{ key: "spend", label: "Spend", color: "var(--chart-1)", area: true }]} yFormat="inrCompact" height={200} />
+          </Chart>
         </div>
         <div>
           <h3 className="mb-2 text-[12px] font-medium text-ink-2">CRM {L("leads")} per day</h3>
-          <LineTrend label={`${name}: CRM ${L("leads")} per day and 7-day average over the last ${p} days`} data={withAvg}
-            series={[{ key: "leads", label: L("Leads"), color: "var(--seq-1)", bar: true }, { key: "avg", label: "7-day average", color: "var(--chart-1)" }]} yFormat="num" height={200} />
+          <Chart hideTitle title={`${name}: CRM ${L("leads")} per day`} period={`Last ${p} days`} emptyWhenAllZero empty={{ title: `No CRM ${L("leads")} in this period` }}
+            columns={[{ key: "date", header: "Date" }, { key: "leads", header: L("Leads"), format: "num" }, { key: "avg", header: "7-day average" }]} rows={withAvg}>
+            <LineTrend label={`${name}: CRM ${L("leads")} per day and 7-day average over the last ${p} days`} data={withAvg}
+              series={[{ key: "leads", label: L("Leads"), color: "var(--seq-1)", bar: true }, { key: "avg", label: "7-day average", color: "var(--chart-1)" }]} yFormat="num" height={200} />
+          </Chart>
         </div>
       </div>
     </div>

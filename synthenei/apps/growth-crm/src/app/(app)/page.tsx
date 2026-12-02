@@ -132,7 +132,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
               <EmptyState variant="inline" icon={false} data-testid="pace-waiting" className="mt-3" title={t("paceWaitTitle")} body={t("paceWaitBody")}
                 action={canSettings ? <Link href="/settings?tab=config" className="inline-flex min-h-8 items-center text-[13px] font-medium text-accent hover:underline">{t("frTargetCta")}</Link> : undefined} />
             ) : <div className="mt-3">
-              <RulerChart points={ruler.points} today={ruler.today} tableLabels={tableLabels} caption={t("rulerCaption")} dayHeader={t("colDay")}
+              <RulerChart points={ruler.points} today={ruler.today} tableLabels={tableLabels} caption={t("rulerCaption")} dayHeader={t("colDay")} emptyTitle={t("rulerEmpty")}
                 aria={t("rulerAria", { month, won: inr(ruler.won), forecast: inr(ruler.forecastEnd), target: ruler.target === null ? t("noData") : inr(ruler.target) })}
                 labels={{ actual: t("seriesWon"), pace: t("seriesPace"), forecast: t("seriesForecast"), today: t("today"), noData: t("noData"), day: t("day") }} />
             </div>}
@@ -155,7 +155,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
                 const head = (title: string, s: string) => <><h3 className={h2}>{title}</h3><p className={sub}>{s}</p></>;
                 return (
                   <div key={id} data-chart={id} className={wide ? "min-w-0 lg:col-span-12" : "min-w-0 lg:col-span-6"}>
-                    {id === "perDay" && <>{head(t("perDayTitle"), t("perDaySub"))}<div className="mt-3"><PerDayChart data={leadsPerDay(leads, now, 60)} aria={t("perDayAria")} caption={t("perDayTitle")} labels={{ bar: t("perDayBar"), avg: t("perDayAvg") }} dateHeader={t("colDate")} tableLabels={tableLabels} /></div></>}
+                    {id === "perDay" && <>{head(t("perDayTitle"), t("perDaySub"))}<div className="mt-3"><PerDayChart data={leadsPerDay(leads, now, 60)} aria={t("perDayAria")} caption={t("perDayTitle")} labels={{ bar: t("perDayBar"), avg: t("perDayAvg") }} dateHeader={t("colDate")} tableLabels={tableLabels} emptyTitle={t("perDayEmpty")} /></div></>}
                     {id === "mix" && <>{head(t("mixTitle"), t("mixSub", { window: range.label }))}<div className="mt-3">{mix.length ? <MixChart data={mix} aria={t("mixAria")} caption={t("mixTitle")} center={{ value: num(l90.length), label: t("mixCenter") }} header={t("mixTitle")} countHeader={t("colCount")} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
                     {id === "funnel" && <>{head(t("funnelTitle"), t("funnelSub", { window: range.label }))}<div className="mt-3">{funnelSteps[0].n ? <FunnelChart steps={funnelSteps} caption={t("funnelCaption")} headers={{ step: t("colStep"), count: t("colCount"), rate: t("colStepRate") }} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("noData")}</p>}</div></>}
                     {id === "cpd" && <>{head(t("cpdTitle"), t("cpdSub"))}<div className="mt-3">{cpc.length ? <CostChart data={cpc} aria={t("cpdAria")} caption={t("cpdTitle")} headers={{ campaign: t("colCampaign"), cost: t("colCost") }} valueLabel={t("cpdValue")} tableLabels={tableLabels} /> : <p className="text-[13px] text-ink-3">{t("cpdEmpty")}</p>}</div></>}

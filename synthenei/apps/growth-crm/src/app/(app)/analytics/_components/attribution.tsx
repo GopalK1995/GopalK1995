@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HBar } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { Segmented } from "@/components/ui/tabs";
 import { pct } from "@/lib/format";
 import { useVocab } from "@/components/shell/providers";
@@ -20,7 +21,10 @@ export function AttributionPanel({ first, last }: { first: Row[]; last: Row[] })
         <Segmented label="Attribution model" options={[{ value: "first", label: "First touch" }, { value: "last", label: "Last touch" }]} value={m} onChange={setM} />
         <span className="text-[12px] text-ink-3">{m === "first" ? t.first : t.last}</span>
       </div>
-      <HBar label={`${t.bars}, ${m} touch. ${rows.map((r) => `${r.label} ${r.leads}`).join(", ")}`} data={rows.map((r) => ({ label: r.label, value: r.leads, note: t.note(r.demos, r.won) }))} highlight={rows[0]?.label} labelWidth={92} valueLabel={t.leads} />
+      <Chart hideTitle title={`${t.bars}, ${m} touch`} source="CRM lead touches" emptyWhenAllZero empty={{ title: "No attributed leads in this period" }}
+        columns={[{ key: "label", header: "Channel" }, { key: "leads", header: t.leads, format: "num" }, { key: "demos", header: t.demos, format: "num" }, { key: "won", header: t.won, format: "num" }]} rows={rows}>
+        <HBar label={`${t.bars}, ${m} touch. ${rows.map((r) => `${r.label} ${r.leads}`).join(", ")}`} data={rows.map((r) => ({ label: r.label, value: r.leads, note: t.note(r.demos, r.won) }))} highlight={rows[0]?.label} labelWidth={92} valueLabel={t.leads} />
+      </Chart>
       <div className="scrollbar-thin mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-[12px]">
           <caption className="sr-only">{t.cap} {m}-touch attribution, with change vs the other model</caption>

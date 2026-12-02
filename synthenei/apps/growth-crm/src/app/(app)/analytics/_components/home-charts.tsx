@@ -13,8 +13,8 @@ import { Funnel } from "@/components/charts/funnel";
 import { HBar } from "@/components/charts/lazy";
 import type { HBarRow } from "@/components/charts/hbar";
 
-export function RulerChart({ points, today, aria, caption, dayHeader, labels, tableLabels }: {
-  points: RulerPoint[]; today: number; aria: string; caption: string; dayHeader: string; labels: RulerLabels; tableLabels: ChartTableLabels;
+export function RulerChart({ points, today, aria, caption, dayHeader, labels, tableLabels, emptyTitle }: {
+  points: RulerPoint[]; today: number; aria: string; caption: string; dayHeader: string; labels: RulerLabels; tableLabels: ChartTableLabels; emptyTitle?: string;
 }) {
   const cols: TableColumn[] = [
     { key: "day", header: dayHeader }, { key: "actual", header: labels.actual, format: "inrCompact" },
@@ -22,7 +22,8 @@ export function RulerChart({ points, today, aria, caption, dayHeader, labels, ta
   ];
   const rows: TableRow[] = points.map((p) => ({ ...p, day: String(p.day) }));
   return (
-    <Chart hideTitle isEmpty={false} title={caption} columns={cols} rows={rows} labels={tableLabels}>
+    // AUD-191: no axes for a month with nothing to draw (no won value, no forecast, no pace line): an empty state, not a fake ruler.
+    <Chart hideTitle emptyWhenAllZero title={caption} columns={cols} rows={rows} labels={tableLabels} empty={{ title: emptyTitle ?? labels.noData }}>
       <MonthRuler data={points} today={today} label={aria} labels={labels} />
     </Chart>
   );
@@ -39,12 +40,12 @@ export function PairedChart({ data, aLabel, bLabel, aria, caption, weekHeader, t
   );
 }
 
-export function PerDayChart({ data, aria, caption, labels, dateHeader, tableLabels }: {
-  data: { date: string; leads: number; avg: number }[]; aria: string; caption: string; labels: { bar: string; avg: string }; dateHeader: string; tableLabels: ChartTableLabels;
+export function PerDayChart({ data, aria, caption, labels, dateHeader, tableLabels, emptyTitle }: {
+  data: { date: string; leads: number; avg: number }[]; aria: string; caption: string; labels: { bar: string; avg: string }; dateHeader: string; tableLabels: ChartTableLabels; emptyTitle?: string;
 }) {
   const cols: TableColumn[] = [{ key: "date", header: dateHeader }, { key: "leads", header: labels.bar, format: "num" }, { key: "avg", header: labels.avg }];
   return (
-    <Chart hideTitle isEmpty={false} title={caption} columns={cols} rows={data} labels={tableLabels}>
+    <Chart hideTitle emptyWhenAllZero title={caption} columns={cols} rows={data} labels={tableLabels} empty={{ title: emptyTitle ?? tableLabels.noData }}>
       <LineTrend label={aria} height={220} yFormat="num" data={data}
         series={[{ key: "leads", label: labels.bar, color: "var(--seq-1)", bar: true }, { key: "avg", label: labels.avg, color: "var(--chart-1)" }]} />
     </Chart>

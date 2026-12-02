@@ -137,6 +137,8 @@
   "cpdTitle": "Cost per converted lead by campaign",
   "cpdSub": "Lower is better. Only campaigns with spend and at least one conversion.",
   "cpdAria": "Cost per converted lead by campaign.",
+  "perDayEmpty": "No leads in the last 60 days.",
+  "rulerEmpty": "Nothing won, forecast or paced for this month yet, so there is no line to draw.",
   "cpdEmpty": "No campaign has both spend and a conversion yet.",
   "cpdValue": "Cost per converted lead",
   "colCampaign": "Campaign",
