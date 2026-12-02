@@ -1,6 +1,6 @@
 "use client";
 import { useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Marker, type MarkerShape } from "./marker";
 
@@ -49,11 +49,26 @@ export function Legend({ items, className }: { items: { label: string; color: st
   );
 }
 
-/** Wrapper that gives every chart an accessible name and a fixed height (no layout shift). */
+/**
+ * Wrapper that gives every chart an accessible name and a fixed height (no layout shift).
+ * AUD-193 (A11Y-017, VIZ-010): a named <figure>, not role="img" (role=img hides the interactive svg and its keyboard tooltips), and
+ * the Recharts surface (role="application") is given the same name once it mounts. The text alternative is the generated summary
+ * and table view of the surrounding <Chart>.
+ */
 export function ChartFrame({ label, height, children, className }: { label: string; height: number; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const name = () => root.querySelectorAll("svg.recharts-surface").forEach((svg) => { if (svg.getAttribute("aria-label") !== label) svg.setAttribute("aria-label", label); });
+    name();
+    const mo = new MutationObserver(name);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [label]);
   // overflow-x: clip keeps the (hidden) Recharts tooltip wrapper from widening the page on phones, without
   // creating a scroll container.
-  return <figure role="img" aria-label={label} className={cn("w-full min-w-0 [overflow-x:clip]", className)} style={{ height }}>{children}</figure>;
+  return <figure ref={ref} aria-label={label} className={cn("w-full min-w-0 [overflow-x:clip]", className)} style={{ height }}>{children}</figure>;
 }
 
 import { fmtFor, type FormatLocale } from "@/lib/format";

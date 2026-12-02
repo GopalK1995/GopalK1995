@@ -8,7 +8,11 @@ export function Sparkline({ data, className, tone = "light" }: { data: number[];
   if (clean.length === 0) return <svg viewBox="0 0 96 36" className={cn("overflow-visible", className)} aria-hidden />; // empty series: draw nothing (no NaN path)
   data = clean.length === 1 ? [clean[0], clean[0]] : clean; // one point still needs a line
   const W = 96, H = 36, p = 3;
-  const min = Math.min(...data), max = Math.max(...data), span = max - min || 1;
+  const lo = Math.min(...data), hi = Math.max(...data);
+  // AUD-194 (VIZ-019): a near-flat series must not be stretched to fill the box (100 to 101 would look like a crash and recovery).
+  // The vertical scale is at least 25% of the magnitude, centred on the series, so a flat series is a flat line mid-height.
+  const span = Math.max(hi - lo, Math.max(Math.abs(hi), Math.abs(lo)) * 0.25, 1e-9), mid = (hi + lo) / 2;
+  const min = mid - span / 2;
   const pts = data.map((v, i) => [p + (i / (data.length - 1)) * (W - 2 * p), H - p - ((v - min) / span) * (H - 2 * p)] as const);
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const last = pts[pts.length - 1];
