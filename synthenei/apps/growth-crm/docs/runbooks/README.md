@@ -8,6 +8,7 @@ Written 27 Nov 2026 from what the repository shows. Anything that depends on a d
 | [rollback.md](rollback.md) | A deploy or migration made things worse. |
 | [secret-rotation.md](secret-rotation.md) | A secret leaked, or routine rotation: Supabase JWT, service role, SESSION_SECRET, JOBS_TICK_SECRET, Meta app secret, Vault peppers, Pub/Sub pin. |
 | [database-restore.md](database-restore.md) | Data was lost or corrupted. States honestly what backups exist. |
+| [gmail-push-setup.md](gmail-push-setup.md) | Filling in the Google Pub/Sub push subscription for Gmail, or pushes are not arriving. |
 | [on-call-checklist.md](on-call-checklist.md) | Daily and per-alert checks for whoever holds the pager. |
 
 ## Facts the runbooks rely on (verified in the repo unless marked)

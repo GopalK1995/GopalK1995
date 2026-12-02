@@ -54,4 +54,4 @@ Log names to search (no bodies, ids or secrets are logged): `meta_platform_signa
 
 ## Reuse for other push endpoints (Gmail / Pub/Sub, others)
 
-Same pattern: one platform URL, verify with platform credentials first, derive the tenant from a table you own (here `meta_assets`; for Gmail the watched mailbox address on the integration), insert into `webhook_inbox` per tenant with a hash-based event id, enqueue `connector_inbound`. The Gmail/Pub/Sub receiver still uses the per-connection URL and the `GMAIL_PUBSUB_SERVICE_ACCOUNT` pin; moving it is not part of this change.
+Same pattern: one platform URL, verify with platform credentials first, derive the tenant from a table you own (here `meta_assets`; for Gmail the watched mailbox address on the integration), insert into `webhook_inbox` per tenant with a hash-based event id, enqueue `connector_inbound`. Gmail now has its own platform URL, see [gmail-push-setup.md](gmail-push-setup.md); Google Calendar push still uses the per-connection URL.

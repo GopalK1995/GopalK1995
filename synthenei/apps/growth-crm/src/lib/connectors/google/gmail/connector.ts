@@ -9,11 +9,12 @@ import { GOOGLE_AUTH_PARAMS, GOOGLE_AUTH_URL, GOOGLE_ENV, GOOGLE_TOKEN_URL } fro
 import { isMockCredentials } from "../shared/mode";
 import { gmailGatewayFor } from "./config";
 import { GMAIL_CONNECTOR_ID, GMAIL_ENV, GMAIL_SCOPES, STREAM_THREADS } from "./constants";
+import { historyIdOfStored } from "./push";
 import { gmailThreadsStep } from "./sync";
 import type { GmailDeps } from "./store";
 
 type Env = Record<string, string | undefined>;
-export interface GmailRuntime { deps: GmailDeps; env: Env; fetchImpl?: typeof fetch }
+export interface GmailRuntime { deps: GmailDeps; env: Env; fetchImpl?: typeof fetch; requestSync?: (conn: { id: string; tenantId: string }) => Promise<void> }
 
 let factory: (() => Promise<GmailRuntime>) | null = null;
 /** Tests inject a runtime built on fakes; production lazily builds the service-role runtime (runtime.ts, server-only). */
@@ -34,7 +35,12 @@ export const gmailConnector: ConnectorDef = {
   gate: "needs_vendor_approval",
   requiredEnv: [GMAIL_ENV.appMode],
   sandbox: { supported: true, howTo: "gmail.sandbox" },
-  capabilities: { inbound: true, outbound: true, webhooks: false },
+  capabilities: { inbound: true, outbound: true, webhooks: true },
+  // A push notification carries no mail, only "the mailbox changed": it queues the normal threads sync, which applies the gate and matcher.
+  webhook: {
+    async verify({ rawBody }) { const historyId = historyIdOfStored(rawBody); return historyId ? [{ historyId }] : []; },
+    async handle(ctx) { await (await gmailRuntime()).requestSync?.(ctx.conn); },
+  },
   streams: [{ key: STREAM_THREADS, schedule: { cron: "*/15 * * * *", tz: "Asia/Kolkata" }, run: threads }],
   pushes: [],
   defaultFieldMap: [],

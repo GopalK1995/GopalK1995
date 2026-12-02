@@ -11,10 +11,11 @@ import { completeOAuth } from "@/lib/connectors/core/lifecycle";
 import { connectGoogleUser } from "@/lib/connectors/google/calendar/grants";
 import { OPT_IN_KEY } from "@/lib/connectors/google/gmail/constants";
 import { gmailGate } from "@/lib/connectors/google/gmail/gate";
+import { gmailMailboxOf, recordGmailMailboxes } from "@/lib/connectors/google/gmail/mailbox";
 import { cookieName, exchangeCode, resolveRedirectUri, safeReturnPath } from "@/lib/connectors/core/oauth";
 import { checkCallback } from "@/lib/connectors/core/oauth-flow";
 import { CredentialError, TransientError } from "@/lib/connectors/core/types";
-import { runtimeFromDb, vendorEnv } from "@/lib/connectors/core/runtime";
+import { consoleLogger, runtimeFromDb, vendorEnv } from "@/lib/connectors/core/runtime";
 import { getConnector, isUsableIn } from "@/lib/connectors/registry";
 import { dbForRequest } from "@/lib/db/client";
 import { serviceAs } from "@/lib/db/service-access";
@@ -71,10 +72,14 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ connector: 
     const actor = { uid: session.uid, tenantId, workspaceId: active.ws.uuid };
     // Per-user Google grants: calendar and Gmail keep each user's own grant beside the first. Gmail is stamped as opted in only while its gate is open.
     if (connector === "gmail" && !gmailGate(vEnv, true).open) return fail(req, connector, "gate_closed");
+    // Gmail: the mailbox address (from Google, with this grant) is kept so push notifications can be routed to this connection.
+    const mailbox = connector === "gmail" ? await gmailMailboxOf(tokens.secrets, vEnv) : undefined;
     const r = connector === "google-calendar" || connector === "gmail"
-      ? await connectGoogleUser(rt, actor, connector, tokens, connector === "gmail" ? { flags: { [OPT_IN_KEY]: new Date().toISOString() } } : {})
+      ? await connectGoogleUser(rt, actor, connector, tokens, connector === "gmail" ? { email: mailbox, flags: { [OPT_IN_KEY]: new Date().toISOString() } } : {})
       : await completeOAuth(rt, actor, connector, tokens);
     if (!r.ok) return fail(req, connector, r.code);
+    // A failure here does not undo the connection: the 15-minute poll still works, only instant push for this mailbox is missing.
+    if (connector === "gmail") await recordGmailMailboxes(svc, rt.vault, r.value).catch(() => consoleLogger("oauth-callback").warn("gmail_mailbox_not_recorded", { connection: r.value.id }));
     return done(req, connector, "connected=1", check.cookie.returnTo);
   } catch (e) {
     return fail(req, connector, e instanceof CredentialError ? "oauth_denied" : e instanceof TransientError ? "oauth_failed" : "oauth_failed");

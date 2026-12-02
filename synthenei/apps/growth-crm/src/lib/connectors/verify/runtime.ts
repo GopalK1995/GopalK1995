@@ -16,6 +16,9 @@ import type { Logger } from "../core/types";
 import type { InboundConnection, InboxStore, ReceiveDeps } from "./receive";
 import type { MetaAssetPlatform, MetaAssetRoute, MetaPlatformDeps, MetaPlatformStore } from "./meta-platform";
 import type { InboxRow, ProcessStore } from "./process";
+import { gmailPushAudience, type GmailPlatformDeps, type GmailPlatformStore } from "./gmail-platform";
+import { GMAIL_CONNECTOR_ID } from "../google/gmail/constants";
+import { rowHasMailbox } from "../google/gmail/mailbox";
 
 type R = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -97,6 +100,30 @@ export function metaPlatformDeps(log: Logger = consoleLogger("meta-webhook")): M
   const db = enabled ? serviceDb() : (null as unknown as Db);
   return {
     enabled, store: supabaseMetaPlatformStore(db), appSecrets: metaAppSecrets(), verifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN || undefined,
+    rate: (scope, id, cfg) => rateLimit(scope, id, cfg),
+    enqueue: async (connectorId, inboxId, tenantId) => { await enqueue("connector_inbound", connectorId, { inbox_id: inboxId }, { tenantId }); },
+    log,
+  };
+}
+
+/** Mailbox -> live Gmail connections, on the service-role client (the push has no user). Matched against what the OAuth callback recorded. */
+export function supabaseGmailPlatformStore(db: Db): GmailPlatformStore {
+  const inbox = supabaseInboxStore(db);
+  return {
+    insertInbox: inbox.insertInbox, deleteInbox: inbox.deleteInbox,
+    async routeMailbox(email) {
+      const { data, error } = await from(db, "integrations").select("id,tenant_id,workspace_id,disabled_at,external_account_id,settings").eq("connector_id", GMAIL_CONNECTOR_ID).in("status", ["connected", "sandbox", "needs_attention", "error"]).limit(1000);
+      if (error) throw new Error("gmail route lookup failed");
+      return ((data as R[] | null) ?? []).filter((r) => !r.disabled_at && rowHasMailbox(r, email)).map((r) => ({ tenantId: String(r.tenant_id), workspaceId: String(r.workspace_id), integrationId: String(r.id) }));
+    },
+  };
+}
+
+export function gmailPlatformDeps(log: Logger = consoleLogger("gmail-push")): GmailPlatformDeps {
+  const enabled = !env.demoMode && env.supabaseConfigured && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db = enabled ? serviceDb() : (null as unknown as Db);
+  return {
+    enabled, store: supabaseGmailPlatformStore(db), audience: gmailPushAudience(process.env), serviceAccount: process.env.GMAIL_PUBSUB_SERVICE_ACCOUNT ?? "",
     rate: (scope, id, cfg) => rateLimit(scope, id, cfg),
     enqueue: async (connectorId, inboxId, tenantId) => { await enqueue("connector_inbound", connectorId, { inbox_id: inboxId }, { tenantId }); },
     log,
