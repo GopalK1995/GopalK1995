@@ -7,7 +7,7 @@ import { PageHeader, SmallSample } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { HBar } from "@/components/charts/lazy";
-import { Donut } from "@/components/charts/lazy";
+import { ShareBars } from "@/components/charts/share-bars";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
 import { segLeads, type SegLead } from "../campaigns/_lib/marketing";
@@ -127,7 +127,7 @@ export default async function Audience() {
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={a.pracTitle} sub={a.pracSub} />
-            <CardBody><Donut label={`${a.pracAria} ${pracRows.map((r) => `${r.label} ${r.n}`).join(", ")}`} data={pracRows} centerLabel={a.pracCenter} centerValue={num(n)} size={140} /></CardBody>
+            <CardBody><ShareBars label={`${a.pracAria} ${pracRows.map((r) => `${r.label} ${r.n}`).join(", ")}`} data={pracRows} total={{ value: num(n), label: a.pracCenter }} /></CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">

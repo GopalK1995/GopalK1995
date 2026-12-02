@@ -8,7 +8,7 @@ import type { RulerLabels, RulerPoint } from "@/components/charts/month-ruler";
 import { PairedTrend } from "@/components/charts/lazy";
 import type { PairedPoint } from "@/components/charts/paired-trend";
 import { LineTrend } from "@/components/charts/lazy";
-import { Donut } from "@/components/charts/lazy";
+import { ShareBars } from "@/components/charts/share-bars";
 import { Funnel } from "@/components/charts/funnel";
 import { HBar } from "@/components/charts/lazy";
 import type { HBarRow } from "@/components/charts/hbar";
@@ -56,7 +56,7 @@ export function MixChart({ data, aria, caption, center, header, countHeader, tab
 }) {
   return (
     <Chart hideTitle isEmpty={false} title={caption} columns={[{ key: "label", header }, { key: "n", header: countHeader, format: "num" }]} rows={data} labels={tableLabels}>
-      <Donut label={aria} data={data} centerValue={center.value} centerLabel={center.label} />
+      <ShareBars label={aria} data={data} total={center} />
     </Chart>
   );
 }

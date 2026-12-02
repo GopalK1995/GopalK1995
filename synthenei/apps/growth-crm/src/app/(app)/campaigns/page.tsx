@@ -11,7 +11,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { ChannelMark } from "@/components/ui/domain";
 import { HBar } from "@/components/charts/lazy";
-import { Donut } from "@/components/charts/lazy";
+import { ShareBars } from "@/components/charts/share-bars";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
 import type { CampaignStats } from "@/lib/data/metrics";
@@ -144,7 +144,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Card className="h-full">
             <CardHeader title="Where did the spend go?" sub={`Share of spend by channel, ${range.short}`} />
             <CardBody>
-              <Donut label={`Spend share by channel. ${donut.map((d) => `${d.label} ${inrCompact(d.n)}`).join(", ")}`} data={donut} format="inrCompact" centerLabel="total spend" centerValue={inrCompact(tot.spend)} size={152} />
+              <ShareBars label={`Spend share by channel. ${donut.map((d) => `${d.label} ${inrCompact(d.n)}`).join(", ")}`} data={donut} format="inrCompact" total={{ value: inrCompact(tot.spend), label: "total spend" }} />
               <ul className="mt-4 space-y-1.5 border-t border-line pt-3 text-[12px]">
                 {byCh.map((c) => (
                   <li key={c.ch} className="flex items-center justify-between gap-2">

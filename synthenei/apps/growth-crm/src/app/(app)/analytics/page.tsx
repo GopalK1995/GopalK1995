@@ -18,7 +18,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { LineTrend } from "@/components/charts/lazy";
 import { HBar } from "@/components/charts/lazy";
-import { Donut } from "@/components/charts/lazy";
+import { ShareBars } from "@/components/charts/share-bars";
 import { Columns } from "@/components/charts/lazy";
 import { OTHER } from "@/components/charts/kit";
 import type { Ga4Channel, Ga4Page } from "@/lib/data/types";
@@ -146,7 +146,7 @@ export default async function Analytics({ searchParams }: { searchParams?: Promi
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title="What device are they on?" sub={`Sessions, ${range.short}`} action={srcTag(src.ga4)} />
-            <CardBody>{!ga4On ? notConnected("Device split") : <Donut label={`Sessions by device. ${devRows.map((d) => `${d.label} ${d.n}`).join(", ")}`} data={devRows} centerLabel="sessions" centerValue={numCompact(sum(g30, "sessions"))} size={148} />}</CardBody>
+            <CardBody>{!ga4On ? notConnected("Device split") : <ShareBars label={`Sessions by device. ${devRows.map((d) => `${d.label} ${d.n}`).join(", ")}`} data={devRows} total={{ value: numCompact(sum(g30, "sessions")), label: "sessions" }} />}</CardBody>
           </Card>
         </StaggerItem>
 

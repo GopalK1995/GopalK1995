@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { RadarCompare } from "@/components/charts/lazy";
+import { GroupedBars } from "@/components/charts/lazy";
 import { SERIES } from "@/components/charts/kit";
 import { cn } from "@/lib/utils";
 import { useVocab } from "@/components/shell/providers";
@@ -58,7 +58,7 @@ export function RadarPicker({ campaigns, initial, height = 360, total }: { campa
           );
         })}
       </div>
-      {plotted.length >= 3 ? <div className="[&_svg]:overflow-visible"><RadarCompare label={`Reach profile radar, 0 to 100 per axis. ${summary}`} data={data} series={series} height={height} /></div> : <p className="rounded-sm bg-paper-2 px-3 py-6 text-center text-[13px] text-ink-3">No data to draw a profile. The values table below shows what exists.</p>}
+      {plotted.length >= 3 ? <div className="[&_svg]:overflow-visible"><GroupedBars label={`Reach profile, grouped bars, 0 to 100 per axis. ${summary}`} data={data} series={series} height={height} /></div> : <p className="rounded-sm bg-paper-2 px-3 py-6 text-center text-[13px] text-ink-3">No data to draw a profile. The values table below shows what exists.</p>}
       {hidden.length > 0 && plotted.length >= 3 && <p className="mt-1 text-12 text-ink-3">Not plotted, no data: {hidden.join(", ")}.</p>}
       <div className="scrollbar-thin mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-[12px]">

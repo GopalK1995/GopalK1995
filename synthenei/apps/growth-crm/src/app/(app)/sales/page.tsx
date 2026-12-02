@@ -14,7 +14,7 @@ import { QuickActions } from "@/components/quick-actions";
 import { RepSwitcher } from "./rep-switcher";
 import { HBar } from "@/components/charts/lazy";
 import { Columns } from "@/components/charts/lazy";
-import { Donut } from "@/components/charts/lazy";
+import { ShareBars } from "@/components/charts/share-bars";
 import { TargetBar } from "@/components/charts/target";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/lib/data/types";
@@ -255,7 +255,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
         <StaggerItem className="lg:col-span-3">
           <Card className="h-full">
             <CardHeader title={m.mixTitle} sub="First touch" />
-            <CardBody><Donut label={m.mixAria} data={mix} centerValue={num(mix.reduce((a, x) => a + x.n, 0))} centerLabel={m.mixCenter} size={132} /></CardBody>
+            <CardBody><ShareBars label={m.mixAria} data={mix} total={{ value: num(mix.reduce((a, x) => a + x.n, 0)), label: m.mixCenter }} /></CardBody>
           </Card>
         </StaggerItem>
         </PhoneCollapse>
