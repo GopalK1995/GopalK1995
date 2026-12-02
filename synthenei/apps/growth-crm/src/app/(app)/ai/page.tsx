@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader, ScoreChip } from "@/components/ui/misc";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Columns } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { verdict } from "../accounts/_components/perms";
 import { QUESTIONS, ask, type QId } from "./_components/ask-engine";
 import { vocabFor } from "@/lib/vertical";
@@ -209,7 +210,13 @@ export default async function Copilot() {
                 <div className="rounded-md border border-line p-4">
                   <h3 className="text-[13px] font-semibold text-ink">Do high scores actually win?</h3>
                   <p className="text-[12px] text-ink-3">{a_.winBand}</p>
-                  <div className="mt-3"><Columns data={bands.map((b) => ({ band: b.band, rate: Math.round(b.rate * 100) }))} series={[{ key: "rate", label: "Win rate %", color: "var(--chart-1)" }]} xKey="band" label="Win rate by score band, percent" format="num" height={180} /></div>
+                  <div className="mt-3">
+                    <Chart hideTitle title="Win rate by score band" headingAs="h4" source="CRM leads" emptyWhenAllZero empty={{ title: "No win rate to show yet", body: "Needs closed leads (won or lost) in at least one score band." }}
+                      columns={[{ key: "band", header: "Score band" }, { key: "rate", header: "Win rate %", format: "num" }, { key: "n", header: "Closed leads", format: "num" }]}
+                      rows={bands.map((b) => ({ band: b.band, rate: b.n ? Math.round(b.rate * 100) : null, n: b.n }))}>
+                      <Columns data={bands.map((b) => ({ band: b.band, rate: Math.round(b.rate * 100) }))} series={[{ key: "rate", label: "Win rate %", color: "var(--chart-1)" }]} xKey="band" label="Win rate by score band, percent" format="num" height={180} />
+                    </Chart>
+                  </div>
                   <ul className="mt-2 space-y-1 text-[12px]">
                     {bands.map((b) => <li key={b.band} className="flex justify-between"><span className="text-ink-2">Score {b.band}</span><span className="num text-ink-3">n = {b.n}{b.n < 30 && <Badge tone="warn" className="ms-1.5" title="Based on fewer than 30 leads, so read it with care.">Small sample</Badge>}</span></li>)}
                   </ul>
