@@ -3,7 +3,7 @@ import { Callout } from "@/components/ui/callout";
 import { PlugZap } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
 import { getT, pageTitle } from "@/i18n/server";
-import { CONSENT_RATE, isDemo } from "@/lib/data/metrics";
+import { isDemo } from "@/lib/data/metrics";
 import { dayKey, deltaOf, num, numCompact, pct, ratio, secsToHuman } from "@/lib/format";
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { modeBanner, panelSources, SOURCE_LABEL, type PanelSource } from "./_lib/panel-source";
@@ -179,7 +179,7 @@ export default async function Analytics({ searchParams }: { searchParams?: Promi
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-12 text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="me-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Only {pct(CONSENT_RATE, 0)} of visitors accept analytics cookies, so CRM funnels count fewer visitors than GA4.</p>
+      <p className="mt-6 text-12 text-ink-3">{src.ga4 === "sample" && <StatusChip status="sample" className="me-1.5" />}{src.ga4 === "sample" ? "GA4 sample series. " : ""}Visitors who decline analytics cookies are not counted, so CRM funnels can show fewer visitors than GA4.</p>
     </>
   );
 }

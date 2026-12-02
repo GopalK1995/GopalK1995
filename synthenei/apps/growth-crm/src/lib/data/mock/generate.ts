@@ -44,7 +44,7 @@ const campaignById = new Map(CAMPAIGNS.map((c) => [c.id, c]));
 const CITY_BIAS: Record<string, string[] | null> = cfg.cityBias;
 const UTM: Record<Channel, [string, string]> = {
   linkedin: ["linkedin", "paid_social"], whatsapp: ["whatsapp", "messaging"], email: ["mailchimp", "email"], meta: ["facebook", "paid_social"],
-  google_ads: ["google", "cpc"], organic: ["google", "organic"], referral: ["referral", "referral"], event: ["event", "offline"],
+  google_ads: ["google", "cpc"], organic: ["google", "organic"], referral: ["referral", "referral"], event: ["event", "offline"], unknown: ["direct", "none"],
 };
 const STAGE_ORDER: LeadStage[] = ["new", "contacted", "qualified", "demo_booked", "demo_done", "proposal", "won"];
 
@@ -194,7 +194,7 @@ const pushAct = (leadId: string, kind: ActivityKind, at: number, title: string, 
   if (at > NOW_MS) return;
   acts.push({ id: `ac-${++actN}`, leadId, kind, at: iso(at), title, detail, byId });
 };
-const CH_LABEL: Record<Channel, string> = { linkedin: "LinkedIn ad", whatsapp: "WhatsApp template", email: "Mailchimp email", meta: "Meta lead ad", google_ads: "Google Search ad", organic: "Google organic search", referral: "referral from a client firm", event: cfg.eventLabel };
+const CH_LABEL: Record<Channel, string> = { linkedin: "LinkedIn ad", whatsapp: "WhatsApp template", email: "Mailchimp email", meta: "Meta lead ad", google_ads: "Google Search ad", organic: "Google organic search", referral: "referral from a client firm", event: cfg.eventLabel, unknown: "unknown source" };
 for (const l of leads) {
   const c0 = new Date(l.createdAt).getTime();
   const acc = accounts.find((a) => a.id === l.accountId)!;

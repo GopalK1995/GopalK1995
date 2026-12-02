@@ -3,6 +3,7 @@
 // query view. Errors throw (the page error state shows them); empty tables return empty arrays, never synthetic rows.
 import { dbForRequest } from "@/lib/db/client";
 import { toCamel } from "@/lib/db/map";
+import { dayKey } from "@/lib/format";
 import { throwIfError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
 import type { DbProvider, ListQuery } from "@/lib/db/repo/base";
@@ -58,7 +59,7 @@ export function createWiredReads(ws: string, getDb: DbProvider = dbForRequest, o
       const memberships = await table("memberships", (q) => q.eq("is_active", true).order("created_at"));
       if (!memberships.length) return [];
       const db = await getDb();
-      const month = new Date().toISOString().slice(0, 7) + "-01";
+      const month = dayKey(new Date().toISOString()).slice(0, 7) + "-01"; // IST month, like the rest of the app
       // profiles and sales_targets are independent once the member ids are known: one wave instead of two (3 round trips -> 2).
       const [{ data, error }, targetRows] = await Promise.all([
         from(db, "profiles").select("id, full_name, email").in("id", ids(memberships, "userId")),

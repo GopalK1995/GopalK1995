@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, CalendarDays, Clock, Inbox, MessageCircle, Phone, Mail, Video, FileText, Hourglass } from "lucide-react";
 import { pageCtx } from "@/lib/data/context";
-import { DEAL_STAGES, DEMOS_DONE_TARGET, LEAD_STAGES, SLA_MINUTES, channelMix, repMonth, slaStats } from "@/lib/data/metrics";
+import { DEAL_STAGES, LEAD_STAGES, SLA_MINUTES, channelMix, repMonth, slaStats } from "@/lib/data/metrics";
 import { dayKey, fmtDate, fmtTime, fmtWeekday, inrCompact, minsToHuman, num, pct, ratio, relTime } from "@/lib/format";
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -79,6 +79,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   // W7
   const month = now.slice(0, 7);
   const rm = repMonth(repId, allDeals, allLeads, acts, now);
+  const demoTarget = session.demo ? 8 : rep.demoTarget; // sample workspaces show a labelled sample target; real ones only a target someone set
   const wonM = (await loadRepWon(ds, repId)) ?? rm.won, demosDoneM = rm.demosDone;
   const dt = new Date(now); const dim = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
   const pace = dt.getUTCDate() / dim;
@@ -219,8 +220,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
             <CardHeader title={m.target} sub={m.targetSub(new Date(now).toLocaleString("en-IN", { month: "long", timeZone: "UTC" }))} />
             <CardBody className="space-y-5">
               <TargetBar label={m.won} value={wonM} target={rep.monthlyTarget} pace={pace} format="inrCompact" />
-              <TargetBar label={m.done} value={demosDoneM} target={DEMOS_DONE_TARGET} pace={pace} format="num" />
-              <p className="text-12 text-ink-3">Targets set by your manager in Settings → Pipeline. Team median attainment shown on Home.</p>
+              {demoTarget ? <TargetBar label={m.done} value={demosDoneM} target={demoTarget} pace={pace} format="num" /> : <p className="text-13 text-ink-2">{m.done}: {demosDoneM} this month. No demo target is set for you.</p>}
+              <p className="text-12 text-ink-3">Targets are the ones your manager set; none is assumed. Team median attainment is on Home.</p>
             </CardBody>
           </Card>
         </StaggerItem>

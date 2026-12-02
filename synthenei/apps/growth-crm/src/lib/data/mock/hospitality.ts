@@ -152,7 +152,7 @@ export function buildHospitality(): Dataset {
   const WEIGHTS: [string, number][] = [["cmp-wg-reels", 14], ["cmp-wg-leadads", 18], ["cmp-wg-pongal", 9], ["cmp-wg-diwali", 6], ["cmp-wg-gbp", 15], ["cmp-wg-agents", 7], ["cmp-wg-ota", 14], ["cmp-wg-workation", 8], ["organic", 16], ["referral", 18], ["whatsapp", 15]];
   const UTM: Record<Channel, [string, string]> = {
     linkedin: ["linkedin", "paid_social"], whatsapp: ["whatsapp", "messaging"], email: ["mailchimp", "email"], meta: ["instagram", "paid_social"],
-    google_ads: ["google", "cpc"], organic: ["google", "organic"], referral: ["referral", "referral"], event: ["event", "offline"],
+    google_ads: ["google", "cpc"], organic: ["google", "organic"], referral: ["referral", "referral"], event: ["event", "offline"], unknown: ["direct", "none"],
   };
   const dayCdf = (lo: number, hi: number) => { const ws: number[] = []; let t = 0; for (let o = lo; o <= hi; o++) { t += dayWeight(o); ws.push(t); } return { ws, t, lo }; };
   const sampleDay = (lo: number, hi: number) => { const { ws, t } = dayCdf(lo, hi); const x = rng.next() * t; const i = ws.findIndex((v) => v >= x); return lo + (i < 0 ? ws.length - 1 : i); };
@@ -406,7 +406,7 @@ export function buildHospitality(): Dataset {
     if (at > NOW_MS) return;
     acts.push({ id: `ac-${++actN}`, leadId, kind, at: iso(at), title, detail, byId });
   };
-  const CH_LABEL: Record<Channel, string> = { linkedin: "ad", whatsapp: "WhatsApp message to the property number", email: "email", meta: "Instagram ad", google_ads: "Google search ad", organic: "Google Business Profile listing", referral: "referral / listing", event: "event" };
+  const CH_LABEL: Record<Channel, string> = { linkedin: "ad", whatsapp: "WhatsApp message to the property number", email: "email", meta: "Instagram ad", google_ads: "Google search ad", organic: "Google Business Profile listing", referral: "referral / listing", event: "event", unknown: "unknown source" };
   const STAGE_NAME: Record<LeadStage, string> = { new: "New enquiry", contacted: "Replied", qualified: "Dates confirmed", demo_booked: "Quote sent", demo_done: "Advance pending", proposal: "Hold", won: "Booked", lost: "Lost" };
   for (const l of leads) {
     const c0 = new Date(l.createdAt).getTime(), stay = l.stay!, first = l.name.split(" ")[0];

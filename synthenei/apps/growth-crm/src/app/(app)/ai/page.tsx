@@ -96,7 +96,7 @@ export default async function Copilot() {
   ].slice(0, 5);
 
   const runInfo: Record<string, { status: Feature["status"]; lastRun: string; acceptance: string; note?: string }> = {
-    scoring: { status: "on", lastRun: `Nightly · ${fmtDate(now)}, 02:00`, acceptance: "Not applicable", note: "Rule-based: no model is called." },
+    scoring: { status: "on", lastRun: real ? "Not recorded (no schedule is tracked)" : `Sample · nightly, ${fmtDate(now)}, 02:00`, acceptance: "Not applicable", note: "Rule-based: no model is called." },
     summary: { status: "showcase", lastRun: "Never (off)", acceptance: "No data yet" },
     nba: { status: "showcase", lastRun: "Never (off)", acceptance: "No data yet" },
     drafts: { status: "showcase", lastRun: `Sample · ${convs.length} drafts in Inbox`, acceptance: "No data yet" },

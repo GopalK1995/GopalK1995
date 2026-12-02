@@ -1,48 +1,32 @@
 // Metric formulas. IDs (M1..M29) match synthenei/03-projects/growth-crm/03-product-spec.md section 6 (M1–M63).
 // Pure functions over arrays from the DataSource, so they work the same for mock and Supabase data.
 import type { Account, Activity, Campaign, CampaignDay, Channel, Deal, DealStage, Ga4Day, Lead, LeadStage, TeamMember } from "./types";
-import { median, ratio } from "../format";
+import { dayKey, median, ratio } from "../format";
 import { DEFAULT_SLA_HOURS, leadResponseBusinessMins, type SlaHours } from "../sla/business-hours";
 
 export const SLA_MINUTES = 120; // 2 business hours, 10:00–19:00 IST Mon–Sat (M14, spec section 4)
-export const CONSENT_RATE = 0.63; // share of GA4 users who accept analytics consent (mock assumption)
 export const LEAD_STAGES: LeadStage[] = ["new", "contacted", "qualified", "demo_booked", "demo_done", "proposal", "won", "lost"];
 export const LEAD_STAGE_LABEL: Record<LeadStage, string> = { new: "New", contacted: "Contacted", qualified: "Qualified", demo_booked: "Demo booked", demo_done: "Demo done", proposal: "Proposal", won: "Won", lost: "Lost" };
 export const DEAL_STAGES: DealStage[] = ["discovery", "demo_scheduled", "demo_done", "proposal", "negotiation", "won", "lost"];
 export const DEAL_STAGE_LABEL: Record<DealStage, string> = { discovery: "Discovery", demo_scheduled: "Demo scheduled", demo_done: "Demo done", proposal: "Proposal sent", negotiation: "Negotiation", won: "Won", lost: "Lost" };
-export const CHANNEL_LABEL: Record<Channel, string> = { linkedin: "LinkedIn", whatsapp: "WhatsApp", email: "Email", meta: "Meta", google_ads: "Google Ads", organic: "Organic", referral: "Referral", event: "Events" };
+export const CHANNEL_LABEL: Record<Channel, string> = { linkedin: "LinkedIn", whatsapp: "WhatsApp", email: "Email", meta: "Meta", google_ads: "Google Ads", organic: "Organic", referral: "Referral", event: "Events", unknown: "Unknown" };
 
 const reached = (l: Lead, s: LeadStage) => {
   const idx = LEAD_STAGES.indexOf(s);
   const own = l.stage === "lost" ? 1 : LEAD_STAGES.indexOf(l.stage);
   return own >= idx;
 };
+/** Calendar month (YYYY-MM) in IST: a deal won at 00:30 IST on the 1st belongs to the new month, not the previous UTC month. */
+export const istMonth = (iso: string) => dayKey(iso).slice(0, 7);
+export const prevIstMonth = (ym: string) => { const [y, m] = ym.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`; };
 export const isDemo = (l: Lead) => reached(l, "demo_booked"); // M10
-
-/** M1–M6 funnel. Top steps come from consented GA4 users, so they under-count vs GA4 (stated on screen). */
-export function funnel(leads: Lead[], ga4: Ga4Day[], days = 90, labels?: Record<string, string>) {
-  const g = ga4.slice(-days);
-  const visitors = Math.round(g.reduce((a, d) => a + d.users, 0) * CONSENT_RATE);
-  const cta = Math.round(visitors * 0.118), start = Math.round(cta * 0.41);
-  const steps = [
-    { key: "visit", label: labels?.visit ?? "Visitors (consented)", n: visitors },
-    { key: "cta", label: labels?.cta ?? "CTA click", n: cta },
-    { key: "form", label: labels?.form ?? "Form start", n: start },
-    { key: "lead", label: labels?.lead ?? "Lead", n: leads.length },
-    { key: "qualified", label: labels?.qualified ?? "Qualified", n: leads.filter((l) => reached(l, "qualified")).length },
-    { key: "demo", label: labels?.demo ?? "Demo booked", n: leads.filter((l) => reached(l, "demo_booked")).length },
-    { key: "demo_done", label: labels?.demo_done ?? "Demo done", n: leads.filter((l) => reached(l, "demo_done")).length },
-    { key: "won", label: labels?.won ?? "Won", n: leads.filter((l) => l.stage === "won").length },
-  ];
-  return steps.map((s, i) => ({ ...s, step: i ? ratio(s.n, steps[i - 1].n) : 1, cum: ratio(s.n, steps[0].n) }));
-}
 
 export function pipelineTotals(deals: Deal[], nowIso: string) {
   const open = deals.filter((d) => d.stage !== "won" && d.stage !== "lost");
-  const month = nowIso.slice(0, 7);
-  const wonMonth = deals.filter((d) => d.stage === "won" && d.wonAt && d.wonAt.slice(0, 7) === month);
-  const prevMonth = new Date(new Date(nowIso).setUTCMonth(new Date(nowIso).getUTCMonth() - 1)).toISOString().slice(0, 7);
-  const wonPrev = deals.filter((d) => d.stage === "won" && d.wonAt?.slice(0, 7) === prevMonth);
+  const month = istMonth(nowIso);
+  const wonMonth = deals.filter((d) => d.stage === "won" && d.wonAt && istMonth(d.wonAt) === month);
+  const prevMonth = prevIstMonth(month);
+  const wonPrev = deals.filter((d) => d.stage === "won" && d.wonAt && istMonth(d.wonAt) === prevMonth);
   return {
     openValue: open.reduce((a, d) => a + d.value, 0),
     weighted: open.reduce((a, d) => a + d.value * d.probability, 0),
@@ -107,7 +91,7 @@ export function weekly<T extends { date: string }>(rows: T[], val: (r: T) => num
 }
 
 /** Channel families so a donut never has "Other" as its biggest slice: Paid social, Search, WhatsApp, Email, Other. */
-export const CHANNEL_FAMILY: Record<Channel, string> = { linkedin: "Paid social", meta: "Paid social", google_ads: "Search", organic: "Search", whatsapp: "WhatsApp", email: "Email", referral: "Referrals & events", event: "Referrals & events" };
+export const CHANNEL_FAMILY: Record<Channel, string> = { linkedin: "Paid social", meta: "Paid social", google_ads: "Search", organic: "Search", whatsapp: "WhatsApp", email: "Email", referral: "Referrals & events", event: "Referrals & events", unknown: "Unknown" };
 export function channelMix(leads: Lead[], max = 4, rename?: Record<string, string>) {
   const m = new Map<string, number>();
   const fam = (c: Channel) => rename?.[CHANNEL_FAMILY[c]] ?? CHANNEL_FAMILY[c];
@@ -136,19 +120,18 @@ export function slaStats(leads: Lead[], nowIso: string, hours: SlaHours = DEFAUL
 /** One definition of a rep's month, shared by Command Center and My day so the numbers always agree.
  *  won = deals won this calendar month; demosBooked/demosDone = activities dated this month; sla = leads created in the last 30 days. */
 export function repMonth(repId: string, deals: Deal[], leads: Lead[], acts: Activity[], nowIso: string) {
-  const month = nowIso.slice(0, 7), now = new Date(nowIso).getTime();
+  const month = istMonth(nowIso), now = new Date(nowIso).getTime();
   const mine = deals.filter((d) => d.ownerId === repId);
   const myLeadIds = new Set(leads.filter((l) => l.ownerId === repId).map((l) => l.id));
-  const inMonth = (k: Activity["kind"]) => acts.filter((a) => a.kind === k && myLeadIds.has(a.leadId) && a.at.slice(0, 7) === month).length;
+  const inMonth = (k: Activity["kind"]) => acts.filter((a) => a.kind === k && myLeadIds.has(a.leadId) && istMonth(a.at) === month).length;
   const l30 = leads.filter((l) => l.ownerId === repId && now - new Date(l.createdAt).getTime() < 30 * 86400e3);
   const sla = slaStats(l30, nowIso);
   return {
-    won: mine.filter((d) => d.stage === "won" && d.wonAt?.slice(0, 7) === month).reduce((a, d) => a + d.value, 0),
+    won: mine.filter((d) => d.stage === "won" && !!d.wonAt && istMonth(d.wonAt) === month).reduce((a, d) => a + d.value, 0),
     open: mine.filter((d) => d.stage !== "won" && d.stage !== "lost").reduce((a, d) => a + d.value, 0),
     demosBooked: inMonth("demo_booked"), demosDone: inMonth("demo_done"), sla: sla.within, slaMedian: sla.median, slaN: sla.n,
   };
 }
-export const DEMOS_DONE_TARGET = 8;
 export function leaderboard(team: TeamMember[], deals: Deal[], leads: Lead[], acts: Activity[], nowIso: string) {
   return team.filter((t) => t.role === "sales_rep").map((t) => ({ id: t.id, name: t.name, title: t.title, target: t.monthlyTarget, ...repMonth(t.id, deals, leads, acts, nowIso) }))
     .sort((a, b) => b.won / b.target - a.won / a.target);
@@ -163,7 +146,7 @@ export function topFirms(accounts: Account[], deals: Deal[], leads: Lead[], n = 
 }
 
 export const ICP_TITLES = ["Managing Partner", "Senior Advocate", "Partner", "Founding Advocate"];
-export const icpMatch = (l: Lead, acc?: Account) => ICP_TITLES.includes(l.title) && !l.email.endsWith("@mail.example") && (!acc || acc.icpTier !== "C"); // M15
+export const icpMatch = (l: Lead, acc?: Account) => ICP_TITLES.includes(l.title) && (!acc || acc.icpTier !== "C"); // M15
 
 // ---- Aggregate view mappers (migration 0008). Rows are camelCased view rows from DataSource.views. ----
 type ViewRow = Record<string, unknown>;

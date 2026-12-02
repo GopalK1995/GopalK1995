@@ -23,7 +23,7 @@ export function teamMember(m: Row, p: Row | undefined, target: Row | undefined, 
   const email = s(p?.email);
   return {
     id: s(m.userId), name: s(p?.fullName, "Unnamed member"), role, title: ROLE_TITLE[role] ?? role,
-    email: piiRead || !email ? email : maskEmail(email), monthlyTarget: n(target?.wonValueInr),
+    email: piiRead || !email ? email : maskEmail(email), monthlyTarget: n(target?.wonValueInr), ...(target && n(target.targetDemos) > 0 ? { demoTarget: n(target.targetDemos) } : {}),
   };
 }
 
@@ -170,9 +170,9 @@ export function lead(r: Row, keys: Map<string, string> = new Map(), piiRead = tr
   const email = s(r.email);
   return {
     id: s(r.id), name: s(r.fullName), title: s(r.roleTitle), accountId: s(r.accountId), email: piiRead || !email ? email : maskEmail(email), phone: piiRead ? s(r.phone) : s(r.phone).replace(/\d(?=\d{2})/g, "x"),
-    city: s(r.city), stage, ownerId: s(r.ownerId), status, channel: s(r.lastTouchChannel, "organic") as Lead["channel"], campaignId: sn(r.campaignId),
+    city: s(r.city), stage, ownerId: s(r.ownerId), status, channel: s(r.lastTouchChannel, "unknown") as Lead["channel"], campaignId: sn(r.campaignId),
     utm: { source: s(utm.source), medium: s(utm.medium), campaign: sn(utm.campaign) },
-    firstTouch: s(r.firstTouchChannel, "organic") as Lead["channel"], lastTouch: s(r.lastTouchChannel, "organic") as Lead["channel"],
+    firstTouch: s(r.firstTouchChannel, "unknown") as Lead["channel"], lastTouch: s(r.lastTouchChannel, "unknown") as Lead["channel"],
     createdAt: iso(r.createdAt), lastTouchAt: iso(r.lastTouchAt ?? r.createdAt),
     firstResponseMins: r.firstResponseAt && r.createdAt ? Math.max(0, Math.round((new Date(s(r.firstResponseAt)).getTime() - new Date(s(r.createdAt)).getTime()) / 60000)) : null,
     nextActionAt: r.nextStepAt ? iso(r.nextStepAt) : null, nextAction: null,

@@ -3,7 +3,7 @@
 
 export type Role = "owner" | "sales_manager" | "sales_rep" | "marketing" | "data" | "viewer";
 
-export type Channel = "linkedin" | "whatsapp" | "email" | "meta" | "google_ads" | "organic" | "referral" | "event";
+export type Channel = "linkedin" | "whatsapp" | "email" | "meta" | "google_ads" | "organic" | "referral" | "event" | "unknown";
 export type LeadStatus = "new" | "contacted" | "qualified" | "nurturing" | "disqualified" | "converted";
 /** Stage keys are data (pipeline_stages.key / tenant config), not a closed union. The legacy keys below are the seeded defaults. */
 export type LeadStage = string;
@@ -31,6 +31,7 @@ export interface BookingStay extends StayInfo {
 export interface TeamMember {
   id: string; name: string; role: Role; title: string; email: string;
   monthlyTarget: number; // INR, closed-won new ARR
+  demoTarget?: number; // demos done this month, from sales_targets; undefined = no target set
 }
 
 export interface Account {
@@ -86,7 +87,7 @@ export interface Deal {
 }
 
 export interface Campaign {
-  id: string; name: string; channel: Exclude<Channel, "organic" | "event">; /* referral = OTA / travel-agent programmes (hospitality) */
+  id: string; name: string; channel: Exclude<Channel, "organic" | "event" | "unknown">; /* referral = OTA / travel-agent programmes (hospitality) */
   status: "live" | "paused" | "ended"; objective: string;
   startDate: string; endDate: string | null; budget: number;
   audience: string; audienceSize: number;
