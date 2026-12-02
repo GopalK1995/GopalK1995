@@ -213,7 +213,7 @@ export async function confirmImport(fresh: number, duplicates: number, mode: "me
 }
 
 // ---------- activity logging ----------
-export async function logCall(leadId: string, input: { outcome: string; minutes: number; notes: string; nextDate: string }, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
+export async function logCall(leadId: string, input: { outcome: string; minutes: number | null; notes: string; nextDate: string }, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
   const ctx = await pageCtx();
   const v = vocabFor(ctx.active.tenant), t = lt(v);
   const outcome = CALL_OUTCOMES.find((o) => o.key === input.outcome);
@@ -221,7 +221,7 @@ export async function logCall(leadId: string, input: { outcome: string; minutes:
     const g = await guardLead("workLeads", leadId);
     if ("error" in g) return g.error as ActionResult<{ version: number }>;
     if (!outcome) return failResult("invalid", "Pick a call outcome.");
-    if (!Number.isFinite(input.minutes) || input.minutes < 0 || input.minutes > 240) return failResult("invalid", "Duration must be 0 to 240 minutes.");
+    if (input.minutes != null && (!Number.isFinite(input.minutes) || input.minutes < 0 || input.minutes > 240)) return failResult("invalid", "Duration must be 0 to 240 minutes.");
     const firstTouch = g.lead.firstResponseMins === null;
     return okResult(`Call logged for ${g.lead.name}: ${outcome.label}`, { sub: `${firstTouch ? "First touch: SLA clock stopped. " : ""}${input.nextDate ? `Follow-up task created for ${input.nextDate}. ` : ""}${DEMO_SUB}` });
   }

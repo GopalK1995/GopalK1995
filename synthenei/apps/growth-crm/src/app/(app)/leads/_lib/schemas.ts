@@ -46,7 +46,7 @@ export const statusSchema = z.object({
 
 export const callSchema = z.object({
   outcome: z.enum(CALL_OUTCOMES.map((o) => o.key) as [string, ...string[]]),
-  minutes: z.number().min(0).max(240),
+  minutes: z.number().min(0).max(240).nullable().default(null), // blank = not recorded (never invented)
   notes: text(2000).default(""),
   nextDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default(""),
 });

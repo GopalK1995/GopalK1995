@@ -50,6 +50,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const tasks = allTasks.filter((t) => t.ownerId === repId && t.status === "open");
   const leadOf = (id: string | null) => allLeads.find((l) => l.id === id);
   const firmOf = (id?: string) => accounts.find((a) => a.id === id);
+  const quickLeads = leads.filter((l) => l.stage !== "won" && l.stage !== "lost").map((l) => ({ id: l.id, name: l.name, firm: firmOf(l.accountId)?.name }));
 
   // W1 + W2
   function touch_overdue() { return touch.filter((t) => dayKey(t.dueAt) < today); }
@@ -154,7 +155,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
           <div className="hidden rounded-md border border-line bg-surface p-4 shadow-1 lg:block">
             <div className="text-[12px] font-medium text-ink-2">Quick log</div>
             <p className="mt-1 text-[12px] text-ink-3">Log the outcome right after each call so the SLA clock and the touch list stay true.</p>
-            <div className="mt-3"><QuickActions size="sm" /></div>
+            <div className="mt-3"><QuickActions size="sm" leads={quickLeads} /></div>
           </div>
         </StaggerItem>
 
@@ -312,7 +313,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
       </Stagger>
       <p className="mt-6 flex items-center gap-1.5 text-12 text-ink-3"><CalendarDays className="size-3.5" aria-hidden />{m.foot}</p>
       <div className="h-16 lg:hidden" aria-hidden />
-      <StickyLogCall />
+      <StickyLogCall leads={quickLeads} />
     </>
   );
 }

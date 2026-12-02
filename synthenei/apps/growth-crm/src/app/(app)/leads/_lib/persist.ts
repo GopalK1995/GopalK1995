@@ -55,8 +55,8 @@ function touchPatch(c: Ctx, lead: Lead, channel: string): Record<string, unknown
   };
 }
 
-export async function logCall(c: Ctx, lead: Lead, expectedVersion: number, i: { outcome: string; minutes: number; notes: string; nextDate: string }, msg: { saved: string; followUp: string }): Promise<ActionResult<{ version: number }>> {
-  await c.repos.activities.create(c.ws, { kind: "call", leadId: lead.id, ownerId: c.uid, outcome: i.outcome, durationMins: Math.round(i.minutes), body: i.notes || null, doneAt: iso(c.now), source: "manual" } as ActivityInput);
+export async function logCall(c: Ctx, lead: Lead, expectedVersion: number, i: { outcome: string; minutes: number | null; notes: string; nextDate: string }, msg: { saved: string; followUp: string }): Promise<ActionResult<{ version: number }>> {
+  await c.repos.activities.create(c.ws, { kind: "call", leadId: lead.id, ownerId: c.uid, outcome: i.outcome, durationMins: i.minutes == null ? null : Math.round(i.minutes), body: i.notes || null, doneAt: iso(c.now), source: "manual" } as ActivityInput);
   const patch: Record<string, unknown> = touchPatch(c, lead, "other");
   if (i.nextDate) {
     const due = istToIso(i.nextDate, "10:00");

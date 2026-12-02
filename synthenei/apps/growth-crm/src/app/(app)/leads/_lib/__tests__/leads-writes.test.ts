@@ -82,6 +82,13 @@ describe("persistence", () => {
     expect(upd.first_response_at).toBe("2026-10-29T06:00:00.000Z");
     expect(upd.next_step_at).toBe("2026-10-30T04:30:00.000Z");
   });
+  it("logCall with a blank duration stores null, never an invented number (AUD-094)", async () => {
+    const { c, calls } = mk([ok({ id: "A1" }), ok([{ ...lead, version: 4 }])]);
+    await P.logCall(c, lead, 3, { outcome: "no_answer", minutes: null, notes: "", nextDate: "" }, { saved: "Call logged", followUp: "Follow up" });
+    const act = calls[0].ops.find(([o]) => o === "insert")![1][0] as Record<string, unknown>;
+    expect(act.duration_mins).toBeNull();
+    expect(act.outcome).toBe("no_answer");
+  });
   it("scheduleDemo creates a meeting activity and a prep task (calendar placeholder)", async () => {
     const { c, calls } = mk([ok({ id: "A" }), ok({ id: "T" })]);
     await P.scheduleDemo(c, lead, { date: "2026-11-02", time: "17:30", minutes: 30, mode: "Google Meet" }, { saved: "ok", prep: "Prep" });

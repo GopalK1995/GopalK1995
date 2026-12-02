@@ -36,6 +36,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
   const DQ = vv.ls.a.dq;
   const [tpl, setTpl] = useState<string>(WA_TEMPLATES[0].id);
   const [err, setErr] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState("");
   const [conflict, setConflict] = useState(false);
   const [ver, setVer] = useState<number | undefined>(lead.version ?? undefined);
   const T = lt(vv);
@@ -83,14 +84,16 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
         <DialogContent title="Log a call" description={`${lead.name} · ${lead.firm}`}>
           <form className="space-y-3" onSubmit={(e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget);
-            run(() => logCall(lead.id, { outcome: String(f.get("outcome")), minutes: Number(f.get("minutes")), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next") ?? "") }, ver));
+            if (!outcome) { setErr("Choose the call outcome."); return; }
+            const mins = String(f.get("minutes") ?? "").trim();
+            run(() => logCall(lead.id, { outcome, minutes: mins === "" ? null : Number(mins), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next") ?? "") }, ver), () => setOutcome(""));
           }}>
             <div className="grid grid-cols-2 gap-3">
-              <Lbl t="Outcome"><Select name="outcome" className={field} defaultValue="connected" options={CALL_OUTCOMES.map((o) => ({ value: o.key, label: o.label }))} /></Lbl>
-              <Lbl t="Duration (min)"><Input name="minutes" className={field} type="number" min={0} max={240} defaultValue={4} /></Lbl>
+              <Lbl t="Outcome"><Select name="outcome" className={field} value={outcome} onValueChange={setOutcome} placeholder="Choose an outcome" options={[{ value: "", label: "Choose an outcome" }, ...CALL_OUTCOMES.map((o) => ({ value: o.key, label: o.label }))]} /></Lbl>
+              <Lbl t="Duration (min, optional)"><Input name="minutes" className={field} type="number" min={0} max={240} /></Lbl>
             </div>
-            <Lbl t="Notes"><textarea name="notes" className={cn(field, "h-20 py-2")} placeholder={la.callPh} /></Lbl>
-            <Lbl t="Next step date (creates a follow-up task)"><Input name="next" className={field} type="date" defaultValue={lead.tomorrow} min={lead.today} /></Lbl>
+            <Lbl t="Notes (optional)"><textarea name="notes" className={cn(field, "h-20 py-2")} placeholder={la.callPh} /></Lbl>
+            <Lbl t="Next step date (optional, creates a follow-up task)"><Input name="next" className={field} type="date" min={lead.today} /></Lbl>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
             <Foot onCancel={close} label="Save call" pending={pending} />
           </form>
@@ -115,15 +118,23 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
       </Dialog>
 
       <Dialog open={dlg === "email"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title="Email" description={`Opens your mail app to ${lead.email} and logs the email on this timeline.`}>
+        <DialogContent title="Email" description={`Write to ${lead.email}. Open your mail app first; log it on the timeline only after you have actually sent it.`}>
           <form className="space-y-3" onSubmit={(e) => {
-            e.preventDefault(); const f = new FormData(e.currentTarget); const subject = String(f.get("subject")), body = String(f.get("body"));
-            run(() => logEmail(lead.id, subject, ver), () => { window.location.href = `mailto:${lead.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; });
+            e.preventDefault(); const f = new FormData(e.currentTarget); const subject = String(f.get("subject"));
+            run(() => logEmail(lead.id, subject, ver));
           }}>
             <Lbl t="Subject"><Input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.firm)} /></Lbl>
-            <Lbl t="Message"><textarea name="body" className={cn(field, "h-28 py-2")} defaultValue={la.emailBody(first, tenantName)} /></Lbl>
+            <Lbl t="Message (draft, edit before sending)"><textarea name="body" className={cn(field, "h-28 py-2")} defaultValue={la.emailBody(first, tenantName)} /></Lbl>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
-            <Foot onCancel={close} label="Log and open mail app" pending={pending} />
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
+              <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+              <Button type="button" onClick={(e) => {
+                const form = e.currentTarget.closest("form"); if (!form) return;
+                const f = new FormData(form); const subject = String(f.get("subject") ?? ""), body = String(f.get("body") ?? "");
+                window.location.href = `mailto:${lead.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+              }}>Open mail app</Button>
+              <Button type="submit" variant="primary" disabled={pending}>I sent it: log it</Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
