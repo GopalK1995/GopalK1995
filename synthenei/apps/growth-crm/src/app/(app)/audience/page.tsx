@@ -7,6 +7,7 @@ import { PageHeader, SmallSample } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { HBar } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { ShareBars } from "@/components/charts/share-bars";
 import { cn } from "@/lib/utils";
 import { vocabFor } from "@/lib/vertical";
@@ -113,7 +114,7 @@ export default async function Audience() {
           <Card className="h-full">
             <CardHeader title={a.distTitle} sub={topDistrict ? a.distSub(topDistrict.label, topDistrict.value, n) : a.distSubNone} />
             <CardBody>
-              <HBar label={`${a.distAria} ${districtRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={districtRows} highlight={topDistrict?.label} labelWidth={112} valueLabel={a.colLeads} />
+              <Chart hideTitle title={a.distTitle} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "District" }, { key: "value", header: a.colLeads, format: "num" }]} rows={districtRows}><HBar label={`${a.distAria} ${districtRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={districtRows} highlight={topDistrict?.label} labelWidth={112} valueLabel={a.colLeads} /></Chart>
             </CardBody>
           </Card>
         </StaggerItem>
@@ -121,19 +122,19 @@ export default async function Audience() {
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={a.sizeTitle} sub={a.sizeSub} />
-            <CardBody><HBar label={`${a.sizeAria} ${sizeRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={sizeRows} highlight="all" color="var(--seq-4)" labelWidth={64} valueLabel={a.colLeads} /></CardBody>
+            <CardBody><Chart hideTitle title={a.sizeTitle} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "Size" }, { key: "value", header: a.colLeads, format: "num" }]} rows={sizeRows}><HBar label={`${a.sizeAria} ${sizeRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={sizeRows} highlight="all" color="var(--seq-4)" labelWidth={64} valueLabel={a.colLeads} /></Chart></CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={a.pracTitle} sub={a.pracSub} />
-            <CardBody><ShareBars label={`${a.pracAria} ${pracRows.map((r) => `${r.label} ${r.n}`).join(", ")}`} data={pracRows} total={{ value: num(n), label: a.pracCenter }} /></CardBody>
+            <CardBody><Chart hideTitle title={a.pracTitle} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "Group" }, { key: "n", header: a.colLeads, format: "num" }]} rows={pracRows}><ShareBars label={`${a.pracAria} ${pracRows.map((r) => `${r.label} ${r.n}`).join(", ")}`} data={pracRows} total={{ value: num(n), label: a.pracCenter }} /></Chart></CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={a.roleTitle} sub={a.roleSub} />
-            <CardBody><HBar label={`${a.roleAria} ${roleRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={roleRows.map((r) => ({ ...r, color: a.roleHi(r.label) ? "var(--chart-1)" : "var(--chart-muted)" }))} labelWidth={124} valueLabel={a.colLeads} /></CardBody>
+            <CardBody><Chart hideTitle title={a.roleTitle} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "Role" }, { key: "value", header: a.colLeads, format: "num" }]} rows={roleRows}><HBar label={`${a.roleAria} ${roleRows.map((r) => `${r.label} ${r.value}`).join(", ")}`} data={roleRows.map((r) => ({ ...r, color: a.roleHi(r.label) ? "var(--chart-1)" : "var(--chart-muted)" }))} labelWidth={124} valueLabel={a.colLeads} /></Chart></CardBody>
           </Card>
         </StaggerItem>
 

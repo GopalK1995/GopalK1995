@@ -13,6 +13,7 @@ import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { QuickActions } from "@/components/quick-actions";
 import { RepSwitcher } from "./rep-switcher";
 import { HBar } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { Columns } from "@/components/charts/lazy";
 import { ShareBars } from "@/components/charts/share-bars";
 import { TargetBar } from "@/components/charts/target";
@@ -203,7 +204,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                   );
                 })}
               </div>
-              <div className="mt-4"><Columns label={m.wkAria} data={demoCols} xKey="day" series={[{ key: "demos", label: m.wkSeries, color: "var(--chart-1)" }]} height={120} /></div>
+              <div className="mt-4"><Chart hideTitle title={m.wkSeries} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "day", header: "Day" }, { key: "demos", header: m.wkSeries, format: "num" }]} rows={demoCols}><Columns label={m.wkAria} data={demoCols} xKey="day" series={[{ key: "demos", label: m.wkSeries, color: "var(--chart-1)" }]} height={120} /></Chart></div>
             </CardBody>
           </Card>
         </StaggerItem>
@@ -212,7 +213,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
         <StaggerItem className="lg:col-span-4">
           <Card className="h-full">
             <CardHeader title={m.pipe} sub={m.pipeSub(open.length, inrCompact(open.reduce((a, d) => a + d.value, 0)))} />
-            <CardBody><HBar label={m.pipeAria} data={byStage} format="inrCompact" highlight="all" labelWidth={108} valueLabel="Value" /></CardBody>
+            <CardBody><Chart hideTitle title={m.pipe} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "Stage" }, { key: "value", header: "Value", format: "inr" }]} rows={byStage}><HBar label={m.pipeAria} data={byStage} format="inrCompact" highlight="all" labelWidth={108} valueLabel="Value" /></Chart></CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-4">
@@ -247,15 +248,15 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
           <Card className="h-full">
             <CardHeader title="Weekly activity" sub="Logged touches, last 8 weeks" />
             <CardBody>
-              <Columns label="Weekly activity by type, last 8 weeks" data={weeks} xKey="week" height={200}
-                series={[{ key: "call", label: "Calls", color: "var(--chart-1)" }, { key: "whatsapp", label: "WhatsApp", color: "var(--chart-3)" }, { key: "email", label: "Email", color: "var(--chart-2)" }, { key: "meeting", label: m.actSeries, color: "var(--chart-4)" }]} />
+              <Chart hideTitle title="Weekly activity" emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "week", header: "Week" }, { key: "call", header: "Calls", format: "num" }, { key: "whatsapp", header: "WhatsApp", format: "num" }, { key: "email", header: "Email", format: "num" }, { key: "meeting", header: m.actSeries, format: "num" }]} rows={weeks}><Columns label="Weekly activity by type, last 8 weeks" data={weeks} xKey="week" height={200}
+                series={[{ key: "call", label: "Calls", color: "var(--chart-1)" }, { key: "whatsapp", label: "WhatsApp", color: "var(--chart-3)" }, { key: "email", label: "Email", color: "var(--chart-2)" }, { key: "meeting", label: m.actSeries, color: "var(--chart-4)" }]} /></Chart>
             </CardBody>
           </Card>
         </StaggerItem>
         <StaggerItem className="lg:col-span-3">
           <Card className="h-full">
             <CardHeader title={m.mixTitle} sub="First touch" />
-            <CardBody><ShareBars label={m.mixAria} data={mix} total={{ value: num(mix.reduce((a, x) => a + x.n, 0)), label: m.mixCenter }} /></CardBody>
+            <CardBody><Chart hideTitle title={m.mixTitle} emptyWhenAllZero empty={{ title: "No data in this view yet" }} columns={[{ key: "label", header: "Channel" }, { key: "n", header: m.mixCenter, format: "num" }]} rows={mix}><ShareBars label={m.mixAria} data={mix} total={{ value: num(mix.reduce((a, x) => a + x.n, 0)), label: m.mixCenter }} /></Chart></CardBody>
           </Card>
         </StaggerItem>
         </PhoneCollapse>
