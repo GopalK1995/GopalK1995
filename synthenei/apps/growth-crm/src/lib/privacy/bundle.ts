@@ -22,6 +22,8 @@ const INTERNAL = new Set(["tenant_id", "workspace_id", "created_by", "ai_insight
 export const stripInternal = (r: R): R => Object.fromEntries(Object.entries(r).filter(([k]) => !INTERNAL.has(k)));
 const stripDeep = (v: unknown): unknown => Array.isArray(v) ? v.map(stripDeep)
   : v && typeof v === "object" ? Object.fromEntries(Object.entries(stripInternal(v as R)).map(([k, x]) => [k, stripDeep(x)])) : v;
+/** A row whose listed JSON columns are cleaned at every depth too. Custom-record data is the tenant's own fields and is left alone. */
+const stripWith = (...cols: string[]) => (r: R): R => ({ ...stripInternal(r), ...Object.fromEntries(cols.filter((c) => c in r).map((c) => [c, stripDeep(r[c])])) });
 /** Table or function not there yet (a migration the owner has not applied). */
 const ABSENT = new Set(["42P01", "PGRST205", "42883", "PGRST202"]);
 
@@ -160,16 +162,16 @@ export async function buildAccessBundle(db: Db, i: { workspaceId: string; reques
   await take("comments", byIds("comments", "id, object_type, object_id, body, created_at, edited_at", "object_id", subjectIds, { where: (b) => b.is("deleted_at", null) }), about);
   await take("notifications", byIds("notifications", "id, kind, object_type, object_id, title, body, created_at", "object_id", subjectIds, { client: i.svc }), about);
   if (!i.svc) notes.push("Notifications: only those addressed to the person who downloaded this file could be read.");
-  const subjectEvents = await take("events", byIds("events", "id, type, object_type, object_id, actor_kind, data, occurred_at", "object_id", subjectIds, byTime("occurred_at")), about);
+  const subjectEvents = await take("events", byIds("events", "id, type, object_type, object_id, actor_kind, data, occurred_at", "object_id", subjectIds, byTime("occurred_at")), { ...about, shape: stripWith("data") });
   const eventIds = ids(subjectEvents);
-  await take("agent_runs", byIds("agent_runs", "id, event_id, status, steps, created_at, finished_at", "event_id", eventIds), { needs: ["events"] });
+  await take("agent_runs", byIds("agent_runs", "id, event_id, status, steps, created_at, finished_at", "event_id", eventIds), { needs: ["events"], shape: stripWith("steps") });
   await take("audit_log", byIds("audit_log", "id, action, table_name, row_id, summary, source, changes, occurred_at", "row_id", subjectIds, byTime("occurred_at")),
-    { ...about, shape: (r) => ({ ...stripInternal(r), changes: stripDeep(r.changes) }) });
+    { ...about, shape: stripWith("changes") });
 
   // AI processing: stored insights, and the AI audit rows that name one of this person's records or produced one of those insights.
   const insights = await take("ai_insights", [
     ...byIds("ai_insights", "*", "lead_id", leadIds), ...byIds("ai_insights", "*", "deal_id", dealIds), ...byIds("ai_insights", "*", "conversation_id", convIds),
-  ], { needs: ["deals", "conversations"] });
+  ], { needs: ["deals", "conversations"], shape: stripWith("output_json") });
   const AI = "id, feature, model, at, prompt_redacted, tool_calls, output_excerpt, source_refs";
   const refKinds: [string, string[]][] = [["lead", leadIds], ["contact", contactIds], ["deal", dealIds], ["conversation", convIds]];
   const aiAudit = await take("ai_audit", [
@@ -181,7 +183,7 @@ export async function buildAccessBundle(db: Db, i: { workspaceId: string; reques
     shape: (r) => {
       const named = (Array.isArray(r.source_refs) ? r.source_refs : []) as R[];
       const others = named.some((x) => (x.kind === "lead" || x.kind === "contact") && !people.includes(String(x.id)));
-      return others ? { id: r.id, feature: r.feature, model: r.model, at: r.at, withheld: "prompt and output also concern another person" } : stripInternal(r);
+      return others ? { id: r.id, feature: r.feature, model: r.model, at: r.at, withheld: "prompt and output also concern another person" } : stripWith("tool_calls")(r);
     },
   });
 
