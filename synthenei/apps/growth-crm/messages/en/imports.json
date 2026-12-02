@@ -46,6 +46,14 @@
   "saveMapping": "Remember this mapping for next time",
   "mappingSaved": "Column mapping saved",
   "mappingNotSaved": "The mapping was not saved, the import can still continue.",
+  "attestTitle": "Consent columns",
+  "attestIntro": "A yes in a consent column is ignored unless you attest where it came from. The other columns import either way. When records are merged, a no for someone marked as consented is recorded as a withdrawal.",
+  "attestConfirm": "I confirm these people gave this consent, and I can show it if asked",
+  "attestSource": "Where was it collected? (for example: trade fair sign-up sheet)",
+  "attestDate": "Date it was given (the earliest, if it was collected over several days)",
+  "attestWording": "Exact wording the people agreed to",
+  "attestMissing": "Fill in the source, a date that is not in the future and the wording (at least 10 characters), or untick the box.",
+  "attestInvalid": "The consent attestation is incomplete. Nothing was started.",
   "reviewTitle": "Review before importing",
   "statNew": "New",
   "statDuplicate": "Duplicates",
@@ -140,7 +148,9 @@
     "too_long": "The value is too long.",
     "duplicate_in_file": "This row repeats an earlier row in the same file.",
     "write_failed": "The record could not be saved. It may conflict with an existing record.",
-    "merge_conflict": "The existing record was changed by someone else while the import ran, so it was left as it is. Import this row again."
+    "merge_conflict": "The existing record was changed by someone else while the import ran, so it was left as it is. Import this row again.",
+    "consent_not_recorded": "The record was saved, but its consent could not be logged. Check consent on the record.",
+    "consent_withdrawn_since": "The record was saved without this consent: the person withdrew it on or after the date you gave."
   },
   "reportHeaders": { "row": "row", "field": "field", "code": "reason_code", "reason": "reason" }
 }

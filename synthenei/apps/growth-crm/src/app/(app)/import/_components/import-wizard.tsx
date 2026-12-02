@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { toastResult } from "@/components/ui/toast";
 import { useTableChanges } from "@/lib/realtime/hooks";
 import { ACCEPT_EXT, MAX_FILE_BYTES, MAX_ROWS } from "@/lib/import/limits";
+import { ATTEST_SOURCE_MAX, ATTEST_WORDING_MAX, attestationSchema, mapsConsent, todayIst } from "@/lib/import/attestation";
 import type { ImportObject, Mapping } from "@/lib/import/types";
+import { ConsentAttest, EMPTY_ATTEST } from "./consent-attest";
 import { confirmImport, errorReportUrl, getImportJob, inspectUpload, previewImport, startUpload } from "../actions";
 import type { InspectView, JobView, ObjectOption, PreviewView } from "../types";
 import { Select } from "@/components/ui/controls";
@@ -33,11 +35,12 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
   const [preview, setPreview] = useState<PreviewView | null>(null);
   const [mode, setMode] = useState<"skip" | "merge">("skip");
   const [job, setJob] = useState<JobView | null>(null);
+  const [attest, setAttest] = useState(EMPTY_ATTEST);
   const [demoDone, setDemoDone] = useState<string | null>(null);
   const jobRef = useRef("");
   jobRef.current = jobId;
 
-  const reset = () => { setStep("file"); setErr(null); setInfo(null); setView(null); setPreview(null); setJob(null); setDemoDone(null); setFileName(""); setJobId(""); setDemoText(undefined); setRemember(false); setMode("skip"); };
+  const reset = () => { setStep("file"); setErr(null); setInfo(null); setView(null); setPreview(null); setJob(null); setDemoDone(null); setFileName(""); setJobId(""); setDemoText(undefined); setRemember(false); setMode("skip"); setAttest(EMPTY_ATTEST); };
 
   const inspect = (id: string, text?: string) => start(async () => {
     setInfo(t("inspecting", { name: fileName || "sample" }));
@@ -85,7 +88,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
   const go = () => start(async () => {
     setErr(null);
     const c = preview?.summary;
-    const r = await confirmImport({ jobId, object, mapping, mode, remember, demoCounts: c ? { fresh: c.fresh, dup: c.duplicates, invalid: c.invalid } : undefined });
+    const r = await confirmImport({ jobId, object, mapping, mode, remember, attestation: askAttest && attest.confirmed ? attest : undefined, demoCounts: c ? { fresh: c.fresh, dup: c.duplicates, invalid: c.invalid } : undefined });
     if (!r.ok) { setErr(r.message || t("startFailed")); return; }
     toastResult(r);
     setStep("run");
@@ -119,6 +122,8 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
     return { need, dup: dup.map((k) => view.targets.find((x) => x.key === k)?.label ?? k) };
   })() : { need: [], dup: [] };
   const canContinue = !!view && missing.need.length === 0 && missing.dup.length === 0;
+  const askAttest = object === "lead" && mapsConsent(mapping);
+  const attestIncomplete = askAttest && attest.confirmed && !attestationSchema.safeParse(attest).success;
   const stepIx = ["file", "map", "review", "run"].indexOf(step);
   const writeCount = preview ? preview.summary.fresh + (mode === "merge" ? preview.summary.duplicates : 0) : 0;
 
@@ -197,6 +202,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
               <label className="flex items-center gap-2"><input type="radio" name="dup-mode" data-testid="import-mode-merge" checked={mode === "merge"} onChange={() => setMode("merge")} className="accent-[var(--accent)]" />{t("dupMerge")}</label>
             </fieldset>
           )}
+          {askAttest && <ConsentAttest value={attest} onChange={setAttest} incomplete={attestIncomplete} today={todayIst()} max={{ source: ATTEST_SOURCE_MAX, wording: ATTEST_WORDING_MAX }} />}
         </div>
       )}
 
@@ -230,7 +236,7 @@ export function ImportWizard({ objects, object: fixed, demo, onClose }: { object
           <>
             {step !== "file" && onClose && <Button variant="ghost" onClick={onClose} disabled={busy}>{t("cancel")}</Button>}
             {step === "map" && <Button data-testid="import-continue" variant="primary" onClick={toReview} disabled={busy || !canContinue}>{t("next")}</Button>}
-            {step === "review" && <Button data-testid="import-start" variant="primary" onClick={go} disabled={busy || writeCount + (preview?.summary.invalid ?? 0) === 0 || (writeCount === 0)}>{t("importRows", { n: writeCount })}</Button>}
+            {step === "review" && <Button data-testid="import-start" variant="primary" onClick={go} disabled={busy || attestIncomplete || writeCount === 0}>{t("importRows", { n: writeCount })}</Button>}
           </>
         )}
       </div>

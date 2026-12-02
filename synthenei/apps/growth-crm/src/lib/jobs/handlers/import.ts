@@ -6,6 +6,7 @@ import "server-only";
 import type { Db } from "@/lib/db/client";
 import { from } from "@/lib/db/query";
 import { getObjectType, listFields } from "@/lib/metadata/repo";
+import { attestationSchema } from "@/lib/import/attestation";
 import { loadExistingIndex, writePlan } from "@/lib/import/engine";
 import { IMPORT_BUCKET } from "@/lib/import/limits";
 import { ImportError, parseFile } from "@/lib/import/parse";
@@ -18,7 +19,7 @@ import { dupModeOf, isImportObject, type Mapping, type PlannedRow } from "@/lib/
 import { registerHandler, type JobHandler } from "../registry";
 
 export const IMPORT_KIND = { run: "import.run" } as const;
-export interface ImportRunPayload { job_id: string; tenant_id: string; workspace_id: string }
+export interface ImportRunPayload { job_id: string; tenant_id: string; workspace_id: string; consent?: { recorded_by: string; attestation: unknown } }
 
 type Row = Record<string, unknown>;
 const fieldLabels = (): Record<string, string> => ((BASE.en.imports as { fields?: Record<string, string> } | undefined)?.fields ?? {});
@@ -59,7 +60,12 @@ export const importRun: JobHandler<ImportRunPayload> = async (p, ctx) => {
   const { rows: planned, summary } = planImport({ object, rows: sheet.rows, mapping: (job.mapping ?? {}) as Mapping, targets, existing });
   await setJob(db, p.job_id, { status: "running", rows_total: summary.total, rows_dup: summary.duplicates, rows_invalid: summary.invalid, rows_ok: 0 });
 
+  // an attestation that does not validate counts as none: "yes" values in consent columns are then ignored
+  const att = attestationSchema.safeParse(p.consent?.attestation);
+  const consent = att.success && p.consent ? { jobId: p.job_id, recordedBy: p.consent.recorded_by, attestation: att.data } : undefined;
+
   const res = await writePlan(planned, {
+    consent,
     db, ws: p.workspace_id, tenantId: p.tenant_id, object, mode, source: "csv",
     shouldStop: () => Date.now() > ctx.deadline - 15_000,
     onProgress: (n) => setJob(db, p.job_id, { rows_ok: n }),
@@ -68,6 +74,11 @@ export const importRun: JobHandler<ImportRunPayload> = async (p, ctx) => {
 
   const failedBy = new Map(res.failed.map((f) => [f.rowNo, f.reason]));
   const finalRows: PlannedRow[] = planned.map((r) => { const why = failedBy.get(r.rowNo); return why ? { ...r, status: "invalid", issues: [{ field: "row", reason: why }] } : r; });
+  // saved rows whose consent was not recorded are listed in the report too (the counts below are unaffected)
+  for (const c of res.consent?.issues ?? []) {
+    const k = finalRows.findIndex((r) => r.rowNo === c.rowNo);
+    if (k >= 0) finalRows[k] = { ...finalRows[k], status: "invalid", issues: [...finalRows[k].issues, { field: "consent", reason: c.reason }] };
+  }
   const rep = buildErrorReport(sheet.headers, sheet.rows, finalRows);
   let errPath: string | null = null;
   if (rep.lines > 0) {
@@ -79,7 +90,7 @@ export const importRun: JobHandler<ImportRunPayload> = async (p, ctx) => {
     status: "done", rows_ok: res.created + res.merged, rows_invalid: summary.invalid + res.failed.length,
     error_report_path: errPath, finished_at: new Date().toISOString(),
   });
-  ctx.log.info("import finished", { job: p.job_id, created: res.created, merged: res.merged, failed: res.failed.length });
+  ctx.log.info("import finished", { job: p.job_id, created: res.created, merged: res.merged, failed: res.failed.length, consent_granted: res.consent?.granted ?? 0, consent_withdrawn: res.consent?.withdrawn ?? 0, consent_issues: res.consent?.issues.length ?? 0 });
   return "done";
 };
 

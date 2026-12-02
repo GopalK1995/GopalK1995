@@ -3,6 +3,8 @@
 // (updated_at) so a concurrent edit is never overwritten, and a row created concurrently (unique violation) is merged or skipped, never misreported.
 import type { Db } from "@/lib/db/client";
 import { from } from "@/lib/db/query";
+import { splitConsent } from "./attestation";
+import { applyImportConsent, type ConsentItem, type ConsentOutcome, type ImportConsent } from "./consent";
 import { indexRow } from "./dedupe";
 import { WRITE_BATCH } from "./limits";
 import { TABLE_OF } from "./targets";
@@ -29,15 +31,25 @@ export async function loadExistingIndex(db: Db, ws: string, object: ImportObject
 }
 
 export type WriteFailReason = "write_failed" | "merge_conflict";
-export interface WriteResult { created: number; merged: number; skipped: number; failed: { rowNo: number; reason: WriteFailReason }[] }
-export interface WriteOptions { db: Db; ws: string; tenantId: string; object: ImportObject; mode: DupMode; source: string; onProgress?: (done: number) => Promise<void> | void; shouldStop?: () => boolean }
+export interface WriteResult {
+  created: number; merged: number; skipped: number; failed: { rowNo: number; reason: WriteFailReason }[];
+  /** Present only when consent values in the file led to a log row or a problem. */
+  consent?: ConsentOutcome;
+}
+export interface WriteOptions { db: Db; ws: string; tenantId: string; object: ImportObject; mode: DupMode; source: string; /** Without it a "yes" in a consent column is ignored. */ consent?: ImportConsent; onProgress?: (done: number) => Promise<void> | void; shouldStop?: () => boolean }
 
 /** How often a merge re-reads and retries when the record changed underneath it. */
 export const MERGE_ATTEMPTS = 3;
 const UNIQUE_VIOLATION = "23505";
 
+/** The columns a row may write. Consent columns are never written as plain values (AUD-099): see ./consent. */
+const columnsOf = (p: PlannedRow, o: WriteOptions): Row => (o.object === "lead" ? splitConsent(p.record).record : p.record);
+
+/** With an attestation, new leads get their id here so their consent rows can name them. Every row gets one: bulk inserts need the same keys. */
+const withId = (p: PlannedRow, o: WriteOptions): PlannedRow => (o.object === "lead" && o.consent ? { ...p, record: { ...p.record, id: crypto.randomUUID() } } : p);
+
 const insertBody = (p: PlannedRow, o: WriteOptions): Row => ({
-  ...p.record,
+  ...columnsOf(p, o),
   ...(o.object === "lead" && p.record.source === undefined ? { source: o.source } : {}),
   ...(Object.keys(p.custom).length ? { custom: p.custom } : {}),
   workspace_id: o.ws, tenant_id: o.tenantId,
@@ -55,7 +67,8 @@ type MergeOutcome = "merged" | "unchanged" | "conflict" | "gone" | "error";
  */
 export async function mergeInto(o: WriteOptions, id: string, p: PlannedRow): Promise<MergeOutcome> {
   const table = TABLE_OF[o.object];
-  const keys = Object.keys(p.record);
+  const record = columnsOf(p, o);
+  const keys = Object.keys(record);
   const hasCustom = Object.keys(p.custom).length > 0;
   const cols = ["updated_at", ...(hasCustom ? ["custom"] : []), ...keys].join(",");
   for (let attempt = 0; attempt < MERGE_ATTEMPTS; attempt++) {
@@ -64,7 +77,7 @@ export async function mergeInto(o: WriteOptions, id: string, p: PlannedRow): Pro
     const row = cur.data as Row | null;
     if (!row) return "gone";
     const patch: Row = {};
-    for (const k of keys) if (!sameValue(row[k], p.record[k])) patch[k] = p.record[k];
+    for (const k of keys) if (!sameValue(row[k], record[k])) patch[k] = record[k];
     if (hasCustom) {
       const merged = { ...((row.custom as Row | null | undefined) ?? {}), ...p.custom };
       if (!sameValue(row.custom ?? {}, merged)) patch.custom = merged;
@@ -97,23 +110,42 @@ async function findExisting(o: WriteOptions, p: PlannedRow): Promise<string | nu
   return null;
 }
 
+/** Queues what a written row says about consent. A new lead starts with none, so only its "yes" values matter. */
+function noteConsent(o: WriteOptions, pending: ConsentItem[], p: PlannedRow, leadId: unknown, isNew: boolean): void {
+  if (o.object !== "lead") return;
+  const { yes, no } = splitConsent(p.record);
+  const item = { rowNo: p.rowNo, leadId: String(leadId), yes: o.consent ? yes : [], no: isNew ? [] : no };
+  if (item.yes.length || item.no.length) pending.push(item);
+}
+
+async function flushConsent(o: WriteOptions, pending: ConsentItem[], res: WriteResult): Promise<void> {
+  if (!pending.length) return;
+  const out = await applyImportConsent(o, pending.splice(0));
+  if (!out.granted && !out.withdrawn && !out.issues.length) return;
+  const sum = res.consent ?? { granted: 0, withdrawn: 0, issues: [] };
+  res.consent = { granted: sum.granted + out.granted, withdrawn: sum.withdrawn + out.withdrawn, issues: [...sum.issues, ...out.issues] };
+}
+
 /** Inserts one row. A unique violation means the record was created after the plan was made: merge into it (merge mode) or skip it. */
-async function insertOne(o: WriteOptions, p: PlannedRow, res: WriteResult): Promise<void> {
+async function insertOne(o: WriteOptions, p: PlannedRow, res: WriteResult, pending: ConsentItem[]): Promise<void> {
   const one = await from(o.db, TABLE_OF[o.object]).insert(insertBody(p, o));
-  if (!one.error) { res.created++; return; }
+  if (!one.error) { res.created++; noteConsent(o, pending, p, p.record.id, true); return; }
   if (one.error.code !== UNIQUE_VIOLATION) { res.failed.push({ rowNo: p.rowNo, reason: "write_failed" }); return; }
   const id = await findExisting(o, p);
   if (!id) { res.failed.push({ rowNo: p.rowNo, reason: "write_failed" }); return; }
-  await applyDuplicate(o, p, id, res, false);
+  const { id: _planned, ...record } = p.record; // the id meant for the insert must not be merged onto the other record
+  await applyDuplicate(o, { ...p, record }, id, res, pending, false);
 }
 
-async function applyDuplicate(o: WriteOptions, p: PlannedRow, id: string, res: WriteResult, mayInsert = true): Promise<void> {
+async function applyDuplicate(o: WriteOptions, p: PlannedRow, id: string, res: WriteResult, pending: ConsentItem[], mayInsert = true): Promise<void> {
   if (o.mode === "skip") { res.skipped++; return; }
   const r = await mergeInto(o, id, p);
-  if (r === "merged") res.merged++;
-  else if (r === "unchanged") res.skipped++;
+  if (r === "merged" || r === "unchanged") {
+    if (r === "merged") res.merged++; else res.skipped++;
+    noteConsent(o, pending, p, id, false);
+  }
   else if (r === "conflict") res.failed.push({ rowNo: p.rowNo, reason: "merge_conflict" });
-  else if (r === "gone" && mayInsert) await insertOne(o, p, res);
+  else if (r === "gone" && mayInsert) await insertOne(o, withId(p, o), res, pending);
   else res.failed.push({ rowNo: p.rowNo, reason: "write_failed" });
 }
 
@@ -121,22 +153,26 @@ async function applyDuplicate(o: WriteOptions, p: PlannedRow, id: string, res: W
 export async function writePlan(rows: PlannedRow[], o: WriteOptions): Promise<WriteResult> {
   const table = TABLE_OF[o.object];
   const res: WriteResult = { created: 0, merged: 0, skipped: 0, failed: [] };
+  const pending: ConsentItem[] = [];
   const fresh = rows.filter((r) => r.status === "new");
   for (let i = 0; i < fresh.length; i += WRITE_BATCH) {
     if (o.shouldStop?.()) return res;
-    const batch = fresh.slice(i, i + WRITE_BATCH);
+    const batch = fresh.slice(i, i + WRITE_BATCH).map((p) => withId(p, o));
     const { error } = await from(o.db, table).insert(batch.map((p) => insertBody(p, o)));
-    if (!error) res.created += batch.length;
-    else for (const p of batch) await insertOne(o, p, res);
+    if (!error) { res.created += batch.length; for (const p of batch) noteConsent(o, pending, p, p.record.id, true); }
+    else for (const p of batch) await insertOne(o, p, res, pending);
+    await flushConsent(o, pending, res); // straight after the rows: a resumed job must not find them without their evidence
     await o.onProgress?.(res.created + res.merged);
   }
   const dups = rows.filter((r) => r.status === "duplicate");
   for (const p of dups) {
     if (o.mode === "skip" || !p.dupId) { res.skipped++; continue; }
-    if (o.shouldStop?.()) return res;
-    await applyDuplicate(o, p, p.dupId, res);
+    if (o.shouldStop?.()) break;
+    await applyDuplicate(o, p, p.dupId, res, pending);
+    if (pending.length >= WRITE_BATCH) await flushConsent(o, pending, res);
     if ((res.merged + res.skipped) % 25 === 0) await o.onProgress?.(res.created + res.merged);
   }
+  await flushConsent(o, pending, res);
   await o.onProgress?.(res.created + res.merged);
   return res;
 }
