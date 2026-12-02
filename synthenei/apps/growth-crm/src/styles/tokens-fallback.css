@@ -1,0 +1,63 @@
+/* sRGB fallback for browsers without oklch() (AUD-051, policy in docs/BROWSER-SUPPORT.md). GENERATED from the light theme in tokens.css
+   at the default brand hue 245: a tenant hue and the dark theme are not applied on these browsers. Do not edit by hand;
+   src/styles/__tests__/oklch-fallback.test.ts fails when this drifts from tokens.css. */
+@supports not (color: oklch(0 0 0)) {
+  :root,
+  [data-brand-scope],
+  :root[data-theme="dark"],
+  :root[data-theme="dark"] [data-brand-scope] {
+    color-scheme: light;
+    --prim-paper: #f8f7f2;
+    --prim-paper-2: #f2f0ea;
+    --prim-surface: #fefdfc;
+    --prim-line: #e2dfd9;
+    --prim-line-strong: #cdcac3;
+    --prim-field-line: #838079;
+    --prim-chart-2: #0093ac;
+    --prim-chart-3: #c2673b;
+    --prim-chart-4: #506c00;
+    --prim-chart-5: #8e57a5;
+    --prim-chart-other: #838078;
+    --prim-chart-grid: #e6e4e0;
+    --prim-success: #006e3b;
+    --prim-success-on-navy: #7ad59c;
+    --prim-warn-on-navy: #f2b966;
+    --prim-danger-on-navy: #ff9685;
+    --prim-success-soft: #daf7e3;
+    --prim-warn: #bb7400;
+    --prim-warn-ink: #8a4c00;
+    --prim-warn-soft: #fff0cc;
+    --prim-danger: #b7191c;
+    --prim-danger-soft: #ffebe8;
+    --prim-info: #00708a;
+    --prim-info-ink: #004c63;
+    --prim-info-soft: #d9f4fd;
+    --elev-low: 0 1px 2px rgb(14 23 31 / 0.06), 0 8px 24px -8px rgb(10 23 35 / 0.14);
+    --elev-pop: 0 12px 40px -12px rgb(0 12 27 / 0.35), 0 2px 6px rgb(0 12 27 / 0.1);
+    --prim-ink: #0e171f;
+    --prim-ink-2: #454e56;
+    --prim-ink-3: #626a71;
+    --prim-navy-950: #021525;
+    --prim-navy-900: #061c2e;
+    --prim-navy-800: #0e293d;
+    --prim-navy-700: #1b3850;
+    --prim-navy-line: #213546;
+    --prim-navy-ink: #ecf3f8;
+    --prim-navy-ink-2: #a2b4c3;
+    --prim-navy-ink-3: #8498aa;
+    --prim-accent: #006eb8;
+    --prim-accent-strong: #005ba5;
+    --prim-accent-soft: #dff1ff;
+    --prim-accent-ink: #f9fcff;
+    --prim-accent-on-navy: #5db2f7;
+    --prim-ring: #0486d3;
+    --prim-chart-1: #004a91;
+    --prim-chart-muted: #788897;
+    --prim-chart-axis: #7a8187;
+    --prim-seq-1: #628bae;
+    --prim-seq-2: #3977a8;
+    --prim-seq-3: #02629c;
+    --prim-seq-4: #004d8b;
+    --prim-seq-5: #003a71;
+  }
+}
