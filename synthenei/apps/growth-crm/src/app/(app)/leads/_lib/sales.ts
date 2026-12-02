@@ -57,6 +57,9 @@ export const WA_TEMPLATES = [
   { id: "proposal_followup_en", lang: "English", body: "Hi {{1}}, sharing the annual proposal for {{2}} again. Happy to walk your partners through it this week." },
 ] as const;
 
+/** Human name for a message template: users never see the internal id (AUD-094). */
+export const templateLabel = (t: { id: string; lang: string }) => `${t.id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())} (${t.lang})`;
+
 export const CALL_OUTCOMES = [
   { key: "connected", label: "Connected" }, { key: "no_answer", label: "No answer" }, { key: "busy", label: "Busy" },
   { key: "wrong_number", label: "Wrong number" }, { key: "call_back_later", label: "Call back later" },

@@ -12,6 +12,7 @@ import { useVocab } from "@/components/shell/providers";
 import { Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
 import { logCall, scheduleDemo } from "@/app/(app)/leads/actions";
+import { templateLabel } from "@/app/(app)/leads/_lib/sales";
 
 const field = fieldCls;
 const Lbl = ({ t, children }: { t: string; children: ReactNode }) => <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t}</span>{children}</label>;
@@ -86,8 +87,8 @@ export function WhatsAppDialog({ t, trigger, consent = true }: { t?: Target; tri
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent title="Preview WhatsApp template" description="Sample workspace: messages are simulated, nothing reaches WhatsApp.">
         {!consent ? <p className="rounded-sm bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{q.consentMsg}</p> : (
-          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); setOpen(false); toast(`Template ${tpl} previewed${t?.leadName ? ` for ${t.leadName}` : ""}`, "Sample workspace: simulated, not sent, not saved."); }}>
-            <Lbl t="Approved template"><Select name="template" className={field} value={tpl} onValueChange={setTpl} options={WA.map((x) => ({ value: x.id, label: `${x.id} (${x.lang})` }))} /></Lbl>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); setOpen(false); toast(`Template ${templateLabel(cur)} previewed${t?.leadName ? ` for ${t.leadName}` : ""}`, "Sample workspace: simulated, not sent, not saved."); }}>
+            <Lbl t="Approved template"><Select name="template" className={field} value={tpl} onValueChange={setTpl} options={WA.map((x) => ({ value: x.id, label: templateLabel(x) }))} /></Lbl>
             <div className="rounded-md border border-line bg-paper p-3 text-[13px] leading-5 text-ink-2">{cur.body.replace("{{1}}", t?.leadName?.split(" ")[0] ?? "the lead").replace("{{2}}", t?.firm ?? "your firm")}</div>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" variant="primary">Preview (simulated)</Button></div>
           </form>

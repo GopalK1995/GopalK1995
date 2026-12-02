@@ -9,7 +9,7 @@ import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/component
 import { toast, toastResult } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { assignLeads, changeStatus, logCall, logEmail, scheduleDemo, sendWhatsApp } from "../../actions";
-import { CALL_OUTCOMES, field } from "../../_lib/sales";
+import { CALL_OUTCOMES, field, templateLabel } from "../../_lib/sales";
 import type { ActionResult } from "@/lib/actions/result";
 import { ConflictBanner } from "../../_components/conflict-banner";
 import { lt } from "../../_lib/strings";
@@ -31,7 +31,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
   const [dlg, setDlg] = useState<null | "call" | "wa" | "email" | "demo" | "dq">(null);
   const [pending, start] = useTransition();
   const work = usePerm("workLeads"), assign = usePerm("assignLeads");
-  const vv = useVocab(), la = vv.la, WA_TEMPLATES = vv.wa, tenantName = useSession().tenant.name;
+  const vv = useVocab(), la = vv.la, WA_TEMPLATES = vv.wa, session = useSession(), tenantName = session.tenant.name;
   const STATUSES = [["new", "New"], ["contacted", "Contacted"], ["qualified", "Qualified"], ["nurturing", "Nurturing"], ["converted", la.converted]] as const;
   const DQ = vv.ls.a.dq;
   const [tpl, setTpl] = useState<string>(WA_TEMPLATES[0].id);
@@ -101,17 +101,17 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
       </Dialog>
 
       <Dialog open={dlg === "wa"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title="Send WhatsApp template" description="Showcase: the message is logged with status 'simulated'. Nothing reaches WhatsApp until the Cloud API is connected.">
+        <DialogContent title="Send WhatsApp template" description={session.demo ? "Sample workspace: sending is simulated. Nothing reaches WhatsApp." : "WhatsApp sending is not connected yet. Nothing can be sent or logged from here."}>
           {!lead.consentWa ? (
             <p className="rounded-sm bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{la.noWa(lead.name)}</p>
           ) : (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => sendWhatsApp(lead.id, tpl)); }}>
-              <Lbl t="Approved template"><Select className={field} value={tpl} onValueChange={setTpl} options={WA_TEMPLATES.map((x) => ({ value: x.id, label: `${x.id} (${x.lang})` }))} /></Lbl>
+              <Lbl t="Approved template"><Select className={field} value={tpl} onValueChange={setTpl} options={WA_TEMPLATES.map((x) => ({ value: x.id, label: templateLabel(x) }))} /></Lbl>
               <div className="rounded-md border border-line bg-paper p-3 text-[13px] leading-5 text-ink-2" lang={cur.lang === "Tamil" ? "ta" : "en"}>
                 {cur.body.replace("{{1}}", first).replace("{{2}}", lead.firm)}
               </div>
               {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
-              <Foot onCancel={close} label="Send (simulated)" pending={pending} />
+              <Foot onCancel={close} label={session.demo ? "Send (simulated)" : "Sending not connected"} pending={pending} disabled={!session.demo} />
             </form>
           )}
         </DialogContent>
