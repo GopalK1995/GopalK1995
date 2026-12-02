@@ -16,7 +16,10 @@ export type CaptureChannel = (typeof CAPTURE_CHANNELS)[number];
 /** Evidence the caller can supply. formId defaults to "crm:<channel>"; a team member's own address is never the person's, so no ip hash here. */
 export interface CaptureInput { leadId: string; purpose: ConsentPurpose; action: "granted" | "withdrawn"; via: CaptureChannel; noticeVersion: string; note?: string; evidence?: Partial<Pick<ConsentEvidence, "noticeSha256" | "formId">> }
 
-export function consentRow(i: CaptureInput & { workspaceId: string; subjectRef: string; recordedBy: string }): R {
+/** The subject a captured row is filed under. No address, no stable subject: the lead id, so the log still groups the person's entries. */
+export const captureRef = (email: unknown, leadId: string): string => subjectRefOf(typeof email === "string" && email ? email : `lead:${leadId}`);
+
+export function consentRow(i: CaptureInput & { workspaceId: string; subjectRef: string; recordedBy: string | null }): R {
   return {
     workspace_id: i.workspaceId, lead_id: i.leadId, subject_ref: i.subjectRef, purpose: i.purpose, action: i.action,
     notice_version: i.noticeVersion.slice(0, 40), captured_via: i.via, recorded_by: i.recordedBy, note: i.note ? i.note.slice(0, 300) : null,
@@ -29,8 +32,7 @@ export async function captureConsent(db: Db, workspaceId: string, recordedBy: st
   throwIfError(l.error);
   const lead = l.data as R | null;
   if (!lead) throw new Error("lead not found");
-  // No address, no stable subject: fall back to the lead id so the log still groups the person's entries.
-  const subjectRef = typeof lead.email === "string" && lead.email ? subjectRefOf(lead.email) : subjectRefOf(`lead:${i.leadId}`);
+  const subjectRef = captureRef(lead.email, i.leadId);
   const ins = await insertConsentRows(db, [consentRow({ ...i, workspaceId, subjectRef, recordedBy })], { select: true });
   throwIfError(ins.error);
   const flag = LEAD_CONSENT_FLAG[i.purpose];

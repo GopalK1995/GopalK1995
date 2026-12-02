@@ -17,6 +17,7 @@ import { applyPatch } from "@/lib/config/apply";
 import type { ImportKind } from "@/lib/config/types";
 import { enqueue } from "@/lib/jobs/registry";
 import { IMPORT_KIND, type ImportRunPayload } from "@/lib/jobs/handlers/import";
+import { attestationSchema, mapsConsent, type ConsentAttestation } from "@/lib/import/attestation";
 import { demoExisting, SAMPLE_CSV } from "@/lib/import/demo";
 import { loadExistingIndex } from "@/lib/import/engine";
 import { buildExportCsv, exportFileName, type ExportColumn } from "@/lib/import/export";
@@ -143,7 +144,7 @@ export async function previewImport(input: { jobId: string; object: string; mapp
 }
 
 /** Step 4: save the mapping and mode on the job and queue the run. Demo: reports what would happen and saves nothing. */
-export async function confirmImport(input: { jobId: string; object: string; mapping: Mapping; mode: string; remember: boolean; demoCounts?: { fresh: number; dup: number; invalid: number } }): Promise<ActionResult<{ jobId: string; demo: boolean }>> {
+export async function confirmImport(input: { jobId: string; object: string; mapping: Mapping; mode: string; remember: boolean; attestation?: { source: string; date: string; wording: string; confirmed: boolean }; demoCounts?: { fresh: number; dup: number; invalid: number } }): Promise<ActionResult<{ jobId: string; demo: boolean }>> {
   return runAction(async () => {
     const t = await importT();
     const o = objectSchema.safeParse(input.object), m = mappingSchema.safeParse(input.mapping);
@@ -155,6 +156,13 @@ export async function confirmImport(input: { jobId: string; object: string; mapp
     if (!checkMapping(m.data, targets, object).ok) return failResult("invalid", t("startFailed"));
     const allowed = new Set(targets.map((x) => x.key));
     const mapping: Mapping = Object.fromEntries(Object.entries(m.data).map(([h, k]) => [h, allowed.has(k) ? k : ""]));
+    // an attestation only means something when a consent column is mapped; a half-filled one is refused, never silently dropped
+    let attestation: ConsentAttestation | undefined;
+    if (input.attestation && object === "lead" && mapsConsent(mapping)) {
+      const a = attestationSchema.safeParse(input.attestation);
+      if (!a.success) return failResult("invalid", t("attestInvalid"));
+      attestation = a.data;
+    }
     if (session.demo) {
       const c = input.demoCounts ?? { fresh: 0, dup: 0, invalid: 0 };
       return okResult(t("demoResult", c), { sub: t("demoResultSub"), data: { jobId: "demo", demo: true } });
@@ -166,8 +174,8 @@ export async function confirmImport(input: { jobId: string; object: string; mapp
     if (!job || job.object_type !== object || job.status !== "uploaded" || !pathBelongsTo(job.storage_path as string, (await tenantUuid()), active.ws.uuid)) return failResult("not_found", t("startFailed"));
     const upd = await from(db, "import_jobs").update({ mapping, mode: jobModeOf(input.mode === "merge" ? "merge" : "skip"), status: "mapped" }).eq("id", input.jobId).eq("workspace_id", active.ws.uuid).eq("status", "uploaded").select("id").maybeSingle();
     if (upd.error || !upd.data) return failResult("error", t("startFailed"));
-    await audit(actorFromPrincipal(p), { action: "import.started", summary: `Import started for ${object}`, object: { table: "import_jobs", id: input.jobId }, detail: { object, mode: input.mode, columns: Object.values(mapping).filter(Boolean).length } });
-    const payload: ImportRunPayload = { job_id: input.jobId, tenant_id: (await tenantUuid()), workspace_id: active.ws.uuid };
+    await audit(actorFromPrincipal(p), { action: "import.started", summary: `Import started for ${object}`, object: { table: "import_jobs", id: input.jobId }, detail: { object, mode: input.mode, columns: Object.values(mapping).filter(Boolean).length, ...(attestation ? { consentAttestation: { source: attestation.source, date: attestation.date, wording: attestation.wording } } : {}) } });
+    const payload: ImportRunPayload = { job_id: input.jobId, tenant_id: (await tenantUuid()), workspace_id: active.ws.uuid, ...(attestation ? { consent: { recorded_by: session.uid, attestation } } : {}) };
     await enqueue("import", IMPORT_KIND.run, payload, { tenantId: (await tenantUuid()) });
     let sub: string | undefined;
     const kind = savedKind(object);
