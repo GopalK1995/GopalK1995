@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { boardReportDueAt, boardState } from "../breach";
-import { BUNDLE_ROW_CAP, buildAccessBundle, stripInternal } from "../bundle";
+import { BUNDLE_PAGE_SIZE, buildAccessBundle, bundleBody, stripInternal } from "../bundle";
+import { BUNDLE_TABLES, NOT_INCLUDED, NOT_SUBJECT_TABLES } from "../bundle-coverage";
 import { captureConsent, consentRow } from "../consent";
 import { canMove, daysLeft, dueState, inboxCompare } from "../due";
 import { buildNotice, noticeVersion, regionLabel } from "../notice";
@@ -94,16 +96,69 @@ describe("access bundle", () => {
     expect(stripInternal({ id: "1", tenant_id: "t", workspace_id: "w", owner_id: "o", full_name: "A" })).toEqual({ id: "1", full_name: "A" });
   });
   it("builds every section, scoped to the workspace, and flags unreadable ones in the manifest", async () => {
-    const f = fakeDb({ tables: { leads: [{ id: "l", full_name: "A", tenant_id: "t", contact_id: "c" }], payments: { error: { code: "42501" } }, conversations: [{ id: "cv1" }], record_links: [{ to_id: "r1" }], records: [{ id: "r1", title: "Stay" }] } });
-    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l", now: new Date(NOW) });
+    const f = fakeDb({ tables: { leads: [{ id: "l", full_name: "Asha Rao", email: "a@b.co", tenant_id: "t", contact_id: "c" }], payments: { error: { code: "42501" } },
+      deals: [{ id: "d1" }], conversations: [{ id: "cv1" }], record_links: [{ id: "k", from_id: "l", to_id: "r1" }], records: [{ id: "r1", title: "Stay" }], events: [{ id: "e1" }],
+      webhook_endpoints: [{ id: "h1", url: "https://hooks.example.com/s/secret-path", active: true }], integrations: [{ id: "i1", connector_id: "mail" }],
+      external_links: [{ id: "x1", integration_id: "i1" }], ai_insights: [{ id: "ai1", model: "m-1", user_id: "u" }] } });
+    const svc = fakeDb({ rpc: {} });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l", now: new Date(NOW), svc: svc.db });
     expect(b.manifest.format).toBe("access-bundle/v1");
     expect(b.data.lead[0]).not.toHaveProperty("tenant_id");
+    expect(b.data.ai_insights[0]).not.toHaveProperty("user_id");
     const names = b.manifest.sections.map((s) => s.name);
-    for (const n of ["lead", "activities", "conversations", "messages", "consent_log", "lead_events", "tasks", "deals", "payments", "calendar_events", "contact", "records", "privacy_requests"]) expect(names).toContain(n);
+    for (const n of [...BUNDLE_TABLES.filter((t) => !["leads", "contacts", "integrations"].includes(t)), "lead", "contact", "connected_tools", "suppression_status", "anonymous_events"]) expect(names).toContain(n);
     expect(b.manifest.sections.find((s) => s.name === "payments")?.error).toContain("unreadable");
     expect(b.manifest.notes.join(" ")).toContain('"payments" could not be read');
-    for (const o of f.ops.filter((x) => x.op !== "rpc" && x.table !== "messages" && x.table !== "contacts")) expect(o.filters.some(([k, v]) => k === "eq:workspace_id" && v === "w") || o.table === "leads" || o.table === "records").toBe(true);
-    expect(BUNDLE_ROW_CAP).toBeGreaterThan(0);
+    expect(b.manifest.recipients).toContainEqual(expect.objectContaining({ kind: "webhook", name: "hooks.example.com" }));
+    expect(b.manifest.recipients).toContainEqual(expect.objectContaining({ kind: "connected_tool", detail: expect.objectContaining({ holdsRecordOfThisPerson: true }) }));
+    expect(b.manifest.recipients).toContainEqual(expect.objectContaining({ kind: "ai_model", name: "m-1" }));
+    expect(JSON.stringify(b)).not.toContain("secret-path");
+    for (const o of [...f.ops, ...svc.ops].filter((x) => x.op === "select" && x.table !== "webhook_deliveries")) expect(o.filters, o.table).toContainEqual(["eq:workspace_id", "w"]);
+    expect(svc.ops.some((o) => o.table === "notifications")).toBe(true);
+    expect(svc.ops.some((o) => o.table === "rpc:suppression_check")).toBe(true);
+  });
+  it("has no row cap: it pages until the database has nothing more", async () => {
+    const many = Array.from({ length: BUNDLE_PAGE_SIZE * 6 + 7 }, (_, n) => ({ id: `a${n}`, lead_id: "l" }));
+    const f = fakeDb({ tables: { leads: [{ id: "l" }], activities: many } });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l" });
+    expect(b.data.activities).toHaveLength(many.length);
+    expect(b.manifest.sections.find((s) => s.name === "activities")).toEqual({ name: "activities", count: many.length, error: null });
+  });
+  it("keeps paging a second query whose first page the first query already returned", async () => {
+    const many = Array.from({ length: BUNDLE_PAGE_SIZE + 3 }, (_, n) => ({ id: `t${n}` }));
+    const f = fakeDb({ tables: { leads: [{ id: "l" }], deals: [{ id: "d" }], tasks: many } });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l" });
+    expect(b.data.tasks).toHaveLength(many.length);
+    expect(f.ops.filter((o) => o.table === "tasks")).toHaveLength(6);   // two queries, three requests each: two pages and the empty one
+  });
+  it("says so when the hashed suppression list and other users' notifications cannot be read", async () => {
+    const f = fakeDb({ tables: { leads: [{ id: "l", email: "a@b.co" }] } });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l" });
+    expect(b.manifest.sections.find((s) => s.name === "suppression_status")?.error).toContain("server key");
+    expect(b.manifest.notes.join(" ")).toContain("Notifications: only those");
+  });
+  it("flags dependent sections when a parent cannot be read", async () => {
+    const f = fakeDb({ tables: { leads: [{ id: "l" }], conversations: { error: { code: "42501" } } } });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l" });
+    expect(b.manifest.sections.find((s) => s.name === "messages")?.error).toContain('"conversations" could not be read');
+  });
+  it("withholds an AI prompt that also names another person", async () => {
+    const f = fakeDb({ tables: { leads: [{ id: "l" }], ai_audit: [{ id: "1", model: "m", prompt_redacted: "p", source_refs: [{ kind: "lead", id: "l" }, { kind: "lead", id: "other" }] }] } });
+    const b = await buildAccessBundle(f.db, { workspaceId: "w", requestId: "q", subjectRef: "h".repeat(64), leadId: "l" });
+    expect(b.data.ai_audit[0]).toHaveProperty("withheld");
+    expect(b.data.ai_audit[0]).not.toHaveProperty("prompt_redacted");
+  });
+  it("streams the whole document", async () => {
+    const big = { rows: Array.from({ length: 20000 }, (_, n) => `row ${n}`) };
+    expect(JSON.parse(await new Response(bundleBody(big)).text())).toEqual(big);
+  });
+  it("every table a migration creates is declared as included, not included or not about a person", () => {
+    const dir = "supabase/migrations";
+    const sql = readdirSync(dir).filter((n) => n.endsWith(".sql")).map((n) => readFileSync(`${dir}/${n}`, "utf8")).join("\n");
+    const created = [...sql.matchAll(/^\s*create table (?:if not exists )?public\.([a-z0-9_]+)(?!\s+partition of)\b/gim)].map((m) => m[1]);
+    const declared = new Set<string>([...BUNDLE_TABLES, ...NOT_SUBJECT_TABLES, ...NOT_INCLUDED.map((x) => x.source)]);
+    expect(created.length).toBeGreaterThan(80);
+    expect([...new Set(created)].filter((t) => !declared.has(t) && !/_(default|p\d{6})$/.test(t))).toEqual([]);
   });
 });
 

@@ -20,10 +20,13 @@ export function fakeDb(o: FakeOpts = {}): { db: Db; ops: Op[] } {
     const rec: Op = { table, op, payload, filters: [] };
     ops.push(rec);
     const c: Record<string, unknown> = {};
-    for (const m of ["eq", "neq", "gt", "gte", "lt", "lte", "in", "ilike", "is", "or"]) c[m] = (col: string, v: unknown) => { rec.filters.push([`${m}:${col}`, v]); return c; };
+    for (const m of ["eq", "neq", "gt", "gte", "lt", "lte", "in", "ilike", "is", "or", "contains"]) c[m] = (col: string, v: unknown) => { rec.filters.push([`${m}:${col}`, v]); return c; };
     for (const m of ["select", "order", "limit", "single", "maybeSingle"]) c[m] = () => { if (m === "maybeSingle" || m === "single") rec.payload = rec.payload ?? "one"; return c; };
+    let page: [number, number] | null = null;
+    c.range = (a: number, b: number) => { page = [a, b]; return c; };
     c.then = (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => {
-      const r = result(rec);
+      const full = result(rec);
+      const r = page && Array.isArray(full.data) ? { data: full.data.slice(page[0], page[1] + 1), error: full.error } : full;
       const one = rec.payload === "one" && op === "select";
       return Promise.resolve(one ? { data: Array.isArray(r.data) ? (r.data[0] ?? null) : r.data, error: r.error } : r).then(res, rej);
     };

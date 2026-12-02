@@ -21,6 +21,8 @@ export interface Qb extends PromiseLike<QResult> {
   or(f: string): Qb;
   order(c: string, o?: { ascending?: boolean }): Qb;
   limit(n: number): Qb;
+  range(from: number, to: number): Qb;
+  contains(c: string, v: string): Qb;
   single(): Qb;
   maybeSingle(): Qb;
 }

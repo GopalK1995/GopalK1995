@@ -30,7 +30,7 @@ export function supabaseDsrStore(db: Db, warn: (m: string) => void = () => undef
         completedAt: x.completed_at ? String(x.completed_at) : null,
       };
     },
-    buildBundle: (i) => buildAccessBundle(db, { workspaceId: i.wsUuid, requestId: i.requestId, subjectRef: i.subjectRef, leadId: i.leadId }),
+    buildBundle: (i) => buildAccessBundle(db, { workspaceId: i.wsUuid, requestId: i.requestId, subjectRef: i.subjectRef, leadId: i.leadId, svc: db }),
   };
 }
 
