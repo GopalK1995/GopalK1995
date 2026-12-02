@@ -38,6 +38,13 @@ describe("SocialBody with several accounts", () => {
     fireEvent.change(screen.getByLabelText("Account"), { target: { value: "all" } });
     expect(screen.getAllByRole("button", { name: /cap-/ })).toHaveLength(3);
   });
+  it("posts on one date print that date once on the timeline axis (AUD-194)", () => {
+    const { container } = render(ui());
+    const axis = [...container.querySelectorAll('[data-cy="social-mark"]')][0]!.closest("svg")!;
+    const dates = [...axis.querySelectorAll(":scope > text")].map((t) => t.textContent);
+    expect(dates.length).toBeGreaterThan(0);
+    expect(new Set(dates).size).toBe(dates.length);
+  });
   it("a single account shows no filter", () => {
     render(ui(assembleView({ accounts: [acc("a1", "instagram", "Krishna IG")], posts: [post("p1", "a1")], postMetrics: [], accountMetrics: [], connections: [{ id: "c1", status: "connected", scopes: [] }] })));
     expect(screen.queryByLabelText("Account")).toBeNull();

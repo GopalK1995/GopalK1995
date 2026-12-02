@@ -104,7 +104,7 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
       <Card>
         <CardHeader title={t("timelineTitle")} sub={t("timelineHelp")} />
         <CardBody>
-          <Chart hideTitle title={t("timelineTitle")} labels={tableLabels} source="Instagram and Facebook" empty={{ title: t("timelineEmpty"), body: t("timelineEmptyBody") }}
+          <Chart hideTitle title={t("timelineTitle")} isEmpty={posts.length === 0} labels={tableLabels} source="Instagram and Facebook" empty={{ title: t("timelineEmpty"), body: t("timelineEmptyBody") }}
             columns={[{ key: "post", header: t("colPost") }, { key: "kind", header: t("colKind"), align: "left" }, { key: "reach", header: t("colReach"), format: "num" }]}
             rows={[...posts].sort((a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt)).map((p) => ({ post: `${fmtDate(p.postedAt)} · ${p.caption ? p.caption.slice(0, 60) : kindLabel(p.kind)}`, kind: kindLabel(p.kind), reach: p.metrics.reach }))}>
             <Timeline posts={posts} onOpen={setOpen} kindLabel={kindLabel} label={(c, f, to) => t("timelineLabel", { count: c, from: f, to })} />
@@ -201,7 +201,8 @@ function Timeline({ posts, onOpen, kindLabel, label }: { posts: SocialPostView[]
   const maxReach = Math.max(1, ...posts.map((p) => p.metrics.reach ?? 0));
   const x = (v: number) => PAD.l + ((v - min) / span) * iw;
   const top = new Set([...posts].filter((p) => p.metrics.reach !== null).sort((a, b) => (b.metrics.reach ?? 0) - (a.metrics.reach ?? 0)).slice(0, 3).map((p) => p.id));
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => min + f * span);
+  // AUD-194: evenly spaced in time; a span of a few days (or one post) must not print the same date several times.
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => min + f * span).filter((tk, i, all) => i === 0 || fmtDate(new Date(tk).toISOString()) !== fmtDate(new Date(all[i - 1]).toISOString()));
   const kinds = [...new Set(posts.map((p) => p.kind))];
   return (
     <div>
