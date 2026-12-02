@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LineTrend } from "@/components/charts/lazy";
+import { Chart } from "@/components/charts/chart";
 import { Marker, markerPath, type MarkerShape } from "@/components/charts/marker";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -34,6 +35,9 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
   const n = (v: number | null) => (v === null ? <span className="text-ink-3">{t("notReported")}</span> : num(v));
   const kindLabel = (k: PostKind) => t(`kind${k[0]!.toUpperCase()}${k.slice(1)}`);
   const platformLabel = (p: string) => t(p === "instagram" ? "platformInstagram" : "platformFacebook");
+  // AUD-194 (UXA-041): an account is "Platform · Name"; a raw numeric id or an empty name never reaches the screen.
+  const accountName = (a: { name: string; username?: string | null }) => (a.name.trim() && !/^\d{6,}$/.test(a.name.trim()) ? a.name.trim() : a.username ? `@${a.username.replace(/^@/, "")}` : t("unnamedAccount"));
+  const tableLabels = { chart: t("chartChart"), table: t("chartTable"), toggle: t("chartToggle"), noData: t("notReported") };
 
   const rows = useMemo(() => [...posts].sort((a, b) => {
     const x = valueOf(a, sort.key), y = valueOf(b, sort.key);
@@ -79,7 +83,7 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
               <label htmlFor="social-account" className="text-13 text-ink-2">{t("filterLabel")}</label>
               <select id="social-account" value={selected} onChange={(e) => setAccount(e.target.value)} className="h-11 rounded-control border border-field-line bg-surface px-2 text-13 text-ink md:h-8" data-cy="social-account-filter">
                 <option value="all">{t("filterAll", { count: view.accounts.length })}</option>
-                {view.accounts.map((a) => <option key={a.id} value={a.id}>{platformLabel(a.platform)} · {a.name}</option>)}
+                {view.accounts.map((a) => <option key={a.id} value={a.id}>{platformLabel(a.platform)} · {accountName(a)}</option>)}
               </select>
             </div>
             <ul className="grid gap-1.5 text-13" data-testid="social-accounts">
@@ -87,7 +91,7 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
                 const bad = a.status === "error" || a.status === "needs_attention";
                 return (
                   <li key={a.id} data-account={a.id} data-status={a.status ?? "none"} className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-medium text-ink">{platformLabel(a.platform)} · {a.name}{a.username ? <span className="font-normal text-ink-3"> @{a.username.replace(/^@/, "")}</span> : null}</span>
+                    <span className="font-medium text-ink">{platformLabel(a.platform)} · {accountName(a)}{a.username ? <span className="font-normal text-ink-3"> @{a.username.replace(/^@/, "")}</span> : null}</span>
                     <span className={bad ? "font-medium text-danger" : "text-ink-3"}>{bad ? t("accountFailed", { detail: a.lastError ?? a.status ?? "" }) : a.lastSyncedAt ? t("accountOk", { when: fmtDateY(a.lastSyncedAt) }) : t("accountNever")}</span>
                   </li>
                 );
@@ -99,16 +103,26 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
 
       <Card>
         <CardHeader title={t("timelineTitle")} sub={t("timelineHelp")} />
-        <CardBody><Timeline posts={posts} onOpen={setOpen} kindLabel={kindLabel} label={(c, f, to) => t("timelineLabel", { count: c, from: f, to })} /></CardBody>
+        <CardBody>
+          <Chart hideTitle title={t("timelineTitle")} labels={tableLabels} source="Instagram and Facebook" empty={{ title: t("timelineEmpty"), body: t("timelineEmptyBody") }}
+            columns={[{ key: "post", header: t("colPost") }, { key: "kind", header: t("colKind"), align: "left" }, { key: "reach", header: t("colReach"), format: "num" }]}
+            rows={[...posts].sort((a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt)).map((p) => ({ post: `${fmtDate(p.postedAt)} · ${p.caption ? p.caption.slice(0, 60) : kindLabel(p.kind)}`, kind: kindLabel(p.kind), reach: p.metrics.reach }))}>
+            <Timeline posts={posts} onOpen={setOpen} kindLabel={kindLabel} label={(c, f, to) => t("timelineLabel", { count: c, from: f, to })} />
+          </Chart>
+        </CardBody>
       </Card>
 
       {trend.length > 1 && (
         <Card>
           <CardHeader title={t("trendTitle")} sub={t("trendHelp")} />
           <CardBody>
-            <LineTrend label={t("trendTitle")} xKey="date" yFormat="numCompact" height={220}
-              data={trend.map((d) => ({ date: d.day, followers: d.followers, reach: d.reach }))}
-              series={[{ key: "followers", label: t("trendFollowers"), color: "var(--chart-1)" }, { key: "reach", label: t("trendReach"), color: "var(--chart-3)", dashed: true }]} />
+            <Chart hideTitle title={t("trendTitle")} labels={tableLabels} source="Instagram and Facebook" empty={{ title: t("trendEmpty"), body: t("trendEmptyBody") }}
+              columns={[{ key: "day", header: t("colDay") }, { key: "followers", header: t("trendFollowers"), format: "num" }, { key: "reach", header: t("trendReach"), format: "num" }]}
+              rows={trend.map((d) => ({ day: fmtDate(d.day), followers: d.followers, reach: d.reach }))}>
+              <LineTrend label={t("trendTitle")} xKey="date" yFormat="numCompact" height={220}
+                data={trend.map((d) => ({ date: d.day, followers: d.followers, reach: d.reach }))}
+                series={[{ key: "followers", label: t("trendFollowers"), color: "var(--chart-1)" }, { key: "reach", label: t("trendReach"), color: "var(--chart-3)", dashed: true }]} />
+            </Chart>
           </CardBody>
         </Card>
       )}
@@ -156,9 +170,13 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
               {open.series.some((s) => s.reach !== null) ? (
                 <>
                   <p className="text-12 text-ink-2">{t("sheetCurveHelp")}</p>
-                  <LineTrend label={t("sheetCurve")} xKey="date" yFormat="numCompact" height={180}
-                    data={open.series.map((s) => ({ date: s.day, reach: s.reach, impressions: s.impressions }))}
-                    series={[{ key: "reach", label: t("colReach"), color: "var(--chart-1)" }, { key: "impressions", label: t("colImpressions"), color: "var(--chart-3)", dashed: true }]} />
+                  <Chart hideTitle title={t("sheetCurve")} labels={tableLabels} headingAs="h4"
+                    columns={[{ key: "day", header: t("colDay") }, { key: "reach", header: t("colReach"), format: "num" }, { key: "impressions", header: t("colImpressions"), format: "num" }]}
+                    rows={open.series.map((s) => ({ day: fmtDate(s.day), reach: s.reach, impressions: s.impressions }))}>
+                    <LineTrend label={t("sheetCurve")} xKey="date" yFormat="numCompact" height={180}
+                      data={open.series.map((s) => ({ date: s.day, reach: s.reach, impressions: s.impressions }))}
+                      series={[{ key: "reach", label: t("colReach"), color: "var(--chart-1)" }, { key: "impressions", label: t("colImpressions"), color: "var(--chart-3)", dashed: true }]} />
+                  </Chart>
                 </>
               ) : <p className="text-13 text-ink-2">{t("sheetNoCurve")}</p>}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-13">
