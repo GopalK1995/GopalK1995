@@ -97,7 +97,7 @@ describe("access bundle", () => {
   });
   it("builds every section, scoped to the workspace, and flags unreadable ones in the manifest", async () => {
     const f = fakeDb({ tables: { leads: [{ id: "l", full_name: "Asha Rao", email: "a@b.co", tenant_id: "t", contact_id: "c" }], payments: { error: { code: "42501" } },
-      deals: [{ id: "d1" }], conversations: [{ id: "cv1" }], record_links: [{ id: "k", from_id: "l", to_id: "r1" }], records: [{ id: "r1", title: "Stay" }], events: [{ id: "e1" }],
+      deals: [{ id: "d1" }], conversations: [{ id: "cv1" }], agent_runs: [{ id: "g1", steps: [{ tenant_id: "t", note: "n" }] }], record_links: [{ id: "k", from_id: "l", to_id: "r1" }], records: [{ id: "r1", title: "Stay" }], events: [{ id: "e1" }],
       webhook_endpoints: [{ id: "h1", url: "https://hooks.example.com/s/secret-path", active: true }], integrations: [{ id: "i1", connector_id: "mail" }],
       external_links: [{ id: "x1", integration_id: "i1" }], ai_insights: [{ id: "ai1", model: "m-1", user_id: "u" }] } });
     const svc = fakeDb({ rpc: {} });
@@ -105,6 +105,7 @@ describe("access bundle", () => {
     expect(b.manifest.format).toBe("access-bundle/v1");
     expect(b.data.lead[0]).not.toHaveProperty("tenant_id");
     expect(b.data.ai_insights[0]).not.toHaveProperty("user_id");
+    expect(b.data.agent_runs[0].steps).toEqual([{ note: "n" }]);
     const names = b.manifest.sections.map((s) => s.name);
     for (const n of [...BUNDLE_TABLES.filter((t) => !["leads", "contacts", "integrations"].includes(t)), "lead", "contact", "connected_tools", "suppression_status", "anonymous_events"]) expect(names).toContain(n);
     expect(b.manifest.sections.find((s) => s.name === "payments")?.error).toContain("unreadable");
