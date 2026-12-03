@@ -97,17 +97,17 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
   if (!rows.length) return <div className="px-4 pb-4"><Empty title={empty.t}>{empty.h}</Empty></div>;
 
   const columns: DataGridColumn<LeadRow>[] = [
-    { id: "lead", header: t.colLead, label: t.colLead, rowHeader: true, alwaysVisible: true, sortable: true, className: "max-w-[176px]", cell: (r) => (
-      <>
-        <Link href={`/leads/${r.id}`} title={r.name} className="block truncate font-medium text-ink hover:text-accent" lang={langOf(r.name)}>{r.name}</Link>
-        <span className="block truncate text-[12px] text-ink-3" title={r.title} lang={langOf(r.title)}>{r.title}</span>
-      </>
+    { id: "lead", header: t.colLead, label: t.colLead, rowHeader: true, alwaysVisible: true, sortable: true, className: "max-w-[176px] max-md:max-w-none", cell: (r) => (
+      <div className="min-w-0 max-md:flex-1 max-md:text-end">
+        <Link href={`/leads/${r.id}`} title={r.name} className="block break-words font-medium text-ink hover:text-accent md:truncate" lang={langOf(r.name)}>{r.name}</Link>
+        <span className="block break-words text-[12px] text-ink-3 md:truncate" title={r.title} lang={langOf(r.title)}>{r.title}</span>
+      </div>
     ) },
-    { id: "firm", header: t.colFirm, label: t.colFirm, className: "max-w-[176px]", cell: (r) => (
-      <>
-        {r.firmId && !masked ? <Link href={`/accounts/${r.firmId}`} title={r.firm} className="block truncate hover:text-accent">{r.firm}</Link> : <span className="block truncate" title={r.firm}>{r.firm}</span>}
-        <span className="block truncate text-[12px] text-ink-3" title={`${r.district}${r.city !== r.district ? ` · ${r.city}` : ""}`}>{r.district}{r.city !== r.district ? ` · ${r.city}` : ""}</span>
-      </>
+    { id: "firm", header: t.colFirm, label: t.colFirm, className: "max-w-[176px] max-md:max-w-none", cell: (r) => (
+      <div className="min-w-0 max-md:flex-1 max-md:text-end">
+        {r.firmId && !masked ? <Link href={`/accounts/${r.firmId}`} title={r.firm} className="block break-words hover:text-accent md:truncate">{r.firm}</Link> : <span className="block break-words md:truncate" title={r.firm}>{r.firm}</span>}
+        <span className="block break-words text-[12px] text-ink-3 md:truncate" title={`${r.district}${r.city !== r.district ? ` · ${r.city}` : ""}`}>{r.district}{r.city !== r.district ? ` · ${r.city}` : ""}</span>
+      </div>
     ) },
     { id: "source", header: "Source", hideOnStack: true, className: "max-w-[160px] max-lg:hidden", cell: (r) => (
       <span className="flex items-center gap-1.5" title={r.utm ? `UTM: ${r.utm}` : "No UTM tags"}>
