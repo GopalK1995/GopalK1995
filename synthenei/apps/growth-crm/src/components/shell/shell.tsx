@@ -96,6 +96,7 @@ function SupportBanner() {
 function DemoChip({ collapsed }: { collapsed?: boolean }) {
   const s = useSession();
   const t = useTranslations("shell");
+  if (!(s.sample ?? s.demo)) return null; // a live workspace reads its own records: calling them sample data was false
   if (collapsed) return <SampleDataDot label={t("demoDot", { tenant: s.tenant.name, ws: s.ws.name })} />;
   return (
     <div className="rounded-sm border border-navy-line px-3 py-2 text-12 leading-4 text-navy-ink-3">
@@ -188,7 +189,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
   const [open, setOpen] = useState(false);
   const tablet = useTabletRail();
   const rail = collapsed || tablet; // icon rail: by choice on desktop, always on tablet
-  const { role, support, tenant } = useSession();
+  const { role, support, tenant, demo, sample } = useSession();
   const v = useVocab();
   const t = useTranslations("shell");
   const path = usePathname();
@@ -230,15 +231,15 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
               </D.Content>
             </D.Portal>
           </D.Root>
-          <div className="min-w-0 max-w-[200px] md:hidden"><WorkspaceSwitcher onNavy={false} /></div>
+          <div className="min-w-0 max-w-[260px] flex-1 md:hidden"><WorkspaceSwitcher onNavy={false} /></div>
           <PageTitle />
           <CommandChip />
           <div className="ms-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-chip border border-line px-2 py-1 text-12 text-ink-3 xl:inline-flex" title={t("sampleDataTip")}>
+            {(sample ?? demo) && <span className="hidden items-center gap-1.5 rounded-chip border border-line px-2 py-1 text-12 text-ink-3 xl:inline-flex" title={t("sampleDataTip")}>
               <Database className="size-3" aria-hidden />{t("sampleDataIst")}
-            </span>
+            </span>}
             <ShellPresence />
-            <SyncStatusChip />
+            <span className="contents max-sm:[&_[data-state=live]]:hidden max-sm:[&_[data-state=sample]]:hidden"><SyncStatusChip /></span>
             {bell}
             <UserMenu />
           </div>

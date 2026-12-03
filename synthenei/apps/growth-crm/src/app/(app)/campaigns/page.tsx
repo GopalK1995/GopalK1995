@@ -213,7 +213,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           </Card>
         </StaggerItem>
       </Stagger>
-      <p className="mt-6 text-12 text-ink-3"><StatusChip status="sample" className="me-1.5" />{m.foot} · {num(days.length)} campaign-day rows. † CTR is clicks / impressions; for WhatsApp and email it is clicks / delivered.</p>
+      <p className="mt-6 text-12 text-ink-3">{ctx.session.demo && <><StatusChip status="sample" className="me-1.5" />{m.foot} · </>}{num(days.length)} campaign-day rows. † CTR is clicks / impressions; for WhatsApp and email it is clicks / delivered.</p>
     </>
   );
 }
