@@ -184,7 +184,9 @@
           "failed": true,
           "long": true,
           "common": true,
-          "context": true
+          "context": true,
+          "same": true,
+          "session": true
         },
         "counter": true,
         "counterOk": true
@@ -195,7 +197,11 @@
         "title": true,
         "lead": true,
         "accepting": true,
-        "accept": true
+        "accept": true,
+        "signedIn": true,
+        "stillSignedIn": true,
+        "switchTitle": true,
+        "signOutContinue": true
       },
       "mfa": {
         "title": true,
@@ -783,7 +789,11 @@
       "deniedBody": true,
       "deniedSupport": true,
       "loading": true,
-      "partialNoun": true
+      "partialNoun": true,
+      "noSelfActions": true,
+      "activeNow": true,
+      "pendingTitle": true,
+      "statusExpired": true
     },
     "tasks": {
       "created": true,
