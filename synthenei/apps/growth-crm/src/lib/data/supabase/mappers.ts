@@ -38,10 +38,17 @@ export function activityKind(r: Row): ActivityKind {
   }
 }
 
+/** A logged call names its outcome on the timeline ("Call: No answer"). */
+function activityTitle(r: Row): string {
+  const base = s(r.subject) || s(r.kind, "activity"), outcome = s(r.kind) === "call" ? s(r.outcome).replace(/_/g, " ") : "";
+  if (!outcome) return base;
+  return `${s(r.subject) || "Call"}: ${outcome.charAt(0).toUpperCase()}${outcome.slice(1)}`;
+}
+
 export function activity(r: Row): Activity {
   return {
     id: s(r.id), leadId: s(r.leadId), kind: activityKind(r), at: s(r.doneAt ?? r.scheduledAt ?? r.createdAt),
-    title: s(r.subject) || s(r.kind, "activity"), detail: r.body ? s(r.body) : undefined, byId: r.ownerId ? s(r.ownerId) : undefined,
+    title: activityTitle(r), detail: r.body ? s(r.body) : undefined, byId: r.ownerId ? s(r.ownerId) : undefined,
   };
 }
 
@@ -219,6 +226,8 @@ const TASK_KIND: Record<string, Task["kind"]> = { call: "call", whatsapp: "whats
 export function task(r: Row): Task {
   const p = n(r.priority, 2);
   return {
+    // version guards every task write (without it reschedule, snooze and edit are refused); completedAt orders the Completed view.
+    ...(typeof r.version === "number" ? { version: r.version } : {}), ...(r.completedAt ? { completedAt: iso(r.completedAt) } : {}),
     id: s(r.id), leadId: sn(r.leadId), dealId: sn(r.dealId), title: s(r.title), kind: TASK_KIND[s(r.kind)] ?? "follow_up",
     ownerId: s(r.assigneeId ?? r.ownerId), dueAt: iso(r.dueAt, iso(r.createdAt)), status: s(r.status) === "done" ? "done" : "open",
     priority: p <= 1 ? "high" : p === 2 ? "normal" : "low",

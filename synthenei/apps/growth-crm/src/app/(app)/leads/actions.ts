@@ -15,6 +15,10 @@ import { dbForRequest } from "@/lib/db/client";
 import { leadsRepo } from "@/lib/db/repo/leads";
 import { activitiesRepo } from "@/lib/db/repo/activities";
 import { tasksRepo } from "@/lib/db/repo/tasks";
+import { dealsRepo } from "@/lib/db/repo/deals";
+import { loadPipelines } from "@/lib/metadata/pipelines-load";
+import { ensureDealForLead } from "../pipeline/_lib/create";
+import { revalidatePath } from "next/cache";
 import type { Lead as DbLead } from "@/lib/db/repo/types";
 import { CALL_OUTCOMES, ownsOrManages } from "./_lib/sales";
 import * as P from "./_lib/persist";
@@ -213,13 +217,13 @@ export async function confirmImport(fresh: number, duplicates: number, mode: "me
 }
 
 // ---------- activity logging ----------
-export async function logCall(leadId: string, input: { outcome: string; minutes: number | null; notes: string; nextDate: string }, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
+export async function logCall(leadId: string, input: { outcome: string; minutes: number | null; notes: string; nextDate: string }): Promise<ActionResult<{ version?: number }>> {
   const ctx = await pageCtx();
   const v = vocabFor(ctx.active.tenant), t = lt(v);
   const outcome = CALL_OUTCOMES.find((o) => o.key === input.outcome);
   if (ctx.session.demo) {
     const g = await guardLead("workLeads", leadId);
-    if ("error" in g) return g.error as ActionResult<{ version: number }>;
+    if ("error" in g) return g.error as ActionResult<{ version?: number }>;
     if (!outcome) return failResult("invalid", "Pick a call outcome.");
     if (input.minutes != null && (!Number.isFinite(input.minutes) || input.minutes < 0 || input.minutes > 240)) return failResult("invalid", "Duration must be 0 to 240 minutes.");
     const firstTouch = g.lead.firstResponseMins === null;
@@ -228,9 +232,9 @@ export async function logCall(leadId: string, input: { outcome: string; minutes:
   return real(ctx, async () => {
     const lead = await realLead(ctx, ["activities.write", "leads.write"], leadId);
     const p = callSchema.safeParse(input);
-    if (!p.success || !outcome) return p.success ? failResult("invalid", "Pick a call outcome.") : (invalid(p.error) as ActionResult<{ version: number }>);
-    const r = await P.logCall(pctx(ctx), lead, expectedVersion ?? lead.version, p.data, { saved: t("callSaved", { name: lead.fullName, outcome: outcome.label }), followUp: t("followUp") });
-    return r.ok ? { ...r, sub: lead.firstResponseAt ? undefined : t("callFirstTouch") } : r;
+    if (!p.success || !outcome) return p.success ? failResult("invalid", "Pick a call outcome.") : (invalid(p.error) as ActionResult<{ version?: number }>);
+    const r = await P.logCall(pctx(ctx), lead, p.data, { saved: t("callSaved", { name: lead.fullName, outcome: outcome.label }), followUp: t("followUp"), followUpFailed: t("followUpFailed") });
+    return r.ok ? { ...r, sub: r.data?.warning ?? (lead.firstResponseAt ? undefined : t("callFirstTouch")) } : r;
   });
 }
 
@@ -245,19 +249,19 @@ export async function sendWhatsApp(leadId: string, templateId: string): Promise<
   return okResult(`Template ${tpl.id} logged as simulated`, { sub: "Showcase: a messages row with status 'simulated' is written; nothing reaches WhatsApp." });
 }
 
-export async function logEmail(leadId: string, subject: string, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
+export async function logEmail(leadId: string, subject: string): Promise<ActionResult<{ version?: number }>> {
   const ctx = await pageCtx();
   const t = lt(vocabFor(ctx.active.tenant));
   if (ctx.session.demo) {
     const g = await guardLead("workLeads", leadId);
-    if ("error" in g) return g.error as ActionResult<{ version: number }>;
+    if ("error" in g) return g.error as ActionResult<{ version?: number }>;
     return okResult(`Email to ${g.lead.name} logged`, { sub: `"${sliceGraphemes(subject, 60)}" added to the timeline. ${DEMO_SUB}` });
   }
   return real(ctx, async () => {
     const lead = await realLead(ctx, ["activities.write", "leads.write"], leadId);
     const p = emailSchema.safeParse({ subject });
-    if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
-    return P.logEmail(pctx(ctx), lead, expectedVersion ?? lead.version, p.data.subject, { saved: t("emailSaved", { name: lead.fullName }) });
+    if (!p.success) return invalid(p.error) as ActionResult<{ version?: number }>;
+    return P.logEmail(pctx(ctx), lead, p.data.subject, { saved: t("emailSaved", { name: lead.fullName }) });
   });
 }
 
@@ -305,7 +309,17 @@ export async function changeStatus(leadId: string, status: string, reason?: stri
   return real(ctx, async () => {
     const lead = await realLead(ctx, "leads.write", leadId);
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
-    return P.setStatus(pctx(ctx), lead, p.data.expectedVersion ?? lead.version, p.data.status, p.data.reason, { saved: t("statusSaved", { status: p.data.status.replace("_", " ") }) });
+    const expected = p.data.expectedVersion ?? lead.version;
+    const saved = { saved: t("statusSaved", { status: p.data.status.replace("_", " ") }) };
+    if (p.data.status !== "converted") return P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved);
+    // "Converted to deal" must put a deal on the board. Refuse a stale page first, then create (or reuse) the deal, then mark the lead.
+    if (expected !== lead.version) throw new DbError("conflict", "conflict", { current: { version: lead.version } });
+    await assertCan("deals.write", { type: "deal", id: "", workspaceId: ctx.active.ws.id, ownerId: lead.ownerId ?? ctx.session.uid });
+    const { created } = await ensureDealForLead(dealsRepo, ctx.active.ws.uuid, ctx.session.uid, lead, await loadPipelines(ctx, "deal"));
+    const r = await P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved);
+    revalidatePath("/pipeline");
+    const noun = vocabFor(ctx.active.tenant).n.deal.one;
+    return { ...r, message: t(created ? "convertedCreated" : "convertedExisting", { deal: noun }) };
   });
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createLeadsRepo } from "@/lib/db/repo/leads";
 import { createActivitiesRepo } from "@/lib/db/repo/activities";
 import { createTasksRepo } from "@/lib/db/repo/tasks";
@@ -73,18 +73,40 @@ describe("persistence", () => {
     const r = await runAction(() => P.assign(c, ["L1"], UID, { assigned: "x" }));
     expect(r).toMatchObject({ ok: false, code: "denied" });
   });
-  it("logCall writes an activity, a follow-up task, then bumps first response and next step", async () => {
-    const { c, calls } = mk([ok({ id: "A1" }), ok({ id: "T1" }), ok([{ ...lead, version: 4 }])]);
-    const r = await P.logCall(c, lead, 3, { outcome: "connected", minutes: 4, notes: "ok", nextDate: "2026-10-30" }, { saved: "Call logged", followUp: "Follow up" });
-    expect(r.ok).toBe(true);
-    expect(calls.map((x) => x.table)).toEqual(["activities", "tasks", "leads"]);
-    const upd = calls[2].ops.find(([o]) => o === "update")![1][0] as Record<string, unknown>;
+  const msg = { saved: "Call logged", followUp: "Follow up", followUpFailed: "Task not created" };
+  // The database trigger on activities updates the lead, so its version has already moved from 3 to 4 after the insert.
+  const bumped = { ...lead, version: 4 };
+  it("logCall writes the activity and task, then updates the lead with the version read after the insert", async () => {
+    const { c, calls } = mk([ok({ id: "A1" }), ok({ id: "T1" }), ok(bumped), ok([{ ...lead, version: 5 }])]);
+    const r = await P.logCall(c, lead, { outcome: "connected", minutes: 4, notes: "ok", nextDate: "2026-10-30" }, msg);
+    expect(r).toMatchObject({ ok: true, data: { version: 5 } });
+    expect(calls.map((x) => x.table)).toEqual(["activities", "tasks", "leads", "leads"]);
+    expect(has(calls[3], "eq", "version", 4)).toBe(true);
+    const upd = calls[3].ops.find(([o]) => o === "update")![1][0] as Record<string, unknown>;
     expect(upd.first_response_at).toBe("2026-10-29T06:00:00.000Z");
     expect(upd.next_step_at).toBe("2026-10-30T04:30:00.000Z");
   });
+  it("logCall retries once when the lead moves again between read and write", async () => {
+    const { c, calls } = mk([ok({ id: "A1" }), ok(bumped), ok([]), ok({ ...lead, version: 5 }), ok({ ...lead, version: 5 }), ok([{ ...lead, version: 6 }])]);
+    const r = await P.logCall(c, lead, { outcome: "connected", minutes: 4, notes: "", nextDate: "" }, msg);
+    expect(r).toMatchObject({ ok: true, data: { version: 6 } });
+    expect(calls.filter((x) => x.table === "activities")).toHaveLength(1);
+  });
+  it("a saved call is never reported as failed when the lead summary or the follow-up task cannot be written", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { c } = mk([ok({ id: "A1" }), err("42501"), err("42501"), err("42501")]);
+    const r = await runAction(() => P.logCall(c, lead, { outcome: "connected", minutes: 4, notes: "", nextDate: "2026-10-30" }, msg));
+    expect(r).toMatchObject({ ok: true, data: { warning: "Task not created" } });
+    vi.restoreAllMocks();
+  });
+  it("a call that was not stored is still a failure", async () => {
+    const { c } = mk([err("42501")]);
+    const r = await runAction(() => P.logCall(c, lead, { outcome: "connected", minutes: 4, notes: "", nextDate: "" }, msg));
+    expect(r).toMatchObject({ ok: false, code: "denied" });
+  });
   it("logCall with a blank duration stores null, never an invented number (AUD-094)", async () => {
-    const { c, calls } = mk([ok({ id: "A1" }), ok([{ ...lead, version: 4 }])]);
-    await P.logCall(c, lead, 3, { outcome: "no_answer", minutes: null, notes: "", nextDate: "" }, { saved: "Call logged", followUp: "Follow up" });
+    const { c, calls } = mk([ok({ id: "A1" }), ok(bumped), ok([{ ...lead, version: 5 }])]);
+    await P.logCall(c, lead, { outcome: "no_answer", minutes: null, notes: "", nextDate: "" }, msg);
     const act = calls[0].ops.find(([o]) => o === "insert")![1][0] as Record<string, unknown>;
     expect(act.duration_mins).toBeNull();
     expect(act.outcome).toBe("no_answer");

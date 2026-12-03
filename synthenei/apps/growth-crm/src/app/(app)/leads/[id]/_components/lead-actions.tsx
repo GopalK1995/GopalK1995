@@ -1,7 +1,8 @@
 "use client";
 // Lead actions (spec 5 /leads/[id]): log call, WhatsApp template (showcase), email, schedule demo, change status, assign.
 // Each button is hidden for roles that cannot act and disabled in a support session; the server action re-checks both.
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarPlus, ChevronDown, Mail, MessageCircle, Phone, UserRoundCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -39,14 +40,17 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
   const [outcome, setOutcome] = useState("");
   const [conflict, setConflict] = useState(false);
   const [ver, setVer] = useState<number | undefined>(lead.version ?? undefined);
+  const router = useRouter();
+  useEffect(() => { setVer(lead.version ?? undefined); }, [lead.version]); // a refresh brings the version the page now shows
   const T = lt(vv);
   const close = () => { setDlg(null); setErr(null); };
-  const run = (fn: () => Promise<ActionResult<{ version: number } | undefined>>, after?: () => void) => start(async () => {
+  const run = (fn: () => Promise<ActionResult<{ version?: number } | undefined>>, after?: () => void) => start(async () => {
     const r = await fn();
     if (!r.ok && r.code === "conflict") { setConflict(true); close(); return; }
     if (r.ok && r.data?.version) setVer(r.data.version);
     if (!r.ok) { setErr(r.message); toast(r.message, "Nothing was changed.", { variant: "error" }); return; }
     toastResult(r); close(); after?.();
+    router.refresh(); // the actions do not revalidate: without this the timeline stays old and people log the same thing twice
   });
   const first = lead.name.split(" ")[0];
   const cur = WA_TEMPLATES.find((x) => x.id === tpl) ?? WA_TEMPLATES[0];
@@ -86,7 +90,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             e.preventDefault(); const f = new FormData(e.currentTarget);
             if (!outcome) { setErr("Choose the call outcome."); return; }
             const mins = String(f.get("minutes") ?? "").trim();
-            run(() => logCall(lead.id, { outcome, minutes: mins === "" ? null : Number(mins), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next") ?? "") }, ver), () => setOutcome(""));
+            run(() => logCall(lead.id, { outcome, minutes: mins === "" ? null : Number(mins), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next") ?? "") }), () => setOutcome(""));
           }}>
             <div className="grid grid-cols-2 gap-3">
               <Lbl t="Outcome"><Select name="outcome" className={field} value={outcome} onValueChange={setOutcome} placeholder="Choose an outcome" options={[{ value: "", label: "Choose an outcome" }, ...CALL_OUTCOMES.map((o) => ({ value: o.key, label: o.label }))]} /></Lbl>
@@ -121,7 +125,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
         <DialogContent title="Email" description={`Write to ${lead.email}. Open your mail app first; log it on the timeline only after you have actually sent it.`}>
           <form className="space-y-3" onSubmit={(e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget); const subject = String(f.get("subject"));
-            run(() => logEmail(lead.id, subject, ver));
+            run(() => logEmail(lead.id, subject));
           }}>
             <Lbl t="Subject"><Input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.firm)} /></Lbl>
             <Lbl t="Message (draft, edit before sending)"><textarea name="body" className={cn(field, "h-28 py-2")} defaultValue={la.emailBody(first, tenantName)} /></Lbl>

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
 const logCall = vi.fn(async () => ({ ok: true as const, message: "Call logged" }));
 vi.mock("@/app/(app)/leads/actions", () => ({ logCall: (...a: unknown[]) => (logCall as (...x: unknown[]) => unknown)(...a), scheduleDemo: vi.fn() }));
 let demo = false;

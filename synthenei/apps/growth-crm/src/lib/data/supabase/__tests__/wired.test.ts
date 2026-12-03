@@ -215,3 +215,13 @@ describe("lead and deal mappers", () => {
     expect(m.deal({ id: "d2", stageId: "s2" }, keys, p).pipeline).toBeUndefined();
   });
 });
+
+describe("QA 3 Dec 2026: call outcome and task version", () => {
+  it("names the call outcome on the timeline", () => {
+    expect(m.activity({ id: "a", leadId: "l", kind: "call", outcome: "no_answer", doneAt: "2026-12-03T10:00:00Z" }).title).toBe("Call: No answer");
+    expect(m.activity({ id: "b", leadId: "l", kind: "call", subject: "Call started (dialler opened)" }).title).toBe("Call started (dialler opened)");
+  });
+  it("keeps the task version and completion time", () => {
+    expect(m.task({ id: "t", title: "x", kind: "call", status: "done", version: 4, completedAt: "2026-12-03T10:00:00Z" })).toMatchObject({ version: 4, completedAt: "2026-12-03T10:00:00.000Z", status: "done" });
+  });
+});
