@@ -9,7 +9,7 @@ import { getT, pageTitle } from "@/i18n/server";
 import { PasswordFields } from "./password-fields";
 
 export const generateMetadata = pageTitle("setPassword");
-const ERR_KEYS = ["short", "long", "common", "context", "mismatch", "failed"];
+const ERR_KEYS = ["short", "long", "common", "context", "mismatch", "same", "session", "failed"];
 
 export default async function SetPassword({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const sp = await searchParams;
@@ -23,7 +23,7 @@ export default async function SetPassword({ searchParams }: { searchParams: Prom
       {sp.error && <AuthAlert>{t(`setPassword.errors.${ERR_KEYS.includes(sp.error) ? sp.error : "failed"}`)}</AuthAlert>}
       <form action={setPassword} className="space-y-3">
         <input type="hidden" name="next" value={safeNext(sp.next) ?? ""} />
-        <PasswordFields fieldClass={authField} labels={{ password: t("setPassword.newPassword"), confirm: t("setPassword.confirm"), hint: t("setPassword.hint"), counter: t("setPassword.counter", { count: "{count}" }), counterOk: t("setPassword.counterOk", { count: "{count}" }) }} />
+        <PasswordFields fieldClass={authField} labels={{ password: t("setPassword.newPassword"), confirm: t("setPassword.confirm"), hint: t("setPassword.hint"), counter: t("setPassword.counter", { count: "__N__" }), counterOk: t("setPassword.counterOk", { count: "__N__" }) }} />
         <SubmitButton variant="primary" size="lg" className="w-full" pendingLabel={t("setPassword.saving")}>{t("setPassword.save")}</SubmitButton>
       </form>
     </AuthShell>

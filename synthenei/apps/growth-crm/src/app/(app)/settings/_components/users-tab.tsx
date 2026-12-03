@@ -2,6 +2,7 @@
 import { Callout } from "@/components/ui/callout";
 import { cloneElement, useState, useTransition, type ReactElement } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MapPin, UserCheck, UserMinus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ export type MemberRow = {
   /** Real mode: role id (uuid). Absent in the legacy demo caller: the role key is the id. */
   roleId?: string; roleName?: string; custom?: boolean; districts?: string[]; regions?: string[];
 };
+export type InviteRow = { id: string; email: string; name: string; roleName: string; expired: boolean };
 /** assignable is computed on the server with the same guards the actions run; the client only renders it. */
 export type RoleOption = { id: string; name: string; baseRole: Role; custom: boolean; assignable: boolean; description?: string };
 const describe = (o: RoleOption): string => o.description?.trim() || (o.custom ? "" : ROLE_BLURB[o.baseRole] ?? "");
@@ -38,9 +40,10 @@ function Blocked({ reason, children }: { reason: string; children: ReactElement<
   return <Tip content={reason}><span tabIndex={0} className="inline-flex rounded-chip">{cloneElement(children, { disabled: true })}</span></Tip>;
 }
 
-export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, canInvite, showRolesLink = true, hiddenCount = 0 }: {
-  rows: MemberRow[]; wsName: string; tenantName: string; roleOptions?: RoleOption[]; activeOwners?: number; canInvite?: boolean; showRolesLink?: boolean; hiddenCount?: number;
+export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, canInvite, showRolesLink = true, hiddenCount = 0, invites = [] }: {
+  rows: MemberRow[]; wsName: string; tenantName: string; roleOptions?: RoleOption[]; activeOwners?: number; canInvite?: boolean; showRolesLink?: boolean; hiddenCount?: number; invites?: InviteRow[];
 }) {
+  const [sent, setSent] = useState<string | null>(null);
   const vl = useVocab().role as Record<Role, string>;
   const { role, support, uid } = useSession();
   const manage = can("manageUsers", { role, support });
@@ -77,6 +80,8 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
   };
   const actions = (r: MemberRow) => {
     const why = reason(r);
+    // Nobody suspends or re-scopes themselves: offer nothing on your own row.
+    if (r.userId === uid) return <span className="text-12 text-ink-3">{sa("noSelfActions")}</span>;
     const sus = r.status === "deactivated"
       ? <Button size="sm" variant="ghost" aria-label={`${sa("reactivate")} ${r.name}`}><UserCheck />{sa("reactivate")}</Button>
       : <Button size="sm" variant="ghost" className="text-danger" aria-label={`${sa("suspend")} ${r.name}`}><UserMinus />{sa("suspend")}</Button>;
@@ -95,9 +100,10 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
         action={
           <span className="flex items-center gap-2">
             {showRolesLink && <Link href="/settings/roles" className="text-12 font-medium text-accent hover:underline">{sa("linkRolesTeams")}</Link>}
-            {mayInvite && !support ? <InviteDialog options={options} wsName={wsName} managerOnly={role === "sales_manager"} /> : <Blocked reason={inviteBlockedWhy}><Button variant="primary" size="sm"><UserPlus />{sa("invite")}</Button></Blocked>}
+            {mayInvite && !support ? <InviteDialog onSent={setSent} options={options} wsName={wsName} managerOnly={role === "sales_manager"} /> : <Blocked reason={inviteBlockedWhy}><Button variant="primary" size="sm"><UserPlus />{sa("invite")}</Button></Blocked>}
           </span>
         } />
+      {sent && <div className="border-t border-line px-4 py-2"><Callout tone="success" role="status">{sent}</Callout></div>}
       <details className="border-t border-line px-4 py-2 text-12 text-ink-2">
         <summary className="cursor-pointer font-medium text-ink focus-ring">{sa("roleGuideTitle")}</summary>
         <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
@@ -147,11 +153,25 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
           </ul>
         </>
       )}
+      {invites.length > 0 && (
+        <section aria-labelledby="pending-invites" className="border-t border-line">
+          <h3 id="pending-invites" className="px-4 pt-3 text-13 font-semibold text-ink">{sa("pendingTitle", { n: invites.length })}</h3>
+          <ul className="divide-y divide-line">
+            {invites.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+                <div className="min-w-0"><div className="truncate text-13 text-ink">{i.name || i.email}</div>{i.name && <div className="truncate text-12 text-ink-3">{i.email}</div>}</div>
+                <span className="flex items-center gap-2 text-12 text-ink-2">{i.roleName}<Badge tone="outline">{sa(i.expired ? "statusExpired" : "statusInvited")}</Badge></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Card>
   );
 }
 
-function InviteDialog({ options, wsName, managerOnly }: { options: RoleOption[]; wsName: string; managerOnly: boolean }) {
+function InviteDialog({ options, wsName, managerOnly, onSent }: { options: RoleOption[]; wsName: string; managerOnly: boolean; onSent: (message: string) => void }) {
+  const router = useRouter();
   const choices = options.filter((o) => o.assignable);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -161,14 +181,14 @@ function InviteDialog({ options, wsName, managerOnly }: { options: RoleOption[];
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); setErr(null); }}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); setErr(null); if (o) onSent(""); }}>
       <DialogTrigger asChild><Button variant="primary" size="sm"><UserPlus />{sa("invite")}</Button></DialogTrigger>
       <DialogContent title={sa("inviteTitle", { ws: wsName })} description={sa("inviteDesc")}>
         <form className="flex flex-col gap-4" onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
             const r = await inviteMember({ email, roleId, fullName: name || undefined, districts: list(districts) });
-            if (r.ok) { setOpen(false); setEmail(""); setName(""); setDistricts(""); toastResult(r); } else setErr([r.message, r.sub].filter(Boolean).join(" "));
+            if (r.ok) { setOpen(false); setEmail(""); setName(""); setDistricts(""); toastResult(r); onSent([r.message, r.sub].filter(Boolean).join(" ")); router.refresh(); } else setErr([r.message, r.sub].filter(Boolean).join(" "));
           });
         }}>
           <label className="flex flex-col gap-1 text-12 font-medium text-ink-2">{sa("fieldEmail")}

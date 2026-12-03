@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BrandTheme } from "@/components/brand/brand-theme";
 import { requireActive } from "@/lib/auth/server";
 import { Providers, type ShellCtx } from "@/components/shell/providers";
@@ -11,6 +12,13 @@ import { loadNavObjects } from "./o/_lib/nav";
 import { NamespaceProvider } from "@/i18n/section";
 import { APP_NS } from "@/i18n/namespaces";
 import { stageTones } from "@/lib/config/stage-tone";
+
+/** Signed-in tabs carry the same product name as the shell (the workspace's configured brand). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { active } = await requireActive();
+  const product = active.tenant.product;
+  return { title: { default: product, template: `%s · ${product}` } };
+}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Wave 1: my_workspaces (inside requireActive). Wave 2, in parallel: tenant_config, authz.my_grants and object_types.

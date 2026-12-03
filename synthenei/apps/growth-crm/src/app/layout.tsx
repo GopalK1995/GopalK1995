@@ -15,7 +15,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const t = tenantOf((await cookies()).get(WS_COOKIE)?.value ?? "");
   // Public pages: the tenant brand wins, the platform product (config) is only the fallback. No customer or vendor name in code.
-  const product = t?.product ?? platformProduct() ?? "CRM";
+  const product = t?.product ?? platformProduct() ?? "Growth CRM";
   return { title: { default: product, template: `%s · ${product}` }, description: t ? `${product} for ${t.name}.` : "Sales and marketing CRM." };
 }
 export async function generateViewport(): Promise<Viewport> {
