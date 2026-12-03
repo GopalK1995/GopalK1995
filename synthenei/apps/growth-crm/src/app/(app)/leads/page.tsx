@@ -38,8 +38,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   // One wave: the four reads and the custom-field definitions are independent (AUD-105).
   // Custom fields: columns and filters for what this viewer may see; values are masked server-side before they reach the table.
-  const [[all, accounts, team, campaigns], cf, loc] = await Promise.all([
-    Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns()]),
+  const [[all, accounts, team, campaigns, deals], cf, loc] = await Promise.all([
+    Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns(), ds.deals()]),
     loadListFields("lead").catch((e) => { console.error("[leads] custom fields unavailable", e); return null; }),
     getLocale(),
   ]);
@@ -99,7 +99,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       id: l.id, name: masked ? maskName(l.name) : l.name, title: l.title, firm: a?.name ?? t.unknownFirm, firmId: a?.id ?? null,
       district: a?.district ?? "Unknown", city: shortCity(l.city), channel: l.channel, campaign: cmp ? { id: cmp.id, name: cmp.name } : null,
       utm: [l.utm.source, l.utm.medium, l.utm.campaign].filter(Boolean).join(" / "),
-      stage: l.stage, score: l.score, factors: [...l.scoreFactors].sort((x, y) => Math.abs(y.points) - Math.abs(x.points)),
+      stage: l.stage, openDeal: l.status === "converted" && deals.some((x) => x.leadId === l.id && x.stage !== "won") && !deals.some((x) => x.leadId === l.id && x.stage === "won"), score: l.score, factors: [...l.scoreFactors].sort((x, y) => Math.abs(y.points) - Math.abs(x.points)),
       owner: ownerName, ownerId: l.ownerId || null,
       lastTouch: `${relTime(l.lastTouchAt, now)}, ${CHANNEL_LABEL[l.lastTouch]}`,
       next: l.nextActionAt, nextOverdue: !!l.nextActionAt && l.nextActionAt < now,

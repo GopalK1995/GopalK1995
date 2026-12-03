@@ -32,7 +32,7 @@ import { Select } from "@/components/ui/controls";
 
 export type LeadRow = {
   id: string; name: string; title: string; firm: string; firmId: string | null; district: string; city: string;
-  channel: Channel; campaign: { id: string; name: string } | null; utm: string; stage: LeadStage; score: number; factors: ScoreFactor[];
+  channel: Channel; campaign: { id: string; name: string } | null; utm: string; stage: LeadStage; openDeal?: boolean; score: number; factors: ScoreFactor[];
   owner: string | null; ownerId: string | null; lastTouch: string; next: string | null; nextOverdue: boolean; sla: boolean;
   consent: { wa: boolean; email: boolean }; phone: string | null;
   /** Custom values the viewer may see (masked on the server). */
@@ -115,7 +115,7 @@ export function LeadsTable({ rows, owners, perms, masked, sort, allIds, empty, c
         {r.campaign ? <Link href={`/campaigns/${r.campaign.id}`} className="truncate text-[12px] text-ink-2 hover:text-accent">{r.campaign.name}</Link> : <span className="truncate text-[12px] text-ink-3">{r.utm || "untagged"}</span>}
       </span>
     ) },
-    { id: "stage", header: "Stage", cell: (r) => <LeadStageBadge stage={r.stage} /> },
+    { id: "stage", header: "Stage", cell: (r) => <LeadStageBadge stage={r.stage} openDeal={r.openDeal} /> },
     { id: "score", header: "Score", sortable: true, align: "right", cell: (r) => <ScoreWithFactors score={r.score} factors={r.factors} /> },
     { id: "owner", header: "Owner", cell: (r) => (r.owner ? <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2"><Avatar name={r.owner} size={20} />{r.owner.split(" ")[0]}</span> : <Badge tone="warn">Unassigned</Badge>) },
     { id: "touch", header: "Last touch", sortable: true, hideOnStack: true, className: "text-[12px] text-ink-2 num", cell: (r) => r.lastTouch },
