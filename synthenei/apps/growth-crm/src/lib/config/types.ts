@@ -6,8 +6,8 @@ import { LOCALES, type Locale } from "../../i18n/config";
 import { LEGACY_DEAL_STAGES, LEGACY_LEAD_STAGES, type FirmSize } from "../data/types";
 
 export const CONFIG_VERSION = 1 as const;
-export type PresetId = "legal" | "hospitality" | "blank";
-export const PRESET_IDS: PresetId[] = ["legal", "hospitality", "blank"];
+export type PresetId = "legal" | "hospitality" | "blank" | "restaurant";
+export const PRESET_IDS: PresetId[] = ["legal", "hospitality", "blank", "restaurant"];
 /** Seeded (legacy) stage ids of the presets. A tenant may add more; these are only the preset's starting set. */
 export const LEAD_STAGE_IDS: string[] = [...LEGACY_LEAD_STAGES];
 export const DEAL_STAGE_IDS: string[] = [...LEGACY_DEAL_STAGES];

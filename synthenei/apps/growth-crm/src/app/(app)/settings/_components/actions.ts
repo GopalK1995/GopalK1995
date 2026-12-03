@@ -31,10 +31,22 @@ export async function inviteMember(input: { email: string; roleId: string; fullN
     if (!role) return failResult("not_found", sa("roleNotFound"));
     const bad = verdict(checkRoleAssignment(c.actor, refOf(role))) ?? (role.isSystem ? null : customRolesBlocked(w.policy));
     if (bad) return bad;
-    if (w.policy.maxSeats != null && w.members.filter((m) => m.isActive).length >= w.policy.maxSeats && !w.members.some((m) => m.email.toLowerCase() === v.email))
+    // invite_member upserts the membership of an existing account: inviting yourself is refused by the database guard (shown as a
+    // role error), and inviting a member would silently change their role or lift a suspension, skipping the member-change rules.
+    const existing = w.members.find((m) => m.email.toLowerCase() === v.email);
+    if (existing?.userId === c.actor.uid) return failResult("invalid", sa("inviteSelf"));
+    if (existing) return failResult("invalid", sa(existing.isActive ? "inviteAlreadyMember" : "inviteSuspendedMember", { email: v.email }));
+    if (w.policy.maxSeats != null && w.members.filter((m) => m.isActive).length >= w.policy.maxSeats)
       return failResult("denied", sa("seatCap", { n: w.policy.maxSeats }));
     if (c.demo || !db) return okResult(sa("inviteDone", { email: v.email, role: role.name }), { sub: sa("demoNotice") });
-    const res = (await rpc(db, "invite_member", { p_ws: c.ws, p_email: v.email, p_role: role.baseRole, p_full_name: v.fullName || null, p_districts: v.districts })) as { status?: string; user_id?: string } | null;
+    let res: { status?: string; user_id?: string } | null;
+    try {
+      res = (await rpc(db, "invite_member", { p_ws: c.ws, p_email: v.email, p_role: role.baseRole, p_full_name: v.fullName || null, p_districts: v.districts })) as typeof res;
+    } catch (e) {
+      // The sign-in address can differ from the profile address in the member list: the database still knows it is you.
+      if (e instanceof DbError && /change your own role/.test(e.detail ?? "")) return failResult("invalid", sa("inviteSelf"));
+      throw e;
+    }
     // AUD-069 (SEC-024): the answer is the same whether or not the address already has an account, so inviting cannot be used to
     // find out who is registered. Since migration 0037 the RPC always creates an invitation that the person must accept; before it
     // is applied the RPC still seats an existing user at once (status member_added), and the custom role is applied for that case.

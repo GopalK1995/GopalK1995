@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
 const log = vi.fn(async () => ({ ok: true as const, message: "ok" }));
 vi.mock("../../contact-actions", () => ({ logContactOpened: (...a: unknown[]) => (log as (...x: unknown[]) => unknown)(...a) }));
 import { ContactButtons } from "../contact-buttons";
 
-afterEach(() => { cleanup(); log.mockClear(); });
+afterEach(() => { cleanup(); log.mockClear(); refresh.mockClear(); });
 
 describe("ContactButtons", () => {
   it("renders tel and wa.me links with accessible names and a 44px target", () => {

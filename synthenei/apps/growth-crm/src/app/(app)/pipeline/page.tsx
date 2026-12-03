@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/misc";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Link from "next/link";
 import { Board, type BoardStage, type DealCard } from "./_components/board";
+import { NewDeal } from "./_components/new-deal";
 import { liveStages, pickPipeline } from "@/lib/metadata/pipelines";
 import { loadPipelines } from "@/lib/metadata/pipelines-load";
 import { DAY } from "../leads/_lib/sales";
@@ -71,7 +72,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
 
   // Totals know two terminal keys; map by the stage's outcome so a pipeline with differently named terminal stages sums correctly.
   const t = pipelineTotals(filtered.map((d) => { const m = stageMeta.get(d.stage); return m ? { ...d, probability: m.probability / 100, stage: m.outcome === "open" ? d.stage : m.outcome } : d; }), now);
-  const months = [...new Set(deals.map((d) => (d.wonAt ?? d.expectedClose).slice(0, 7)))].sort();
+  const months = [...new Set(deals.map((d) => (d.wonAt ?? d.expectedClose).slice(0, 7)).filter(Boolean))].sort();
   const monthLabel = (m: string) => fmtIstMonth(`${m}-15T00:00:00Z`);
   const districts = [...new Set(deals.map((d) => acc.get(d.accountId)?.district).filter(Boolean) as string[])].sort();
   const owners = team.filter((m) => deals.some((d) => d.ownerId === m.id));
@@ -99,7 +100,10 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
           })}
         </nav>
       )}
-      <div className="mb-4"><FilterBar filters={filters} /></div>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <FilterBar filters={filters} />
+        {canMove && <NewDeal noun={v.n.deal.one} pipeline={pipe?.key ?? null} />}
+      </div>
       {failed > 0 && <PartialState className="mb-4" done={sources.length - failed} total={sources.length} items={sources} noun={labels.partialNoun} />}
       {!canMove && <p role="note" className="mb-3 text-[13px] text-ink-2" data-testid="pipeline-readonly">{moveReason}</p>}
       <Board key={JSON.stringify(sp)} deals={cards} stages={boardStages} showEmpty={pipe?.isDefault !== false} canMove={canMove} canMoveReason={moveReason} masked={masked} today={dayKey(now)} labels={labels} />

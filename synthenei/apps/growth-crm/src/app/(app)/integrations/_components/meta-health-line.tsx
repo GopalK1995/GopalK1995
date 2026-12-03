@@ -1,18 +1,13 @@
-"use client";
 // One-line Meta connection health (AUD-036): permissions granted vs requested, access expiry, webhook subscription, last successful sync.
 // The webhook retry is the only control. Everything shown is a date, a count or a scope name: no token ever reaches this component.
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { toastResult } from "@/components/ui/toast";
-import { retryMetaWebhook } from "../../analytics/social/actions";
+// Server component on purpose: it takes the translator `t`, and a function cannot cross into a client component (that crashed
+// /integrations/meta-ads for every workspace with a Meta connection). Only the retry button is client, and it gets plain strings.
 import { fmtDateTime } from "@/lib/format";
+import { MetaWebhookRetry } from "./meta-webhook-retry";
 import type { MetaHealthView } from "../_lib/types";
 import type { T } from "../_lib/strings";
 
 export function MetaHealthLine({ h, t, connectionId, canRetry }: { h: MetaHealthView; t: T; connectionId: string; canRetry: boolean }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
   const date = h.expiresAt ? fmtDateTime(h.expiresAt).split(",")[0] ?? h.expiresAt : "";
   const parts: { text: string; bad?: boolean }[] = [
     h.scopesGranted === null ? { text: t("metaHealth.scopesUnknown") }
@@ -30,7 +25,7 @@ export function MetaHealthLine({ h, t, connectionId, canRetry }: { h: MetaHealth
       {h.attention && <strong className="font-semibold">{t("metaHealth.needsAttention")}:</strong>}
       {parts.map((p, i) => <span key={i} className={p.bad ? "font-medium" : "text-ink-2"}>{p.text}{i < parts.length - 1 ? " ·" : ""}</span>)}
       {h.webhook === "no" && canRetry && (
-        <Button size="sm" disabled={pending} onClick={() => start(async () => { const r = await retryMetaWebhook(connectionId); toastResult({ ok: r.ok, message: r.message, sub: r.sub }); router.refresh(); })}>{t("metaHealth.retry")}</Button>
+        <MetaWebhookRetry connectionId={connectionId} label={t("metaHealth.retry")} />
       )}
     </div>
   );

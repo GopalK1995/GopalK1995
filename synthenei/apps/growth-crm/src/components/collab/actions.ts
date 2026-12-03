@@ -11,7 +11,7 @@ import { DbError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
 import { canDeleteComment, canEditComment, commentLockReason } from "@/lib/notify/comment-policy";
 import { checkMentions, extractMentionIds } from "@/lib/notify/mentions";
-import { canUserRead, listMentionable, notifyRepos } from "@/lib/notify/repo";
+import { canSelfRead, canUserRead, listMentionable, notifyRepos } from "@/lib/notify/repo";
 import { canDo, collabCtx } from "@/lib/notify/session";
 import { ct } from "@/lib/notify/strings";
 import { COMMENT_MAX, MAX_MENTIONS, type CommentRow, type Mentionable } from "@/lib/notify/types";
@@ -64,7 +64,7 @@ export async function postComment(input: { objectType: string; objectId: string;
   return real(async () => {
     // Own scope here means "my own comment": the record's read access is enforced by RLS and the self read check below.
     await assertCan("comments.write", { type: objectType as ObjectType, id: objectId, workspaceId: c.wsKey, ownerId: c.uid });
-    if (!(await canUserRead(serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check"), c.uid, c.ws, objectType, objectId))) return failResult("denied", ct("denied"));
+    if (!(await canSelfRead(c.ws, objectType, objectId))) return failResult("denied", ct("denied"));
     const mentions = extractMentionIds(body);
     const bad = await mentionFailure(c.ws, objectType, objectId, c.uid, mentions);
     if (bad) return bad;
@@ -123,7 +123,7 @@ export async function setFollow(input: { objectType: string; objectId: string; f
   if (c.demo) return okResult(p.data.follow ? ct("followed") : ct("unfollowed"), { sub: ct("followDemo"), data: { following: p.data.follow } });
   return real(async () => {
     await assertCan("comments.write", undefined, c.wsKey);
-    if (!(await canUserRead(serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check"), c.uid, c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
+    if (!(await canSelfRead(c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
     if (p.data.follow) await notifyRepos.follows.follow(c.uid, p.data.objectType, p.data.objectId);
     else await notifyRepos.follows.unfollow(c.uid, p.data.objectType, p.data.objectId);
     return okResult(p.data.follow ? ct("followed") : ct("unfollowed"), { data: { following: p.data.follow } });
@@ -138,8 +138,8 @@ export async function searchMentionable(input: { objectType: string; objectId: s
   if (c.demo) return okResult("", { data: { people: [] } });
   return real(async () => {
     await assertCan("comments.write", undefined, c.wsKey);
+    if (!(await canSelfRead(c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
     const db = serviceAs({ uid: c.uid, workspaceId: c.ws }, "record-collab-read-check");
-    if (!(await canUserRead(db, c.uid, c.ws, p.data.objectType, p.data.objectId))) return failResult("denied", ct("denied"));
     const people = (await listMentionable(db, c.ws, p.data.objectType, p.data.objectId, p.data.q)).filter((m) => m.id !== c.uid);
     return okResult("", { data: { people } });
   });

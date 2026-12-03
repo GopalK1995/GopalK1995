@@ -65,7 +65,7 @@ function Members({ d, now }: { d: AccessData; now: string }) {
     return { userId: m.userId, name: m.name, email: m.email, role: m.baseRole, roleId: role?.id, roleName: role?.name, custom: role ? !role.isSystem : false, districts: m.districts, regions: m.regions,
       otherWs: 0, status: m.isActive ? "active" : "deactivated", lastSignIn: m.lastSeenAt ? relTime(m.lastSeenAt, now) : sa("neverSeen") };
   });
-  return <UsersTab rows={rows} wsName={d.wsName} tenantName={d.tenantName} roleOptions={options} activeOwners={d.activeOwners} canInvite={d.perms.invite} showRolesLink={false} />;
+  return <UsersTab rows={rows} wsName={d.wsName} tenantName={d.tenantName} roleOptions={options} activeOwners={d.activeOwners} canInvite={d.perms.invite} showRolesLink={false} hiddenCount={d.hiddenMembers} />;
 }
 
 function Roles({ d, objectPerms }: { d: AccessData; objectPerms: PermissionDef[] }) {

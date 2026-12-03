@@ -19,6 +19,8 @@ import { getLocale } from "@/i18n/server";
 import { ownsOrManages } from "../leads/_lib/sales";
 import { fill, pipelineLabels } from "./_lib/labels";
 import { persistMove } from "./_lib/move";
+import { entryStage } from "./_lib/create";
+import type { DealInput } from "@/lib/db/repo/types";
 import { sliceGraphemes } from "@/lib/text";
 
 export type WonInput = { plan: string; seats: number; value: number; start: string };
@@ -93,5 +95,27 @@ export async function moveDeal(dealId: string, to: DealStage, extra?: { won?: Wo
     const saved = await persistMove(dealsRepo, { ws: ctx.active.ws.uuid, id: deal.id, to, outcome: target.outcome, expectedVersion, extra });
     revalidatePath("/pipeline");
     return okResult(okMsg, { sub: fill(L.savedSub), data: { version: saved.version, stage: to } });
+  });
+}
+
+export type NewDealInput = { name: string; value: number | null; close: string; pipeline?: string | null };
+
+/** New deal from the pipeline page: lands in the first open stage of the shown pipeline, owned by the caller. */
+export async function createDeal(input: NewDealInput): Promise<ActionResult<{ id: string }>> {
+  return runAction<{ id: string }>(async () => {
+    const ctx = await pageCtx();
+    const noun = vocabFor(ctx.active.tenant).n.deal.one;
+    if (ctx.session.demo && !can("moveDeals", { role: ctx.role, support: ctx.support })) return failResult("denied", `Your role cannot add a ${noun}.`);
+    if (!ctx.session.demo) await assertCan("deals.write", { type: "deal", id: "", workspaceId: ctx.active.ws.id, ownerId: ctx.session.uid });
+    const name = String(input.name ?? "").trim();
+    if (name.length < 2 || name.length > 200) return failResult("invalid", "Enter a name of 2 to 200 characters.");
+    if (input.value !== null && (!Number.isFinite(input.value) || input.value < 0 || input.value > 1e12)) return failResult("invalid", "Value must be zero or more.");
+    if (input.close && !/^\d{4}-\d{2}-\d{2}$/.test(input.close)) return failResult("invalid", "Pick a valid expected close date.");
+    if (ctx.session.demo) return okResult(`${name} added`, { sub: "Demo workspace: nothing was saved." });
+    const row = await dealsRepo.create(ctx.active.ws.uuid, {
+      ...entryStage(await loadPipelines(ctx, "deal"), input.pipeline), name, ownerId: ctx.session.uid, valueInr: input.value ?? 0, expectedCloseOn: input.close || null,
+    } as DealInput);
+    revalidatePath("/pipeline");
+    return okResult(`${name} added`, { data: { id: row.id } });
   });
 }

@@ -2,6 +2,7 @@
 // Real sessions read their own workspace only; demo sessions read the labelled sample dataset. A reading that cannot be
 // computed shows "No data", never 0. Viewers get the same page with names and record links removed.
 import { Callout } from "@/components/ui/callout";
+import { withoutTestAccounts } from "@/lib/members/test-accounts";
 import { TeamChart } from "./analytics/_components/team-chart";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,7 +14,8 @@ import { channelMix, isDemo } from "@/lib/data/metrics";
 import type { Account, Campaign, CampaignDay, Deal, Lead, Task, TeamMember } from "@/lib/data/types";
 import { TILE_CATALOGUE } from "@/lib/config/types";
 import { getFormatters } from "@/i18n/formatters";
-import { vocabFor } from "@/lib/vertical";
+import { verticalOf, vocabFor } from "@/lib/vertical";
+import { makeRewriter } from "@/lib/config/rewrite";
 import { loadList } from "./integrations/_lib/view";
 import { PvoFallback, PvoSection } from "./_components/home-pvo";
 import { buildChecklist, pending, type Step } from "./_lib/first-run";
@@ -74,7 +76,9 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   const rooms = vocabFor(active.tenant).rooms || null;
   const ids = cfg.dashboard.kpiTiles;
   const range = parseRange(sp.range, now); // AUD-165: one window for the lead tiles, funnel, mix and paid vs organic (same control as Campaigns and Analytics)
-  const tileLabel = (id: string) => relabelWindow(TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id, range);
+  // Neutral and restaurant wording reaches the headline tiles too (their catalogue labels are written with the older nouns).
+  const tv = vocabFor(active.tenant), tileNouns = tv.id === "general" ? makeRewriter({ lead: { one: "lead", many: "leads" }, demo: { one: "demo", many: "demos" } }, tv.n) : null;
+  const tileLabel = (id: string) => { const l = TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id; return relabelWindow(tileNouns ? tileNouns(l) : l, range); };
   const ledger = tiles(ids, { leads, deals, days, stages, now, slaHours, converted, rooms, rangeDays: range.days, agg: pipelineAgg }).map((x) => ({ ...x, label: tileLabel(x.id), deltaLabel: t("vsPrev") }));
 
   const month = f.monthYear(ruler.month + "-01T12:00:00Z");
@@ -85,8 +89,8 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   if (!session.demo && !masked && !active.support) {
     const canImport = can(principal, "leads.import"), canInt = can(principal, "integrations.read");
     let connected: boolean | null = null;
-    if (canInt) { const res = await loadList(active.ws.uuid, active.tenant.vertical ?? "legal").catch(() => null); if (res && res.status === "ok") connected = res.rows.some((r) => r.chip === "connected"); }
-    const memberCount = failed.includes("Team and targets") ? null : team.length;
+    if (canInt) { const res = await loadList(active.ws.uuid, verticalOf(active.tenant)).catch(() => null); if (res && res.status === "ok") connected = res.rows.some((r) => r.chip === "connected"); }
+    const memberCount = failed.includes("Team and targets") ? null : withoutTestAccounts(team.map((m) => ({ ...m, userId: m.id })), session.uid).length; // QA personas are not teammates
     const steps = buildChecklist({ hasTarget: target !== null, leadCount, connected, memberCount, can: { settings: canSettings, importData: canImport, integrations: canInt } });
     if (pending(steps) > 0) checklist = [...steps, { id: "pace", done: false, href: "", info: true }];
   }

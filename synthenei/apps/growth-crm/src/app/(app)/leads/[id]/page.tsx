@@ -122,8 +122,10 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       actions={<LeadPrevNext id={lead.id} noun={hosp ? "enquiry" : "lead"} />}
       title={<span lang={langOf(name)}>{name}</span>}
       sub={<>
-        {lead.title} {ld.subAt} {account && !masked ? <Link href={`/accounts/${account.id}`} className="font-medium text-ink hover:text-accent">{firm}</Link> : firm}
-        {" · "}{ld.district(account?.district ?? shortCity(lead.city))}
+        {v.id === "general" && !account ? (lead.title ? `${lead.title} · ` : "") : <>
+          {lead.title} {ld.subAt} {account && !masked ? <Link href={`/accounts/${account.id}`} className="font-medium text-ink hover:text-accent">{firm}</Link> : firm}
+          {" · "}
+        </>}{ld.district(account?.district ?? shortCity(lead.city))}
       </>}>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {topicFor(active.ws.uuid, "lead", lead.id) && <PresenceFaces topic={topicFor(active.ws.uuid, "lead", lead.id)!} canRead />}

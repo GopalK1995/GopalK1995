@@ -8,7 +8,11 @@ export const brandDefaults = (tenantId: string): BrandDefaults => {
   const t = TENANTS.find((x) => x.id === tenantId);
   return { id: tenantId, name: t?.name ?? tenantId, product: t?.product ?? "Growth CRM", hue: t?.hue ?? 245 };
 };
-export const presetOfTenant = (tenantId: string): PresetId => TENANTS.find((x) => x.id === tenantId)?.vertical ?? "legal";
+/** Built-in organisations keep their wording (no vertical on the record means legal); every other one starts neutral. */
+export const presetOfTenant = (tenantId: string): PresetId => {
+  const t = TENANTS.find((x) => x.id === tenantId);
+  return t ? t.vertical ?? "legal" : "blank";
+};
 /** preset ⊕ overrides, falling back to the bare preset if the merged document breaks a cross-field rule. */
 export function resolveEffective(tenantId: string, overrides: ConfigOverrides | undefined): TenantConfig {
   const base = presetConfig(overrides?.preset ?? presetOfTenant(tenantId), brandDefaults(tenantId));

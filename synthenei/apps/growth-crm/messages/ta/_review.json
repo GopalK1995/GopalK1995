@@ -55,7 +55,14 @@
         "find": true,
         "current": true,
         "create": true,
-        "ownerOnly": true
+        "ownerOnly": true,
+        "newTitle": true,
+        "newDesc": true,
+        "name": true,
+        "region": true,
+        "submit": true,
+        "creating": true,
+        "cancel": true
       },
       "language": {
         "label": true,
@@ -644,6 +651,10 @@
       "teamOwnParent": true,
       "membersTitle": true,
       "membersSub": true,
+      "membersHidden": true,
+      "inviteSelf": true,
+      "inviteAlreadyMember": true,
+      "inviteSuspendedMember": true,
       "colName": true,
       "colRole": true,
       "colTerritory": true,

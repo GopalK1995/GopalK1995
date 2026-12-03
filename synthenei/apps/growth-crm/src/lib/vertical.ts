@@ -3,8 +3,9 @@
 // importable from server components, client components and middleware.
 import type { DealStage, FirmSize, LeadStage } from "./data/types";
 import { TENANTS } from "./tenancy";
+import { GENERAL_COPY } from "./vertical-general";
 
-export type Vertical = "legal" | "hospitality";
+export type Vertical = "legal" | "hospitality" | "general";
 /** Singular/plural pair: `nc(2, v.n.lead)` -> "2 leads". */
 export interface Noun { one: string; many: string }
 export const nc = (n: number, x: Noun) => `${n} ${n === 1 ? x.one : x.many}`;
@@ -598,8 +599,19 @@ const HOSPITALITY: Vocab = {
   // @@HOSP
 };
 
+/** Overlay for the neutral template: objects merge, everything else (text, arrays, copy functions) replaces. */
+function overlay<T>(base: T, over: unknown): T {
+  if (over === undefined) return base;
+  const plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
+  if (!plain(base) || !plain(over)) return over as T;
+  const out: Record<string, unknown> = { ...base };
+  for (const k of Object.keys(over)) out[k] = overlay((base as Record<string, unknown>)[k], over[k]);
+  return out as T;
+}
+const GENERAL: Vocab = overlay(LEGAL, GENERAL_COPY);
+
 /** Template layer (functions + page copy). INTERNAL: pages must go through vocabFor()/useVocab(), never import this. */
-const TEMPLATES: Record<Vertical, Vocab> = { legal: LEGAL, hospitality: HOSPITALITY };
+const TEMPLATES: Record<Vertical, Vocab> = { legal: LEGAL, hospitality: HOSPITALITY, general: GENERAL };
 
 // ---------------------------------------------------------------- preset data (JSON-mergeable, no functions/JSX)
 import { MODULE_KEYS, MODULE_ROUTE, moduleForPath, type ModuleKey } from "./vertical-routes";
@@ -608,7 +620,7 @@ export { MODULE_KEYS, MODULE_ROUTE, moduleForPath, type ModuleKey };
 export { FONT_STACKS } from "./config/fonts";
 import { makeRewriter, rewriteDeep } from "./config/rewrite";
 export interface TenantConfigPreset {
-  id: "legal" | "hospitality" | "blank";
+  id: "legal" | "hospitality" | "blank" | "restaurant";
   /** Which template set supplies page copy that is not (yet) a data field. */
   base: Vertical;
   search: string; rooms: number;
@@ -628,8 +640,19 @@ const fromTemplate = (id: TenantConfigPreset["id"], base: Vertical, features: Te
 export const PRESETS: Record<TenantConfigPreset["id"], TenantConfigPreset> = {
   legal: fromTemplate("legal", "legal", { ecourts: true, hearings: true }, ["won", "new", "conv", "cost"]),
   hospitality: fromTemplate("hospitality", "hospitality", { ecourts: false, hearings: false }, ["won", "new", "conv", "cost"]),
-  // Blank: neutral nouns; page copy still comes from the legal template until a tenant overrides it (CONFIG agent editors).
-  blank: { ...fromTemplate("blank", "legal", { ecourts: false, hearings: false }, ["won", "new", "conv", "cost"]), n: { lead: { one: "lead", many: "leads" }, deal: { one: "deal", many: "deals" }, demo: { one: "meeting", many: "meetings" }, firm: { one: "account", many: "accounts" } }, nav: { leads: "Leads", accounts: "Accounts", sell: "Sell" } },
+  // The neutral default for any lead-driven business.
+  blank: fromTemplate("blank", "general", { ecourts: false, hearings: false }, ["won", "new", "conv", "cost"]),
+  // Restaurants: the neutral copy with restaurant nouns (the rewriter carries them through every page string).
+  restaurant: {
+    ...fromTemplate("restaurant", "general", { ecourts: false, hearings: false }, ["won", "new", "conv", "cost"]),
+    search: "Search guests, venues, towns",
+    n: { lead: { one: "guest", many: "guests" }, deal: { one: "booking", many: "bookings" }, demo: { one: "visit", many: "visits" }, firm: { one: "venue", many: "venues" } },
+    nav: { leads: "Guests", accounts: "Venues", sell: "Bookings" },
+    leadStage: { new: "New enquiry", contacted: "Contacted", qualified: "Date and party confirmed", demo_booked: "Visit booked", demo_done: "Visit done", proposal: "Quote sent", won: "Booked", lost: "Lost" },
+    dealStage: { discovery: "Enquiry", demo_scheduled: "Visit scheduled", demo_done: "Visit done", proposal: "Quote sent", negotiation: "Final confirmation", won: "Booked", lost: "Lost" },
+    funnel: { visit: "Website visitors (consented)", cta: "Enquire click", form: "Form start", lead: "Enquiry", qualified: "Qualified", demo: "Visit booked", demo_done: "Visit done", won: "Booked" },
+    plans: ["Table booking", "Private party", "Catering"],
+  },
 };
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends (infer U)[] ? U[] : T[K] extends object ? DeepPartial<T[K]> : T[K] };
 /** Per-tenant overrides, merged over a preset. Data only. */
@@ -649,7 +672,8 @@ export function effectiveConfig(t: TenantLike): TenantConfigPreset {
   const id = typeof t === "string" ? t : t?.id ?? "";
   // Per-request overrides ride on the tenant object (server: requireActive attaches them; client: ShellCtx.tenant).
   const ov = (typeof t === "object" && t?.config) || overridesFor(id);
-  const preset = PRESETS[ov?.preset ?? verticalOf(t)];
+  const v = verticalOf(t);
+  const preset = PRESETS[ov?.preset ?? (v === "general" ? "blank" : v)];
   return deepMerge(preset, ov);
 }
 /** Pure: preset/effective config -> the Vocab pages consume (data fields from config, copy from the base template). */
@@ -669,10 +693,14 @@ export function resolveVocab(cfg: TenantConfigPreset): Vocab {
 
 type TenantLike = { vertical?: Vertical; id?: string; config?: TenantConfigOverrides } | string | null | undefined;
 export function verticalOf(t: TenantLike): Vertical {
-  if (!t) return "legal";
-  if (typeof t === "string") return TENANTS.find((x) => x.id === t)?.vertical ?? "legal";
-  return t.vertical ?? (t.id ? TENANTS.find((x) => x.id === t.id)?.vertical : undefined) ?? "legal";
+  if (!t) return "general";
+  if (typeof t === "string") return TENANTS.find((x) => x.id === t)?.vertical ?? fixtureDefault(t);
+  const chosen = t.config?.preset; // the organisation's stored industry set wins over the built-in one
+  if (chosen) return PRESETS[chosen].base;
+  return t.vertical ?? (t.id ? TENANTS.find((x) => x.id === t.id)?.vertical ?? fixtureDefault(t.id) : "general");
 }
+/** Organisations that predate industry sets keep their wording (LAWSOME, Kaveri); every other one starts neutral. */
+const fixtureDefault = (id: string): Vertical => (TENANTS.some((x) => x.id === id) ? "legal" : "general");
 /** Server side: `vocabFor(active.tenant)`. Client side: `useVocab()` from components/shell/providers. */
 export const vocabFor = (t: TenantLike): Vocab => resolveVocab(effectiveConfig(t));
 

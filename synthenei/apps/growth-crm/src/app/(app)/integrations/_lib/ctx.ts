@@ -1,5 +1,6 @@
 // Server context for the integrations actions and pages. Not a "use server" file. Demo never builds a database client.
 import { requireActive } from "@/lib/auth/server";
+import { verticalOf } from "@/lib/vertical";
 import { assertCan, loadPrincipal } from "@/lib/authz/load";
 import { can, type Principal } from "@/lib/authz";
 import { dbForRequest, type Db } from "@/lib/db/client";
@@ -28,7 +29,7 @@ export async function viewCtx() {
   const { session, active } = await requireActive();
   const principal = await loadPrincipal();
   return {
-    demo: session.demo === true, uid: session.uid, role: active.role, ws: active.ws.uuid, vertical: active.tenant.vertical ?? "legal",
+    demo: session.demo === true, uid: session.uid, role: active.role, ws: active.ws.uuid, vertical: verticalOf(active.tenant),
     canRead: can(principal, "integrations.read"), canManage: can(principal, "integrations.manage"), support: !!active.support, principal,
   };
 }

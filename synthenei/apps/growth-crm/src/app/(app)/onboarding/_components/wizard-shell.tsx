@@ -78,16 +78,17 @@ export function WizardShell(p: Props) {
   );
 }
 
-function TemplateStep({ current, pending, onPick }: { current: string; pending: boolean; onPick: (kit: "legal" | "hospitality" | "blank") => void }) {
-  const KITS: { id: "legal" | "hospitality" | "blank"; name: string; body: string }[] = [
+function TemplateStep({ current, pending, onPick }: { current: string; pending: boolean; onPick: (kit: "legal" | "hospitality" | "blank" | "restaurant") => void }) {
+  const KITS: { id: "legal" | "hospitality" | "blank" | "restaurant"; name: string; body: string }[] = [
+    { id: "blank", name: "General business", body: "Neutral labels (leads, contacts, accounts, deals). Rename anything later." },
+    { id: "restaurant", name: "Restaurant", body: "Guests, venues and bookings -- restaurant wording and booking stages." },
     { id: "legal", name: "Legal practice", body: "Cases, hearings, firms and advocates -- legal vocabulary and pipeline stages." },
     { id: "hospitality", name: "Hospitality", body: "Reservations, rooms and party size -- hospitality vocabulary and pipeline stages." },
-    { id: "blank", name: "Blank", body: "Neutral labels (leads, deals, accounts). Rename anything later." },
   ];
   return (
     <>
       <CardHeader title="Pick a starter kit" sub="Sets the labels, pipeline stages and dashboard tiles you start with. You can change any of it later in Settings." />
-      <CardBody className="grid gap-3 sm:grid-cols-3">
+      <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {KITS.map((k) => (
           <button key={k.id} type="button" disabled={pending} onClick={() => onPick(k.id)}
             className="flex flex-col gap-1 rounded-control border border-line-strong p-3 text-start hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-paper-2"

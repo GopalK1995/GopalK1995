@@ -19,6 +19,8 @@ export interface AccessData {
   perms: { members: boolean; invite: boolean; roles: boolean; teams: boolean };
   members: MemberRecord[]; roles: RoleRecord[]; teams: TeamRecord[]; policy: Policy; activeOwners: number;
   held: Record<string, HeldView>;
+  /** QA personas left out of `members` (they still hold a membership and a seat). */
+  hiddenMembers?: number;
 }
 export type AccessResult =
   | { status: "ok"; data: AccessData; failed: string[] }
@@ -58,7 +60,8 @@ export async function loadAccess(): Promise<AccessResult> {
     ]);
     if (failed.length === 4) return { status: "error" };
     // QA personas are hidden from the live list (display only; the owner count and every guard still use the full set, nothing is deleted).
-    return { status: "ok", failed, data: { ...base, members: withoutTestAccounts(members, session.uid), roles, teams, policy, activeOwners: activeOwnerCount(members) } };
+    const visible = withoutTestAccounts(members, session.uid);
+    return { status: "ok", failed, data: { ...base, members: visible, hiddenMembers: members.length - visible.length, roles, teams, policy, activeOwners: activeOwnerCount(members) } };
   } catch (e) {
     console.error("[settings/roles] load", e);
     return { status: "error" };

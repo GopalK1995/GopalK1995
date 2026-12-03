@@ -4,7 +4,7 @@ import { STEP_IDS, type KitId, type OnboardingState, type StepId, type StepStatu
 
 export const emptyState = (): OnboardingState => ({ v: 1, kit: null, steps: {}, startedAt: null, completedAt: null });
 
-const KITS: KitId[] = ["legal", "hospitality", "blank"];
+const KITS: KitId[] = ["legal", "hospitality", "blank", "restaurant"];
 /** Tolerant parse of whatever a cookie or a jsonb column holds. Unknown steps and statuses are dropped, never trusted. */
 export function parseState(raw: unknown): OnboardingState {
   const base = emptyState();

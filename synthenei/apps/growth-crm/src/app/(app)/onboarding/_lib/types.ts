@@ -2,7 +2,7 @@
 export const STEP_IDS = ["template", "branding", "modules", "pipelines", "fields", "team", "integration", "import"] as const;
 export type StepId = (typeof STEP_IDS)[number];
 export type StepStatus = "todo" | "done" | "skipped";
-export type KitId = "legal" | "hospitality" | "blank";
+export type KitId = "legal" | "hospitality" | "blank" | "restaurant";
 
 export interface StepRecord { status: StepStatus; at: string }
 export interface OnboardingState {

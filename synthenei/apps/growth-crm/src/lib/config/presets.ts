@@ -32,11 +32,13 @@ const INTERESTS: Record<PresetId, string[]> = {
   legal: ["Civil", "Criminal", "Family", "Property", "Corporate", "Labour", "Tax"],
   hospitality: ["Couples", "Family", "Friends group", "Workation", "Wedding & events", "Corporate retreat", "Trekking"],
   blank: [],
+  restaurant: ["Dine in", "Private party", "Catering", "Corporate booking", "Events"],
 };
 const HOURS: Record<PresetId, BusinessHours> = {
   legal: { days: [1, 2, 3, 4, 5, 6], start: "10:00", end: "19:00" },
   hospitality: { days: [0, 1, 2, 3, 4, 5, 6], start: "08:00", end: "21:00" },
   blank: { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" },
+  restaurant: { days: [0, 1, 2, 3, 4, 5, 6], start: "11:00", end: "23:00" },
 };
 export const DEFAULT_CHARTS = ["perDay", "mix", "funnel", "cpd", "accounts", "team"];
 

@@ -30,7 +30,7 @@ type Row = Account & { focus: string[]; sites: number; openValue: number; openCo
 export default async function Accounts({ searchParams }: { searchParams: Promise<SP> }) {
   const { ds, now, role, support, session, scope, masked, active } = await pageCtx();
   const { inrCompact, number: num, percent: pct, relTime, collator } = await getFormatters();
-  const v = vocabFor(active.tenant), ac = v.ac, hosp = v.id === "hospitality", STATUS_LABEL = ac.status;
+  const v = vocabFor(active.tenant), ac = v.ac, hosp = v.id === "hospitality", general = v.id === "general", STATUS_LABEL = ac.status;
   const sp = await searchParams;
   const [accounts, allDeals, team, allLeads] = await Promise.all([ds.accounts(), ds.deals(), ds.team(), ds.leads()]);
   const deals = scope.deals(allDeals);
@@ -40,7 +40,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
 
   const rows: Row[] = accounts.map((a) => {
     const open = deals.filter((d) => d.accountId === a.id && d.stage !== "won" && d.stage !== "lost");
-    return { ...a, focus: hosp ? a.roomsOfInterest ?? [] : courtFocus(a.courts), sites: hosp ? a.stays ?? 0 : firmSites(a).length, openValue: open.reduce((s, d) => s + d.value, 0), openCount: open.length, ownerName: nameOf(a.ownerId) };
+    return { ...a, focus: hosp ? a.roomsOfInterest ?? [] : general ? [] : courtFocus(a.courts), sites: hosp ? a.stays ?? 0 : general ? 0 : firmSites(a).length, openValue: open.reduce((s, d) => s + d.value, 0), openCount: open.length, ownerName: nameOf(a.ownerId) };
   });
   const q = (sp.q ?? "").toLowerCase().trim();
   const filtered = rows.filter((r) =>
@@ -56,7 +56,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   filtered.sort(sorters[sp.sort ?? "open"] ?? sorters.open);
 
   const districts = [...new Set(accounts.map((a) => a.district))].sort();
-  const courtOpts = (hosp ? [...new Set(rows.flatMap((r) => r.focus))].sort() : COURT_FILTERS).filter((c) => rows.some((r) => r.focus.includes(c)));
+  const courtOpts = general ? [] : (hosp ? [...new Set(rows.flatMap((r) => r.focus))].sort() : COURT_FILTERS).filter((c) => rows.some((r) => r.focus.includes(c)));
   const owners = [...new Set(accounts.map((a) => a.ownerId))];
   const multi = rows.filter((r) => r.sites >= 2).length;
   const customers = accounts.filter((a) => a.status === "customer");
@@ -73,7 +73,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   const firmNoun = v.n.firm.many;
 
   const ctx = { role, support, uid: session.uid };
-  const cols: Column<Row>[] = [
+  const allCols: Column<Row>[] = [
     { key: "name", header: ac.colName, mobile: "title", cell: (r) => (
       <div className="min-w-0">
         <Link href={`/accounts/${r.id}`} className="block truncate font-medium text-ink hover:text-accent">{r.name}</Link>
@@ -96,6 +96,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     { key: "last", header: "Last touch", align: "right", cell: (r) => <span className="text-[12px] text-ink-2">{relTime(r.lastActivityAt, now)}</span> },
     { key: "status", header: "Status", mobile: "action", cell: (r) => <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge> },
   ];
+  const cols = general ? allCols.filter((c) => !["court", "areas", "lawyers", "sites"].includes(c.key)) : allCols;
 
   return (
     <>
@@ -107,7 +108,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
         <StaggerItem className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Kpi label={ac.kAll} value={accounts.length} foot={<>{ac.kAllFoot(rows.filter((r) => r.openCount).length)}</>} />
           <Kpi label={hosp ? (rep ? "My open bookings value" : "Open enquiry value") : rep ? "My open pipeline" : "Open pipeline"} metric="M34" value={pipelineTotals(deals, now).openValue} format="inrCompact" foot={<>{ac.kOpenFoot(rows.reduce((s, r) => s + r.openCount, 0))}</>} />
-          <Kpi label={ac.kMulti} metric="M55" value={ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)} format="pct" foot={<>{ac.kMultiFoot(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)}</>} />
+          {!general && <Kpi label={ac.kMulti} metric="M55" value={ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)} format="pct" foot={<>{ac.kMultiFoot(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)}</>} />}
           <Kpi label={ac.kArr} value={arr} format="inrCompact" foot={<>{ac.kArrFoot(customers.length)}</>} />
         </StaggerItem>
 
@@ -129,11 +130,11 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
             <div className="flex flex-col gap-3 px-4 pt-4 pb-3 sm:px-5">
               <FilterBar search={ac.search} filters={[
                 { key: "district", label: ac.colDistrict, options: districts.map((d) => ({ value: d, label: d })) },
-                { key: "court", label: ac.fCourt, options: courtOpts.map((c) => ({ value: c, label: c })) },
+                ...(general ? [] : [{ key: "court", label: ac.fCourt, options: courtOpts.map((c) => ({ value: c, label: c })) }]),
                 { key: "size", label: ac.fSize, options: SIZES.map((s) => ({ value: s, label: v.partySize[s] })) },
                 { key: "status", label: "Status", options: (["prospect", "trial", "customer", "churned"] as const).map((s) => ({ value: s, label: STATUS_LABEL[s] })) },
                 { key: "owner", label: "Owner", options: [...(rep ? [{ value: "me", label: "Mine" }] : []), ...owners.map((o) => ({ value: o, label: nameOf(o) }))] },
-                { key: "sort", label: "Sort", options: [{ value: "recent", label: "Last activity" }, { value: "lawyers", label: ac.sortLawyers }, { value: "name", label: "Name A–Z" }] },
+                { key: "sort", label: "Sort", options: [{ value: "recent", label: "Last activity" }, ...(general ? [] : [{ value: "lawyers", label: ac.sortLawyers }]), { value: "name", label: "Name A–Z" }] },
               ]} />
               <p className="text-[12px] text-ink-3 num" aria-live="polite">{ac.showing(filtered.length, accounts.length, !!sp.sort)}</p>
             </div>

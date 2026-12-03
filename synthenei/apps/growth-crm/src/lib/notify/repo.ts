@@ -1,7 +1,9 @@
 // Request-scoped repositories (user JWT, so RLS applies) for comments, notifications, prefs, rules, follows and the
 // activity feed, plus the service-role mention lookup. Tables are not in supabase/types.ts yet, so rows are mapped by hand.
 import { dbForRequest, type Db } from "@/lib/db/client";
-import { DbError, throwIfError } from "@/lib/db/errors";
+import { DbError, isMissingFunction, throwIfError } from "@/lib/db/errors";
+import { rpcCall } from "@/lib/db/rpc";
+import { OBJECT_TABLE } from "./urls";
 import { toCamel } from "@/lib/db/map";
 import { from, type Qb } from "@/lib/db/query";
 import { isQuietKind, quietKind } from "./prefs";
@@ -207,7 +209,16 @@ function toFeed(r: Rec): FeedItem {
 
 export const notifyRepos = createNotifyRepos();
 
-/** Everyone in the workspace who can read this record. Service role: authz.user_can_read is not callable by users. */
+/** Can the signed-in user read this record? Asked with their own token, so row security decides (the same rules comments use). */
+export async function canSelfRead(ws: string, type: string, id: string, getDb: DbProvider = dbForRequest): Promise<boolean> {
+  const table = type.startsWith("obj:") ? "records" : OBJECT_TABLE[type];
+  if (!table) return false;
+  const { data, error } = await from(await getDb(), table).select("id").eq("workspace_id", ws).eq("id", id).maybeSingle();
+  throwIfError(error);
+  return !!data;
+}
+
+/** Everyone in the workspace who can read this record. Service role: user_can_read is not callable by users. */
 export async function listMentionable(db: Db, ws: string, type: string, id: string, q = ""): Promise<Mentionable[]> {
   const m = await from(db, "memberships").select("user_id").eq("workspace_id", ws).eq("is_active", true).limit(200);
   throwIfError(m.error);
@@ -222,9 +233,13 @@ export async function listMentionable(db: Db, ws: string, type: string, id: stri
   return out.slice(0, 8);
 }
 
+/**
+ * Another user's read access (mentions). Goes through public.user_can_read (migration 0049): the authz schema is not exposed by
+ * the API (406). Until 0049 is applied nobody else counts as readable, so mentions are unavailable rather than failing.
+ */
 export async function canUserRead(db: Db, userId: string, ws: string, type: string, id: string): Promise<boolean> {
-  const c = db as unknown as { schema(s: string): { rpc(f: string, a: Rec): PromiseLike<{ data: unknown; error: { message?: string } | null }> } };
-  const { data, error } = await c.schema("authz").rpc("user_can_read", { p_user: userId, p_ws: ws, p_type: type, p_id: id });
+  const { data, error } = await rpcCall(db, "user_can_read", { p_user: userId, p_ws: ws, p_type: type, p_id: id });
+  if (error && isMissingFunction(error)) return false;
   if (error) throw new DbError("error", "error");
   return data === true;
 }

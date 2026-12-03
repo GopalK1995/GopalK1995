@@ -55,22 +55,49 @@ function touchPatch(c: Ctx, lead: Lead, channel: string): Record<string, unknown
   };
 }
 
-export async function logCall(c: Ctx, lead: Lead, expectedVersion: number, i: { outcome: string; minutes: number | null; notes: string; nextDate: string }, msg: { saved: string; followUp: string }): Promise<ActionResult<{ version: number }>> {
-  await c.repos.activities.create(c.ws, { kind: "call", leadId: lead.id, ownerId: c.uid, outcome: i.outcome, durationMins: i.minutes == null ? null : Math.round(i.minutes), body: i.notes || null, doneAt: iso(c.now), source: "manual" } as ActivityInput);
-  const patch: Record<string, unknown> = touchPatch(c, lead, "other");
-  if (i.nextDate) {
-    const due = istToIso(i.nextDate, "10:00");
-    await c.repos.tasks.create(c.ws, { leadId: lead.id, title: msg.followUp, kind: "call", assigneeId: lead.ownerId ?? c.uid, createdBy: c.uid, dueAt: due } as TaskInput);
-    patch.nextStepAt = due;
+/**
+ * After a call or email activity is stored. The database trigger on activities (activity_touch_lead) updates the lead in the same
+ * insert and bumps its version, so a version read before the insert is always stale: re-read, then write, retrying once.
+ * Returns the lead version, or null when the summary could not be written. Never throws: the activity is already saved, and
+ * reporting failure here made people log the same call again.
+ */
+async function touchAfterActivity(c: Ctx, leadId: string, channel: string, extra: Record<string, unknown>): Promise<number | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fresh = await c.repos.leads.get(c.ws, leadId);
+      if (!fresh) return null;
+      const row = await c.repos.leads.update(c.ws, leadId, fresh.version, { ...touchPatch(c, fresh, channel), ...extra } as Partial<LeadInput>);
+      return row.version;
+    } catch (e) {
+      if (attempt === 1) console.error("[leads] activity saved, lead summary not updated", e instanceof Error ? e.message : "unknown");
+    }
   }
-  const row = await c.repos.leads.update(c.ws, lead.id, expectedVersion, patch as Partial<LeadInput>);
-  return okResult(msg.saved, { data: { version: row.version } });
+  return null;
 }
 
-export async function logEmail(c: Ctx, lead: Lead, expectedVersion: number, subject: string, msg: { saved: string }): Promise<ActionResult<{ version: number }>> {
+/** Logging is append-only, so it takes no expected version: someone else's edit to the lead never blocks recording a call that happened. */
+export async function logCall(c: Ctx, lead: Lead, i: { outcome: string; minutes: number | null; notes: string; nextDate: string }, msg: { saved: string; followUp: string; followUpFailed: string }): Promise<ActionResult<{ version?: number; warning?: string }>> {
+  await c.repos.activities.create(c.ws, { kind: "call", leadId: lead.id, ownerId: c.uid, outcome: i.outcome, durationMins: i.minutes == null ? null : Math.round(i.minutes), body: i.notes || null, doneAt: iso(c.now), source: "manual" } as ActivityInput);
+  const extra: Record<string, unknown> = {};
+  let warning: string | undefined;
+  if (i.nextDate) {
+    const due = istToIso(i.nextDate, "10:00");
+    try {
+      await c.repos.tasks.create(c.ws, { leadId: lead.id, title: msg.followUp, kind: "call", assigneeId: lead.ownerId ?? c.uid, createdBy: c.uid, dueAt: due } as TaskInput);
+      extra.nextStepAt = due;
+    } catch (e) {
+      console.error("[leads] call saved, follow-up task not created", e instanceof Error ? e.message : "unknown");
+      warning = msg.followUpFailed;
+    }
+  }
+  const version = await touchAfterActivity(c, lead.id, "other", extra);
+  return okResult(msg.saved, { data: { version: version ?? undefined, warning } });
+}
+
+export async function logEmail(c: Ctx, lead: Lead, subject: string, msg: { saved: string }): Promise<ActionResult<{ version?: number }>> {
   await c.repos.activities.create(c.ws, { kind: "email", leadId: lead.id, ownerId: c.uid, direction: "outbound", subject, doneAt: iso(c.now), source: "manual" } as ActivityInput);
-  const row = await c.repos.leads.update(c.ws, lead.id, expectedVersion, touchPatch(c, lead, "email") as Partial<LeadInput>);
-  return okResult(msg.saved, { data: { version: row.version } });
+  const version = await touchAfterActivity(c, lead.id, "email", {});
+  return okResult(msg.saved, { data: { version: version ?? undefined } });
 }
 
 /** Meeting activity (calendar placeholder: scheduled_at, no external calendar write) plus a prep task due at the slot. */

@@ -38,7 +38,14 @@
     "find": "Find workspace",
     "current": "Current",
     "create": "Create workspace",
-    "ownerOnly": "Owner only"
+    "ownerOnly": "Owner only",
+    "newTitle": "New workspace in {tenant}",
+    "newDesc": "A separate data area with its own members, leads and pipeline. You become its Owner.",
+    "name": "Workspace name",
+    "region": "Area label (optional)",
+    "submit": "Create workspace",
+    "creating": "Creating",
+    "cancel": "Cancel"
   },
   "language": {
     "label": "Language",

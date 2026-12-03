@@ -281,3 +281,22 @@ describe("teams", () => {
     expect(f.writes).toEqual([]);
   });
 });
+
+describe("invite of someone already here (F76, live 403 on 3 Dec)", () => {
+  it("own address: plain message, the database is not called", async () => {
+    const f = setup("owner", "u-owner");
+    const r = await inviteMember({ email: "U-Owner@x.test", roleId: roleId.sales_rep });
+    expect(r).toMatchObject({ ok: false, code: "invalid" });
+    expect(r.message).toContain("your own sign-in address");
+    expect(f.writes).toEqual([]);
+    expect(state.serviceInvites).toEqual([]);
+  });
+  it("an existing member is not silently re-roled or reactivated", async () => {
+    const f = setup("owner", "u-owner", seed({ memberships: [member("u-owner", "owner"), member("u-rep", "sales_rep"), member("u-view", "viewer", { is_active: false })] }));
+    const a = await inviteMember({ email: "u-rep@x.test", roleId: roleId.viewer });
+    expect(a.message).toContain("already a member");
+    const b = await inviteMember({ email: "u-view@x.test", roleId: roleId.viewer });
+    expect(b.message).toContain("Reactivate");
+    expect(f.writes).toEqual([]);
+  });
+});

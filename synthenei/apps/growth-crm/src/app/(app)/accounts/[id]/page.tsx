@@ -47,7 +47,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const { inr, inrCompact, number: num, relTime, dateShort: fmtDate, date: fmtDateY, time: fmtTime } = await getFormatters();
   const { ds, now, role, support, session, scope, masked, active } = await pageCtx();
-  const v = vocabFor(active.tenant), ac = v.ac, d_ = ac.d, hosp = v.id === "hospitality", STATUS_LABEL = ac.status, DECISION = ac.decision;
+  const v = vocabFor(active.tenant), ac = v.ac, d_ = ac.d, hosp = v.id === "hospitality", general = v.id === "general", STATUS_LABEL = ac.status, DECISION = ac.decision;
   const acc = await ds.account(id);
   if (!acc) notFound();
   const [allLeads, allDeals, team, acts] = await Promise.all([ds.leads(), ds.deals(), ds.team(), ds.activities()]);
@@ -59,10 +59,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
   const timeline = acts.filter((a) => ids.has(a.leadId)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 18);
   const nameOf = (uid?: string) => team.find((t) => t.id === uid)?.name;
   const owner = nameOf(acc.ownerId) ?? "Unassigned";
-  const sites = firmSites(acc), focus = hosp ? acc.roomsOfInterest ?? [] : courtFocus(acc.courts);
+  const sites = firmSites(acc), focus = hosp ? acc.roomsOfInterest ?? [] : general ? [] : courtFocus(acc.courts);
   const prices = seatPrices(allDeals);
   const wonAll = allDeals.filter((d) => d.accountId === acc.id && d.stage === "won");
-  const plan = hosp ? wonAll[0]?.stay?.room ?? acc.roomsOfInterest?.[0] ?? v.pl.plans[0] : planFor(acc.lawyers);
+  const plan = hosp ? wonAll[0]?.stay?.room ?? acc.roomsOfInterest?.[0] ?? v.pl.plans[0] : general ? v.pl.plans[0] : planFor(acc.lawyers);
   const nightly = (() => { const n = allDeals.filter((d) => d.stage === "won" && d.seats > 0); return n.length ? Math.round(n.reduce((a, d) => a + d.value / d.seats, 0) / n.length) : 0; })();
   const estimate = hosp ? (wonAll.length ? Math.round(wonAll.reduce((a, d) => a + d.value, 0) / wonAll.length) : nightly * 2) : acc.lawyers * prices[planFor(acc.lawyers)];
   const hospNotes = [
@@ -106,7 +106,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
       <PageHeader eyebrow={d_.eyebrow(acc.district, acc.icpTier, acc.guestKind ? ac.kinds[acc.guestKind] ?? "" : "")} title={acc.name}
         sub={d_.sub(`${acc.locality}, ${shortCity(acc.city)}`, acc.lawyers, clerksFor(acc), owner, acc.stays ?? 0)}
         actions={<>
-          <DetailActions accountId={acc.id} firm={acc.name} seats={hosp ? 2 : acc.lawyers} plan={plan} createDeal={verdict("createDeal", ctx)} logActivity={verdict("logActivity", ctx)} />
+          <DetailActions accountId={acc.id} firm={acc.name} seats={hosp ? 2 : general ? 1 : acc.lawyers} plan={plan} createDeal={verdict("createDeal", ctx)} logActivity={verdict("logActivity", ctx)} />
           <AddContactDialog v={verdict("addContact", { ...ctx, ownerId: rec.ownerId ?? undefined })} accounts={[{ id: acc.id, name: acc.name }]} accountId={acc.id} />
           <EditAccountDialog v={verdict("editAccount", { ...ctx, ownerId: rec.ownerId ?? undefined })} a={ea} districts={districtOpts} />
           <AssignAccountDialog v={verdict("assignAccount", ctx)} a={ea} owners={owners} />
@@ -125,7 +125,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
           <Card>
             <CardHeader title={d_.profile} sub={d_.profileSub(acc.founded, acc.website, acc.stays ?? 0)} />
             <CardBody>
-              <Dl items={hosp ? [
+              <Dl items={general ? [
+                ["Size", v.partySize[acc.size]],
+                ["Last activity", `${relTime(acc.lastActivityAt, now)} (${fmtDateY(acc.lastActivityAt)})`],
+              ] : hosp ? [
                 ["Rooms of interest", (acc.roomsOfInterest ?? []).join(" · ") || "Any"],
                 ["Trip types", (acc.interests ?? []).join(", ") || "Not recorded"],
                 ["Party size", `${v.partySize[acc.size]}${acc.lawyers ? ` (usually ${acc.lawyers} guests)` : ""}`],
@@ -213,7 +216,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
         </StaggerItem>
 
         <StaggerItem className="order-first grid content-start gap-4 lg:order-none lg:col-span-4">
-          <NavyPanel className="p-5">
+          {!general && <NavyPanel className="p-5">
             <div className="text-12 font-medium uppercase tracking-[0.06em] text-navy-ink-3">{hosp ? d_.fitTitle : `${active.tenant.name} plan fit`}</div>
             <div className="mt-2 flex items-end justify-between gap-3">
               <div><div className="text-[22px] font-semibold leading-7">{plan}</div><div className="text-[12px] text-navy-ink-2 num">{d_.fitSub(acc.lawyers)}</div></div>
@@ -223,13 +226,13 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
               {(hosp ? hospNotes : fitNotes(acc)).map((n) => <li key={n} className="flex gap-2"><span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-accent-on-navy" />{n}</li>)}
             </ul>
             <p className="mt-3 text-12 text-navy-ink-3 num">{hosp ? d_.fitFoot(inr(nightly), plan) : d_.fitFoot(inr(prices[planFor(acc.lawyers)]), planFor(acc.lawyers))}</p>
-          </NavyPanel>
+          </NavyPanel>}
 
           <Card>
             <CardHeader title="At a glance" />
             <CardBody>
               <Dl items={[
-                [d_.glance, <span key="h" className="num">{hosp ? num(acc.stays ?? 0) : `~${num(hearingsPerMonth(acc))}`}</span>],
+                ...(general ? [] : [[d_.glance, <span key="h" className="num">{hosp ? num(acc.stays ?? 0) : `~${num(hearingsPerMonth(acc))}`}</span>] as [string, React.ReactNode]]),
                 ["Contacts", <span key="c" className="num">{firmLeads.length}</span>],
                 ["Best score", masked ? "n/a" : contacts[0] ? <ScoreChip key="s" score={contacts[0].score} /> : "n/a"],
                 ["Owner", <span key="o" className="inline-flex items-center gap-1.5"><Avatar name={owner} size={20} />{owner}</span>],

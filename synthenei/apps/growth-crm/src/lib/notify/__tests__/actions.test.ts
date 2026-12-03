@@ -25,6 +25,7 @@ vi.mock("@/lib/db/service", () => ({ serviceDb: () => serviceDbSpy() }));
 vi.mock("@/lib/db/query", () => ({ from: () => ({ select: () => ({ in: async () => ({ data: [{ id: U_NO, full_name: "Nobody Access" }], error: null }) }) }) }));
 vi.mock("@/lib/notify/repo", () => ({
   canUserRead: async (_db: unknown, user: string) => state.readers.has(user),
+  canSelfRead: async () => state.readers.has(U_ME),
   listMentionable: async () => [],
   notifyRepos: {
     comments: { create, edit, remove, get: async () => state.comment },
