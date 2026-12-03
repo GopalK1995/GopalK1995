@@ -10,8 +10,18 @@ import { RequestForm } from "./_components/request-form";
 // Public, tenant-branded notice and request form: /privacy/<workspace slug>. All wording that is specific to the organisation comes from
 // the tenant row and tenant_config.config.privacy; nothing here names a tenant. Not indexed: it is linked from the organisation's own pages.
 export const dynamic = "force-dynamic";
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Privacy", robots: { index: false, follow: false }, referrer: "no-referrer" };
+// Title and description name the organisation in the address, never whichever workspace cookie this browser happens to carry.
+export async function generateMetadata({ params }: { params: Promise<{ ws: string }> }): Promise<Metadata> {
+  const base: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
+  let org = "";
+  if (supabaseConfigured()) {
+    try {
+      const { t } = await getPrT();
+      const { intakeDeps } = await import("@/lib/privacy/runtime");
+      org = (await intakeDeps(t).store.workspaceBySlug((await params).ws))?.orgName ?? "";
+    } catch { /* the page itself reports the failure */ }
+  }
+  return { ...base, title: { absolute: org ? `Privacy · ${org}` : "Privacy" }, description: org ? `How ${org} handles your personal data.` : "Privacy notice." };
 }
 
 export default async function PrivacyPage({ params }: { params: Promise<{ ws: string }> }) {

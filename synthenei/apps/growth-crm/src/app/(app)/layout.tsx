@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandTheme } from "@/components/brand/brand-theme";
 import { requireActive } from "@/lib/auth/server";
+import { loadEnv } from "@/lib/env";
 import { Providers, type ShellCtx } from "@/components/shell/providers";
 import { BellSlot } from "@/components/collab/bell-slot";
 import { AppShell } from "@/components/shell/shell";
@@ -27,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const cfg = await getEffectiveConfig(active.tenant.id);
   const workspaces = session.platformAdmin ? [{ ws: active.ws.id, role: active.role }] : session.memberships;
   const ctx: ShellCtx = {
-    uid: session.uid, name: session.name, email: session.email, demo: session.demo, platformAdmin: session.platformAdmin, role: active.role,
+    uid: session.uid, name: session.name, email: session.email, demo: session.demo, sample: session.demo || !loadEnv().dataSourceSupabase, platformAdmin: session.platformAdmin, role: active.role,
     ws: { id: active.ws.id, name: active.ws.name, region: active.ws.region },
     tenant: { id: active.tenant.id, name: active.tenant.name, product: active.tenant.product, hue: active.tenant.hue, monogram: active.tenant.monogram, vertical: verticalOf(active.tenant), workspaceCount: active.options ? active.options.filter((o) => o.tenant.id === active.tenant.id).length : WORKSPACES.filter((w) => w.tenantId === active.tenant.id).length, isPrimaryOwner: active.tenant.primaryOwnerId === session.uid, config: active.tenant.config, stageOrder: { lead: stageList(cfg.stages.lead), deal: stageList(cfg.stages.deal) }, stageTone: { lead: stageTones(cfg, "lead"), deal: stageTones(cfg, "deal") } },
     workspaces: active.options ? active.options.map((o) => ({ id: o.ws.id, name: o.ws.name, tenantId: o.tenant.id, tenantName: o.tenant.name, monogram: o.tenant.monogram, role: o.role })) : workspaces.flatMap((m) => { // demo fixture only: real sessions always carry active.options

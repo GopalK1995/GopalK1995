@@ -30,5 +30,6 @@ function StageBadge({ kind, stage }: { kind: "lead" | "deal"; stage: string }) {
   const tone = (session.tenant.stageTone?.[kind]?.[stage] ?? LEGACY_TONE[kind][stage] ?? "neutral") as BadgeTone;
   return <Badge tone={tone}>{labels[stage] ?? prettyStageKey(stage)}</Badge>;
 }
-export const LeadStageBadge = ({ stage }: { stage: LeadStage }) => <StageBadge kind="lead" stage={stage} />;
+/** `openDeal`: the lead was converted and its deal is still in play, so "Won" would claim a sale that has not happened. */
+export const LeadStageBadge = ({ stage, openDeal = false }: { stage: LeadStage; openDeal?: boolean }) => (openDeal && stage === "won" ? <Badge tone="accent">Converted</Badge> : <StageBadge kind="lead" stage={stage} />);
 export const DealStageBadge = ({ stage }: { stage: DealStage }) => <StageBadge kind="deal" stage={stage} />;

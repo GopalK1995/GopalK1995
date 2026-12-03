@@ -43,7 +43,10 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
             <div><label className={lbl} htmlFor="nc-ch">Channel</label>
               <Select id="nc-ch" className={field} value={channel} onValueChange={setChannel} options={v.channelOptions.map(([k, l]) => ({ value: k, label: l }))} /></div>
             <div><label className={lbl} htmlFor="nc-d">{v.dlgDistrict}</label>
-              <Select id="nc-d" className={field} value={district} onValueChange={setDistrict} options={[{ value: "statewide", label: v.dlgStatewide }, ...districts.map((d) => ({ value: d, label: d }))]} /></div>
+              {districts.length
+                ? <Select id="nc-d" className={field} value={district} onValueChange={setDistrict} options={[{ value: "statewide", label: v.dlgStatewide }, ...districts.map((d) => ({ value: d, label: d }))]} />
+                // No district on any record yet: a list of one would be a dead choice, so it can be typed. Empty means everywhere.
+                : <Input id="nc-d" className={field} value={district === "statewide" ? "" : district} maxLength={60} onChange={(e) => setDistrict(e.target.value || "statewide")} placeholder={v.dlgStatewide} />}</div>
             <div><label className={lbl} htmlFor="nc-t">Theme</label><Input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
             <FieldInput def={stdFieldDef("budget", "Budget", "money", { required: true })} value={budget} onChange={(v) => setBudget(String(v ?? "").replace(/[^\d]/g, ""))} />
           </div>

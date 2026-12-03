@@ -96,6 +96,7 @@
   "filterLabel": "Account",
   "filterAll": "All accounts ({count})",
   "accountsHeading": "Connected accounts",
+  "accountFailedShort": "Last sync failed",
   "accountFailed": "Last sync failed: {detail}",
   "accountOk": "Synced {when}",
   "accountNever": "Not synced yet"
