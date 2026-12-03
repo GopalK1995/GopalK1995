@@ -14,13 +14,23 @@ function kindOf(raw: string): { kind: Task["kind"]; firstResponse: boolean } {
   return { kind: "follow_up", firstResponse: false };
 }
 
-/** Returns open (and snoozed) tasks only; done and cancelled rows are not shown on the task screens. */
+/** Returns open (and snoozed) tasks only; done and cancelled rows are not shown on the open lists (see doneTasks). */
 export function normTasks(raw: unknown[]): NormTask[] {
+  return norm(raw.filter((x) => !["done", "cancelled"].includes(String((x as Record<string, unknown>).status ?? "open"))));
+}
+
+/** Completed tasks, newest first, for the Completed view. */
+export function doneTasks(raw: unknown[], limit = 50): (NormTask & { completedAt: string })[] {
+  const done = raw.filter((x) => (x as Record<string, unknown>).status === "done") as Record<string, unknown>[];
+  const at = (r: Record<string, unknown>) => String(r.completedAt ?? r.dueAt ?? "");
+  const top = [...done].sort((a, b) => at(b).localeCompare(at(a))).slice(0, limit);
+  return norm(top).map((t, i) => ({ ...t, completedAt: String(top[i].completedAt ?? "") }));
+}
+
+function norm(raw: unknown[]): NormTask[] {
   const out: NormTask[] = [];
   for (const x of raw) {
     const r = x as Record<string, unknown>;
-    const status = String(r.status ?? "open");
-    if (status === "done" || status === "cancelled") continue;
     const { kind, firstResponse } = kindOf(String(r.kind ?? ""));
     const p = r.priority;
     out.push({

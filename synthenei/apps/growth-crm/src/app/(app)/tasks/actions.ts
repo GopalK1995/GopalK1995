@@ -142,7 +142,7 @@ export async function snoozeTask(id: string, dueIso: string, label: string, expe
 export async function reassignTask(id: string, ownerId: string, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
   const ctx = await pageCtx();
   const t = tt(vocabFor(ctx.active.tenant));
-  const members = (await ctx.ds.team()).filter((x) => x.role === "sales_rep" || x.role === "sales_manager");
+  const members = (await ctx.ds.team()).filter((x) => x.role === "owner" || x.role === "sales_rep" || x.role === "sales_manager" || x.id === ctx.session.uid);
   const m = members.find((x) => x.id === ownerId);
   if (ctx.session.demo) {
     const g = await demoTasks(ctx, [id]);

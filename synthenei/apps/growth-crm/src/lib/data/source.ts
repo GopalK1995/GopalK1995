@@ -123,7 +123,7 @@ function supabaseSource(ws: Workspace, piiRead: boolean): DataSource {
   const COLS = {
     leads: "id,full_name,email,phone,role_title,account_id,city,status,owner_id,campaign_id,first_touch_channel,last_touch_channel,utm,score,score_factors,first_response_at,last_touch_at,next_step_at,consent_demo_followup,consent_whatsapp,consent_marketing,created_at,updated_at,version,stage_id",
     deals: "id,name,account_id,lead_id,owner_id,stage_id,pipeline_id,value_inr,seats,plan,expected_close_on,created_at,stage_entered_at,won_at,lost_reason,version",
-    tasks: "id,lead_id,deal_id,title,kind,assignee_id,due_at,status,priority,created_at",
+    tasks: "id,lead_id,deal_id,title,kind,assignee_id,due_at,status,priority,created_at,completed_at,version",
     campaigns: "id,name,channel,status,objective,starts_on,ends_on,budget_inr,utm_campaign,owner_id",
     accounts: "id,name,city,district,address_line,court_focus,practice_areas,size_band,lawyers_count,website,customer_status,owner_id,sites,created_at,updated_at",
   };

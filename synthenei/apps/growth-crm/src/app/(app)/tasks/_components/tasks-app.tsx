@@ -5,6 +5,7 @@
 import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { AlarmClock, Check, Pencil, Plus, UserRoundCheck } from "lucide-react";
 import { IST_LABEL } from "@/lib/datetime";
 import { dayKey, fmtDate, fmtTime, fmtWeekday } from "@/lib/format";
@@ -29,17 +30,22 @@ import { Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
 
 const DAY = 86400e3;
+const sub2 = (s: string, when: string) => s.replace("{when}", when);
 type Group = "overdue" | "today" | "week" | "later";
 const GROUPS: Group[] = ["overdue", "today", "week", "later"];
 const GROUP_KEY: Record<Group, [string, string]> = { overdue: ["groupOverdue", "emptyOverdue"], today: ["groupToday", "emptyToday"], week: ["groupWeek", "emptyWeek"], later: ["groupLater", "emptyLater"] };
 
-export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays, defaultTab, emptyHint, t, canAssignOthers, selfId }: {
-  rows: TaskRow[]; now: string; team: { id: string; name: string }[]; leads: { id: string; label: string }[];
+export function TasksApp({ rows: initial, done = [], now, team, leads, weekOffset, holidays, defaultTab, emptyHint, t, canAssignOthers, selfId }: {
+  rows: TaskRow[]; done?: (TaskRow & { completedAt: string })[]; now: string; team: { id: string; name: string }[]; leads: { id: string; label: string }[];
   weekOffset: number; holidays: Holiday[]; defaultTab: "list" | "calendar"; emptyHint: string; t: TaskStrings;
   canAssignOthers: boolean; selfId: string;
 }) {
   const tk = useVocab().tk, KIND_LABEL = tk.kind;
   const [rows, setRows] = useState(initial);
+  // A server refresh (after a create, complete or reopen) brings new rows; the optimistic copy follows it.
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) { setSeen(initial); setRows(initial); }
+  const router = useRouter();
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TaskRow | null>(null);
@@ -80,6 +86,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
       const v = (r.data as { version?: number } | undefined)?.version;
       if (id && v !== undefined) setRows((xs) => xs.map((x) => (x.id === id ? { ...x, version: v } : x)));
       if (undoFor) toastUndo(r, undoFor(v)); else toastResult(r);
+      router.refresh();
     });
   };
 
@@ -93,6 +100,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
       if (!r.ok) { setRows(revert); if (r.code === "conflict") setConflict(true); toast(r.message, r.sub ?? t.nothingChanged, { variant: "error" }); return; }
       apply?.(r.data);
       toastResult(r);
+      router.refresh();
     });
   };
 
@@ -189,12 +197,36 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
     </div>
   );
 
+  const reopen = (r: TaskRow) => start(async () => {
+    const res = await reopenTasks([r.id]);
+    if (!res.ok) { toast(res.message, res.sub ?? t.nothingChanged, { variant: "error" }); return; }
+    toastResult(res); router.refresh();
+  });
+  const completed = (
+    <Card>
+      {done.length ? (
+        <ul className="divide-y divide-line">{done.map((r) => (
+          <li key={r.id} data-testid="done-row" className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-medium text-ink">{r.title}</p>
+              <p className="truncate text-[12px] text-ink-3">{r.completedAt ? `${sub2(t.completedOn, label(r.completedAt))} · ` : ""}{r.lead ? `${r.lead.name} · ` : ""}{r.owner}</p>
+            </div>
+            <DisabledReason reason={editReason}><Button size="sm" variant="ghost" disabled={pending} aria-label={`${t.reopen}: ${r.title}`} onClick={() => reopen(r)}>{t.reopen}</Button></DisabledReason>
+          </li>
+        ))}</ul>
+      ) : <p className="px-4 py-4 text-[13px] text-ink-3 sm:px-5">{t.doneEmpty}</p>}
+    </Card>
+  );
+
   /** Create and edit share one form; edit sends the row version so a concurrent change is a conflict, not a silent overwrite. */
   const form = (r: TaskRow | null) => {
     const dueD = r ? dayKey(r.due) : dayKey(new Date(nowMs + DAY).toISOString());
     return (
-      <form className="space-y-3" onSubmit={(e) => {
+      <form noValidate className="space-y-3" onSubmit={(e) => {
         e.preventDefault(); const f = new FormData(e.currentTarget);
+        // Checked here with a visible message: the native bubble did not show reliably, so an empty submit looked dead.
+        if (String(f.get("title") ?? "").trim().length < 3) { setErr(t.titleTooShort); return; }
+        if (!f.get("date") || !f.get("time")) { setErr(t.needDateTime); return; }
         const due = istIso(String(f.get("date")), String(f.get("time")));
         const base = { title: String(f.get("title")), kind: String(f.get("kind")), priority: String(f.get("priority")), due };
         if (r) {
@@ -206,7 +238,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
         start(async () => {
           const res = await createTask({ ...base, leadId: String(f.get("lead") ?? ""), assigneeId: String(f.get("assignee") ?? "") || null });
           if (!res.ok) { setErr(res.message); return; }
-          toastResult(res); setCreating(false); setErr(null);
+          toastResult(res); setCreating(false); setErr(null); router.refresh();
         });
       }}>
         <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{t.title}</span><Input name="title" required minLength={3} maxLength={120} defaultValue={r?.title} className={field} placeholder={tk.titlePh} /></label>
@@ -248,6 +280,7 @@ export function TasksApp({ rows: initial, now, team, leads, weekOffset, holidays
       {!rows.length && <EmptyState variant="inline" icon={false} title={emptyHint} className="mb-4" />}
       <Tabs defaultValue={defaultTab} tabs={[
         { value: "list", label: t.tabList, content: list },
+        { value: "done", label: t.tabDone, content: completed },
         { value: "calendar", label: t.tabCalendar, content: <WeekCalendar rows={rows} now={now} weekOffset={weekOffset} holidays={holidays} canEdit={edit === "yes"} onMove={move} onOpen={(r) => { setErr(null); setResched(r); }} t={t} /> },
       ]} />
 
