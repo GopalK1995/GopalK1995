@@ -8,6 +8,8 @@
   "emailSaved": "Email to {name} logged",
   "demoPrep": "Prepare for the {noun} session",
   "followUp": "Follow up after call",
+  "convertedCreated": "Converted. A {deal} was added to the pipeline.",
+  "convertedExisting": "Converted. The {deal} is already on the pipeline.",
   "followUpFailed": "The call is saved, but the follow-up task was not created. Add it from Tasks; do not log the call again.",
   "taskCreated": "Task created: {action}",
   "taskCreatedSub": "Due {due}.",
