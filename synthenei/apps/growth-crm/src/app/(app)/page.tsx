@@ -2,6 +2,7 @@
 // Real sessions read their own workspace only; demo sessions read the labelled sample dataset. A reading that cannot be
 // computed shows "No data", never 0. Viewers get the same page with names and record links removed.
 import { Callout } from "@/components/ui/callout";
+import { withoutTestAccounts } from "@/lib/members/test-accounts";
 import { TeamChart } from "./analytics/_components/team-chart";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -86,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
     const canImport = can(principal, "leads.import"), canInt = can(principal, "integrations.read");
     let connected: boolean | null = null;
     if (canInt) { const res = await loadList(active.ws.uuid, active.tenant.vertical ?? "legal").catch(() => null); if (res && res.status === "ok") connected = res.rows.some((r) => r.chip === "connected"); }
-    const memberCount = failed.includes("Team and targets") ? null : team.length;
+    const memberCount = failed.includes("Team and targets") ? null : withoutTestAccounts(team.map((m) => ({ ...m, userId: m.id })), session.uid).length; // QA personas are not teammates
     const steps = buildChecklist({ hasTarget: target !== null, leadCount, connected, memberCount, can: { settings: canSettings, importData: canImport, integrations: canInt } });
     if (pending(steps) > 0) checklist = [...steps, { id: "pace", done: false, href: "", info: true }];
   }

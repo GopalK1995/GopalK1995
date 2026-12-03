@@ -38,8 +38,8 @@ function Blocked({ reason, children }: { reason: string; children: ReactElement<
   return <Tip content={reason}><span tabIndex={0} className="inline-flex rounded-chip">{cloneElement(children, { disabled: true })}</span></Tip>;
 }
 
-export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, canInvite, showRolesLink = true }: {
-  rows: MemberRow[]; wsName: string; tenantName: string; roleOptions?: RoleOption[]; activeOwners?: number; canInvite?: boolean; showRolesLink?: boolean;
+export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, canInvite, showRolesLink = true, hiddenCount = 0 }: {
+  rows: MemberRow[]; wsName: string; tenantName: string; roleOptions?: RoleOption[]; activeOwners?: number; canInvite?: boolean; showRolesLink?: boolean; hiddenCount?: number;
 }) {
   const vl = useVocab().role as Record<Role, string>;
   const { role, support, uid } = useSession();
@@ -91,7 +91,7 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
 
   return (
     <Card>
-      <CardHeader title={sa("membersTitle", { scope: scopeName(tenantName, wsName) })} sub={sa("membersSub", { n: rows.length })}
+      <CardHeader title={sa("membersTitle", { scope: scopeName(tenantName, wsName) })} sub={[sa("membersSub", { n: rows.length }), hiddenCount > 0 ? sa("membersHidden", { n: hiddenCount }) : ""].filter(Boolean).join(" ")}
         action={
           <span className="flex items-center gap-2">
             {showRolesLink && <Link href="/settings/roles" className="text-12 font-medium text-accent hover:underline">{sa("linkRolesTeams")}</Link>}

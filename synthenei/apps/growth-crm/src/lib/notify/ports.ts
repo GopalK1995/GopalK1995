@@ -1,5 +1,6 @@
 // Service-role implementation of NotifyPorts (used by the notify queue handler only). Every query is scoped by workspace.
 import type { Db } from "@/lib/db/client";
+import { rpcCall } from "@/lib/db/rpc";
 import { throwIfError } from "@/lib/db/errors";
 import { toCamel } from "@/lib/db/map";
 import { from } from "@/lib/db/query";
@@ -65,8 +66,8 @@ export function supabaseNotifyPorts(db: Db): NotifyPorts {
       return rows(data).filter((r) => !r.valid_until || Date.parse(String(r.valid_until)) > now).map((r) => r.user_id as string);
     },
     async canRead(userId, ws, type, id) {
-      const c = (db as unknown as { schema(s: string): { rpc(f: string, a: Rec): PromiseLike<{ data: unknown; error: { message?: string } | null }> } });
-      const { data, error } = await c.schema("authz").rpc("user_can_read", { p_user: userId, p_ws: ws, p_type: type, p_id: id });
+      // public wrapper (migration 0049): the authz schema is not exposed by the API.
+      const { data, error } = await rpcCall(db, "user_can_read", { p_user: userId, p_ws: ws, p_type: type, p_id: id });
       if (error) throw new Error(`user_can_read: ${(error.message ?? "error").split("\n")[0].slice(0, 160)}`);
       return data === true;
     },

@@ -64,7 +64,8 @@ export async function act<T>(fn: () => Promise<ActionResult<T>>): Promise<Action
   if (r.code === "denied" && r.message === "You do not have permission to do that.") return { ...r, message: sa("authz_no_permission") };
   if (r.code === "conflict") return { ...r, message: sa("conflictTitle"), sub: sa("conflictBody") };
   if (r.code === "not_found" && r.message.startsWith("That record")) return { ...r, message: sa("notFound") };
-  if (r.code === "invalid" && !r.issues) return { ...r, message: sa("invalidBody") };
+  // Only the generic database wording is replaced: an action's own sentence (name taken, role in use, already a member) stays.
+  if (r.code === "invalid" && !r.issues && r.message === "Some values are not valid.") return { ...r, message: sa("invalidBody") };
   if (r.code === "error") return { ...r, message: sa("errorTitle"), sub: sa("errorBody") };
   return r;
 }

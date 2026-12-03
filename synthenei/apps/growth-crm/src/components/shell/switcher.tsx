@@ -7,7 +7,7 @@ import { useSession, useVocab } from "./providers";
 import { can } from "@/lib/auth/roles";
 import { switchWorkspace } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
-import { toast } from "@/components/ui/toast";
+import { NewWorkspaceDialog } from "./new-workspace-dialog";
 import { Input } from "@/components/ui/form";
 
 function Monogram({ letter, size = 28, onNavy = true }: { letter: string; size?: number; onNavy?: boolean }) {
@@ -21,12 +21,15 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
   const t = useTranslations("shell");
   const [q, setQ] = useState("");
   const [pending, start] = useTransition();
+  const [creating, setCreating] = useState(false);
   const groups = useMemo(() => {
     const list = s.workspaces.filter((w) => `${w.tenantName} ${w.name}`.toLowerCase().includes(q.toLowerCase()));
     // Group by tenant id (two tenants may share a display name); the label is the tenant name.
     return [...new Set(list.map((w) => w.tenantId))].map((id) => { const items = list.filter((w) => w.tenantId === id); return { tenant: items[0].tenantName, key: id, items }; });
   }, [s.workspaces, q]);
   return (
+    <>
+    <NewWorkspaceDialog open={creating} onOpenChange={setCreating} />
     <M.Root>
       {/* No aria-label override: an override has to literal-match every piece of visible text (monogram letter,
           tenant name, workspace name, role badge -- all of it counts, even the aria-hidden monogram) as a
@@ -79,12 +82,13 @@ export function WorkspaceSwitcher({ collapsed, onNavy = true }: { collapsed?: bo
           ))}
           {!groups.length && <div className="px-2 py-3 text-[12px] text-ink-3">No workspace matches “{q}”.</div>}
           <M.Separator className="my-1 h-px bg-line" />
-          <M.Item disabled={!can("createWorkspace", { role: s.role, support: s.support })} onSelect={() => toast(`New workspace in ${s.tenant.name}`, "Demo: create_workspace() would run here; nothing was created.")}
+          <M.Item disabled={!can("createWorkspace", { role: s.role, support: s.support })} onSelect={() => setCreating(true)}
             className="flex h-9 cursor-default items-center gap-2 rounded-sm px-2 text-[13px] text-ink-2 outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-paper-2">
             <Plus className="size-4 text-ink-3" aria-hidden />{t("workspaceSwitcher.create")}{s.role !== "owner" && <span className="ms-auto text-12 text-ink-3">{t("workspaceSwitcher.ownerOnly")}</span>}
           </M.Item>
         </M.Content>
       </M.Portal>
     </M.Root>
+    </>
   );
 }
