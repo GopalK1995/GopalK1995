@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { setPassword } from "@/lib/auth/actions";
+import { needsStepUp, SET_PASSWORD_STEP_UP } from "@/lib/auth/step-up";
 import { safeNext } from "@/lib/auth/cookies";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -15,6 +17,7 @@ export default async function SetPassword({ searchParams }: { searchParams: Prom
   const sb = await createSupabaseServerClient();
   const user = sb ? (await sb.auth.getUser()).data.user : null;
   if (!user) return <AuthShell back={t("shell.backToSignIn")} title={t("setPassword.expiredTitle")}><AuthAlert>{t("setPassword.expired")}</AuthAlert></AuthShell>;
+  if (sb && await needsStepUp(sb)) redirect(SET_PASSWORD_STEP_UP);
   return (
     <AuthShell back={t("shell.backToSignIn")} title={t("setPassword.title")} lead={t("setPassword.lead", { email: user.email ?? t("setPassword.yourAccount") })}>
       {sp.error && <AuthAlert>{t(`setPassword.errors.${ERR_KEYS.includes(sp.error) ? sp.error : "failed"}`)}</AuthAlert>}

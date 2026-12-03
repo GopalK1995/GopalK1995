@@ -1,4 +1,5 @@
 "use server";
+import { needsStepUp, SET_PASSWORD_STEP_UP } from "./step-up";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { HOME_FOR } from "./roles";
@@ -32,7 +33,7 @@ async function start(raw: Session, next: string | null) {
   }
   store.set(SESSION_COOKIE, await signSession(session), cookieOpts);
   store.delete(SUPPORT_COOKIE);
-  if (session.platformAdmin) redirect(next?.startsWith("/admin") ? next : "/admin");
+  if (session.platformAdmin) redirect(next?.startsWith("/admin") || next === "/auth/set-password" ? next : "/admin");
   const last = store.get(WS_COOKIE)?.value;
   const m = session.memberships.find((x) => x.ws === last) ?? session.memberships[0];
   if (!m) redirect("/login?error=no_profile");
@@ -186,6 +187,7 @@ export async function setPassword(formData: FormData) {
   if (!sb) redirect("/login?error=no_backend");
   const { data: u } = await sb.auth.getUser();
   if (!u.user) redirect("/login?error=link");
+  if (await needsStepUp(sb)) redirect(SET_PASSWORD_STEP_UP);
   const problem = passwordProblem(pw, confirm, { email: u.user.email });
   if (problem) redirect(`/auth/set-password${qs({ error: problem, next })}`);
   const { error } = await sb.auth.updateUser({ password: pw });
