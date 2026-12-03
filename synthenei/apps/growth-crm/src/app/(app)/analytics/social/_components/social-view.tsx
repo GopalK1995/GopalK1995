@@ -52,8 +52,9 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
     toastResult({ ok: !!r?.ok, message, sub });
     setOutcome({ ok: !!r?.ok, text: sub ? `${message}. ${sub}` : message });
   }); };
-  // One Meta fault usually hits every account: print each distinct reason once.
-  const failures = [...new Set(view.accounts.filter((a) => a.status === "error" || a.status === "needs_attention").map((a) => a.lastError ?? a.status ?? ""))];
+  // One Meta fault usually hits every account: a reason shared by several is printed once, under the list.
+  const reasons = view.accounts.filter((a) => a.status === "error" || a.status === "needs_attention").map((a) => a.lastError ?? a.status ?? "");
+  const shared = [...new Set(reasons.filter((r, i) => reasons.indexOf(r) !== i))];
 
   const cols: { key: SortKey; label: string }[] = [
     { key: "reach", label: t("colReach") }, { key: "impressions", label: t("colImpressions") }, { key: "likes", label: t("colLikes") }, { key: "comments", label: t("colComments") },
@@ -96,12 +97,12 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
                 return (
                   <li key={a.id} data-account={a.id} data-status={a.status ?? "none"} className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium text-ink">{platformLabel(a.platform)} · {a.name}{a.username ? <span className="font-normal text-ink-3"> @{a.username.replace(/^@/, "")}</span> : null}</span>
-                    <span className={bad ? "font-medium text-danger" : "text-ink-3"}>{bad ? t("accountFailedShort") : a.lastSyncedAt ? t("accountOk", { when: fmtDateY(a.lastSyncedAt) }) : t("accountNever")}</span>
+                    <span className={bad ? "font-medium text-danger" : "text-ink-3"}>{bad ? shared.includes(a.lastError ?? a.status ?? "") ? t("accountFailedShort") : t("accountFailed", { detail: a.lastError ?? a.status ?? "" }) : a.lastSyncedAt ? t("accountOk", { when: fmtDateY(a.lastSyncedAt) }) : t("accountNever")}</span>
                   </li>
                 );
               })}
             </ul>
-            {failures.map((f) => <p key={f} className="mt-2 text-13 text-danger">{t("accountFailed", { detail: f })}</p>)}
+            {shared.map((f) => <p key={f} className="mt-2 text-13 text-danger">{t("accountFailed", { detail: f })}</p>)}
           </CardBody>
         </Card>
       )}

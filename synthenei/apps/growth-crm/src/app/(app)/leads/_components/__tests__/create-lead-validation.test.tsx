@@ -16,7 +16,7 @@ describe("create lead: client-side validation and city list", () => {
   it("shows field errors without calling the server when the form is invalid", async () => {
     render(<CreateLead owners={[]} cities={["Chennai", "Madurai"]} />);
     fireEvent.click(screen.getByRole("button", { name: /create\.open/ }));
-    fireEvent.change(screen.getByLabelText("create.name"), { target: { value: "Asha Rao" } });
+    fireEvent.change(screen.getByLabelText(/create.name/), { target: { value: "Asha Rao" } });
     fireEvent.click(screen.getByRole("button", { name: "create.submit" }));
     await waitFor(() => expect(screen.getByText("Add a phone number or an email")).toBeTruthy());
     expect(createLead).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("create lead: client-side validation and city list", () => {
     const { baseElement } = render(<CreateLead owners={[]} cities={["Chennai", "Madurai"]} />);
     fireEvent.click(screen.getByRole("button", { name: /create\.open/ }));
     expect([...baseElement.querySelectorAll("#cl-cities option")].map((o) => (o as HTMLOptionElement).value)).toEqual(["Chennai", "Madurai"]);
-    fireEvent.change(screen.getByLabelText("create.name"), { target: { value: "Asha Rao" } });
+    fireEvent.change(screen.getByLabelText(/create.name/), { target: { value: "Asha Rao" } });
     fireEvent.change(screen.getByLabelText("create.email"), { target: { value: "asha@firm.test" } });
     fireEvent.click(screen.getByRole("button", { name: "create.submit" }));
     await waitFor(() => expect(createLead).toHaveBeenCalledTimes(1));
