@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { docLang, errorCopy, errorId, humanMessage } from "@/lib/error-message";
+import { sendReport } from "@/lib/obs/client-report";
+import { captureBoundaryError } from "@/lib/obs/sentry-browser";
 
 /** Shared client boundary body: heading (h1, since a failed route has no heading of its own), human message, Retry, error id.
- * Never prints error.message or a stack; the raw text goes to the console only (server side: instrumentation.ts onRequestError). */
+ * Never prints error.message or a stack; the raw text goes to the console and the server log (/api/rum) only (server side: instrumentation.ts onRequestError). */
 export function RouteError({ error, reset, source, homeHref, bare }: { error: Error & { digest?: string }; reset: () => void; source?: string; homeHref?: string; bare?: boolean }) {
   const [lang, setLang] = useState("en");
   const [fallbackId, setFallbackId] = useState("");
@@ -14,6 +16,8 @@ export function RouteError({ error, reset, source, homeHref, bare }: { error: Er
     const id = `c-${Math.random().toString(36).slice(2, 8)}`;
     setFallbackId(id);
     console.error("[page-error]", { id: error.digest ?? id, name: error.name, message: String(error.message ?? "").slice(0, 200) });
+    captureBoundaryError(error, error.digest ?? id);
+    sendReport({ t: "error", id: error.digest ?? id, name: error.name, message: String(error.message ?? "").slice(0, 200), path: window.location.pathname });
   }, [error]);
   const c = errorCopy(lang), id = errorId(error, fallbackId);
   const box = (
