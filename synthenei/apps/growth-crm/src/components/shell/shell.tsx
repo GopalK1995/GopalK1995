@@ -2,7 +2,6 @@
 import { SyncStatusChip, PresenceFacesView } from "@/components/realtime";
 import { usePresence } from "@/lib/realtime/hooks";
 import { tableTopic } from "@/lib/realtime/topics";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { m as motion, useReducedMotion } from "motion/react";
@@ -10,6 +9,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import * as D from "@radix-ui/react-dialog";
 import { ChevronDown, Database, BellRing, Ellipsis, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Repeat, Search, ShieldAlert, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IntentLink, LinkPending } from "./intent-link";
 import { isActive, mobileNavFor, navBadge, navFor, navGroup, navLabel } from "./nav";
 import { LanguageMenuItems } from "./language-switcher";
 import { WorkspaceSwitcher } from "./switcher";
@@ -57,7 +57,7 @@ function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onN
             {g.items.map((it) => {
               const active = isActive(it.href, path);
               const link = (
-                <Link href={it.href} prefetch={it.perm || it.permOnly ? false : undefined} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                <IntentLink href={it.href} allowPrefetch={!(it.perm || it.permOnly)} onClick={onNavigate} aria-current={active ? "page" : undefined}
                   className={cn("relative flex h-9 items-center gap-3 rounded-sm px-3 text-[13px] font-medium focus-ring-inset transition-colors duration-150",
                     active ? "text-navy-ink" : "text-navy-ink-2 hover:bg-navy-800/70 hover:text-navy-ink", collapsed && "justify-center px-0")}>
                   {active && (
@@ -65,10 +65,10 @@ function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onN
                       <span className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />
                     </motion.span>
                   )}
-                  <it.icon className={cn("relative size-4 shrink-0", active && "text-accent-on-navy")} aria-hidden />
+                  <LinkPending><it.icon className={cn("relative size-4 shrink-0", active && "text-accent-on-navy")} aria-hidden /></LinkPending>
                   {!collapsed && <span className="relative truncate">{navLabel(v, it, t)}</span>}
                   {!collapsed && demo && it.badge && <span className="relative ms-auto rounded-[3px] border border-navy-line px-1 text-12 font-normal text-navy-ink-3">{navBadge(it.badge, t)}</span>}
-                </Link>
+                </IntentLink>
               );
               return <li key={it.href}>{collapsed ? <Tip content={navLabel(v, it, t)} side="right">{link}</Tip> : link}</li>;
             })}
@@ -253,11 +253,11 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         {mobileNavFor(role, tenant).slice(0, 4).map((it) => {
           const active = isActive(it.href, path);
           return (
-            <Link key={it.href} href={it.href} className={cn("relative flex h-14 flex-col items-center justify-center gap-1 text-12 font-medium", active ? "text-navy-ink" : "text-navy-ink-3")} aria-current={active ? "page" : undefined}>
+            <IntentLink key={it.href} href={it.href} className={cn("relative flex h-14 flex-col items-center justify-center gap-1 text-12 font-medium", active ? "text-navy-ink" : "text-navy-ink-3")} aria-current={active ? "page" : undefined}>
               {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-accent-on-navy" />}
-              <it.icon className={cn("size-[18px]", active && "text-accent-on-navy")} aria-hidden />
+              <LinkPending className="size-[18px]"><it.icon className={cn("size-[18px]", active && "text-accent-on-navy")} aria-hidden /></LinkPending>
               <span className="max-w-full truncate px-1">{navLabel(v, it, t)}</span>
-            </Link>
+            </IntentLink>
           );
         })}
         <button onClick={() => setOpen(true)} className="flex h-14 flex-col items-center justify-center gap-1 text-12 font-medium text-navy-ink-3" aria-label={t("moreDestinations")}>
