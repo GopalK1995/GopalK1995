@@ -95,7 +95,13 @@ async function finishLiveLogin(sb: Sb, next: string | null, via = "", skipInvite
   if (pending.length) redirect(`/auth/invitations${qs({ next, via })}`);
   // Client sign-in links (/g/<slug>) only admit members of that client.
   if (via && !platformAdmin && !session.memberships.some((m) => workspaceById(m.ws)?.tenantId === via)) { await sb.auth.signOut(); redirect(`/g/${via}?error=wrong_tenant`); }
+  await touchLastSeen(sb, session.uid);
   await start(session, next);
+}
+
+/** "Last seen" on the members list. Own profile row under RLS; never blocks a sign-in. */
+async function touchLastSeen(sb: Sb, uid: string) {
+  try { await sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", uid); } catch { /* best effort */ }
 }
 
 export async function passwordLogin(formData: FormData) {
@@ -179,6 +185,14 @@ export async function acceptInvite(formData: FormData) {
   redirect(`/auth/set-password${qs({ next: safeNext(formData.get("next")) })}`);
 }
 
+/** Blame the password only when Supabase says the password is the problem. */
+function passwordSaveError(e: { code?: string; status?: number }): "common" | "same" | "session" | "failed" {
+  if (e.code === "weak_password") return "common";
+  if (e.code === "same_password") return "same";
+  if (e.code === "session_not_found" || e.code === "session_expired" || e.status === 401) return "session";
+  return "failed";
+}
+
 /** Set (or reset) the password for the signed-in invite/recovery user, then continue into the workspace. */
 export async function setPassword(formData: FormData) {
   const pw = String(formData.get("password") || ""), confirm = String(formData.get("confirm") || "");
@@ -191,7 +205,7 @@ export async function setPassword(formData: FormData) {
   const problem = passwordProblem(pw, confirm, { email: u.user.email });
   if (problem) redirect(`/auth/set-password${qs({ error: problem, next })}`);
   const { error } = await sb.auth.updateUser({ password: pw });
-  if (error) redirect(`/auth/set-password${qs({ error: "failed", next })}`);
+  if (error) redirect(`/auth/set-password${qs({ error: passwordSaveError(error), next })}`);
   await finishLiveLogin(sb, next);
 }
 
