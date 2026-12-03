@@ -233,7 +233,7 @@ export async function refreshSession(rawNext: string | null) {
   const sb = await createSupabaseServerClient();
   if (!prev || prev.demo || !sb) redirect(next ?? "/");
   const live = await loadLiveSession(sb);
-  if (!live || live.inactive) { store.delete(SESSION_COOKIE); redirect("/login?error=revoked"); }
+  if (!live || live.inactive || (!live.session.memberships.length && !live.platformAdmin)) { store.delete(SESSION_COOKIE); redirect("/login?error=revoked"); }
   // A cookie issued before MFA became mandatory (or before a role change) is not honoured past a refresh without AAL2.
   const step = await mfaGate(sb as unknown as GateClient, live.platformAdmin);
   if (step !== "none") redirect(`/auth/mfa${qs({ enrol: step === "enrol" ? "1" : null, next })}`);
