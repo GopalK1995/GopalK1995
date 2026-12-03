@@ -19,6 +19,7 @@ import { stampAdminSession } from "./admin-session";
 import { registerAdminSession, revokeAdminSession, revokeAdminSessions } from "./admin-session-store";
 import { authRedirectBase } from "../security/origin";
 import { isMissingFunction } from "../db/errors";
+import { leaveSession, signedInEmail } from "./leave";
 import { acceptAllQuietly, listPendingInvitations, type InviteClient } from "./invitations";
 const cookieOpts = opts(60 * 60 * 12);
 const demoAllowed = demoModeOn;
@@ -167,9 +168,27 @@ export async function requestPasswordReset(formData: FormData) {
   if (!(await throttled(sb, "reset", email, RESET_LIMIT))) {
     // AUD-070 (SEC-033): the link base comes from APP_BASE_URL, never from request headers. No safe base = no redirectTo (Supabase Site URL applies).
     const base = authRedirectBase(process.env, (await headers()).get("host"));
-    await sb.auth.resetPasswordForEmail(email, base ? { redirectTo: `${base}/auth/callback?next=/auth/set-password` } : undefined);
+    const res = await sb.auth.resetPasswordForEmail(email, base ? { redirectTo: `${base}/auth/callback?next=/auth/set-password` } : undefined);
+    // The answer stays the same (a send limit is only reported for real accounts); the log is where an operator sees it.
+    if (res?.error) console.warn(`[auth-reset] reset email not sent: ${res.error.code ?? res.error.status ?? "error"}`);
   }
   redirect("/auth/reset?sent=1");
+}
+
+/** A link is only used over another session when the person pressed "sign out and continue" (switch=1). */
+async function takeOver(sb: Sb, formData: FormData): Promise<Sb["auth"]> {
+  if (!(await signedInEmail())) return sb.auth;
+  if (String(formData.get("switch") || "") !== "1") redirect("/auth/accept-invite?link=expired");
+  await leaveSession();
+  return (await createSupabaseServerClient())!.auth;
+}
+
+/** Sign this browser out, then open the still unused email link. */
+export async function signOutAndContinue(formData: FormData) {
+  const then = safeNext(formData.get("then"));
+  if (!then?.startsWith("/auth/callback?")) redirect("/auth/accept-invite?link=expired");
+  await leaveSession();
+  redirect(then);
 }
 
 /** Invite and recovery links land on a page that posts here, so mail scanners that prefetch the link cannot burn the token. */
@@ -178,9 +197,10 @@ export async function acceptInvite(formData: FormData) {
   const sb = await createSupabaseServerClient();
   if (!sb) redirect("/login?error=no_backend");
   const t = (["invite", "recovery", "signup", "email"] as const).find((x) => x === type);
-  if (!token_hash || !t) redirect("/login?error=link");
-  const { error } = await sb.auth.verifyOtp({ token_hash, type: t });
-  if (error) redirect("/login?error=link");
+  if (!token_hash || !t) redirect("/auth/accept-invite?link=expired");
+  const client = await takeOver(sb, formData);
+  const { error } = await client.verifyOtp({ token_hash, type: t });
+  if (error) redirect("/auth/accept-invite?link=expired");
   if (t === "invite") await acceptAllQuietly(sb as unknown as InviteClient); // the emailed token proves this address (no-op before 0037)
   redirect(`/auth/set-password${qs({ next: safeNext(formData.get("next")) })}`);
 }
@@ -190,10 +210,11 @@ export async function acceptInviteSession(formData: FormData) {
   const access_token = String(formData.get("access_token") || ""), refresh_token = String(formData.get("refresh_token") || "");
   const sb = await createSupabaseServerClient();
   if (!sb) redirect("/login?error=no_backend");
-  if (!access_token || !refresh_token) redirect("/login?error=link");
-  const { data, error } = await sb.auth.setSession({ access_token, refresh_token });
-  if (error || !data.user) redirect("/login?error=link");
-  if (!data.user.invited_at) { await sb.auth.signOut(); redirect("/login?error=link"); }
+  if (!access_token || !refresh_token) redirect("/auth/accept-invite?link=expired");
+  const client = await takeOver(sb, formData);
+  const { data, error } = await client.setSession({ access_token, refresh_token });
+  if (error || !data.user) redirect("/auth/accept-invite?link=expired");
+  if (!data.user.invited_at) { await leaveSession(); redirect("/auth/accept-invite?link=expired"); }
   await acceptAllQuietly(sb as unknown as InviteClient);
   redirect("/auth/set-password");
 }
