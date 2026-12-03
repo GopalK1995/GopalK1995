@@ -47,7 +47,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
   if (!ctx.session.demo && campaigns.length === 0) {
     return (
       <>
-        <PageHeader eyebrow="Marketing" title="Campaigns" sub={m.sub} actions={<NewCampaignDialog districts={[]} yyyymm={dayKey(now).slice(0, 7).replace("-", "")} />} />
+        <PageHeader eyebrow="Marketing" title="Campaigns" sub={m.sub} actions={<NewCampaignDialog districts={[...new Set([...accounts.map((a) => a.district), ...leads.map((l) => l.city)].filter(Boolean))].sort()} yyyymm={dayKey(now).slice(0, 7).replace("-", "")} />} />
         <EmptyState title="No campaigns yet" body={tc(v)("emptyCampaigns")} />
       </>
     );
@@ -96,7 +96,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
     const week = runs.filter((r) => nowMs - new Date(r.startedAt).getTime() < 7 * 86400e3);
     return { ch, ...src[ch], last: runs[0], rows: week.reduce((a, r) => a + r.rowsIn, 0), rejected: week.reduce((a, r) => a + r.rowsRejected, 0), failed: week.filter((r) => r.status === "failed").length };
   });
-  const districts = [...new Set(accounts.map((a) => a.district))].sort();
+  const districts = [...new Set([...accounts.map((a) => a.district), ...leads.map((l) => l.city)].filter(Boolean))].sort();
   const yyyymm = dayKey(now).slice(0, 7).replace("-", "");
 
   const cols: Column<CampaignStats>[] = [
@@ -108,6 +108,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
     ) },
     { key: "ch", header: "Channel", cell: (s) => <ChannelMark channel={s.channel} withLabel /> },
     { key: "status", header: "Status", cell: (s) => <Badge tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Badge> },
+    { key: "budget", header: "Budget", align: "right", cell: (s) => (s.budget > 0 ? inr(s.budget) : <span className="text-ink-3">Not set</span>) },
     { key: "spend", header: "Spend", align: "right", mobile: "fact", cell: (s) => <span><span className="md:hidden">{CHANNEL_CHIP[s.channel]} · </span>{inr(s.spend)}</span> },
     { key: "reach", header: "Reach", align: "right", cell: (s) => numCompact(s.reach) },
     { key: "ctr", header: <span title="Clicks / impressions. WhatsApp and email: clicks / delivered.">CTR<sup className="ms-0.5 text-ink-3">†</sup></span>, align: "right", cell: (s) => pct(s.ctr, 2) },
@@ -176,7 +177,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
         <StaggerItem className="lg:col-span-12">
           <Card>
             <CardHeader title="All campaigns" sub={`${campaigns.filter((c) => c.status === "live").length} live of ${campaigns.length}. Sorted by CRM leads, ${range.label}.`} />
-            <DataTable rows={ranked} columns={cols} rowKey={(s) => s.id} minWidth={1060} caption={m.tableCaption} />
+            <DataTable rows={ranked} columns={cols} rowKey={(s) => s.id} minWidth={1160} caption={m.tableCaption} />
           </Card>
         </StaggerItem>
 
