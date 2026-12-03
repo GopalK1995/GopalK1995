@@ -185,6 +185,19 @@ export async function acceptInvite(formData: FormData) {
   redirect(`/auth/set-password${qs({ next: safeNext(formData.get("next")) })}`);
 }
 
+/** The implicit-flow twin of acceptInvite: the invite link returned a session in the URL fragment (see auth/accept-invite). */
+export async function acceptInviteSession(formData: FormData) {
+  const access_token = String(formData.get("access_token") || ""), refresh_token = String(formData.get("refresh_token") || "");
+  const sb = await createSupabaseServerClient();
+  if (!sb) redirect("/login?error=no_backend");
+  if (!access_token || !refresh_token) redirect("/login?error=link");
+  const { data, error } = await sb.auth.setSession({ access_token, refresh_token });
+  if (error || !data.user) redirect("/login?error=link");
+  if (!data.user.invited_at) { await sb.auth.signOut(); redirect("/login?error=link"); }
+  await acceptAllQuietly(sb as unknown as InviteClient);
+  redirect("/auth/set-password");
+}
+
 /** Blame the password only when Supabase says the password is the problem. */
 function passwordSaveError(e: { code?: string; status?: number }): "common" | "same" | "session" | "failed" {
   if (e.code === "weak_password") return "common";

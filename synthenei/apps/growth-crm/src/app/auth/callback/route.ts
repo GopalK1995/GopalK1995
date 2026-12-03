@@ -23,6 +23,9 @@ export async function GET(req: NextRequest) {
     if (error) return fail();
     if (type === "invite") await acceptAllQuietly(sb); // emailed token matched this address (no-op before 0037)
     recovery = recovery || type === "invite" || type === "recovery";
+  } else if (next === "/auth/accept-invite") {
+    // Admin invitations use the implicit flow: the tokens are in the URL fragment, which the browser carries across this redirect.
+    return NextResponse.redirect(new URL("/auth/accept-invite", req.url));
   } else return fail();
   if (recovery) return NextResponse.redirect(new URL("/auth/set-password", req.url));
   await completeLogin(next); // redirects
