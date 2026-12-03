@@ -1,4 +1,8 @@
 {
+  "noSelfActions": "This is you",
+  "activeNow": "Active now",
+  "pendingTitle": "Pending invitations ({n})",
+  "statusExpired": "Expired",
   "pageTitle": "Access",
   "pageSub": "People, the roles they hold, and the teams that decide whose records they see. Applies to this workspace.",
   "tabMembers": "Members",

@@ -40,6 +40,12 @@ export async function loadMembers(db: Db, ws: string): Promise<MemberRecord[]> {
     };
   });
 }
+export interface InvitationRecord { id: string; email: string; name: string; baseRole: BaseRole; roleId: string | null; expiresAt: string }
+/** Invitations not yet accepted. RLS limits the read to people who may invite. */
+export async function loadInvitations(db: Db, ws: string): Promise<InvitationRecord[]> {
+  return rows(await t(db, "invitations").select("id, email, full_name, role, role_id, expires_at").eq("workspace_id", ws).is("accepted_at", null).order("created_at", { ascending: false }))
+    .map((i) => ({ id: String(i.id), email: String(i.email ?? ""), name: String(i.full_name ?? ""), baseRole: i.role as BaseRole, roleId: (i.role_id as string | null) ?? null, expiresAt: String(i.expires_at ?? "") }));
+}
 export const activeOwnerCount = (members: MemberRecord[]): number => members.filter((m) => m.isActive && m.baseRole === "owner").length;
 
 export async function loadPolicy(db: Db, tenant: string): Promise<Policy> {

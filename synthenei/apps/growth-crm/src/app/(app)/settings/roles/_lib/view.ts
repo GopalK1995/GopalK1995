@@ -7,11 +7,11 @@ import { dbForRequest, type Db } from "@/lib/db/client";
 import { throwIfError } from "@/lib/db/errors";
 import { from } from "@/lib/db/query";
 import type { Scope } from "@/lib/authz/types";
-import { withoutTestAccounts } from "@/lib/members/test-accounts";
+import { isTestAccount, withoutTestAccounts } from "@/lib/members/test-accounts";
 import { heldOf } from "./ctx";
 import type { BaseRole } from "./guards";
 import { demoMembers, demoRoles } from "./ops";
-import { activeOwnerCount, loadMembers, loadPolicy, loadRoles, loadTeams, type MemberRecord, type Policy, type RoleRecord, type TeamRecord } from "./store";
+import { activeOwnerCount, loadInvitations, loadMembers, loadPolicy, loadRoles, loadTeams, type InvitationRecord, type MemberRecord, type Policy, type RoleRecord, type TeamRecord } from "./store";
 
 export interface HeldView { scope: Scope; conditions?: unknown; fieldMask?: string[] }
 export interface AccessData {
@@ -21,6 +21,7 @@ export interface AccessData {
   held: Record<string, HeldView>;
   /** QA personas left out of `members` (they still hold a membership and a seat). */
   hiddenMembers?: number;
+  invitations?: InvitationRecord[];
 }
 export type AccessResult =
   | { status: "ok"; data: AccessData; failed: string[] }
@@ -61,7 +62,9 @@ export async function loadAccess(): Promise<AccessResult> {
     if (failed.length === 4) return { status: "error" };
     // QA personas are hidden from the live list (display only; the owner count and every guard still use the full set, nothing is deleted).
     const visible = withoutTestAccounts(members, session.uid);
-    return { status: "ok", failed, data: { ...base, members: visible, hiddenMembers: members.length - visible.length, roles, teams, policy, activeOwners: activeOwnerCount(members) } };
+    // Separate from the four sections: a failure here only hides the pending list.
+    const invitations = perms.invite ? await loadInvitations(db, active.ws.uuid).catch((e) => { console.error("[settings/roles] invitations", e); return [] as InvitationRecord[]; }) : [];
+    return { status: "ok", failed, data: { ...base, invitations: invitations.filter((i) => !isTestAccount(i)), members: visible, hiddenMembers: members.length - visible.length, roles, teams, policy, activeOwners: activeOwnerCount(members) } };
   } catch (e) {
     console.error("[settings/roles] load", e);
     return { status: "error" };

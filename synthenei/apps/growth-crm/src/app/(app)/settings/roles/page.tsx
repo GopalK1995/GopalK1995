@@ -63,9 +63,10 @@ function Members({ d, now }: { d: AccessData; now: string }) {
   const rows: MemberRow[] = d.members.map((m) => {
     const role = d.roles.find((r) => r.id === m.roleId) ?? d.roles.find((r) => r.isSystem && r.key === m.baseRole);
     return { userId: m.userId, name: m.name, email: m.email, role: m.baseRole, roleId: role?.id, roleName: role?.name, custom: role ? !role.isSystem : false, districts: m.districts, regions: m.regions,
-      otherWs: 0, status: m.isActive ? "active" : "deactivated", lastSignIn: m.lastSeenAt ? relTime(m.lastSeenAt, now) : sa("neverSeen") };
+      otherWs: 0, status: m.isActive ? "active" : "deactivated", lastSignIn: m.userId === d.uid ? sa("activeNow") : m.lastSeenAt ? relTime(m.lastSeenAt, now) : sa("neverSeen") };
   });
-  return <UsersTab rows={rows} wsName={d.wsName} tenantName={d.tenantName} roleOptions={options} activeOwners={d.activeOwners} canInvite={d.perms.invite} showRolesLink={false} hiddenCount={d.hiddenMembers} />;
+  const invites = (d.invitations ?? []).map((i) => ({ id: i.id, email: i.email, name: i.name, roleName: d.roles.find((r) => r.id === i.roleId)?.name ?? d.roles.find((r) => r.isSystem && r.key === i.baseRole)?.name ?? i.baseRole, expired: i.expiresAt !== "" && i.expiresAt < now }));
+  return <UsersTab invites={invites} rows={rows} wsName={d.wsName} tenantName={d.tenantName} roleOptions={options} activeOwners={d.activeOwners} canInvite={d.perms.invite} showRolesLink={false} hiddenCount={d.hiddenMembers} />;
 }
 
 function Roles({ d, objectPerms }: { d: AccessData; objectPerms: PermissionDef[] }) {
