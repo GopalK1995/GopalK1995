@@ -38,10 +38,17 @@ export function activityKind(r: Row): ActivityKind {
   }
 }
 
+/** A logged call names its outcome on the timeline ("Call: No answer"). */
+function activityTitle(r: Row): string {
+  const base = s(r.subject) || s(r.kind, "activity"), outcome = s(r.kind) === "call" ? s(r.outcome).replace(/_/g, " ") : "";
+  if (!outcome) return base;
+  return `${s(r.subject) || "Call"}: ${outcome.charAt(0).toUpperCase()}${outcome.slice(1)}`;
+}
+
 export function activity(r: Row): Activity {
   return {
     id: s(r.id), leadId: s(r.leadId), kind: activityKind(r), at: s(r.doneAt ?? r.scheduledAt ?? r.createdAt),
-    title: s(r.subject) || s(r.kind, "activity"), detail: r.body ? s(r.body) : undefined, byId: r.ownerId ? s(r.ownerId) : undefined,
+    title: activityTitle(r), detail: r.body ? s(r.body) : undefined, byId: r.ownerId ? s(r.ownerId) : undefined,
   };
 }
 
