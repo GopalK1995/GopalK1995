@@ -140,7 +140,7 @@ const LEGAL = {
   lost: [["price", "Price"], ["competitor", "Chose a competitor"], ["no_decision", "No decision"], ["timing", "Timing"], ["not_a_fit", "Not a fit"], ["in_house_excel", "Stayed on in-house Excel"]] as [string, string][],
   views: { mine: "My open leads", unassigned: "Unassigned", today: "New today", sla: "SLA breached", hot: "Hot (70+)", all: "All" } as Record<string, string>,
   ls: {
-    title: "Leads", eyebrowRep: "Your leads and unassigned leads in your territory", eyebrowMasked: (role: string) => `Read-only for ${role}: names masked, no contact details`, eyebrowAll: (n: string) => `${n} leads in this workspace`,
+    title: "Leads", eyebrowRep: "Your leads and unassigned leads in your territory", eyebrowMasked: (role: string) => `Read-only for ${role}: names masked, no contact details`, eyebrowAll: (n: string) => `${n} ${n === "1" ? "lead" : "leads"} in this workspace`,
     sub: (view: string, n: string, count: number, range: string) => `${view}: ${n} lead${count === 1 ? "" : "s"}${range}.`,
     emptyMine: "No open leads assigned to you.", emptyMineHint: (unassigned: number) => (unassigned ? `Claim from Unassigned (${unassigned} in your territory).` : "Your manager assigns leads from this page; new web leads in your districts are routed to you automatically."),
     emptyUnassigned: "No unassigned leads.", emptyUnassignedHint: "Territory routing (Chennai, Kongu & Salem, South TN) assigned every new lead. Check SLA breached for leads waiting on a first touch.",
@@ -432,7 +432,7 @@ const HOSPITALITY: Vocab = {
   lost: [["price", "Price"], ["competitor", "Booked elsewhere"], ["no_decision", "No decision"], ["timing", "Dates not available"], ["not_a_fit", "Not a fit"], ["in_house_excel", "Trip cancelled"]],
   views: { mine: "My open enquiries", unassigned: "Unassigned", today: "New today", sla: "Reply overdue", hot: "Hot (70+)", all: "All" },
   ls: {
-    title: "Enquiries", eyebrowRep: "Your enquiries and unassigned enquiries", eyebrowMasked: (role: string) => `Read-only for ${role}: names masked, no contact details`, eyebrowAll: (n: string) => `${n} enquiries in this workspace`,
+    title: "Enquiries", eyebrowRep: "Your enquiries and unassigned enquiries", eyebrowMasked: (role: string) => `Read-only for ${role}: names masked, no contact details`, eyebrowAll: (n: string) => `${n} ${n === "1" ? "enquiry" : "enquiries"} in this workspace`,
     sub: (view: string, n: string, count: number, range: string) => `${view}: ${n} ${count === 1 ? "enquiry" : "enquiries"}${range}.`,
     emptyMine: "No open enquiries assigned to you.", emptyMineHint: (unassigned: number) => (unassigned ? `Claim from Unassigned (${unassigned} waiting).` : "The owner assigns enquiries from this page; new website and WhatsApp enquiries are routed to you automatically."),
     emptyUnassigned: "No unassigned enquiries.", emptyUnassignedHint: "Every new enquiry has a host. Check Reply overdue for enquiries still waiting on a first reply.",

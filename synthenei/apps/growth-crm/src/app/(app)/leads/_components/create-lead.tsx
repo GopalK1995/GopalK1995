@@ -24,7 +24,7 @@ export function firstIssues(issues: { path: PropertyKey[]; message: string }[]):
 }
 function F({ k, label, name, issue, ...p }: FieldProps) {
   return (
-    <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{label}</span>
+    <label className="block"><span className="mb-1 block text-[12px] font-medium text-ink-2">{label}{p.required && <><span className="text-danger" aria-hidden> *</span><span className="sr-only"> (required)</span></>}</span>
       <Input name={name} className={field} aria-invalid={!!issue} aria-describedby={issue ? `cl-${k}` : undefined} {...p} />
       {issue && <span id={`cl-${k}`} className="mt-1 block text-[12px] text-danger">{issue}</span>}</label>
   );
