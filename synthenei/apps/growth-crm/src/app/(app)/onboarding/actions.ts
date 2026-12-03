@@ -34,7 +34,8 @@ async function gateStep(id: StepId): Promise<ActionResult<never> | null> {
 }
 const afterWrite = () => { revalidatePath("/onboarding"); revalidatePath("/settings"); };
 
-const kitSchema = z.enum(["legal", "hospitality", "blank"]);
+const kitSchema = z.enum(["legal", "hospitality", "blank", "restaurant"]);
+const KIT_NAME: Record<KitId, string> = { blank: "General business", restaurant: "Restaurant", legal: "Law firm", hospitality: "Hospitality" };
 export async function chooseKit(kitRaw: unknown): Promise<ActionResult> {
   const v = kitSchema.safeParse(kitRaw);
   if (!v.success) return fail("Pick a starter kit.");
@@ -50,7 +51,7 @@ export async function chooseKit(kitRaw: unknown): Promise<ActionResult> {
   s = markStep(setKit(s, kit), "template", "done");
   await saveOnboardingState(c.tenantId, s);
   afterWrite();
-  return ok(`${kit === "blank" ? "Blank" : kit === "legal" ? "Legal" : "Hospitality"} starter kit applied.`, { sub: c.demo ? DEMO_NOTE : undefined });
+  return ok(`${KIT_NAME[kit]} starter kit applied.`, { sub: c.demo ? DEMO_NOTE : undefined });
 }
 
 const brandingSchema = z.object({ name: z.string().trim().min(1).max(40), product: z.string().trim().min(1).max(40), hue: z.coerce.number().int().min(0).max(359), heading: z.string(), body: z.string() });

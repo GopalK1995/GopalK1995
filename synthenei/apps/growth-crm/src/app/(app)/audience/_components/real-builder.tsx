@@ -14,6 +14,8 @@ import { attachSegment, exportSegmentConsented, previewSegment, saveSegmentRules
 import { MktGate, notify } from "../../campaigns/_components/action";
 import { Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
+import { useVocab } from "@/components/shell/providers";
+import { cap } from "@/lib/vertical";
 
 export type SavedSeg = { id: string; name: string; version: number; rules: SegmentRule[]; total: number | null };
 type Camp = { id: string; name: string; channel: string; version?: number };
@@ -22,6 +24,8 @@ const LABEL: Record<string, string> = { district: "District", city: "City", prac
 export function RealBuilder({ saved, options, fields, campaigns, labels }: {
   saved: SavedSeg[]; options: Record<string, string[]>; fields: string[]; campaigns: Camp[]; labels: { consented: string; total: string; push: string };
 }) {
+  const v = useVocab();
+  const fieldLabel: Record<string, string> = v.id === "legal" ? LABEL : { ...LABEL, practice: "Category", firm: cap(v.n.firm.one) };
   const [current, setCurrent] = useState<SavedSeg | null>(null);
   const [name, setName] = useState("");
   const [rules, setRules] = useState<{ field: string; values: string[] }[]>([]);
@@ -84,10 +88,10 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
         </label>
         {rules.map((r, i) => (
           <fieldset key={r.field} className="rounded-sm border border-line p-3">
-            <legend className="sr-only">{LABEL[r.field] ?? r.field}</legend>
+            <legend className="sr-only">{fieldLabel[r.field] ?? r.field}</legend>
             <div className="mb-2 flex items-center justify-between gap-2 text-[12px]">
-              <span><span className="font-mono text-[12px] text-ink-3">{i === 0 ? "WHERE" : "AND"}</span> <span className="font-medium text-ink">{LABEL[r.field] ?? r.field}</span> <span className="text-ink-3">is any of</span></span>
-              <button type="button" onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))} className="grid size-7 place-items-center rounded-sm text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label={`Remove ${LABEL[r.field] ?? r.field} rule`}><X className="size-3.5" /></button>
+              <span><span className="font-mono text-[12px] text-ink-3">{i === 0 ? "WHERE" : "AND"}</span> <span className="font-medium text-ink">{fieldLabel[r.field] ?? r.field}</span> <span className="text-ink-3">is any of</span></span>
+              <button type="button" onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))} className="grid size-7 place-items-center rounded-sm text-ink-3 hover:bg-paper-2 hover:text-ink" aria-label={`Remove ${fieldLabel[r.field] ?? r.field} rule`}><X className="size-3.5" /></button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(options[r.field] ?? []).length === 0 && <span className="text-[12px] text-ink-3">No values found yet</span>}
@@ -103,7 +107,7 @@ export function RealBuilder({ saved, options, fields, campaigns, labels }: {
             <label className="sr-only" htmlFor="seg-add">Add rule</label>
             <select id="seg-add" value={adding} onChange={(e) => setAdding(e.target.value)} className="h-8 rounded-sm border border-field-line bg-surface ps-2.5 pe-7 text-[12px] text-ink-2">
               <option value="">Add a rule…</option>
-              {free.map((f) => <option key={f} value={f}>{LABEL[f] ?? f}</option>)}
+              {free.map((f) => <option key={f} value={f}>{fieldLabel[f] ?? f}</option>)}
             </select>
             <Button size="sm" variant="ghost" disabled={!adding} onClick={() => { setRules((rs) => [...rs, { field: adding, values: [] }]); setAdding(""); }}>Add</Button>
           </div>

@@ -128,11 +128,11 @@ export const META: Record<string, ConnectorMeta> = {
     neverStore: ["Mail with unknown senders", "Attachments"], flow: { source: "Gmail API", ingest: "ingest-gmail", outbound: "Send as rep" },
   },
   outlook: {
-    direction: "both", value: "Same as Gmail, for firms on Microsoft 365 mailboxes.",
+    direction: "both", value: "Same as Gmail, for organisations on Microsoft 365 mailboxes.",
     trigger: { kind: "Webhook", detail: "Microsoft Graph change notifications" },
     auth: "OAuth 2.0 per user; tenant admin consent",
     tables: ["conversations", "messages", "activities"],
-    blockers: [{ label: "Admin consent", who: "Client", detail: "The firm's Microsoft 365 admin must consent once per tenant." }],
+    blockers: [{ label: "Admin consent", who: "Client", detail: "The organisation's Microsoft 365 admin must consent once per tenant." }],
     neverStore: ["Mail with unknown senders", "Attachments"], flow: { source: "Microsoft Graph", ingest: "ingest-outlook", outbound: "Send as rep" },
   },
   calendly: {
@@ -159,7 +159,7 @@ export const META: Record<string, ConnectorMeta> = {
     trigger: { kind: "On event", detail: "Database trigger to queue to Edge Function" },
     auth: "Incoming webhook URL or bot token with chat:write",
     tables: ["reads leads", "reads deals", "reads backup_checks"],
-    blockers: [{ label: "Channel names and content", who: "Client", detail: "Agree channels; messages carry name, firm and a link only, never phone or email." }],
+    blockers: [{ label: "Channel names and content", who: "Client", detail: "Agree channels; messages carry name, account and a link only, never phone or email." }],
     neverStore: ["Slack message history"], flow: { source: "Slack", ingest: "notify-slack", outbound: "Channel post" },
   },
   zapier: {

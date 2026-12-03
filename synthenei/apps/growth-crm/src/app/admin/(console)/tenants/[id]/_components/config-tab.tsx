@@ -14,7 +14,7 @@ import { ActionDialog } from "../../../../_components/action-dialog";
 import { ConfigEditor } from "@/app/(app)/settings/_components/config-editor";
 import { adminResetConfig, adminRollbackConfig, adminSaveConfig, copyConfigFrom, createTenantFromTemplate, setPreset } from "./config-actions";
 
-const TEMPLATES = [{ value: "legal", label: "Legal (LAWSOME)" }, { value: "hospitality", label: "Guesthouse (Shola Mist)" }, { value: "blank", label: "Blank" }];
+const TEMPLATES = [{ value: "blank", label: "General business (default)" }, { value: "restaurant", label: "Restaurant" }, { value: "legal", label: "Law firm" }, { value: "hospitality", label: "Guesthouse" }];
 const MATRIX_COPY = { edit: "Edit", "edit-owner-primary": "Primary owner", limited: "Limited", no: "No" } as const;
 
 export async function TenantConfigTab({ tenantId }: { tenantId: string }) {

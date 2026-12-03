@@ -27,7 +27,7 @@ const actor = async (): Promise<{ a: Actor; demo: boolean } | null> => {
 const out = (r: ApplyResult): ConfigActionResult => { if (r.ok) { revalidatePath("/admin", "layout"); revalidatePath("/", "layout"); } return r.ok ? okResult(r.message, { sub: r.detail }) : failResult("invalid", r.message); };
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const SLUG = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/, EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TEMPLATE_LABEL: Record<PresetId, string> = { legal: "Legal", hospitality: "Guesthouse", blank: "Blank" };
+const TEMPLATE_LABEL: Record<PresetId, string> = { legal: "Law firm", hospitality: "Guesthouse", blank: "General business", restaurant: "Restaurant" };
 
 export async function adminSaveConfig(tenantId: string, patch: unknown, reason?: string): Promise<ConfigActionResult> {
   const g = await actor(); if (!g) return DENIED; const { a } = g; return out(await applyPatch(a, tenantId, patch, reason));
