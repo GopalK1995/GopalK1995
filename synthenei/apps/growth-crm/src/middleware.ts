@@ -9,6 +9,7 @@ import { WS_MAX_AGE, cookieOpts } from "./lib/auth/cookies";
 import { moduleForPath } from "./lib/vertical-routes";
 import { cfgCookieName, decodeCfgCookie } from "./lib/config/cookie-codec";
 import { resolveEffective } from "./lib/config/resolve-pure";
+import { refreshSupabaseCookies } from "./lib/supabase/middleware-refresh";
 
 const PUBLIC = ["/login", "/admin/login"];
 
@@ -99,9 +100,13 @@ export async function middleware(req: NextRequest) {
     const url = new URL("/forbidden", req.url); url.searchParams.set("page", pathname); url.searchParams.set("off", "1");
     return NextResponse.rewrite(url, { status: 403 });
   }
+  // Real sessions: renew an expired Supabase token here, the only place before render that can store it.
+  const renewed = session.demo ? [] : await refreshSupabaseCookies(req);
   // Pass the path to server components (requireActive uses it for the module guard).
   const fwd = new Headers(req.headers); fwd.set("x-pathname", pathname);
-  return touch(NextResponse.next({ request: { headers: fwd } }));
+  const res = NextResponse.next({ request: { headers: fwd } });
+  renewed.forEach((c) => res.cookies.set(c.name, c.value, c.options));
+  return touch(res);
 }
 
 export const config = { matcher: ["/((?!_next/|api/|icon|favicon|.*\\.(?:png|svg|jpg|ico|woff2?)$).*)"] };

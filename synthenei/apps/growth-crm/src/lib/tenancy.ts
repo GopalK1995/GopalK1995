@@ -27,7 +27,8 @@ export interface MyWorkspaceRow {
 export interface ActiveOption { ws: Workspace; tenant: Tenant; role: Role; viaSupport: boolean }
 
 /** The smallest slice of a Supabase client the loader needs (keeps this file edge-safe and mockable). */
-export interface RpcClient { rpc(fn: "my_workspaces"): PromiseLike<{ data: unknown; error?: unknown }> }
+export interface RpcClient { rpc(fn: "my_workspaces"): PromiseLike<{ data: unknown; error?: unknown; status?: number }> }
+export interface RpcFailure { status: number | null; code: string | null; message: string }
 
 const DEFAULT_HUE = 220;
 const str = (v: unknown, d = "") => (typeof v === "string" && v.trim() ? v : d);
@@ -45,9 +46,13 @@ export function activeFromRow(r: MyWorkspaceRow): ActiveOption {
 }
 
 /** Calls my_workspaces() and maps the rows. Returns null when the call fails (caller decides; never silently trusts cookies). */
-export async function loadMyWorkspaces(sb: RpcClient): Promise<ActiveOption[] | null> {
-  const { data, error } = await sb.rpc("my_workspaces");
-  if (error || !Array.isArray(data)) return null;
+export async function loadMyWorkspaces(sb: RpcClient, onFail?: (f: RpcFailure) => void): Promise<ActiveOption[] | null> {
+  const { data, error, status } = await sb.rpc("my_workspaces");
+  if (error || !Array.isArray(data)) {
+    const e = (error ?? {}) as { code?: string; message?: string };
+    onFail?.({ status: status ?? null, code: e.code ?? null, message: e.message ?? "unexpected result" });
+    return null;
+  }
   return (data as MyWorkspaceRow[]).map(activeFromRow);
 }
 
