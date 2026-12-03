@@ -14,6 +14,17 @@ import { SocialBody } from "./_components/social-view";
 export const generateMetadata = pageTitle("social");
 export const dynamic = "force-dynamic";
 
+/** Accounts that failed the same way share one line, so one Meta message is not repeated per account. */
+function groupNotes(xs: { name: string; status?: string | null; lastError?: string | null }[]) {
+  const m = new Map<string, { key: string; status: string; detail: string; names: string[] }>();
+  for (const a of xs) {
+    const key = `${a.status}|${a.lastError ?? ""}`;
+    const g = m.get(key) ?? { key, status: a.status ?? "", detail: a.lastError ?? "", names: [] };
+    g.names.push(a.name); m.set(key, g);
+  }
+  return [...m.values()];
+}
+
 export default async function SocialPage() {
   const [t, view, principal] = await Promise.all([getT("social"), loadSocialView(), loadPrincipal()]);
   const canManage = can(principal, "integrations.manage");
@@ -43,7 +54,7 @@ export default async function SocialPage() {
             {!view.demo && view.accounts.filter((a) => a.status === "no_data" || a.status === "partial").length > 0 && (
               <div role="note" className="rounded-md border border-warn/50 bg-surface px-4 py-3 text-13 text-ink-2" data-testid="sync-note">
                 <p className="font-medium text-warn-ink">{t("syncNoteTitle")}</p>
-                <ul className="mt-1 list-disc ps-4">{view.accounts.filter((a) => a.status === "no_data" || a.status === "partial").map((a) => <li key={a.id}>{t(a.status === "no_data" ? "syncNoteNoData" : "syncNotePartial", { name: a.name, detail: a.lastError ?? "" })}</li>)}</ul>
+                <ul className="mt-1 list-disc ps-4">{groupNotes(view.accounts.filter((a) => a.status === "no_data" || a.status === "partial")).map((g) => <li key={g.key}>{t(g.status === "no_data" ? "syncNoteNoData" : "syncNotePartial", { name: g.names.join(", "), detail: g.detail })}</li>)}</ul>
               </div>
             )}
             {view.synced.total > 0 && view.synced.done < view.synced.total && (

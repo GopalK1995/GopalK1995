@@ -43,11 +43,17 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
     return (typeof x === "string" ? x.localeCompare(String(y)) : x - Number(y)) * sort.dir;
   }), [posts, sort]);
 
-  const refresh = () => start(async () => {
+  // The toast can be missed, so the outcome also stays written beside the button.
+  const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
+  const refresh = () => { setOutcome(null); start(async () => {
     if (!view.connectionId) return;
-    const r = await refreshSocialNow(view.connectionId);
-    toastResult({ ok: r.ok, message: r.ok ? r.message : r.message || t("refreshFailed"), sub: r.ok ? r.sub : undefined });
-  });
+    const r = await refreshSocialNow(view.connectionId).catch(() => null);
+    const message = r?.message || t("refreshFailed"), sub = r?.ok ? r.sub : undefined;
+    toastResult({ ok: !!r?.ok, message, sub });
+    setOutcome({ ok: !!r?.ok, text: sub ? `${message}. ${sub}` : message });
+  }); };
+  // One Meta fault usually hits every account: print each distinct reason once.
+  const failures = [...new Set(view.accounts.filter((a) => a.status === "error" || a.status === "needs_attention").map((a) => a.lastError ?? a.status ?? ""))];
 
   const cols: { key: SortKey; label: string }[] = [
     { key: "reach", label: t("colReach") }, { key: "impressions", label: t("colImpressions") }, { key: "likes", label: t("colLikes") }, { key: "comments", label: t("colComments") },
@@ -71,6 +77,8 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
         )}
       </div>
 
+      {outcome && <p role={outcome.ok ? "status" : "alert"} className={outcome.ok ? "text-13 text-ink-2" : "text-13 text-danger"} data-testid="refresh-outcome">{outcome.text}</p>}
+
       {view.accounts.length > 1 && (
         <Card>
           <CardHeader title={t("accountsHeading")} />
@@ -88,11 +96,12 @@ export function SocialBody({ view, canManage }: { view: SocialView; canManage: b
                 return (
                   <li key={a.id} data-account={a.id} data-status={a.status ?? "none"} className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium text-ink">{platformLabel(a.platform)} · {a.name}{a.username ? <span className="font-normal text-ink-3"> @{a.username.replace(/^@/, "")}</span> : null}</span>
-                    <span className={bad ? "font-medium text-danger" : "text-ink-3"}>{bad ? t("accountFailed", { detail: a.lastError ?? a.status ?? "" }) : a.lastSyncedAt ? t("accountOk", { when: fmtDateY(a.lastSyncedAt) }) : t("accountNever")}</span>
+                    <span className={bad ? "font-medium text-danger" : "text-ink-3"}>{bad ? t("accountFailedShort") : a.lastSyncedAt ? t("accountOk", { when: fmtDateY(a.lastSyncedAt) }) : t("accountNever")}</span>
                   </li>
                 );
               })}
             </ul>
+            {failures.map((f) => <p key={f} className="mt-2 text-13 text-danger">{t("accountFailed", { detail: f })}</p>)}
           </CardBody>
         </Card>
       )}
