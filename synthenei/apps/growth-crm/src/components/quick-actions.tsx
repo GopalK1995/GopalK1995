@@ -2,6 +2,7 @@
 import { fieldCls } from "@/components/ui/field-styles";
 import { CalendarPlus, MessageCircle, Phone } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Gate } from "@/components/ui/gate";
@@ -42,6 +43,7 @@ export function LogCallDialog({ t, trigger, leads }: { t?: Target; trigger: Reac
   const [outcome, setOutcome] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
   const leadId = t?.leadId ?? lead;
   const reset = () => { setLead(""); setOutcome(""); setErr(null); };
   return (
@@ -57,7 +59,7 @@ export function LogCallDialog({ t, trigger, leads }: { t?: Target; trigger: Reac
           start(async () => {
             const r = await logCall(leadId, { outcome: OUTCOME_KEY[outcome] ?? outcome, minutes: mins === "" ? null : Number(mins), notes: String(f.get("notes") ?? ""), nextDate: String(f.get("next_step_at") ?? "") });
             if (!r.ok) { setErr(r.message); toast(r.message, "Nothing was saved.", { variant: "error" }); return; }
-            toastResult(r); setOpen(false); reset();
+            toastResult(r); setOpen(false); reset(); router.refresh();
           });
         }}>
           <LeadPick t={t} leads={leads} value={lead} onChange={setLead} />
@@ -106,6 +108,7 @@ export function ScheduleDemoDialog({ t, trigger, leads }: { t?: Target; trigger:
   const [mode, setMode] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
   const leadId = t?.leadId ?? lead;
   const reset = () => { setLead(""); setMode(""); setErr(null); };
   return (
@@ -122,7 +125,7 @@ export function ScheduleDemoDialog({ t, trigger, leads }: { t?: Target; trigger:
           start(async () => {
             const r = await scheduleDemo(leadId, { date, time, minutes: Number(f.get("duration") ?? 30), mode });
             if (!r.ok) { setErr(r.message); toast(r.message, "Nothing was saved.", { variant: "error" }); return; }
-            toastResult(r); setOpen(false); reset();
+            toastResult(r); setOpen(false); reset(); router.refresh();
           });
         }}>
           <LeadPick t={t} leads={leads} value={lead} onChange={setLead} />

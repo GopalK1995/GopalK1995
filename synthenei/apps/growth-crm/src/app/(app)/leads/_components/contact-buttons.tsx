@@ -3,6 +3,7 @@
 // Render only where the caller already holds the phone (masked roles never receive it, so they get nothing).
 // Opening is never blocked by logging: the link is a plain anchor; the click also records "started / opened" on the timeline.
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { MessageCircle, Phone } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export function ContactButtons({ leadId, name, phone, canLog, variant = "full", 
   leadId: string; name: string; phone: string | null | undefined; canLog: boolean; variant?: "full" | "icon"; className?: string;
 }) {
   const sent = useRef<Record<string, number>>({});
+  const router = useRouter();
   const tel = telHref(phone), wa = waHref(phone);
   if (!tel && !wa) return null;
 
@@ -23,7 +25,7 @@ export function ContactButtons({ leadId, name, phone, canLog, variant = "full", 
     const t = Date.now();
     if (t - (sent.current[channel] ?? 0) < 3000) return; // a double click is one event
     sent.current[channel] = t;
-    void logContactOpened(leadId, channel).then((r) => { if (!r.ok) toast(r.message, "The link still opened.", { variant: "error" }); }).catch(() => toast("Could not log this on the timeline.", "The link still opened.", { variant: "error" }));
+    void logContactOpened(leadId, channel).then((r) => { if (!r.ok) toast(r.message, "The link still opened.", { variant: "error" }); else router.refresh(); }).catch(() => toast("Could not log this on the timeline.", "The link still opened.", { variant: "error" }));
   };
   const icon = variant === "icon";
   return (
