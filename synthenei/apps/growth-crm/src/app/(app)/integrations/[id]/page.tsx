@@ -18,6 +18,9 @@ export const dynamic = "force-dynamic";
 
 const BANNER: Record<string, string> = { oauth_denied: "oauthDenied", oauth_failed: "oauthFailed", oauth_expired: "oauthExpired", oauth_state: "oauthState", denied: "blocked.permission", redirect_not_allowed: "oauthFailed", wrong_workspace: "oauthFailed", unknown_connector: "err.unknown_connector" };
 
+/** Gate refusals from /api/oauth/[connector]/start that have their own message. */
+const ERR = new Set(["not_available", "not_configured", "needs_vendor_approval", "needs_client_credentials"]);
+
 export default async function IntegrationDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; connected?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -31,7 +34,7 @@ export default async function IntegrationDetailPage({ params, searchParams }: { 
   if (res.status === "error") return <><PageHeader title={t("title")} /><ErrorState source={t("errorSource")} message={t("errorBody")} retry={<Link href={`/integrations/${id}`}><Button>{t("retry")}</Button></Link>} /></>;
 
   const manageBlocked = v.support ? t("blocked.support") : !v.canManage ? t("blocked.permission", { role: v.role.replace("_", " ") }) : null;
-  const key = sp.error ? (BANNER[sp.error] ?? (`err.${sp.error}` in {} ? `err.${sp.error}` : "err.generic")) : null;
+  const key = sp.error ? (BANNER[sp.error] ?? (ERR.has(sp.error) ? `err.${sp.error}` : "err.generic")) : null;
   return (
     <>
       {key && <Callout tone="danger" role="alert" className="mb-4">{key.includes(".") && key.startsWith("blocked.") ? t(key, { role: v.role.replace("_", " ") }) : t(key)}</Callout>}

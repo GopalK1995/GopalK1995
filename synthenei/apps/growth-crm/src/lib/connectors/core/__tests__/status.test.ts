@@ -45,6 +45,12 @@ describe("status chip truthfulness", () => {
     expect(modeForNewConnection(A("disabled"))).toBeNull();
     expect(modeForNewConnection(null)).toBeNull();
   });
+  it("reconnect is blocked with the same reason the OAuth start route would return", () => {
+    for (const s of ["needs_attention", "error"] as const) {
+      expect(deriveChip({ availability: A("disabled"), connection: C(s), envConfigured: true })).toEqual({ state: s, blockReason: "not_available" });
+      expect(deriveChip({ availability: A("live"), connection: C(s), envConfigured: true }).blockReason).toBeNull();
+    }
+  });
   it("block reasons", () => {
     expect(deriveChip({ availability: A("live", "needs_vendor_approval"), connection: null, envConfigured: true }).blockReason).toBe("needs_vendor_approval");
     expect(deriveChip({ availability: A("sandbox"), connection: null, envConfigured: true }).blockReason).toBeNull();
