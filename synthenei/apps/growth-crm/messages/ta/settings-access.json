@@ -99,6 +99,7 @@
   "you": "நீங்கள்",
   "statusActive": "செயலில்",
   "statusInvited": "அழைக்கப்பட்டவர்",
+  "statusNotSignedIn": "அழைக்கப்பட்டவர் / இன்னும் உள்நுழையவில்லை",
   "statusDeactivated": "முடக்கப்பட்டது",
   "neverSeen": "இன்னும் இல்லை",
   "noTerritory": "அமைக்கப்படவில்லை",

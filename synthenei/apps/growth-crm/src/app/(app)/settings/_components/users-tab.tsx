@@ -93,7 +93,9 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
     if (why) return <span className="inline-flex">{resend}<Blocked reason={why}>{terr}</Blocked>{sep}<Blocked reason={why}>{sus}</Blocked></span>;
     return <span className="inline-flex flex-wrap justify-end">{resend}<TerritoryDialog r={r}>{terr}</TerritoryDialog>{sep}{r.status === "deactivated" ? <ReactivateButton r={r}>{sus}</ReactivateButton> : <SuspendDialog r={r} wsName={wsName}>{sus}</SuspendDialog>}</span>;
   };
-  const statusChip = (r: MemberRow) => <Badge tone={STATUS[r.status].tone}>{sa(STATUS[r.status].key)}</Badge>;
+  const statusChip = (r: MemberRow) => r.status === "active" && r.neverSignedIn
+    ? <Badge tone="outline">{sa("statusNotSignedIn")}</Badge>
+    : <Badge tone={STATUS[r.status].tone}>{sa(STATUS[r.status].key)}</Badge>;
   const inviteBlockedWhy = support ? sa("reasonSupport") : sa("reasonNoManage");
   const mayInvite = canInvite ?? manage;
 
