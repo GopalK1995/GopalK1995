@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { docLang, errorCopy, errorId, humanMessage } from "@/lib/error-message";
+import { claimChunkReload, isChunkError } from "@/lib/obs/chunk-retry";
 import { sendReport } from "@/lib/obs/client-report";
 import { captureBoundaryError } from "@/lib/obs/sentry-browser";
 
@@ -18,6 +19,7 @@ export function RouteError({ error, reset, source, homeHref, bare }: { error: Er
     console.error("[page-error]", { id: error.digest ?? id, name: error.name, message: String(error.message ?? "").slice(0, 200) });
     captureBoundaryError(error, error.digest ?? id);
     sendReport({ t: "error", id: error.digest ?? id, name: error.name, message: String(error.message ?? "").slice(0, 200), path: window.location.pathname });
+    if (isChunkError(error) && claimChunkReload(window.location.pathname)) window.location.reload(); // once; the report above is already queued
   }, [error]);
   const c = errorCopy(lang), id = errorId(error, fallbackId);
   const box = (
@@ -26,7 +28,7 @@ export function RouteError({ error, reset, source, homeHref, bare }: { error: Er
         <p className="mt-2 text-[13px] text-ink-2">{humanMessage(error, lang)}</p>
         {id && <p className="mt-1 font-mono text-[12px] text-ink-3">{c.boundaryId} {id}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => { reset(); window.location.reload(); /* reset() alone re-renders the same failed payload */ }}>{c.boundaryRetry}</Button>
+          <Button variant="primary" onClick={() => { if (!isChunkError(error)) reset(); window.location.reload(); /* reset() alone re-renders the same failed payload, and for a missing chunk throws (and reports) it again */ }}>{c.boundaryRetry}</Button>
           {homeHref && <a href={homeHref} className="inline-flex h-9 items-center rounded-control border border-line px-3 text-[13px] font-medium text-ink hover:bg-paper">{c.boundaryHome}</a>}
         </div>
       </div>

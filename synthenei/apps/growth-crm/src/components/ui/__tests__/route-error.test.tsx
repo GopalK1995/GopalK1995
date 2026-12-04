@@ -28,6 +28,25 @@ describe("RouteError", () => {
     expect(container.textContent).toMatch(/Error id c-[a-z0-9]+/);
     expect(container.textContent).not.toContain("leads_pkey");
   });
+  it("reloads once on its own when a page chunk fails to load, and never loops", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const reload = vi.fn(), original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { pathname: "/settings/roles", reload } });
+    window.sessionStorage.clear();
+    const err = Object.assign(new Error("Loading chunk 7322 failed."), { name: "ChunkLoadError" }), reset = vi.fn();
+    render(<RouteError error={err} reset={reset} />).unmount();
+    expect(reload).toHaveBeenCalledTimes(1);
+    const view = render(<RouteError error={err} reset={reset} />);
+    expect(reload).toHaveBeenCalledTimes(1);
+    fireEvent.click(view.getByRole("button", { name: "Retry" }));
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(reset).not.toHaveBeenCalled();
+    view.unmount();
+    window.sessionStorage.clear();
+    render(<RouteError error={new Error("other")} reset={reset} />);
+    expect(reload).toHaveBeenCalledTimes(2);
+    Object.defineProperty(window, "location", { configurable: true, value: original });
+  });
   it("offers the Tamil copy when the document language is Tamil, and every boundary key exists in both languages", () => {
     expect(errorCopy("ta-IN").boundaryRetry).toBe(ta.boundaryRetry);
     expect(errorCopy("en-IN").boundaryRetry).toBe("Retry");

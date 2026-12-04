@@ -671,6 +671,7 @@
       "you": true,
       "statusActive": true,
       "statusInvited": true,
+      "statusNotSignedIn": true,
       "statusDeactivated": true,
       "neverSeen": true,
       "noTerritory": true,

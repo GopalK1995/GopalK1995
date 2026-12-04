@@ -99,6 +99,7 @@
   "you": "you",
   "statusActive": "Active",
   "statusInvited": "Invited",
+  "statusNotSignedIn": "Invited / not signed in yet",
   "statusDeactivated": "Deactivated",
   "neverSeen": "Not yet",
   "noTerritory": "None set",
