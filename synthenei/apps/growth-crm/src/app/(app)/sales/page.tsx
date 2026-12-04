@@ -27,6 +27,8 @@ import { PhoneCollapse } from "./phone-collapse";
 import { StickyLogCall } from "./sticky-log-call";
 import { pageTitle } from "@/i18n/server";
 import { loadRepWon } from "../analytics/_lib/aggregates";
+import { withoutTestAccounts } from "@/lib/members/test-accounts";
+import { greeting } from "./greeting";
 
 export const generateMetadata = pageTitle("myDay");
 const KIND_ICON: Record<Task["kind"], typeof Phone> = { call: Phone, whatsapp: MessageCircle, email: Mail, demo: Video, follow_up: Clock, proposal: FileText };
@@ -38,8 +40,10 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const [allLeads, allDeals, rawTasks, team, accounts, acts, convs, holidays] = await Promise.all([ds.leads(), ds.deals(), ds.tasks(), ds.team(), ds.accounts(), ds.activities(), ds.conversations(), ds.holidays().catch(() => [])]);
   const allTasks = normTasks(rawTasks); // real rows use assigneeId/numeric priority; normalised once for every widget below
-  const reps = team.filter((t) => t.role === "sales_rep");
-  const repId = role === "sales_rep" ? session.uid : reps.find((r) => r.id === sp.rep)?.id ?? reps[0]?.id;
+  const reps = withoutTestAccounts(team.filter((t) => t.role === "sales_rep").map((t) => ({ ...t, userId: t.id })), session.uid);
+  // Everyone lands on their own day; a rep's day is opened only by picking them. Demo personas are not team rows, so the demo opens the first rep.
+  const self = team.find((t) => t.id === session.uid);
+  const repId = role === "sales_rep" ? session.uid : reps.find((r) => r.id === sp.rep)?.id ?? (!session.demo && self ? self.id : reps[0]?.id);
   const rep = repId ? team.find((t) => t.id === repId) : undefined;
   // No sales rep in the team yet (a new or emptied workspace): there is no day to show, so say so instead of crashing.
   if (!repId || !rep) return <><PageHeader title="My Day" sub="Your calls, follow-ups and meetings for today." /><EmptyState title="No sales reps yet" body="My Day appears once a team member with the Sales rep role is added. Invite one from Settings, then assign leads to them." /></>;
@@ -105,9 +109,9 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <PageHeader eyebrow={`${fmtWeekday(now)}, ${fmtDate(now)} · ${role === "sales_rep" ? rep.title : `Showing ${rep.name}'s day`}`} title={`Good morning, ${(role === "sales_rep" ? rep.name : session.name || rep.name).split(" ")[0]}`}
+      <PageHeader eyebrow={`${fmtWeekday(now)}, ${fmtDate(now)} · ${repId === session.uid ? rep.title || "Your day" : `Showing ${rep.name}'s day`}`} title={`${greeting(now)}, ${(role === "sales_rep" ? rep.name : session.name || rep.name).split(" ")[0]}`}
         sub={m.sub(touch.length, overdue.length, demos.filter((t) => (hosp ? t.dueAt.slice(0, 10) : dayKey(t.dueAt)) >= today).length)}
-        actions={role !== "sales_rep" ? <RepSwitcher reps={reps.map((r) => ({ id: r.id, name: r.name }))} value={repId} /> : undefined} />
+        actions={role !== "sales_rep" ? <RepSwitcher reps={[...(self && !session.demo && !reps.some((r) => r.id === self.id) ? [{ id: self.id, name: "My own day" }] : []), ...reps.map((r) => ({ id: r.id, name: r.name }))]} value={repId} /> : undefined} />
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* W1 */}

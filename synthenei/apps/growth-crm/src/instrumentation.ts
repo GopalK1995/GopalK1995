@@ -15,4 +15,10 @@ export async function onRequestError(
 ): Promise<void> {
   const { formatRequestError } = await import("./lib/request-error");
   console.error(formatRequestError((err ?? {}) as { name?: string; message?: string; digest?: string }, request, context));
+  if (!process.env.SENTRY_DSN && !process.env.NEXT_PUBLIC_SENTRY_DSN) return;
+  // Server render, action and route errors reach Sentry only through this call. Path without its query; no headers (cookies stay out).
+  try {
+    const Sentry = await import("@sentry/nextjs");
+    Sentry.captureRequestError(err, { path: request.path.split("?")[0], method: request.method, headers: {} }, { routerKind: "App Router", routePath: context.routePath ?? "", routeType: context.routeType ?? "" });
+  } catch { /* reporting must never mask the original error */ }
 }

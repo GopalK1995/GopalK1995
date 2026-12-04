@@ -55,7 +55,8 @@ export async function loadEmailView(): Promise<EmailView> {
     type Row = { id: string; connector_id: string; status: string; mode: string; settings: Record<string, unknown> | null; health: unknown; last_error: string | null };
     const rows = ((ints.data as Row[] | null) ?? []).filter((r) => r.status !== "disconnected");
     const e = rows.find((r) => r.connector_id === "resend") ?? rows.find((r) => r.connector_id === "email-smtp");
-    const m = rows.find((r) => r.connector_id === "mailchimp");
+    // Seeded sample rows were never connected: no account, no token, so nothing to load or manage.
+    const m = rows.find((r) => r.connector_id === "mailchimp" && r.status !== "showcase" && r.status !== "not_configured");
     const email: ConnView | null = e ? {
       id: e.id, connectorId: e.connector_id as ConnView["connectorId"], status: e.status, showcase: e.mode === "sandbox" || e.status === "sandbox",
       sender: senderOf(e.settings ?? {}), domain: domainStateOf(e.health), webhookSecretSet: (e.settings ?? {}).webhook_secret_set === true, lastError: e.last_error,

@@ -38,8 +38,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   // One wave: the four reads and the custom-field definitions are independent (AUD-105).
   // Custom fields: columns and filters for what this viewer may see; values are masked server-side before they reach the table.
-  const [[all, accounts, team, campaigns], cf, loc] = await Promise.all([
-    Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns()]),
+  const [[all, accounts, team, campaigns, deals], cf, loc] = await Promise.all([
+    Promise.all([ds.leads(), ds.accounts(), ds.team(), ds.campaigns(), ds.deals()]),
     loadListFields("lead").catch((e) => { console.error("[leads] custom fields unavailable", e); return null; }),
     getLocale(),
   ]);
@@ -99,7 +99,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       id: l.id, name: masked ? maskName(l.name) : l.name, title: l.title, firm: a?.name ?? t.unknownFirm, firmId: a?.id ?? null,
       district: a?.district ?? "Unknown", city: shortCity(l.city), channel: l.channel, campaign: cmp ? { id: cmp.id, name: cmp.name } : null,
       utm: [l.utm.source, l.utm.medium, l.utm.campaign].filter(Boolean).join(" / "),
-      stage: l.stage, score: l.score, factors: [...l.scoreFactors].sort((x, y) => Math.abs(y.points) - Math.abs(x.points)),
+      stage: l.stage, openDeal: l.status === "converted" && deals.some((x) => x.leadId === l.id && x.stage !== "won") && !deals.some((x) => x.leadId === l.id && x.stage === "won"), score: l.score, factors: [...l.scoreFactors].sort((x, y) => Math.abs(y.points) - Math.abs(x.points)),
       owner: ownerName, ownerId: l.ownerId || null,
       lastTouch: `${relTime(l.lastTouchAt, now)}, ${CHANNEL_LABEL[l.lastTouch]}`,
       next: l.nextActionAt, nextOverdue: !!l.nextActionAt && l.nextActionAt < now,
@@ -139,8 +139,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   // One click to the lead this person should handle now (overdue follow-up, then SLA breach, then untouched). Hidden when they cannot work leads or nothing is left.
   const nextLeadId = perms.work && !masked ? pickNextLead(visible, session.uid, nowMs, slaBreached) : null;
   const viewLabel = viewName(view);
+  // Say "no leads match these filters" only when something is actually filtering.
+  const hasFilter = !!q || ["stage", "status", "source", "district", "owner", "band"].some((k) => !!sp[k]) || customFilterDefs.some((fd) => !!sp[fd.key as keyof SP]);
+  const noun = t.title.toLowerCase();
   const emptyMsg =
-    view === "mine" ? { t: t.emptyMine, h: t.emptyMineHint(counts.unassigned) }
+    !hasFilter && visible.length === 0 ? { t: `No ${noun} yet.`, h: "Add one with the button above, or import a CSV or XLSX file." }
+    : !hasFilter && view !== "mine" && view !== "unassigned" && view !== "today" && view !== "sla" && view !== "overdue" ? { t: `No ${noun} in this view.`, h: "Open All to see every record." }
+    : view === "mine" ? { t: t.emptyMine, h: t.emptyMineHint(counts.unassigned) }
     : view === "unassigned" ? { t: t.emptyUnassigned, h: t.emptyUnassignedHint }
     : view === "today" ? { t: t.emptyToday, h: t.emptyTodayHint }
     : view === "sla" ? { t: t.emptySla, h: t.emptySlaHint }

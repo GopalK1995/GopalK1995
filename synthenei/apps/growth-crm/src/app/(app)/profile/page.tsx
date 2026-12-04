@@ -15,7 +15,10 @@ import { pageTitle } from "@/i18n/server";
 export const generateMetadata = pageTitle("profile");
 export default async function Profile() {
   const { session, active } = await requireActive();
-  const rows = session.memberships.map((m) => { const w = workspaceById(m.ws)!; return { ...m, w, t: TENANTS.find((t) => t.id === w.tenantId)! }; });
+  // Real sessions list what my_workspaces() returned; the fixture lookup is for demo sessions only (a real workspace id is not in it).
+  const rows = active.options
+    ? active.options.map((o) => ({ ws: o.ws.id, role: o.role, w: o.ws, t: o.tenant }))
+    : session.memberships.flatMap((m) => { const w = workspaceById(m.ws), t = w && TENANTS.find((x) => x.id === w.tenantId); return w && t ? [{ ...m, w, t }] : []; });
   return (
     <>
       <PageHeader eyebrow="Your account" title="Profile" sub="Name, language and notifications. Roles are set per workspace by each workspace's Owner." />

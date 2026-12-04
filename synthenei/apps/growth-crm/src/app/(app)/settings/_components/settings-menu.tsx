@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { IntentLink, LinkPending } from "@/components/shell/intent-link";
 
 export type MenuSection = { key: string; label: string; items: { href: string; label: string; tab: string | null }[] };
 
@@ -24,8 +24,8 @@ export function SettingsMenu({ sections }: { sections: MenuSection[] }) {
                 const on = isMenuActive(i, path, tab);
                 return (
                   <li key={i.href}>
-                    <Link href={i.href} aria-current={on ? "page" : undefined}
-                      className={cn("focus-ring flex min-h-11 items-center whitespace-nowrap rounded-sm px-2 text-[13px] md:min-h-8 md:whitespace-normal", on ? "bg-paper-2 font-medium text-ink" : "text-ink-2 hover:bg-paper-2 hover:text-ink")}>{i.label}</Link>
+                    <IntentLink href={i.href} aria-current={on ? "page" : undefined}
+                      className={cn("focus-ring flex min-h-11 items-center whitespace-nowrap rounded-sm px-2 text-[13px] md:min-h-8 md:whitespace-normal", on ? "bg-paper-2 font-medium text-ink" : "text-ink-2 hover:bg-paper-2 hover:text-ink")}>{i.label}<LinkPending className="ms-2" /></IntentLink>
                   </li>
                 );
               })}

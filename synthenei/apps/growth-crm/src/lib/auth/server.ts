@@ -6,18 +6,23 @@ import { resolveActive, type Active } from "./context";
 import type { ActiveOption } from "../tenancy";
 import { headers } from "next/headers";
 import { createSupabaseServerClient } from "../supabase/server";
-import { loadMyWorkspaces } from "../tenancy";
+import { WorkspacesUnavailableError, readMyWorkspaces, type WorkspacesRead } from "./workspaces-read";
 import { getEffectiveConfig } from "../config/resolve";
 import { fetchMyGrants } from "../authz/grants-fetch";
 import { fetchNavTypes } from "../metadata/nav-types";
 import { toVerticalOverrides } from "../config/adapter";
 import { isModuleEnabled, moduleForPath } from "../vertical";
 
-/** my_workspaces() for the current request, cached per request. Null when Supabase is not configured or the call fails. */
-const myWorkspaces = cache(async (): Promise<ActiveOption[] | null> => {
+/** my_workspaces() for the current request, cached per request. Null only when Supabase is not configured. */
+const myWorkspaces = cache(async (): Promise<WorkspacesRead | null> => {
   const sb = await createSupabaseServerClient();
-  return sb ? loadMyWorkspaces(sb) : null;
+  return sb ? readMyWorkspaces(sb) : null;
 });
+
+const refreshPath = async () => {
+  const path = (await headers()).get("x-pathname");
+  return `/auth/refresh${path && path !== "/" ? `?next=${encodeURIComponent(path)}` : ""}`;
+};
 
 export async function getSession(): Promise<Session | null> {
   return verifySession((await cookies()).get(SESSION_COOKIE)?.value);
@@ -37,12 +42,17 @@ async function requireActiveUncached(): Promise<{ session: Session; active: Acti
   // routing hints; RLS with the user's JWT remains the authoritative enforcement for every query.
   let options: ActiveOption[] | null = null;
   if (!session.demo) {
-    options = await myWorkspaces();
+    const read = await myWorkspaces();
+    // Never fall through to the demo fixture. /auth/refresh re-reads the session and clears the app cookie if it is gone.
+    if (read?.kind === "signed_out") redirect(await refreshPath());
+    if (read?.kind === "failed") throw new WorkspacesUnavailableError();
+    options = read?.options ?? null;
     if (!session.platformAdmin) {
       // Revoked: nothing left, or (after the 10-minute grace window) the hinted workspace is gone.
       const stale = Date.now() - session.iat > 10 * 60e3;
       const hintGone = session.memberships.some((m) => m.ws === store.get(WS_COOKIE)?.value) && !options?.some((o) => o.ws.id === store.get(WS_COOKIE)?.value);
-      if (options && (options.filter((o) => !o.viaSupport).length === 0 || (stale && hintGone))) redirect("/login?error=revoked");
+      // Via /auth/refresh: a bare /login redirect looped, because middleware sends a signed cookie back to "/".
+      if (options && (options.filter((o) => !o.viaSupport).length === 0 || (stale && hintGone))) redirect(await refreshPath());
     }
   }
   const active = resolveActive(session, store.get(WS_COOKIE)?.value, support, options);
