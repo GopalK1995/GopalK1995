@@ -214,7 +214,8 @@ export async function acceptInviteSession(formData: FormData) {
   const client = await takeOver(sb, formData);
   const { data, error } = await client.setSession({ access_token, refresh_token });
   if (error || !data.user) redirect("/auth/accept-invite?link=expired");
-  if (!data.user.invited_at) { await leaveSession(); redirect("/auth/accept-invite?link=expired"); }
+  // An invited account, or one that was sent a set-password link within the last day (Resend on the Members page).
+  if (!data.user.invited_at && !(Date.now() - Date.parse(data.user.recovery_sent_at ?? "") < 86_400_000)) { await leaveSession(); redirect("/auth/accept-invite?link=expired"); }
   await acceptAllQuietly(sb as unknown as InviteClient);
   redirect("/auth/set-password");
 }

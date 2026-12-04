@@ -18,8 +18,12 @@ describe("auth callback", () => {
   });
   it("never spends a reset or invite link on top of a signed-in user", async () => {
     who.email = "owner@example.test";
-    for (const q of ["?code=abc&next=/auth/set-password", "?token_hash=h&type=invite"])
-      expect(await go(q)).toContain("/auth/accept-invite?then=%2Fauth%2Fcallback%3F");
+    expect(await go("?code=abc&next=/auth/set-password")).toContain("/auth/accept-invite?then=%2Fauth%2Fcallback%3F");
     who.email = null;
+  });
+  it("opening an invite or reset token link spends nothing: it only shows the Accept page", async () => {
+    // the mocked client has no verifyOtp, so any attempt to spend the token would throw
+    for (const type of ["invite", "recovery"])
+      expect(await go(`?token_hash=h&type=${type}`)).toBe(`https://crm.example.test/auth/accept-invite?token_hash=h&type=${type}`);
   });
 });

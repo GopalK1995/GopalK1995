@@ -46,6 +46,11 @@ export async function loadInvitations(db: Db, ws: string): Promise<InvitationRec
   return rows(await t(db, "invitations").select("id, email, full_name, role, role_id, expires_at").eq("workspace_id", ws).is("accepted_at", null).order("created_at", { ascending: false }))
     .map((i) => ({ id: String(i.id), email: String(i.email ?? ""), name: String(i.full_name ?? ""), baseRole: i.role as BaseRole, roleId: (i.role_id as string | null) ?? null, expiresAt: String(i.expires_at ?? "") }));
 }
+/** Lower-cased addresses a person invited to this workspace, accepted or not. */
+export async function loadInvitedEmails(db: Db, ws: string): Promise<Set<string>> {
+  const all = rows(await t(db, "invitations").select("email, invited_by").eq("workspace_id", ws));
+  return new Set(all.filter((i) => i.invited_by).map((i) => String(i.email ?? "").toLowerCase()));
+}
 export const activeOwnerCount = (members: MemberRecord[]): number => members.filter((m) => m.isActive && m.baseRole === "owner").length;
 
 export async function loadPolicy(db: Db, tenant: string): Promise<Policy> {

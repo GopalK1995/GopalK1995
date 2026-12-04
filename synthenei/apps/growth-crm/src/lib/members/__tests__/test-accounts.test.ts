@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTestAccount, withoutTestAccounts } from "../test-accounts";
+import { hiddenPersonas, isTestAccount, withoutTestAccounts } from "../test-accounts";
 
 const m = (name: string, email: string, userId = "u") => ({ name, email, userId });
 describe("test account rule", () => {
@@ -16,5 +16,12 @@ describe("test account rule", () => {
     const xs = [m("Test Viewer", "a+v@x.in", "me"), m("Test Rep", "a+r@x.in", "other"), m("Real", "r@x.in", "r")];
     expect(withoutTestAccounts(xs, "me").map((x) => x.userId)).toEqual(["me", "r"]);
     expect(withoutTestAccounts(xs).map((x) => x.userId)).toEqual(["r"]);
+  });
+});
+
+describe("hiddenPersonas", () => {
+  it("keeps a test-looking person somebody invited from the app", () => {
+    const xs = [{ userId: "a", name: "Test A", email: "x+a@y.test" }, { userId: "b", name: "Test B", email: "X+b@y.test" }];
+    expect(hiddenPersonas(xs, "me", new Set(["x+b@y.test"])).map((x) => x.userId)).toEqual(["b"]);
   });
 });
