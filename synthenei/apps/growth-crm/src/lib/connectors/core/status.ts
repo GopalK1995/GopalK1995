@@ -26,8 +26,10 @@ export function deriveChip({ availability, connection, envConfigured }: ChipInpu
   const live = availability?.mode === "live" && gateOpen;
 
   if (conn && conn.hasCredentials && conn.status !== "disconnected") {
-    if (conn.status === "needs_attention") return { state: "needs_attention", blockReason: null };
-    if (conn.status === "error") return { state: "error", blockReason: null };
+    // Reconnect goes through the same platform gate as a first connect, so say here why it would be refused.
+    const reconnectBlock = connectable({ availability, envConfigured, base: "available" }).blockReason;
+    if (conn.status === "needs_attention") return { state: "needs_attention", blockReason: reconnectBlock };
+    if (conn.status === "error") return { state: "error", blockReason: reconnectBlock };
     if (!availability || availability.mode === "disabled") return { state: "not_available", blockReason: "not_available" };
     // Truthfulness rule: Connected needs credentials + live gate + a live connection that reports connected.
     if (live && conn.mode === "live" && conn.status === "connected") return { state: "connected", blockReason: null };

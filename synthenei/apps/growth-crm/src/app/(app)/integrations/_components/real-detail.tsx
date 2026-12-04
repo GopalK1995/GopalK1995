@@ -83,6 +83,7 @@ export function RealDetail({ v, t, now, ws, failed, manageBlocked }: DetailProps
       {v.metaHealth && r.connectionId && <MetaHealthLine h={v.metaHealth} t={t} connectionId={r.connectionId} canRetry={!manageBlocked} />}
       {r.chip === "sandbox" && <p role="note" className="state-warn mb-4 rounded-control border px-3 py-2 text-13 text-ink">{t("sandboxBanner")}</p>}
       {r.lastError && (r.chip === "needs_attention" || r.chip === "error") && <Callout tone="danger" role="alert" className="mb-4">{r.lastError}</Callout>}
+      {gateText && (r.chip === "needs_attention" || r.chip === "error") && <Callout tone="warn" className="mb-4">{gateText}</Callout>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">
