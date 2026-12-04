@@ -10,7 +10,7 @@ import { fakeDb } from "./fakedb";
 const all: Grant = { scope: "all" };
 const state = vi.hoisted(() => ({
   demo: false, role: "owner" as string, uid: "u-owner", support: null as null | { mode: "read_only" | "read_write" },
-  db: null as unknown, dbCalls: 0, serviceInvites: [] as string[], extra: {} as Record<string, unknown>,
+  db: null as unknown, dbCalls: 0, serviceInvites: [] as string[], resets: [] as string[], resetError: null as null | { status: number; code: string }, extra: {} as Record<string, unknown>,
 }));
 
 vi.mock("@/lib/auth/server", () => ({
@@ -33,10 +33,10 @@ vi.mock("@/lib/authz/load", async () => {
   };
 });
 vi.mock("@/lib/db/client", () => ({ dbForRequest: async () => { state.dbCalls++; return state.db; } }));
-vi.mock("@/lib/db/service", () => ({ serviceDb: () => ({ auth: { admin: { inviteUserByEmail: async (e: string) => { state.serviceInvites.push(e); return { error: null }; } } } }) }));
+vi.mock("@/lib/db/service", () => ({ serviceDb: () => ({ auth: { admin: { inviteUserByEmail: async (e: string) => { state.serviceInvites.push(e); return { error: null }; }, getUserById: async (id: string) => ({ data: { user: { email: `${id}@auth.test` } }, error: null }) }, resetPasswordForEmail: async (e: string) => { state.resets.push(e); return { error: state.resetError }; } } }) }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "crm.test" }) }));
 
-import { changeMemberRole, inviteMember, reactivateMember, setMemberTerritory, suspendMember } from "../../../_components/actions";
+import { changeMemberRole, inviteMember, reactivateMember, resendSignInLink, setMemberTerritory, suspendMember } from "../../../_components/actions";
 import { createRole, createTeam, deleteRole, explainAccess, setTeamMember, updateRole } from "../../actions";
 
 void systemPrincipal; void enforce;
@@ -298,5 +298,31 @@ describe("invite of someone already here (F76, live 403 on 3 Dec)", () => {
     const b = await inviteMember({ email: "u-view@x.test", roleId: roleId.viewer });
     expect(b.message).toContain("Reactivate");
     expect(f.writes).toEqual([]);
+  });
+});
+
+describe("resendSignInLink", () => {
+  beforeEach(() => { state.resets = []; state.resetError = null; });
+  it("owner sends to the member's sign-in address, at most 3 an hour", async () => {
+    setup("owner", "u-owner");
+    for (let i = 0; i < 3; i++) expect((await resendSignInLink("u-rep")).ok).toBe(true);
+    expect(await resendSignInLink("u-rep")).toMatchObject({ ok: false, code: "denied" });
+    expect(state.resets).toEqual(Array(3).fill("u-rep@auth.test"));
+  });
+  it("refuses non-owners, outsiders, yourself and members who have signed in", async () => {
+    setup("sales_manager", "u-mgr");
+    expect((await resendSignInLink("u-view")).ok).toBe(false);
+    setup("owner", "u-owner", seed({ profiles: [{ id: "u-view", full_name: "v", email: "v@x.test", last_seen_at: "2026-01-01T00:00:00Z" }] }));
+    expect(await resendSignInLink("u-elsewhere")).toMatchObject({ ok: false, code: "not_found" });
+    expect((await resendSignInLink("u-owner")).ok).toBe(false);
+    expect((await resendSignInLink("u-view")).ok).toBe(false);
+    expect(state.resets).toEqual([]);
+  });
+  it("says so when the email service is over its limit", async () => {
+    setup("owner", "u-owner");
+    state.resetError = { status: 429, code: "over_email_send_rate_limit" };
+    const r = await resendSignInLink("u-mgr");
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("sending limit");
   });
 });

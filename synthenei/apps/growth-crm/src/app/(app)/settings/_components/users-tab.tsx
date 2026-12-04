@@ -3,7 +3,7 @@ import { Callout } from "@/components/ui/callout";
 import { cloneElement, useState, useTransition, type ReactElement } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, UserCheck, UserMinus, UserPlus } from "lucide-react";
+import { MapPin, Send, UserCheck, UserMinus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -20,12 +20,14 @@ import type { Role } from "@/lib/data/types";
 import { sa } from "../roles/_lib/strings";
 import { scopeName } from "@/lib/workspace-label";
 import { MANAGER_SCOPE } from "@/lib/authz/role-hierarchy";
-import { changeMemberRole, inviteMember, reactivateMember, setMemberTerritory, suspendMember } from "./actions";
+import { changeMemberRole, inviteMember, reactivateMember, resendSignInLink, setMemberTerritory, suspendMember } from "./actions";
 
 export type MemberRow = {
   userId: string; name: string; email: string; role: Role; otherWs: number; status: "active" | "invited" | "deactivated"; lastSignIn: string;
   /** Real mode: role id (uuid). Absent in the legacy demo caller: the role key is the id. */
   roleId?: string; roleName?: string; custom?: boolean; districts?: string[]; regions?: string[];
+  /** Real mode: no app sign-in recorded yet. */
+  neverSignedIn?: boolean;
 };
 export type InviteRow = { id: string; email: string; name: string; roleName: string; expired: boolean };
 /** assignable is computed on the server with the same guards the actions run; the client only renders it. */
@@ -87,8 +89,9 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
       : <Button size="sm" variant="ghost" className="text-danger" aria-label={`${sa("suspend")} ${r.name}`}><UserMinus />{sa("suspend")}</Button>;
     const terr = <Button size="sm" variant="ghost" aria-label={`${sa("territory")} ${r.name}`}><MapPin />{sa("territory")}</Button>;
     const sep = <span aria-hidden className="mx-2 h-5 w-px self-center bg-line" />;
-    if (why) return <span className="inline-flex"><Blocked reason={why}>{terr}</Blocked>{sep}<Blocked reason={why}>{sus}</Blocked></span>;
-    return <span className="inline-flex"><TerritoryDialog r={r}>{terr}</TerritoryDialog>{sep}{r.status === "deactivated" ? <ReactivateButton r={r}>{sus}</ReactivateButton> : <SuspendDialog r={r} wsName={wsName}>{sus}</SuspendDialog>}</span>;
+    const resend = r.neverSignedIn && r.status === "active" && role === "owner" && !support ? <ResendButton r={r} /> : null;
+    if (why) return <span className="inline-flex">{resend}<Blocked reason={why}>{terr}</Blocked>{sep}<Blocked reason={why}>{sus}</Blocked></span>;
+    return <span className="inline-flex flex-wrap justify-end">{resend}<TerritoryDialog r={r}>{terr}</TerritoryDialog>{sep}{r.status === "deactivated" ? <ReactivateButton r={r}>{sus}</ReactivateButton> : <SuspendDialog r={r} wsName={wsName}>{sus}</SuspendDialog>}</span>;
   };
   const statusChip = (r: MemberRow) => <Badge tone={STATUS[r.status].tone}>{sa(STATUS[r.status].key)}</Badge>;
   const inviteBlockedWhy = support ? sa("reasonSupport") : sa("reasonNoManage");
@@ -96,7 +99,7 @@ export function UsersTab({ rows, wsName, tenantName, roleOptions, activeOwners, 
 
   return (
     <Card>
-      <CardHeader title={sa("membersTitle", { scope: scopeName(tenantName, wsName) })} sub={[sa("membersSub", { n: rows.length }), hiddenCount > 0 ? sa("membersHidden", { n: hiddenCount }) : ""].filter(Boolean).join(" ")}
+      <CardHeader title={sa("membersTitle", { scope: scopeName(tenantName, wsName) })} sub={[sa("membersSub", { n: rows.length }), invites.length > 0 ? sa("membersPending", { n: invites.length }) : "", hiddenCount > 0 ? sa("membersHidden", { n: hiddenCount }) : ""].filter(Boolean).join(" ")}
         action={
           <span className="flex items-center gap-2">
             {showRolesLink && <Link href="/settings/roles" className="text-12 font-medium text-accent hover:underline">{sa("linkRolesTeams")}</Link>}
@@ -235,6 +238,11 @@ function SuspendDialog({ r, wsName, children }: { r: MemberRow; wsName: string; 
 function ReactivateButton({ r, children }: { r: MemberRow; children: ReactElement<{ onClick?: () => void; disabled?: boolean }> }) {
   const [pending, start] = useTransition();
   return cloneElement(children, { disabled: pending, onClick: () => start(async () => { const x = await reactivateMember(r.userId); toastResult(x); }) });
+}
+
+function ResendButton({ r }: { r: MemberRow }) {
+  const [pending, start] = useTransition();
+  return <Button size="sm" variant="ghost" disabled={pending} aria-label={`${sa("resend")}: ${r.name}`} onClick={() => start(async () => { const x = await resendSignInLink(r.userId); toastResult(x); })}><Send />{pending ? sa("sending") : sa("resend")}</Button>;
 }
 
 function TerritoryDialog({ r, children }: { r: MemberRow; children: ReactElement }) {

@@ -75,6 +75,49 @@ async function sendInviteEmail(email: string, actor: { uid?: string; workspaceId
   }
 }
 
+const RESEND_PER_MEMBER = { limit: 3, windowMs: 60 * 60_000 };
+
+/** A fresh set-password link for a member who never got in (their invite link was used up or expired). Owner only; the target must be a
+ *  member of the caller's workspace, and the address comes from their sign-in account, never from the browser. Any other id reads as missing. */
+export async function resendSignInLink(userId: string): Promise<ActionResult> {
+  return act(async () => {
+    const v = memberIdSchema.parse({ userId });
+    const c = await adminCtx("members.manage");
+    if (c.actor.baseRole !== "owner") return failResult("denied", sa("resendOwnerOnly"));
+    const { db, m } = await targetOf(c, v.userId);
+    if (!m) return notFound();
+    if (m.userId === c.actor.uid || !m.isActive || m.lastSeenAt) return failResult("invalid", sa("resendNotNeeded"));
+    if (c.demo || !db) return okResult(sa("resendDone", { name: m.name }), { sub: sa("demoNotice") });
+    const { rateLimit, LIMITS } = await import("@/lib/security/rate-limit");
+    const mine = await rateLimit("member-resend", `${c.ws}:${m.userId}`, RESEND_PER_MEMBER);
+    if (!mine.ok || !(await rateLimit("member-resend-by", c.actor.uid, LIMITS.invite)).ok) return failResult("denied", sa("resendTooMany"));
+    // Membership is proven above; only now is the service role used.
+    const sent = await sendSignInLink(m.userId, { uid: c.actor.uid, workspaceId: c.ws });
+    if (sent === "limit") return failResult("invalid", sa("resendEmailLimit"));
+    if (sent === "failed") return failResult("invalid", sa("resendFailed"));
+    return okResult(sa("resendDone", { name: m.name }), { sub: sa("resendSub") });
+  });
+}
+
+async function sendSignInLink(userId: string, actor: { uid?: string; workspaceId?: string }): Promise<"sent" | "limit" | "failed"> {
+  try {
+    const [{ serviceAs }, { headers }, { authRedirectBase }] = await Promise.all([import("@/lib/db/service-access"), import("next/headers"), import("@/lib/security/origin")]);
+    const origin = authRedirectBase(process.env, (await headers()).get("host")) ?? undefined;
+    // The service client uses the implicit flow: a PKCE link would only open in the sender's own browser.
+    const auth = serviceAs(actor, "member-invite-email").auth;
+    const who = await auth.admin.getUserById(userId);
+    const email = who.data?.user?.email;
+    if (who.error || !email) return "failed";
+    const { error } = await auth.resetPasswordForEmail(email, origin ? { redirectTo: `${origin}/auth/callback?next=/auth/accept-invite` } : undefined);
+    if (!error) return "sent";
+    console.warn(`[member-resend] email not sent: ${error.code ?? error.status ?? "error"}`);
+    return error.status === 429 || /rate_limit/.test(error.code ?? "") ? "limit" : "failed";
+  } catch (e) {
+    console.warn(`[member-resend] ${e instanceof Error ? e.message : "error"}`);
+    return "failed";
+  }
+}
+
 async function targetOf(c: AdminCtx, userId: string) {
   const db = c.demo ? null : await realDb(c);
   const w = await loadWorld(c, db);

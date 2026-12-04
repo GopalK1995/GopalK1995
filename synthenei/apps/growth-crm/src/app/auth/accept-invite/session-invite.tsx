@@ -11,7 +11,7 @@ export function SessionInvite({ signedIn, labels }: { signedIn: string | null; l
   useEffect(() => {
     const h = new URLSearchParams(window.location.hash.slice(1));
     const access = h.get("access_token"), refresh = h.get("refresh_token");
-    if (access && refresh && h.get("type") === "invite") {
+    if (access && refresh && (h.get("type") === "invite" || h.get("type") === "recovery")) {
       setState({ access, refresh });
       window.history.replaceState(null, "", window.location.pathname);
     } else setState((s) => s ?? (h.get("error") ? "expired" : "incomplete"));
