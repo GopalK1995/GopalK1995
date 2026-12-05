@@ -7,6 +7,7 @@ import { leadsInWindow } from "@/lib/data/lead-window";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Kpi } from "@/components/ui/kpi";
+import { NextAction } from "../analytics/_components/home-sections";
 import { PageHeader, ScoreChip, SmallSample } from "@/components/ui/misc";
 import { EmptyState } from "@/components/ui/states";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
@@ -106,12 +107,18 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const awaiting = open.filter((d) => d.stage === "proposal" || d.stage === "demo_done").sort((a, b) => a.stageEnteredAt.localeCompare(b.stageEnteredAt)).slice(0, 6);
   const mix = channelMix(l30.length >= 5 ? l30 : leads, 4, v.channelFamily);
 
+  // Action-first (axiom revamp): the first touch due, overdue ones first.
+  const first = touch[0];
+  const firstLead = first ? leadOf(first.leadId) : undefined;
+  const nextTouch = first && firstLead ? <NextAction kicker="Do this next" title={`${first.title}: ${firstLead.name}`} body={`${dayKey(first.dueAt) < today ? `${Math.ceil((nowMs - new Date(first.dueAt).getTime()) / DAY)} days late. ` : "Due today. "}${touch.length - 1 > 0 ? `${touch.length - 1} more after this one.` : "Last one on your list."}`} cta="Open lead" href={`/leads/${firstLead.id}`} /> : null;
+
   return (
     <>
       <PageHeader eyebrow={`${fmtWeekday(now)}, ${fmtDate(now)} · ${repId === session.uid ? rep.title || "Your day" : `Showing ${rep.name}'s day`}`} title={`${greeting(now)}, ${(role === "sales_rep" ? rep.name : session.name || rep.name).split(" ")[0]}`}
         sub={m.sub(touch.length, overdue.length, demos.filter((t) => (hosp ? t.dueAt.slice(0, 10) : dayKey(t.dueAt)) >= today).length)}
         actions={role !== "sales_rep" ? <RepSwitcher reps={[...(self && !session.demo && !reps.some((r) => r.id === self.id) ? [{ id: self.id, name: "My own day" }] : []), ...reps.map((r) => ({ id: r.id, name: r.name }))]} value={repId} /> : undefined} />
 
+      {nextTouch && <div className="mb-4">{nextTouch}</div>}
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* W1 */}
         <StaggerItem className="lg:col-span-8">
