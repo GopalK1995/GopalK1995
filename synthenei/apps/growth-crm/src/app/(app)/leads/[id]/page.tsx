@@ -148,7 +148,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       </>}>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {topicFor(active.ws.uuid, "lead", lead.id) && <PresenceFaces topic={topicFor(active.ws.uuid, "lead", lead.id)!} canRead />}
-        <LeadStageBadge stage={lead.stage} openDeal={lead.status === "converted" && !!deal && deal.stage !== "won"} />
+        {lead.status === "nurturing" ? <Badge tone="accent">Nurturing</Badge> : <LeadStageBadge stage={lead.stage} openDeal={lead.status === "converted" && !!deal && deal.stage !== "won"} />}
         <ScoreWithFactors score={lead.score} factors={[...lead.scoreFactors].sort((a, b) => b.points - a.points)} />
         {owner ? <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2"><Avatar name={owner.name} size={20} />{owner.name}</span> : <Badge tone="warn">Unassigned</Badge>}
         {!masked && (() => {
