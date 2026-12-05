@@ -6,6 +6,7 @@ import { getFormatters } from "@/i18n/formatters";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge, StatusChip } from "@/components/ui/badge";
 import { Kpi } from "@/components/ui/kpi";
+import { NextAction } from "../analytics/_components/home-sections";
 import { PageHeader, SmallSample } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
@@ -131,6 +132,10 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
     { key: "open", header: <span className="sr-only">Open</span>, mobile: "action", className: "md:hidden", cell: (s) => <Link href={`/campaigns/${s.id}`} className="font-medium text-accent">Open</Link> },
   ];
 
+  // Action-first (axiom revamp): the live campaign costing the most per lead is the one to look at now.
+  const costly = [...stats].filter((s) => s.status === "live" && s.spend > 0 && s.leads > 0 && Number.isFinite(s.cpl)).sort((a, b) => b.cpl - a.cpl)[0];
+  const nextCampaign = costly && stats.filter((s) => s.spend > 0 && s.leads > 0).length > 1 ? <NextAction compact kicker="Do this next" title={`Review ${shortName(costly.name)}`} body={`It costs ${inr(Math.round(costly.cpl))} per lead, the highest of your live campaigns. Open it to adjust the budget or pause it.`} cta="Open campaign" href={`/campaigns/${costly.id}`} /> : null;
+
   return (
     <>
       <PageHeader eyebrow="Marketing" title="Campaigns"
@@ -138,6 +143,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
         actions={<><ImportCsvDialog campaigns={campaigns.map((c) => ({ id: c.id, name: c.name, channel: c.channel }))} /><NewCampaignDialog districts={districts} yyyymm={yyyymm} /></>} />
 
       <DateRangeControl range={range} basePath="/campaigns" params={sp} className="mb-4" />
+      {nextCampaign && <div className="mb-4">{nextCampaign}</div>}
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <StaggerItem className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
