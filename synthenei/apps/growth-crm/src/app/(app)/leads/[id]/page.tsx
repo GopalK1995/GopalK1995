@@ -116,16 +116,18 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const firm = account?.name ?? ld.unknownFirm;
   const sizeLabel = account ? v.partySize[account.size] : "";
 
+  const place = account?.district || shortCity(lead.city);
+  const where = place ? ld.district(place) : "";
   const header = (
     <PageHeader
       eyebrow={<LeadBackLink label={ld.crumb(lead.id)} />}
       actions={<LeadPrevNext id={lead.id} noun={hosp ? "enquiry" : "lead"} />}
       title={<span lang={langOf(name)}>{name}</span>}
       sub={<>
-        {v.id === "general" && !account ? (lead.title ? `${lead.title} · ` : "") : <>
+        {v.id === "general" && !account ? [lead.title, where].filter(Boolean).join(" · ") : <>
           {lead.title} {ld.subAt} {account && !masked ? <Link href={`/accounts/${account.id}`} className="font-medium text-ink hover:text-accent">{firm}</Link> : firm}
-          {" · "}
-        </>}{ld.district(account?.district ?? shortCity(lead.city))}
+          {where ? ` · ${where}` : ""}
+        </>}
       </>}>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {topicFor(active.ws.uuid, "lead", lead.id) && <PresenceFaces topic={topicFor(active.ws.uuid, "lead", lead.id)!} canRead />}
@@ -184,7 +186,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const suggestion = nextBest(lead, now, lead.consent.whatsapp, lastDemoDone, v, lead.firstResponseMins === null && bizMins > slaMins, fmtAll);
   const inbound = raw.filter((r) => r.inbound).sort((a, b) => b.at.localeCompare(a.at))[0];
   const summary = [
-    ld.summaryA(lead.title, hosp ? sizeLabel : account?.size ?? "", account?.lawyers ?? "?", account?.district ?? lead.city, hosp ? v.leadStage[lead.stage] : v.leadStage[lead.stage].toLowerCase(), CHANNEL_LABEL[lead.channel], relTime(lead.createdAt, now)),
+    ld.summaryA(lead.title, hosp ? sizeLabel : account?.size ?? "", account?.lawyers ?? "?", account?.district || lead.city, hosp ? v.leadStage[lead.stage] : v.leadStage[lead.stage].toLowerCase(), CHANNEL_LABEL[lead.channel], relTime(lead.createdAt, now)),
     ...(lead.stay ? [`Stay: ${fmtDate(lead.stay.checkIn + "T06:00:00Z")}, ${lead.stay.nights} nights, ${lead.stay.guests} guests, ${lead.stay.room}.`] : []),
     inbound ? `Last inbound ${relTime(inbound.at, now)}: "${truncate(inbound.detail ?? inbound.title, 111)}"` : `No reply from ${lead.name.split(" ")[0]} yet; ${lead.scoreFactors.find((f) => f.label === "Pricing page visit")?.detail ?? "no pricing-page visits recorded"}.`,
     lead.nextAction ? `Open follow-up: ${lead.nextAction}${lead.nextActionAt ? ` (due ${fmtDate(lead.nextActionAt)}${lead.nextActionAt < now ? ", overdue" : ""})` : ""}.` : "No open follow-up promised.",
@@ -204,7 +206,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       {header}
       {canWork && (
         <div className="mb-5">
-          <LeadActions lead={{ id: lead.id, name: lead.name, firm, email: lead.email, consentWa: lead.consent.whatsapp, ownerId: lead.ownerId || null, today, tomorrow, version }} owners={owners} />
+          <LeadActions lead={{ id: lead.id, name: lead.name, firm, accountName: account?.name ?? "", email: lead.email, consentWa: lead.consent.whatsapp, ownerId: lead.ownerId || null, today, tomorrow, version }} owners={owners} />
           <div className="mt-2"><EditLead lead={{ id: lead.id, version, fullName: lead.name, roleTitle: lead.title, firmName: account?.name ?? "", email: lead.email, phone: lead.phone, city: lead.city }} /></div>
         </div>
       )}

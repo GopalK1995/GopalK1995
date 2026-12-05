@@ -167,7 +167,7 @@ const LEGAL = {
   },
   ld: {
     metaTitle: (id: string) => `Lead ${id}`, metaTitleNamed: (name: string) => `${name} · Leads`, otherRepTitle: "This lead is assigned to another rep.", otherRepBody: "Sales Reps open only their own leads. Ask your Sales Manager to reassign it if the firm is in your territory.", backToMine: "Back to my leads",
-    unknownFirm: "Unknown firm", crumb: (id: string) => `Leads · ${id}`, district: (d: string) => `${d} district`, subAt: "at",
+    unknownFirm: "Unknown firm", crumb: (id: string) => `Leads · ${id}`, district: (d: string) => (d ? `${d} district` : ""), subAt: "at",
     followUp: "Demo follow-up", maskedCard: "Firm", maskedRows: (firm: string, district: string, size: string, courts: string, source: string, lawyers: number | null) => [["Firm", firm], ["District", district], ["Size", lawyers === null ? "Unknown" : `${size} (${lawyers} lawyers)`], ["Courts", courts], ["Source", source]] as [string, string][],
     maskedNote: (role: string) => `Your role (${role}) reads masked records: initials, firm, district, stage and score. Phone, email, messages and activity stay with the sales team. Ask the Owner if you need full access.`,
     readOnly: (role: string) => `Read-only for ${role}: calls, messages and stage changes are made by the sales team.`,
@@ -249,7 +249,7 @@ const LEGAL = {
     chartB: "Where are the leads coming from?", chartBSub: (rep: boolean) => `Leads by firm district${rep ? ", your leads" : ""}`, chartBAria: "Leads by district", chartBFoot: (p: string) => `${p} of firms work from more than one office; they need one shared calendar.`,
     back: "Law firms", kinds: {} as Record<string, string>, decision: ["Managing Partner", "Senior Advocate", "Partner", "Founding Advocate"],
     d: {
-      eyebrow: (district: string, tier: string, kind: string) => `${district} district · ICP tier ${tier}`, sub: (loc: string, lawyers: number, clerks: number, owner: string, stays: number) => `${loc} · ${lawyers} lawyer${lawyers === 1 ? "" : "s"}, ${clerks} clerk${clerks === 1 ? "" : "s"} · owner ${owner}`,
+      eyebrow: (district: string, tier: string, kind: string) => `${district ? `${district} district · ` : ""}ICP tier ${tier}`, sub: (loc: string, lawyers: number, clerks: number, owner: string, stays: number) => `${loc} · ${lawyers} lawyer${lawyers === 1 ? "" : "s"}, ${clerks} clerk${clerks === 1 ? "" : "s"} · owner ${owner}`,
       profile: "Firm profile", profileSub: (founded: number, site: string, stays: number) => `Founded ${founded} · ${site}`,
       contacts: "Contacts", contactsMasked: "Hidden for your role: Viewer sees firm-level data only.", contactsSub: (n: number, hidden: number) => `${n} people at this firm${hidden > 0 ? `; ${hidden} owned by other reps are not shown` : ""}`,
       maskedEmpty: (n: number) => `${n} contacts on file`, noContacts: "No contacts you can see at this firm yet.", noContactsHint: "Add the managing partner or office manager first; they decide on software.",

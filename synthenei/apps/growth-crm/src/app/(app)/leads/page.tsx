@@ -101,7 +101,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       utm: [l.utm.source, l.utm.medium, l.utm.campaign].filter(Boolean).join(" / "),
       stage: l.stage, openDeal: l.status === "converted" && deals.some((x) => x.leadId === l.id && x.stage !== "won") && !deals.some((x) => x.leadId === l.id && x.stage === "won"), score: l.score, factors: [...l.scoreFactors].sort((x, y) => Math.abs(y.points) - Math.abs(x.points)),
       owner: ownerName, ownerId: l.ownerId || null,
-      lastTouch: `${relTime(l.lastTouchAt, now)}, ${CHANNEL_LABEL[l.lastTouch]}`,
+      lastTouch: [relTime(l.lastTouchAt, now), l.lastTouch === "unknown" ? "" : CHANNEL_LABEL[l.lastTouch]].filter(Boolean).join(", "),
       next: l.nextActionAt, nextOverdue: !!l.nextActionAt && l.nextActionAt < now,
       sla: slaBreached(l),
       consent: { wa: l.consent.whatsapp, email: l.consent.marketing },

@@ -95,10 +95,10 @@ export const GENERAL_COPY: Deep<Vocab> = {
   },
   ld: {
     otherRepBody: "Sales Reps open only their own leads. Ask your Sales Manager to reassign it if you should handle it.",
-    unknownFirm: NO_ACCOUNT, followUp: "Meeting follow-up", maskedCard: "Account",
+    district: (d) => d, unknownFirm: NO_ACCOUNT, followUp: "Meeting follow-up", maskedCard: "Account",
     maskedRows: (firm, district, size, _focus, source) => [["Account", firm], ["District", district], ["Size", size || "Unknown"], ["Source", source]],
     maskedNote: (role) => `Your role (${role}) reads masked records: initials, account, district, stage and score. Phone, email, messages and activity stay with the sales team. Ask the Owner if you need full access.`,
-    summaryA: (title, _size, _people, district, stage, ch, rel) => `${title || "Lead"} in ${district}; ${stage} stage, came in via ${ch} ${rel}.`,
+    summaryA: (title, _size, _people, district, stage, ch, rel) => `${title || "Lead"}${district ? ` in ${district}` : ""}; ${stage} stage, came in via ${ch} ${rel}.`,
     snapshot: "Account snapshot", openAccount: "Open account",
     snapRows: (a) => [["Account", a.name], ["Location", a.where], ["ICP tier", a.tier]],
     seatsRow: "Quantity · plan",
@@ -115,7 +115,7 @@ export const GENERAL_COPY: Deep<Vocab> = {
   la: {
     callPh: "e.g. Asked for the price list; call back on Friday.",
     emailSubject: (name, firm) => (firm && firm !== NO_ACCOUNT ? `${name}: next steps for ${firm}` : `${name}: next steps`),
-    emailBody: (first, name) => `Dear ${first},\n\nThank you for your time today. As discussed, here are the details from ${name} and the next steps.\n\nRegards`,
+    emailBody: (first, name) => `Dear ${first},\n\nThank you for your interest in ${name}. Here are the details and the next steps.\n\nRegards`,
     demoBtn: "Schedule meeting", demoTitle: "Schedule a meeting", demoDesc: (firm) => (firm && firm !== NO_ACCOUNT ? `${firm} · times in IST` : "Times in IST"),
     modes: ["Google Meet", "In person", "Phone"], demoNote: "Pick a time that suits the lead.", demoFoot: "Schedule meeting",
   },

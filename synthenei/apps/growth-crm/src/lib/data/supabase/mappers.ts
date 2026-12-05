@@ -166,6 +166,10 @@ export function pipelineKeys(rows: Row[]): Map<string, string> { return new Map(
 /** pipeline_stages rows -> id -> stage key. Unknown ids stay unmapped (callers fall back, never invent). */
 export function stageKeys(rows: Row[]): Map<string, string> { return new Map(rows.map((r) => [s(r.id), s(r.key)])); }
 
+/** The database allows channels the app has no label for ("other"): they read as unknown, never as undefined. */
+const LEAD_CHANNELS: readonly string[] = ["linkedin", "whatsapp", "email", "meta", "google_ads", "organic", "referral", "event", "unknown"];
+const channelOf = (v: unknown): Lead["channel"] => (LEAD_CHANNELS.includes(s(v)) ? s(v) : "unknown") as Lead["channel"];
+
 export function lead(r: Row, keys: Map<string, string> = new Map(), piiRead = true): Lead {
   const status = (s(r.status, "new") as LeadStatus);
   const k = keys.get(s(r.stageId));
@@ -177,9 +181,9 @@ export function lead(r: Row, keys: Map<string, string> = new Map(), piiRead = tr
   const email = s(r.email);
   return {
     id: s(r.id), name: s(r.fullName), title: s(r.roleTitle), accountId: s(r.accountId), email: piiRead || !email ? email : maskEmail(email), phone: piiRead ? s(r.phone) : s(r.phone).replace(/\d(?=\d{2})/g, "x"),
-    city: s(r.city), stage, ownerId: s(r.ownerId), status, channel: s(r.lastTouchChannel, "unknown") as Lead["channel"], campaignId: sn(r.campaignId),
+    city: s(r.city), stage, ownerId: s(r.ownerId), status, channel: channelOf(r.lastTouchChannel), campaignId: sn(r.campaignId),
     utm: { source: s(utm.source), medium: s(utm.medium), campaign: sn(utm.campaign) },
-    firstTouch: s(r.firstTouchChannel, "unknown") as Lead["channel"], lastTouch: s(r.lastTouchChannel, "unknown") as Lead["channel"],
+    firstTouch: channelOf(r.firstTouchChannel), lastTouch: channelOf(r.lastTouchChannel),
     createdAt: iso(r.createdAt), lastTouchAt: iso(r.lastTouchAt ?? r.createdAt),
     firstResponseMins: r.firstResponseAt && r.createdAt ? Math.max(0, Math.round((new Date(s(r.firstResponseAt)).getTime() - new Date(s(r.createdAt)).getTime()) / 60000)) : null,
     nextActionAt: r.nextStepAt ? iso(r.nextStepAt) : null, nextAction: null,
