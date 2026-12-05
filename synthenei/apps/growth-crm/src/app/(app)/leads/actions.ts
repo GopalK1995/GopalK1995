@@ -300,7 +300,7 @@ export async function scheduleDemo(leadId: string, input: { date: string; time: 
 
 /** Shared past/hours check for reschedule (same rules as a new booking). */
 function slotProblem(input: { date: string; time: string }, nowIso: string, pastMsg: string): ActionResult | null {
-  if (!/^d{4}-d{2}-d{2}$/.test(input.date) || !/^d{2}:d{2}$/.test(input.time)) return failResult("invalid", "Pick a date and time.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time)) return failResult("invalid", "Pick a date and time.");
   if (`${input.date}T${input.time}` < nowIso.slice(0, 16)) return failResult("invalid", pastMsg);
   const [h] = input.time.split(":").map(Number);
   if (h < 8 || h >= 20) return failResult("invalid", "Pick a time between 08:00 and 20:00 IST.");
