@@ -58,6 +58,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ connector: 
       return !del.error && ((del.data as unknown[] | null) ?? []).length > 0;
     },
   });
+  if (!check.ok) consoleLogger("oauth-callback").warn("oauth_precheck_failed", { connector, reason: check.reason });
   if (!check.ok) return fail(req, connector, check.reason === "denied" ? "oauth_denied" : check.reason === "expired" ? "oauth_expired" : check.reason === "state_mismatch" || check.reason === "state_replayed" ? "oauth_state" : "oauth_failed");
 
   const vEnv = vendorEnv();
@@ -82,6 +83,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ connector: 
     if (connector === "gmail") await recordGmailMailboxes(svc, rt.vault, r.value).catch(() => consoleLogger("oauth-callback").warn("gmail_mailbox_not_recorded", { connection: r.value.id }));
     return done(req, connector, "connected=1", check.cookie.returnTo);
   } catch (e) {
+    consoleLogger("oauth-callback").warn("oauth_exchange_failed", { connector, kind: e instanceof Error ? e.constructor.name : typeof e, message: String(e instanceof Error ? e.message : e).slice(0, 200) });
     return fail(req, connector, e instanceof CredentialError ? "oauth_denied" : e instanceof TransientError ? "oauth_failed" : "oauth_failed");
   }
 }
