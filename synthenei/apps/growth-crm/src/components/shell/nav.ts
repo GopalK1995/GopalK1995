@@ -1,6 +1,6 @@
 import {
   Building2, CalendarClock, ChartLine, Crosshair, Database, Inbox, LayoutDashboard, ListChecks, Megaphone, MessagesSquare,
-  BellRing, Boxes, Contact, KeyRound, LayoutTemplate, ListPlus, Plug, ScrollText, Settings, ShieldCheck, Webhook, SquareKanban, Users, Upload, Workflow, MailCheck, Share2, FileLock2, CreditCard, type LucideIcon,
+  BellRing, Boxes, Contact, KeyRound, LayoutTemplate, ListPlus, Plug, ScrollText, Settings, ShieldCheck, Webhook, SquareKanban, Users, Upload, Workflow, MailCheck, Share2, FileLock2, CreditCard, Star, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/data/types";
 import { isModuleEnabled, moduleForPath, type Vertical, type Vocab } from "@/lib/vertical";
@@ -20,7 +20,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Sell", items: [
     { href: "/leads", label: "Leads", icon: Users }, { href: "/contacts", label: "Contacts", icon: Contact }, { href: "/accounts", label: "Law firms", icon: Building2 }, { href: "/pipeline", label: "Pipeline", icon: SquareKanban },
   ] },
-  { group: "Market", items: [{ href: "/campaigns", label: "Campaigns", icon: Megaphone }, { href: "/audience", label: "Audience", icon: Crosshair }, { href: "/analytics", label: "Web analytics", icon: ChartLine }, { href: "/analytics/social", label: "Social", icon: Share2, perm: "analytics.read", permOnly: true }] },
+  { group: "Market", items: [{ href: "/campaigns", label: "Campaigns", icon: Megaphone }, { href: "/audience", label: "Audience", icon: Crosshair }, { href: "/analytics", label: "Web analytics", icon: ChartLine }, { href: "/analytics/social", label: "Social", icon: Share2, perm: "analytics.read", permOnly: true }, { href: "/inbox/reviews", label: "Reviews", icon: Star, perm: "inbox.read", permOnly: true }] },
   { group: "Data", items: [{ href: "/import", label: "Import", icon: Upload, perm: "leads.import", permOnly: true }, { href: "/data-health", label: "Data health", icon: Database }, { href: "/integrations", label: "Integrations", icon: Plug }] },
   { group: "Admin", items: [{ href: "/settings", label: "Settings", icon: Settings },
     { href: "/settings/roles", label: "Access", icon: ShieldCheck, perm: "members.manage" },
@@ -105,12 +105,12 @@ const MOBILE: Record<Role, string[]> = {
   viewer: ["/", "/pipeline", "/campaigns", "/analytics", "/accounts"],
 };
 export const mobileNavFor = (role: Role, tenant?: { id?: string; vertical?: Vertical }) => MOBILE[role].filter((h) => !tenant || !moduleForPath(h) || isModuleEnabled(tenant, moduleForPath(h)!)).map((h) => NAV.flatMap((g) => g.items).find((i) => i.href === h)!).filter(Boolean).filter(visible(role, tenant));
-export const isActive = (href: string, path: string) => (href === "/" || href === "/settings" ? path === href : path === href || path.startsWith(href + "/"));
+export const isActive = (href: string, path: string) => (href === "/" || href === "/settings" ? path === href : (path === href || path.startsWith(href + "/")) && !(href === "/inbox" && path.startsWith("/inbox/reviews")));
 
 /** Message keys (shell.nav.*) for the static nav. Custom-object entries and unknown labels have no key and render as given. */
 export const NAV_ITEM_KEYS: Record<string, string> = {
   "/": "home", "/sales": "myDay", "/leads": "leads", "/import": "import", "/pipeline": "pipeline", "/contacts": "contacts", "/accounts": "lawFirms", "/inbox": "inbox", "/tasks": "tasks",
-  "/campaigns": "campaigns", "/audience": "audience", "/analytics": "webAnalytics", "/analytics/social": "social", "/ai": "copilot", "/integrations": "integrations", "/data-health": "dataHealth",
+  "/campaigns": "campaigns", "/audience": "audience", "/analytics": "webAnalytics", "/analytics/social": "social", "/inbox/reviews": "reviews", "/ai": "copilot", "/integrations": "integrations", "/data-health": "dataHealth",
   "/settings": "settings", "/settings/notifications": "notificationSettings", "/settings/roles": "access", "/settings/audit": "auditLog", "/settings/billing": "billing", "/settings/api-keys": "apiKeys",
   "/settings/webhooks": "webhooks", "/settings/pipelines": "pipelines", "/settings/email": "emailSending", "/settings/privacy": "privacyRequests", "/settings/fields": "customFields", "/settings/objects": "customObjects", "/settings/layouts": "layouts",
 };

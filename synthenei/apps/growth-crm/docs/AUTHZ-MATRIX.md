@@ -22,7 +22,7 @@ Module switches (tenant config) can additionally turn a route into a 403; the ma
 
 ## Totals
 
-- Workspace routes (46 routes x 7 actors = 322 cells): forbidden 403 73, allowed 54, redirected 48, denied in page 37, read-only 34, open 31, per object 18, allowed (own) 15, read-only (masked) 12
+- Workspace routes (47 routes x 7 actors = 329 cells): forbidden 403 75, allowed 56, redirected 49, denied in page 37, read-only 35, open 31, per object 18, allowed (own) 16, read-only (masked) 12
 - Platform console (12 routes): forbidden 403 66, open 17, redirected 1
 - Public and sign-in flow (20 routes): open 128, redirected 12
 
@@ -45,6 +45,7 @@ Module switches (tenant config) can additionally turn a route into a 403; the ma
 | `/import` | self-authorised; page asserts `leads.import` | self | denied* | denied* | self | self | denied* | -> /admin |
 | `/import/template` (download) | self-authorised; page asserts `leads.import` | self | denied* | denied* | self | self | denied* | -> /admin |
 | `/inbox` | page matrix /inbox | allowed | allowed | own | read-only | 403 | 403 | -> /admin |
+| `/inbox/reviews` | page matrix /inbox | allowed | allowed | own | read-only | 403 | 403 | -> /admin |
 | `/integrations` | page matrix /integrations | allowed | read-only | 403 | read-only | own | 403 | -> /admin |
 | `/integrations/[id]` | page matrix /integrations | allowed | read-only | 403 | read-only | own | 403 | -> /admin |
 | `/leads` | page matrix /leads | allowed | allowed | own | read-only | read-only | masked | -> /admin |
@@ -123,10 +124,10 @@ Module switches (tenant config) can additionally turn a route into a 403; the ma
 
 Every link below opens for that role (test: "the nav only links to routes the role can open").
 
-- **Owner**: sidebar `/` `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/import` `/data-health` `/integrations` `/settings` `/settings/roles` `/settings/audit`; settings list `/settings/notifications` `/settings/billing` `/settings/api-keys` `/settings/webhooks` `/settings/pipelines` `/settings/email` `/settings/privacy` `/settings/fields` `/settings/objects` `/settings/layouts`; mobile bar `/` `/pipeline` `/leads` `/campaigns` `/settings`
-- **Sales Manager**: sidebar `/` `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/data-health` `/integrations` `/settings` `/settings/roles` `/settings/audit`; settings list `/settings/notifications` `/settings/pipelines`; mobile bar `/` `/pipeline` `/leads` `/tasks` `/sales`
-- **Sales Rep**: sidebar `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline`; settings list `/settings/notifications`; mobile bar `/sales` `/leads` `/pipeline` `/inbox` `/tasks`
-- **Marketing**: sidebar `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/import` `/integrations`; settings list `/settings/notifications`; mobile bar `/campaigns` `/audience` `/analytics` `/leads` `/integrations`
+- **Owner**: sidebar `/` `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/inbox/reviews` `/import` `/data-health` `/integrations` `/settings` `/settings/roles` `/settings/audit`; settings list `/settings/notifications` `/settings/billing` `/settings/api-keys` `/settings/webhooks` `/settings/pipelines` `/settings/email` `/settings/privacy` `/settings/fields` `/settings/objects` `/settings/layouts`; mobile bar `/` `/pipeline` `/leads` `/campaigns` `/settings`
+- **Sales Manager**: sidebar `/` `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/inbox/reviews` `/data-health` `/integrations` `/settings` `/settings/roles` `/settings/audit`; settings list `/settings/notifications` `/settings/pipelines`; mobile bar `/` `/pipeline` `/leads` `/tasks` `/sales`
+- **Sales Rep**: sidebar `/sales` `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/inbox/reviews`; settings list `/settings/notifications`; mobile bar `/sales` `/leads` `/pipeline` `/inbox` `/tasks`
+- **Marketing**: sidebar `/inbox` `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/inbox/reviews` `/import` `/integrations`; settings list `/settings/notifications`; mobile bar `/campaigns` `/audience` `/analytics` `/leads` `/integrations`
 - **Data**: sidebar `/tasks` `/ai` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social` `/import` `/data-health` `/integrations` `/settings`; settings list `/settings/notifications`; mobile bar `/data-health` `/integrations` `/leads` `/accounts` `/settings`
 - **Viewer**: sidebar `/` `/leads` `/contacts` `/accounts` `/pipeline` `/campaigns` `/audience` `/analytics` `/analytics/social`; settings list `/settings/notifications`; mobile bar `/` `/pipeline` `/campaigns` `/analytics` `/accounts`
 
