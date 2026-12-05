@@ -4,11 +4,13 @@ import { EmptyState } from "./states";
 
 export function PageHeader({ title, sub, actions, eyebrow, children }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-[13px] font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em] text-ink sm:text-[30px] sm:leading-9">{title}</h1>
-        {sub && <p className="mt-1 max-w-2xl text-[13px] leading-5 text-ink-2">{sub}</p>}
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h1 className="text-[18px] font-semibold leading-6 tracking-[-0.01em] text-ink">{title}</h1>
+          {eyebrow && <div className="text-[13px] font-medium text-ink-3">{eyebrow}</div>}
+        </div>
+        {sub && <p className="sr-only">{sub}</p>}
         {children}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
