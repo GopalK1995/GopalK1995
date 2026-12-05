@@ -20,6 +20,8 @@ import { RadarPicker, type RadarCampaign } from "./_components/radar-compare";
 import { SpendLeads } from "@/components/charts/spend-leads";
 import { spendVsLeads } from "@/lib/chart-data-200";
 import { ImportCsvDialog, NewCampaignDialog } from "./_components/dialogs";
+import { ActionButton } from "./_components/action";
+import { setCampaignStatus } from "./_actions";
 import { loadCampaigns, loadDays } from "./_lib/load";
 import { EmptyState } from "@/components/ui/states";
 import { tc } from "./_lib/strings";
@@ -29,8 +31,8 @@ import { parseRange } from "@/lib/date-range";
 import { DateRangeControl } from "@/components/ui/date-range";
 
 export const generateMetadata = pageTitle("campaigns");
-const STATUS_TONE = { live: "success", paused: "warn", ended: "neutral" } as const;
-const STATUS_LABEL = { live: "Live", paused: "Paused", ended: "Ended" } as const;
+const STATUS_TONE = { live: "success", paused: "warn", ended: "neutral", draft: "neutral" } as const;
+const STATUS_LABEL = { live: "Live", paused: "Paused", ended: "Ended", draft: "Draft" } as const;
 
 export default async function Campaigns({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = (await searchParams) ?? {};
@@ -117,6 +119,15 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
     { key: "demos", header: m.th.demos, align: "right", cell: (s) => s.demos },
     { key: "conv", header: m.th.conv, align: "right", cell: (s) => <span className={cn(s.leads < 20 && "text-ink-2")}>{pct(s.leadToDemo, 0)}{s.leads < 20 && <SmallSample className="ms-1" />}</span> },
     { key: "gap", header: <span title="Platform leads minus CRM leads">Gap</span>, align: "right", cell: (s) => <span className={cn(s.gap !== 0 && "text-warn-ink")} title="Platform-reported leads minus leads found in the CRM">{s.gap > 0 ? `+${s.gap}` : s.gap}</span> },
+    { key: "next", header: <span className="sr-only">Next step</span>, cell: (s) => {
+      const c = campaigns.find((x) => x.id === s.id);
+      return (
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          {(s.status === "draft" || s.status === "paused") && <ActionButton can="editCampaigns" size="sm" variant={s.status === "draft" ? "primary" : "secondary"} action={setCampaignStatus.bind(null, s.id, "live", c?.version)}>{s.status === "draft" ? "Activate" : "Resume"}</ActionButton>}
+          <Link href={`/campaigns/${s.id}`} className="text-[12px] font-medium text-accent hover:underline">Edit</Link>
+        </span>
+      );
+    } },
     { key: "open", header: <span className="sr-only">Open</span>, mobile: "action", className: "md:hidden", cell: (s) => <Link href={`/campaigns/${s.id}`} className="font-medium text-accent">Open</Link> },
   ];
 
@@ -164,7 +175,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
                 {byCh.map((c) => (
                   <li key={c.ch} className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2"><ChannelMark channel={c.ch} withLabel />
-                      {!src[c.ch].connected && <Link href={`/integrations/${src[c.ch].id}`} title={`${src[c.ch].name} is not connected: sample data. Open integration.`}><StatusChip status="showcase" /></Link>}
+                      {!src[c.ch].connected && <Link href={`/integrations/${src[c.ch].id}`} title={`${src[c.ch].name} is not connected. Open integration.`}><StatusChip status="showcase" label="Not connected" /></Link>}
                     </span>
                     <span className="shrink-0 text-ink-3 num">{m.donutLeads(c.leads)} · {Number.isFinite(c.cpd) ? m.perUnit(inrCompact(c.cpd)) : m.noUnit}</span>
                   </li>
@@ -191,14 +202,14 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
         </StaggerItem>
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
-            <CardHeader title="Imports and sources"  sub="Platform rows arrive by CSV export. Showcase = API not connected." />
+            <CardHeader title="Imports and sources"  sub="Platform rows arrive by CSV export. Not connected = no live link to the platform yet; open Integrations to connect." />
             <CardBody className="space-y-0 px-0 sm:px-0">
               <ul className="divide-y divide-line border-y border-line">
                 {imports.map((r) => (
                   <li key={r.ch} className="px-4 py-2.5 sm:px-5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-[13px] text-ink"><ChannelMark channel={r.ch} /><span className="truncate">{r.name}</span></span>
-                      {r.connected ? <StatusChip status="connected" /> : <Link href={`/integrations/${r.id}`} aria-label={`${r.name}: Showcase, open integration`}><StatusChip status="showcase" /></Link>}
+                      {r.connected ? <StatusChip status="connected" /> : <Link href={`/integrations/${r.id}`} aria-label={`${r.name}: not connected, open integration`}><StatusChip status="showcase" label="Not connected" /></Link>}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] text-ink-3 num">
                       <span>{r.last ? `CSV import · last ${fmtDateTime(r.last.startedAt)}` : "No CSV imports yet"}</span>

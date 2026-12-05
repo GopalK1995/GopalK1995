@@ -3,7 +3,7 @@
 import { stdFieldDef } from "@/components/fields/form-field";
 import { FieldInput } from "@/components/fields/field-input";
 import { fieldCls } from "@/components/ui/field-styles";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -21,18 +21,22 @@ export function EditCampaignDialog({ c }: { c: C }) {
   const [name, setName] = useState(c.name), [objective, setObjective] = useState(c.objective), [budget, setBudget] = useState(String(c.budget || ""));
   const [starts, setStarts] = useState(c.startDate), [ends, setEnds] = useState(c.endDate ?? "");
   const [conflict, setConflict] = useState(false);
-  const [pending, start] = useTransition();
-  const save = () => start(async () => {
-    const r = await editCampaign(c.id, { name, objective: objective || null, budget: Number(budget), startsOn: starts || null, endsOn: ends || null }, c.version);
-    notify(r);
-    setConflict(!r.ok && r.code === "conflict");
-    if (r.ok) router.refresh();
-  });
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const save = async () => {
+    setPending(true);
+    try {
+      const r = await editCampaign(c.id, { name, objective: objective || null, budget: Number(budget), startsOn: starts || null, endsOn: ends || null }, c.version);
+      notify(r);
+      setConflict(!r.ok && r.code === "conflict");
+      if (r.ok) { setOpen(false); router.refresh(); }
+    } finally { setPending(false); }
+  };
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <MktGate can="editCampaigns"><DialogTrigger asChild><Button variant="primary"><Pencil />Edit</Button></DialogTrigger></MktGate>
       <DialogContent title="Edit campaign" description="Name, dates, budget and objective can change. The UTM stays fixed so attribution holds.">
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <div><label className={lbl} htmlFor="ec-name">Name</label><Input id="ec-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required /></div>
           <div><label className={lbl} htmlFor="ec-obj">Objective</label><Input id="ec-obj" className={field} value={objective} onChange={(e) => setObjective(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-3">

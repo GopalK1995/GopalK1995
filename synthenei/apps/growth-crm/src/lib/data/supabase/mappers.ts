@@ -243,7 +243,7 @@ export function campaign(r: Row): Campaign {
   const ch = s(r.channel) as Campaign["channel"], st = s(r.status), end = r.endsOn ?? r.endDate;
   return {
     id: s(r.id), name: s(r.name), channel: CHANNELS.includes(ch) ? ch : "email",
-    status: st === "paused" ? "paused" : st === "ended" || st === "completed" ? "ended" : "live", objective: s(r.objective),
+    status: st === "draft" ? "draft" : st === "paused" ? "paused" : st === "ended" || st === "completed" ? "ended" : "live", objective: s(r.objective),
     startDate: s(r.startsOn ?? r.startDate).slice(0, 10), endDate: end ? s(end).slice(0, 10) : null, budget: n(r.budgetInr ?? r.budget),
     audience: "", audienceSize: 0, creative: { format: "", headline: "", body: "", cta: "" },
     utmCampaign: s(r.utmCampaign), ownerId: s(r.ownerId), dataSource: "api",

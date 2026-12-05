@@ -88,7 +88,7 @@ export interface Deal {
 
 export interface Campaign {
   id: string; name: string; channel: Exclude<Channel, "organic" | "event" | "unknown">; /* referral = OTA / travel-agent programmes (hospitality) */
-  status: "live" | "paused" | "ended"; objective: string;
+  status: "live" | "paused" | "ended" | "draft"; objective: string;
   startDate: string; endDate: string | null; budget: number;
   audience: string; audienceSize: number;
   creative: { format: string; headline: string; body: string; cta: string };

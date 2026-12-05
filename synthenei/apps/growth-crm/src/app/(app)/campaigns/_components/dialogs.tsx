@@ -2,7 +2,8 @@
 import { stdFieldDef } from "@/components/fields/form-field";
 import { FieldInput } from "@/components/fields/field-input";
 import { fieldCls } from "@/components/ui/field-styles";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -27,21 +28,32 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(
 export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; yyyymm: string }) {
   const [name, setName] = useState("");
   const v = useVocab().cd;
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [channel, setChannel] = useState(v.defaultChannel);
   const [district, setDistrict] = useState("statewide");
   const [theme, setTheme] = useState("");
   const [budget, setBudget] = useState("");
-  const [pending, start] = useTransition();
-  const utm = useMemo(() => `${CH_ABBR[channel]}_${slug(district)}_${slug(theme) || "theme"}_${yyyymm}`, [channel, district, theme, yyyymm]);
+  const [pending, setPending] = useState(false);
+  // Plain async (not startTransition): transition updates wait for router.refresh(), which left the dialog open after the toast.
+  const submit = async () => {
+    setPending(true);
+    try {
+      const r = await createCampaign({ name, channel, district, theme, budget: Number(budget) });
+      notify(r);
+      if (r.ok) { setOpen(false); setName(""); setTheme(""); setBudget(""); setChannel(v.defaultChannel); setDistrict("statewide"); router.refresh(); }
+    } finally { setPending(false); }
+  };
+  const utm = useMemo(() => `${CH_ABBR[channel] ?? "channel"}_${slug(district)}_${slug(theme) || "theme"}_${yyyymm}`, [channel, district, theme, yyyymm]);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <MktGate can="editCampaigns"><DialogTrigger asChild><Button variant="primary"><Plus />New campaign</Button></DialogTrigger></MktGate>
       <DialogContent title="New campaign" description="Leads are attributed by the UTM below, so keep it as generated.">
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); start(async () => notify(await createCampaign({ name, channel, district, theme, budget: Number(budget) }))); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <div><label className={lbl} htmlFor="nc-name">Name</label><Input id="nc-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={v.dlgNamePh} required /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={lbl} htmlFor="nc-ch">Channel</label>
-              <Select id="nc-ch" className={field} value={channel} onValueChange={setChannel} options={v.channelOptions.map(([k, l]) => ({ value: k, label: l }))} /></div>
+              <Select id="nc-ch" className={field} value={channel} onValueChange={setChannel} placeholder="Pick a channel" required options={v.channelOptions.map(([k, l]) => ({ value: k, label: l }))} /></div>
             <div><label className={lbl} htmlFor="nc-d">{v.dlgDistrict}</label>
               {districts.length
                 ? <Select id="nc-d" className={field} value={district} onValueChange={setDistrict} options={[{ value: "statewide", label: v.dlgStatewide }, ...districts.map((d) => ({ value: d, label: d }))]} />
@@ -50,10 +62,10 @@ export function NewCampaignDialog({ districts, yyyymm }: { districts: string[]; 
             <div><label className={lbl} htmlFor="nc-t">Theme</label><Input id="nc-t" className={field} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={v.dlgThemePh} /></div>
             <FieldInput def={stdFieldDef("budget", "Budget", "money", { required: true })} value={budget} onChange={(v) => setBudget(String(v ?? "").replace(/[^\d]/g, ""))} />
           </div>
-          <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-12 text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div></div>
+          <div className="rounded-sm border border-line bg-paper px-3 py-2"><div className="text-12 text-ink-3">utm_campaign</div><div className="font-mono text-[13px] text-ink">{utm}</div><p className="mt-1 text-12 text-ink-3">A tag added to your links so visits from this campaign can be counted.</p></div>
           <div className="flex justify-end gap-2 pt-1">
             <DialogClose asChild><Button type="button" variant="ghost">Cancel</Button></DialogClose>
-            <Button type="submit" variant="primary" disabled={pending}>Create campaign</Button>
+            <Button type="submit" variant="primary" disabled={pending || !channel}>{pending ? "Creating…" : "Create campaign"}</Button>
           </div>
         </form>
       </DialogContent>

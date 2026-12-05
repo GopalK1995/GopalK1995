@@ -22,7 +22,7 @@ export function ImportCsvDialog({ campaigns, campaignId }: { campaigns: { id: st
   const fixed = campaigns.find((c) => c.id === campaignId);
   const v = useVocab().cd;
   const { demo } = useSession();
-  const [platform, setPlatform] = useState<string>(fixed?.channel ?? v.defaultChannel);
+  const [platform, setPlatform] = useState<string>(fixed?.channel ?? (v.defaultChannel || v.platforms[0].key));
   const [text, setText] = useState("");
   const [prev, setPrev] = useState<MetricsPreviewResult | null>(null);
   const [err, setErr] = useState<string | null>(null);

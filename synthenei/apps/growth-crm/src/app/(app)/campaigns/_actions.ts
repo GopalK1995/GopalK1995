@@ -3,6 +3,7 @@
 // campaign.* events come from DB triggers (0014), so "saved" is only returned after the commit. Segment evaluation runs through the
 // request client (RLS) and every marketing export/push is filtered by public.can_contact(). NO ad-platform push exists here.
 // Demo sessions never touch Supabase: each action validates and says what would have happened (showcase behaviour kept).
+import { revalidatePath } from "next/cache";
 import { pageCtx } from "@/lib/data/context";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { vocabFor } from "@/lib/vertical";
@@ -30,6 +31,12 @@ const pctx = (c: Ctx): P.Ctx => ({ ws: c.active.ws.uuid, uid: c.session.uid, now
 const campRec = (c: Ctx, id: string, ownerId: string | null) => ({ type: "campaign" as const, id, workspaceId: c.active.ws.id, ownerId });
 const invalid = (e: { issues: { path: PropertyKey[]; message: string }[] }): ActionResult =>
   failResult("invalid", e.issues[0]?.message ?? "Some values are not valid.", { issues: e.issues.map((i) => ({ path: i.path.map(String).join("."), message: i.message })) });
+
+/** Drop the cached list and detail pages after a successful write so the next render reads the new rows. */
+function fresh<T extends ActionResult<unknown>>(r: T, id?: string): T {
+  if (r.ok) { revalidatePath("/campaigns"); if (id) revalidatePath(`/campaigns/${id}`); }
+  return r;
+}
 
 /** Real-mode wrapper: AuthzError -> denied, DbError -> code; a conflict carries only the current version, never the row. */
 async function real<T>(c: Ctx, what: string, fn: () => Promise<ActionResult<T>>): Promise<ActionResult<T>> {
@@ -76,7 +83,7 @@ export async function createCampaign(input: unknown): Promise<ActionResult<{ id:
     await assertCan("campaigns.write", campRec(c, "", c.session.uid));
     if (!p.success) return invalid(p.error) as ActionResult<{ id: string; version: number }>;
     const r = await P.createCampaign(pctx(c), p.data, { created: (name) => t("campaignCreated", { name }) });
-    return r.ok ? { ...r, sub: t("campaignCreatedSub"), data: r.data && { id: r.data.id, version: r.data.version } } : r;
+    return fresh(r.ok ? { ...r, sub: t("campaignCreatedSub"), data: r.data && { id: r.data.id, version: r.data.version } } : r);
   });
 }
 
@@ -95,7 +102,7 @@ export async function editCampaign(id: string, patch: unknown, expectedVersion?:
   return real(c, "campaign", async () => {
     await realCampaign(c, "campaigns.write", id);
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
-    return P.editCampaign(pctx(c), id, p.data.expectedVersion, p.data.patch, { saved: t("campaignSaved") });
+    return fresh(await P.editCampaign(pctx(c), id, p.data.expectedVersion, p.data.patch, { saved: t("campaignSaved") }), id);
   });
 }
 
@@ -114,7 +121,7 @@ export async function setCampaignStatus(id: string, status: "paused" | "live" | 
   return real(c, "campaign", async () => {
     await realCampaign(c, "campaigns.write", id);
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
-    return P.setStatus(pctx(c), id, p.data.expectedVersion, p.data.status, t(db === "active" ? "statusActive" : db === "paused" ? "statusPaused" : "statusArchived"));
+    return fresh(await P.setStatus(pctx(c), id, p.data.expectedVersion, p.data.status, t(db === "active" ? "statusActive" : db === "paused" ? "statusPaused" : "statusArchived")), id);
   });
 }
 
@@ -131,7 +138,7 @@ export async function addCampaignNote(id: string, note: string, expectedVersion?
   return real(c, "campaign", async () => {
     const cur = await realCampaign(c, "campaigns.write", id);
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
-    return P.addNote(pctx(c), cur, p.data.expectedVersion, p.data.note, { saved: t("noteSaved") });
+    return fresh(await P.addNote(pctx(c), cur, p.data.expectedVersion, p.data.note, { saved: t("noteSaved") }), id);
   });
 }
 
@@ -148,7 +155,7 @@ export async function saveMetricsDay(campaignId: string, row: unknown): Promise<
   return real(c, "campaign", async () => {
     await realCampaign(c, "campaigns.write", campaignId);
     if (!p.success) return invalid(p.error);
-    return P.saveMetricsDay(pctx(c), campaignId, p.data.row, { saved: (day) => t("metricsSaved", { day }) });
+    return fresh(await P.saveMetricsDay(pctx(c), campaignId, p.data.row, { saved: (day) => t("metricsSaved", { day }) }), campaignId);
   });
 }
 
@@ -194,7 +201,7 @@ export async function importMetrics(csv: string, campaignId?: string): Promise<A
     const r = await parseMetrics(c, csv, campaignId);
     if ("err" in r) return r.err as ActionResult<{ written: number }>;
     if (r.prev.missingRequired.length) return failResult("invalid", t("metricsMissing", { cols: r.prev.missingRequired.join(", ") }));
-    return P.importMetrics(pctx(c), r.prev.accepted, { done: (n) => t("metricsImported", { n }) });
+    return fresh(await P.importMetrics(pctx(c), r.prev.accepted, { done: (n) => t("metricsImported", { n }) }), campaignId);
   });
 }
 
@@ -255,7 +262,7 @@ export async function attachSegment(campaignId: string, segmentId: string, expec
     await realCampaign(c, "campaigns.write", campaignId);
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
     if (!(await segmentsRepo.get(c.active.ws.uuid, segmentId))) return failResult("not_found", t("notFound"));
-    return P.editCampaign(pctx(c), campaignId, p.data.expectedVersion, p.data.patch, { saved: t("segmentAttached") });
+    return fresh(await P.editCampaign(pctx(c), campaignId, p.data.expectedVersion, p.data.patch, { saved: t("segmentAttached") }), campaignId);
   });
 }
 

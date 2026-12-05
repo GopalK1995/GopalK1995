@@ -54,7 +54,9 @@ export const GENERAL_COPY: Deep<Vocab> = {
     notePh: "e.g. Changed the second image on 9 Oct; click rate has picked up since.",
     foot: (stage) => `Stage labels: ${stage} and later count as meetings.`,
     attr: { demos: "Meetings" },
-    dlgNamePh: "e.g. Festive season offer", dlgThemePh: "festive",
+    dlgNamePh: "e.g. Festive season offer", dlgThemePh: "festive", dlgDistrict: "Area", dlgStatewide: "All areas",
+    // No leftover LinkedIn default: the neutral and restaurant sets make the user pick a channel.
+    defaultChannel: "",
   },
   an: {
     stack: { open: "Meeting done, deal open" },
@@ -160,7 +162,9 @@ export const GENERAL_COPY: Deep<Vocab> = {
     chartBSub: (rep) => `Leads by account district${rep ? ", your leads" : ""}`, chartBFoot: () => "Counted from the lead records in this workspace.",
     back: "Accounts", decision: DECIDERS,
     d: {
-      sub: (loc, _people, _staff, owner) => `${loc} · owner ${owner}`,
+      // ICP tier means nothing for a brand-new record outside the legal set, so the eyebrow carries the area only.
+      eyebrow: (district) => (district ? `${district} district` : ""),
+      sub: (loc, _people, _staff, owner) => [loc, owner ? `owner ${owner}` : ""].filter(Boolean).join(" · "),
       profile: "Account profile", profileSub: (founded, site) => [founded ? `Founded ${founded}` : "", site].filter(Boolean).join(" · "),
       contactsMasked: "Hidden for your role: Viewer sees account-level data only.", contactsSub: (n, hidden) => `${n} people at this account${hidden > 0 ? `; ${hidden} owned by other reps are not shown` : ""}`,
       noContacts: "No contacts you can see at this account yet.", noContactsHint: "Add the owner or manager first.",

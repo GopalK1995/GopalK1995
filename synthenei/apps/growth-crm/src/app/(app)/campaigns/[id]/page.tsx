@@ -27,8 +27,8 @@ import { ActionButton } from "../_components/action";
 import { exportCampaignLeads, setCampaignStatus } from "../_actions";
 import { AttributionToggle, CampaignFunnel, NoteDialog, TrendPanel } from "./_components/detail-client";
 
-const STATUS_TONE = { live: "success", paused: "warn", ended: "neutral" } as const;
-const STATUS_LABEL = { live: "Live", paused: "Paused", ended: "Ended" } as const;
+const STATUS_TONE = { live: "success", paused: "warn", ended: "neutral", draft: "neutral" } as const;
+const STATUS_LABEL = { live: "Live", paused: "Paused", ended: "Ended", draft: "Draft" } as const;
 /** Landing-visit share of clicks (GA4 sample until connected): ad clicks lose some visits to bounces before page load. */
 const VISIT_PER_CLICK: Record<string, number> = { linkedin: 0.81, meta: 0.74, google_ads: 0.9, whatsapp: 0.86, email: 0.88 };
 
@@ -160,11 +160,11 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
   return (
     <>
       <Link href="/campaigns" className="mb-3 inline-flex items-center gap-1 text-[12px] text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" aria-hidden />All campaigns</Link>
-      <PageHeader eyebrow={<span className="inline-flex items-center gap-2 normal-case tracking-normal"><ChannelMark channel={c.channel} withLabel />{!src.connected && <Link href={`/integrations/${src.id}`} title={`${src.name} not connected: sample data`}><StatusChip status="showcase" /></Link>}</span>}
+      <PageHeader eyebrow={<span className="inline-flex items-center gap-2 normal-case tracking-normal"><ChannelMark channel={c.channel} withLabel />{!src.connected && <Link href={`/integrations/${src.id}`} title={`${src.name} is not connected. Open integration.`}><StatusChip status="showcase" label="Not connected" /></Link>}</span>}
         title={c.name}
         sub={<>{c.objective}. <span className="num">{fmtDateY(c.startDate + "T06:00:00Z")} – {c.endDate ? fmtDateY(c.endDate + "T06:00:00Z") : "ongoing"}</span>{owner ? ` · owner ${owner}` : ""}</>}
         actions={<>
-          <ActionButton can="editCampaigns" action={setCampaignStatus.bind(null, c.id, c.status === "paused" ? "live" : "paused", c.version)} disabled={c.status === "ended"}>{c.status === "paused" ? <><Play />Resume</> : <><Pause />Pause</>}</ActionButton>
+          <ActionButton can="editCampaigns" variant={c.status === "draft" ? "primary" : "secondary"} action={setCampaignStatus.bind(null, c.id, c.status === "paused" || c.status === "draft" ? "live" : "paused", c.version)} disabled={c.status === "ended"}>{c.status === "draft" ? <><Play />Activate</> : c.status === "paused" ? <><Play />Resume</> : <><Pause />Pause</>}</ActionButton>
           <NoteDialog campaignId={c.id} version={c.version} />
           <MetricsDayDialog campaignId={c.id} />
           <ImportCsvDialog campaigns={[{ id: c.id, name: c.name, channel: c.channel }]} campaignId={c.id} />

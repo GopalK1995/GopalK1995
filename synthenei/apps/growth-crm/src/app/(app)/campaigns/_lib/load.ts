@@ -9,7 +9,7 @@ import type { pageCtx } from "@/lib/data/context";
 type Ctx = Awaited<ReturnType<typeof pageCtx>>;
 export type CampaignView = Campaign & { version?: number; notes?: string | null; segmentId?: string | null };
 
-const STATUS: Record<string, Campaign["status"]> = { active: "live", draft: "paused", paused: "paused", ended: "ended", archived: "ended" };
+const STATUS: Record<string, Campaign["status"]> = { active: "live", draft: "draft", paused: "paused", ended: "ended", archived: "ended" };
 export const toCampaign = (r: CampaignRow, source: Campaign["dataSource"] = "csv"): CampaignView => ({
   id: r.id, name: r.name, channel: r.channel as Campaign["channel"], status: STATUS[r.status] ?? "paused", objective: r.objective ?? "",
   startDate: r.startsOn ?? r.createdAt.slice(0, 10), endDate: r.endsOn, budget: Number(r.budgetInr ?? 0), audience: "", audienceSize: 0,
