@@ -69,19 +69,19 @@ export function KpiLedger({ tiles, noData = NO_DATA, label }: { tiles: LedgerTil
   const loc = useFormatLocale();
   const F_ = F(loc);
   return (
-    <dl aria-label={label} className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
+    <dl aria-label={label} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {tiles.map((t, i) => {
         const missing = t.value === null || !Number.isFinite(t.value);
         const d = t.delta;
         const dir = deltaView(d, loc)?.dir ?? 0;
         const good = dir === 0 ? null : (dir > 0) === ((t.goodWhen ?? "up") === "up");
         return (
-          <div key={t.id} data-tile={t.id} className={cn("min-w-0 px-4 py-3", i > 0 && "lg:border-s lg:border-line", i % 2 === 1 && "border-s border-line lg:border-s", i >= 2 && "border-t border-line lg:border-t-0")}>
-            <dt className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">{t.label}</dt>
-            <dd className="mt-1">
-              <span className={cn("num-mono text-[22px] font-bold leading-7", missing && "text-ink-3")}>{missing ? noData : F_[t.format](t.value as number)}</span>
+          <div key={t.id} data-tile={t.id} className="min-w-0 rounded-card border border-line bg-surface p-5">
+            <dt className="text-[13px] font-medium text-ink-2">{t.label}</dt>
+            <dd className="mt-2 flex flex-col items-start gap-1.5">
+              <span className={cn("num-mono text-[30px] font-semibold leading-9 tracking-tight", missing && "text-ink-3")}>{missing ? noData : F_[t.format](t.value as number)}</span>
               {!missing && d !== undefined && Number.isFinite(d) && (
-                <span className={cn("ms-2 inline-flex items-center gap-0.5 text-[12px] font-medium num-mono", good === null ? "text-ink-3" : good ? "text-success" : "text-danger")}>
+                <span className={cn("inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-medium num-mono", good === null ? "bg-paper-2 text-ink-3" : good ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>
                   {dir > 0 ? <ArrowUpRight className="size-3" aria-hidden /> : dir < 0 ? <ArrowDownRight className="size-3" aria-hidden /> : <Minus className="size-3" aria-hidden />}
                   {fmtFor(loc).percent(Math.abs(d), 1)}<span className="sr-only">{dir > 0 ? " up" : dir < 0 ? " down" : ""}</span><span className="ms-1 font-normal text-ink-3">{t.deltaLabel ?? "vs previous period"}</span>
                 </span>

@@ -37,8 +37,9 @@ import { cn } from "@/lib/utils";
 export const generateMetadata = pageTitle("home");
 export const dynamic = "force-dynamic";
 
-const section = "border-t border-line pt-5";
-const h2 = "text-[15px] font-bold tracking-[-0.015em] text-ink";
+const section = "";
+const card = "rounded-card border border-line bg-surface p-5";
+const h2 = "text-[17px] font-semibold tracking-[-0.015em] text-ink";
 const sub = "mt-0.5 text-[12px] leading-4 text-ink-3";
 
 export default async function Home({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -128,7 +129,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   return (
     <>
       <PageHeader eyebrow={t("eyebrow", { weekday: fmtWeekday(now), date: fmtDate(now) })} title={t("title")} sub={t("sub")} />
-      <div className="grid gap-6">
+      <div className="grid gap-5">
         {session.demo && <Callout tone="note" icon={false}><span className="flex flex-wrap items-center gap-3"><StatusChip status="sample" /><span>{t("sampleBand")}</span></span></Callout>}
         {failed.length > 0 && <PartialState done={Math.max(0, 5 - failed.length)} total={5} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
 
@@ -140,8 +141,8 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
 
         <KpiLedger label={t("tilesAria")} noData={t("noData")} tiles={ledger} />
 
-        <section aria-labelledby="ruler-title" className="grid gap-x-8 gap-y-6 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-8">
+        <section aria-labelledby="ruler-title" className="grid gap-5 lg:grid-cols-12">
+          <div className={cn("min-w-0 lg:col-span-8", card)}>
             <h2 id="ruler-title" className={h2}>{t("rulerTitle", { month })}</h2>
             <p className={sub}>{t("rulerSub")}</p>
             {paceWaiting ? (
@@ -153,7 +154,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
                 labels={{ actual: t("seriesWon"), pace: t("seriesPace"), forecast: t("seriesForecast"), today: t("today"), noData: t("noData"), day: t("day") }} />
             </div>}
           </div>
-          <div className="min-w-0 lg:col-span-4">
+          <div className={cn("min-w-0 lg:col-span-4", card)}>
             <h2 className={h2}>{t("flowTitle")}</h2>
             <p className={sub}>{t("flowSub")}</p>
             <div className="mt-3"><StageFlow t={t} stages={flow} /></div>
@@ -165,7 +166,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
         {chartIds.length > 0 && (
           <section aria-labelledby="charts-title" className={section}>
             <h2 id="charts-title" className="sr-only">{t("chartsTitle")}</h2>
-            <div className="grid items-stretch gap-x-8 gap-y-8 lg:grid-cols-12">
+            <div className="grid items-stretch gap-5 lg:grid-cols-12">
               {chartCells.map(({ id, slim, span }) => {
                 const head = (title: string, s: string) => <><h3 className={h2}>{title}</h3><p className={sub}>{s}</p></>;
                 const accTitle = t("accountsTitle", { accounts: accMany }), teamTitleTxt = t("teamTitle");
@@ -175,12 +176,12 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
                 };
                 // A card with nothing to show collapses to one line (UX2-07c) instead of holding an empty box.
                 if (slim) return (
-                  <div key={id} data-chart={id} data-slim className="min-w-0 border-t border-line pt-3 lg:col-span-12">
+                  <div key={id} data-chart={id} data-slim className={cn("min-w-0 lg:col-span-12 px-5 py-3", card, "p-0 px-5 py-3")}>
                     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] text-ink-3"><span className="font-semibold text-ink">{emptyMsg[id][0]}</span><span>{emptyMsg[id][1]}</span></p>
                   </div>
                 );
                 return (
-                  <div key={id} data-chart={id} className={cn("flex min-w-0 flex-col", span === 12 ? "lg:col-span-12" : "lg:col-span-6")}>
+                  <div key={id} data-chart={id} className={cn("flex min-w-0 flex-col", card, span === 12 ? "lg:col-span-12" : "lg:col-span-6")}>
                     {id === "perDay" && <>{head(t("perDayTitle"), t("perDaySub"))}<div className="mt-3"><PerDayChart data={leadsPerDay(leads, now, 60)} aria={t("perDayAria")} caption={t("perDayTitle")} labels={{ bar: t("perDayBar"), avg: t("perDayAvg") }} dateHeader={t("colDate")} tableLabels={tableLabels} /></div></>}
                     {id === "mix" && <>{head(t("mixTitle"), t("mixSub", { window: range.label }))}<div className="mt-3 flex-1"><MixChart data={mix} aria={t("mixAria")} caption={t("mixTitle")} center={{ value: num(l90.length), label: t("mixCenter") }} header={t("mixTitle")} countHeader={t("colCount")} tableLabels={tableLabels} /></div></>}
                     {id === "funnel" && <>{head(t("funnelTitle"), t("funnelSub", { window: range.label }))}<div className="mt-3 flex-1"><FunnelChart steps={funnelSteps} caption={t("funnelCaption")} headers={{ step: t("colStep"), count: t("colCount"), rate: t("colStepRate"), vsPrev: t("funnelVsPrev") }} tableLabels={tableLabels} /></div></>}

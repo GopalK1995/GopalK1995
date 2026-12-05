@@ -16,18 +16,18 @@ export function DecisionZone({ t, ruler, items, slaHours, links, canOpen, settin
 }) {
   const met = ruler.gap === 0;
   return (
-    <section aria-labelledby="dz-title" data-zone="decision" className="grid overflow-hidden rounded-control border border-line-strong bg-surface lg:grid-cols-12">
+    <section aria-labelledby="dz-title" data-zone="decision" className="grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-12">
       <div className="p-5 sm:p-6 lg:col-span-5 lg:border-e lg:border-line">
         {ruler.target === null ? (
           <>
-            <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">{t("gapLabel")}</div>
+            <div className="text-[13px] font-medium text-ink-2">{t("gapLabel")}</div>
             <div className="num-mono mt-1 text-[26px] font-semibold leading-8 text-ink-3">{t("noTargetTitle")}</div>
             <p className="mt-2 text-[13px] leading-5 text-ink-2">{t(settingsHref ? "noTargetBody" : "noTargetAsk", { won: inr(ruler.won) })}</p>
             {settingsHref && <Link href={settingsHref} className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">{t("setTarget")}<ArrowRight className="size-3.5" aria-hidden /></Link>}
           </>
         ) : (
           <>
-            <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">{met ? t("gapMet") : t("gapLabel")}</div>
+            <div className="text-[13px] font-medium text-ink-2">{met ? t("gapMet") : t("gapLabel")}</div>
             <div className="num-mono mt-1 text-[26px] font-semibold leading-8" data-testid="gap">{met ? inr(ruler.won) : inr(ruler.gap ?? 0)}</div>
             <p className="mt-2 text-[13px] leading-5 text-ink-2">{met ? t("gapMetBody", { won: inr(ruler.won), target: inr(ruler.target) }) : t("gapBody", { won: inr(ruler.won), target: inr(ruler.target), count: ruler.wonCount })}</p>
             {ruler.perDayNeeded !== null && <p className="mt-1.5 text-[13px] leading-5 text-ink-2">{t("perDay", { value: inr(ruler.perDayNeeded), days: ruler.days - ruler.today })}</p>}
@@ -37,7 +37,7 @@ export function DecisionZone({ t, ruler, items, slaHours, links, canOpen, settin
         {ruler.slipped.count > 0 && <p className="mt-3 border-t border-line pt-3 text-[12px] leading-4 text-ink-3">{t("slipped", { count: ruler.slipped.count, value: inrCompact(ruler.slipped.value) })}</p>}
       </div>
       <div className="p-5 sm:p-6 lg:col-span-7">
-        <h2 id="dz-title" className="text-[15px] font-bold tracking-[-0.015em] text-ink">{t("decisionTitle")}</h2>
+        <h2 id="dz-title" className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{t("decisionTitle")}</h2>
         {items.length === 0 ? (
           <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-2"><CheckCircle2 className="size-4 text-success" aria-hidden />{t("allClear")}</p>
         ) : (
