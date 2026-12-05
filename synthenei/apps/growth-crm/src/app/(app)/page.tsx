@@ -24,7 +24,7 @@ import { StatusChip } from "@/components/ui/badge";
 import { KpiLedger } from "@/components/ui/kpi";
 import { PartialState, EmptyState } from "@/components/ui/states";
 import { ErrorState } from "@/components/ui/states";
-import { DecisionZone, StageFlow } from "./analytics/_components/home-sections";
+import { DecisionZone, NextAction, StageFlow } from "./analytics/_components/home-sections";
 import { CostChart, FunnelChart, MixChart, PerDayChart, RulerChart } from "./analytics/_components/home-charts";
 import { leadsInWindow } from "@/lib/data/lead-window";
 import { parseRange, relabelWindow } from "@/lib/date-range";
@@ -33,6 +33,7 @@ import { loadPipelineAgg } from "./analytics/_lib/aggregates";
 import { costPerConverted, decisions, leadFunnel, leadsPerDay, monthRuler, stageFlow, teamVsTarget, tiles, topAccounts, type StageMap } from "./analytics/_lib/home";
 import { accessFor } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
+import { inrCompact } from "@/lib/format";
 
 export const generateMetadata = pageTitle("home");
 export const dynamic = "force-dynamic";
@@ -132,6 +133,14 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
       <div className="grid gap-5">
         {session.demo && <Callout tone="note" icon={false}><span className="flex flex-wrap items-center gap-3"><StatusChip status="sample" /><span>{t("sampleBand")}</span></span></Callout>}
         {failed.length > 0 && <PartialState done={Math.max(0, 5 - failed.length)} total={5} noun={t("partialNoun")} items={failed.map((f) => ({ label: f, status: "failed" as const, detail: t("partialFailed") }))} />}
+
+        {(() => {
+          const open = checklist.find((x) => !x.done);
+          if (open) { const c = checklistCopy.steps[open.id]; return <NextAction kicker="Do this next" step={checklistCopy.progress.replace("{done}", String(checklist.filter((x) => x.done).length)).replace("{total}", String(checklist.length)).replace(/\.$/, "")} title={c.title} body={c.body} cta={c.cta} href={open.href} />; }
+          const top = todo.find((d) => !masked && accessFor(ctx.role, d.href.split("?")[0]) !== null);
+          if (top) return <NextAction kicker="Do this next" title={t(`d_${top.id}`, { count: top.count, hours: slaHours, value: inrCompact(top.value ?? 0) })} cta={t(`a_${top.id}`)} href={top.href} />;
+          return null;
+        })()}
 
         {checklist.length > 0 && <FirstRunChecklist ws={active.ws.uuid} steps={checklist} copy={checklistCopy} />}
 
