@@ -36,7 +36,7 @@ export function HistorySection({ rows, version, demoNote }: { rows: HistoryRow[]
               <li key={r.version} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 last:border-b-0">
                 <span className="w-10 font-mono text-[12px] text-ink-3">v{r.version}</span>
                 <div className="min-w-0 flex-1 basis-56"><div className="text-[13px] text-ink">{r.summary}</div>
-                  <div className="text-[12px] text-ink-3">{fmtDateTime(r.at)} · {r.by}{r.actor === "platform_admin" && " (platform)"}{r.reason ? ` · Reason: ${r.reason}` : ""}</div></div>
+                  <div className="text-[12px] text-ink-3">{fmtDateTime(r.at)} IST · {r.by}{r.actor === "platform_admin" && " (platform)"}{r.reason ? ` · Reason: ${r.reason}` : ""}</div></div>
                 {i === 0 ? <Badge tone="accent">Current</Badge> : confirm === r.version ? (
                   <span className="flex items-center gap-2"><Button size="sm" variant="primary" disabled={pending} onClick={() => rollback(r.version)}>{pending ? "Rolling back" : "Confirm rollback"}</Button><Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>Cancel</Button></span>
                 ) : <Button size="sm" onClick={() => setConfirm(r.version)}>Roll back to this</Button>}
