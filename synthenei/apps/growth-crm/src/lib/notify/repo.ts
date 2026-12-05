@@ -187,7 +187,15 @@ export function createNotifyRepos(getDb: DbProvider = dbForRequest) {
         const { data, error } = await from(db, "v_activity_feed").select().eq("workspace_id", ws).eq("object_type", type).eq("object_id", id)
           .order("occurred_at", { ascending: false }).limit(Math.min(limit, 100));
         throwIfError(error);
-        return list(data).map(toFeed);
+        const own = list(data).map(toFeed);
+        // A comment's event hangs off the comment row (object_type 'comment'); its payload names the record it is on. Best effort: never fails the feed.
+        let onRecord: FeedItem[] = [];
+        try {
+          const c = await from(db, "v_activity_feed").select().eq("workspace_id", ws).eq("object_type", "comment").eq("type", "comment.created")
+            .eq("data->>on_type", type).eq("data->>on_id", id).order("occurred_at", { ascending: false }).limit(Math.min(limit, 100));
+          if (!c.error) onRecord = list(c.data).map(toFeed);
+        } catch { /* leave the comments out */ }
+        return [...own, ...onRecord].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, Math.min(limit, 100));
       },
       async forWorkspace(ws: string, limit = 50): Promise<FeedItem[]> {
         const db = await getDb();

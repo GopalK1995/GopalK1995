@@ -15,7 +15,7 @@ import { canSelfRead, canUserRead, listMentionable, notifyRepos } from "@/lib/no
 import { canDo, collabCtx } from "@/lib/notify/session";
 import { ct } from "@/lib/notify/strings";
 import { COMMENT_MAX, MAX_MENTIONS, type CommentRow, type Mentionable } from "@/lib/notify/types";
-import { isObjectType } from "@/lib/notify/urls";
+import { isObjectType, objectUrl } from "@/lib/notify/urls";
 import type { ObjectType } from "@/lib/authz";
 
 const uuid = z.string().uuid();
@@ -70,6 +70,8 @@ export async function postComment(input: { objectType: string; objectId: string;
     if (bad) return bad;
     const row = await notifyRepos.comments.create(c.ws, { objectType, objectId, parentId: parentId ?? null, body, mentions });
     revalidatePath("/notifications");
+    const page = objectUrl(objectType, objectId)?.split("?")[0];
+    if (page) revalidatePath(page); // the record page shows the thread and its feed
     return okResult(ct("posted"), { data: { id: row.id } });
   });
 }
@@ -96,6 +98,8 @@ export async function editComment(input: { id: string; body: string }): Promise<
     if (bad) return bad;
     await notifyRepos.comments.edit(c.ws, row.id, p.data.body, mentions);
     revalidatePath("/notifications");
+    const page = objectUrl(row.objectType, row.objectId)?.split("?")[0];
+    if (page) revalidatePath(page);
     return okResult(ct("saved"), { data: { id: row.id } });
   });
 }
@@ -112,6 +116,8 @@ export async function deleteComment(input: { id: string }): Promise<ActionResult
     if (!canDeleteComment(pol)) return failResult("denied", ct(commentLockReason(pol) === "windowClosed" ? "lockWindowClosed" : "lockNotAuthor"));
     await notifyRepos.comments.remove(c.ws, row.id);
     revalidatePath("/notifications");
+    const page = objectUrl(row.objectType, row.objectId)?.split("?")[0];
+    if (page) revalidatePath(page);
     return okResult(ct("deleted"));
   });
 }

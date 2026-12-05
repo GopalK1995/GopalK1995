@@ -2,7 +2,7 @@
 // Comment thread on any record. Edit/delete follow the 15-minute author window or comments.moderate; locked controls say why.
 // Demo sessions keep new comments in local state only (the actions return a demo notice and never touch Supabase).
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/states";
@@ -21,6 +21,7 @@ export function CommentThread({ objectType, objectId, comments, names, viewerId,
 }) {
   const router = useRouter();
   const [list, setList] = useState(comments);
+  useEffect(() => { if (!demo) setList(comments); }, [comments, demo]); // router.refresh() brings new server rows; without this the thread kept its first render
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<Mentionable[]>([]);
   const [error, setError] = useState<string | null>(null);
