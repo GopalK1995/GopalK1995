@@ -143,8 +143,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          {masked ? <span className="block truncate text-[13px] font-medium text-ink">{card.firm}</span>
-            : <Link href={`/leads/${card.leadId}`} className="block truncate text-[13px] font-medium text-ink hover:text-accent">{card.firm}</Link>}
+          <span className="block truncate text-[13px] font-medium text-ink">{card.firm}</span>
           {card.contact && <span className="block truncate text-[12px] text-ink-3">{card.contact}</span>}
         </div>
         {moveMenu(card)}
