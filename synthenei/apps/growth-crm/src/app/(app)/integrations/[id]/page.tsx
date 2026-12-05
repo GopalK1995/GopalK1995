@@ -37,7 +37,7 @@ export default async function IntegrationDetailPage({ params, searchParams }: { 
   const key = sp.error ? (BANNER[sp.error] ?? (ERR.has(sp.error) ? `err.${sp.error}` : "err.generic")) : null;
   return (
     <>
-      {key && <Callout tone="danger" role="alert" className="mb-4">{key.includes(".") && key.startsWith("blocked.") ? t(key, { role: v.role.replace("_", " ") }) : t(key)}</Callout>}
+      {key && !(key === "err.not_available" && res.view.row.blockKey === "not_available") && <Callout tone="danger" role="alert" className="mb-4">{key.includes(".") && key.startsWith("blocked.") ? t(key, { role: v.role.replace("_", " ") }) : t(key)}</Callout>}
       <RealDetail v={res.view} t={t} now={new Date().toISOString()} ws={v.ws} failed={res.failed} manageBlocked={manageBlocked} />
     </>
   );
