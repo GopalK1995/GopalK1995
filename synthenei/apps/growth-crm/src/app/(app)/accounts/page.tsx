@@ -10,6 +10,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
+import { NextAction } from "../analytics/_components/home-sections";
 import { BarList } from "./_components/bar-list";
 import { Chart } from "@/components/charts/chart";
 import { pipelineTotals } from "@/lib/data/metrics";
@@ -98,6 +99,10 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   ];
   const cols = general ? allCols.filter((c) => !["court", "areas", "lawyers", "sites"].includes(c.key)) : allCols;
 
+  // Action-first (axiom revamp): the one venue to act on now, the open-deal venue untouched longest.
+  const pick = [...rows].filter((r) => r.status !== "churned").sort((x, y) => (y.openCount > 0 ? 1 : 0) - (x.openCount > 0 ? 1 : 0) || x.lastActivityAt.localeCompare(y.lastActivityAt))[0];
+  const next = pick && !masked ? <NextAction kicker="Do this next" title={`Follow up with ${pick.name}`} body={`Last touched ${relTime(pick.lastActivityAt, now)}${pick.openCount ? `, ${pick.openCount} open ${pick.openCount === 1 ? "deal" : "deals"}` : ""}. Open the venue to log a call or move the deal.`} cta="Open venue" href={`/accounts/${pick.id}`} /> : null;
+
   return (
     <>
       <PageHeader eyebrow={ac.eyebrow} title={ac.title}
@@ -112,18 +117,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           <Kpi label={ac.kArr} value={arr} format="inrCompact" foot={<>{ac.kArrFoot(customers.length)}</>} />
         </StaggerItem>
 
-        <StaggerItem>
-          <Card>
-            <CardBody>
-              <Chart title={`${firmNoun[0].toUpperCase()}${firmNoun.slice(1)} by ${ac.colDistrict.toLowerCase()}`} headingAs="h2" n={accounts.length} lowN={0} source={ac.title}
-                question={`Where are our ${firmNoun} concentrated?`}
-                columns={[{ key: "label", header: ac.colDistrict }, { key: "value", header: `Number of ${firmNoun}`, format: "num" }]} rows={firmsByDistrict}
-                empty={{ title: `No ${firmNoun} yet` }}>
-                <BarList rows={firmsByDistrict} format="num" label={`${firmNoun} by ${ac.colDistrict.toLowerCase()}`} />
-              </Chart>
-            </CardBody>
-          </Card>
-        </StaggerItem>
+        {next}
 
         <StaggerItem>
           <Card>
@@ -140,6 +134,19 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
             </div>
             <DataTable rows={filtered} columns={cols} rowKey={(r) => r.id} minWidth={880} caption={ac.caption}
               empty={ac.empty} emptyHint={ac.emptyHint} />
+          </Card>
+        </StaggerItem>
+
+        <StaggerItem>
+          <Card>
+            <CardBody>
+              <Chart title={`${firmNoun[0].toUpperCase()}${firmNoun.slice(1)} by ${ac.colDistrict.toLowerCase()}`} headingAs="h2" n={accounts.length} lowN={0} source={ac.title}
+                question={`Where are our ${firmNoun} concentrated?`}
+                columns={[{ key: "label", header: ac.colDistrict }, { key: "value", header: `Number of ${firmNoun}`, format: "num" }]} rows={firmsByDistrict}
+                empty={{ title: `No ${firmNoun} yet` }}>
+                <BarList rows={firmsByDistrict} format="num" label={`${firmNoun} by ${ac.colDistrict.toLowerCase()}`} />
+              </Chart>
+            </CardBody>
           </Card>
         </StaggerItem>
 
