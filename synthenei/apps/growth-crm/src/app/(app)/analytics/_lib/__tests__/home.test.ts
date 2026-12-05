@@ -101,7 +101,7 @@ describe("secondary breakdowns", () => {
   it("top accounts and team", () => {
     expect(topAccounts([deal({ accountId: "a1" }), deal({ accountId: "a1" }), deal({ accountId: "a2", value: 1 })], stages, new Map([["a1", "Acme"]]))[0]).toMatchObject({ name: "Acme", value: 200000, deals: 2 });
     const team = [{ id: "r1", name: "R", role: "sales_rep", title: "", email: "", monthlyTarget: 0 }] as never;
-    expect(teamVsTarget(team, [deal({ stage: "won", wonAt: "2026-11-02T06:00:00Z" })], stages, NOW)).toEqual([{ id: "r1", name: "R", won: 100000, target: null }]);
+    expect(teamVsTarget(team, [deal({ stage: "won", wonAt: "2026-11-02T06:00:00Z" })], stages, NOW)).toEqual([{ id: "r1", name: "R", email: "", won: 100000, target: null }]);
   });
 });
 

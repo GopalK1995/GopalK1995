@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { fieldCls } from "@/components/ui/field-styles";
 import { FilePlus2, NotebookPen, Upload } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
@@ -19,10 +20,11 @@ const Lbl = ({ t, children }: { t: string; children: ReactNode }) => <label clas
 type Kind = Parameters<typeof accountAction>[0];
 function useRun(kind: Kind, accountId: string | null, done?: () => void) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   const run = (form: Record<string, string>) => start(async () => {
     const r = await accountAction(kind, accountId, form);
     toastResult(r);
-    if (r.ok) done?.();
+    if (r.ok) { done?.(); router.refresh(); }
   });
   return { pending, run };
 }
@@ -64,7 +66,9 @@ export function ListActions({ create, importV, exportV, districts, owners }: { c
 export function DetailActions({ accountId, firm, createDeal, logActivity, seats, plan }: {
   accountId: string; firm: string; createDeal: Verdict; logActivity: Verdict; seats: number; plan: string;
 }) {
-  const dl = useVocab().ac.dlg;
+  const v = useVocab(), dl = v.ac.dlg;
+  // Deal types follow the workspace's configuration (restaurant: Table booking, Private party, Catering), not the base vertical's plans.
+  const types = v.pl.plans?.length ? v.pl.plans : dl.plans;
   return (
     <>
       <FormDialog v={logActivity} kind="logActivity" accountId={accountId} title="Log activity" description={firm} submit="Log"
@@ -72,14 +76,20 @@ export function DetailActions({ accountId, firm, createDeal, logActivity, seats,
         <Lbl t="Type"><Select name="kind" defaultValue={dl.logTypes[0]} className={field} options={dl.logTypes.map((k) => ({ value: k, label: k }))} /></Lbl>
         <Lbl t="Notes"><textarea name="notes" className={field + " h-20 py-2"} defaultValue={dl.logNote} /></Lbl>
       </FormDialog>
-      <FormDialog v={createDeal} kind="createDeal" accountId={accountId} title={dl.dealTitle} description={dl.dealDesc(firm)} submit={dl.dealBtn}
+      <FormDialog v={createDeal} kind="createDeal" accountId={accountId} title={dl.dealTitle} description={firm} submit={dl.dealBtn}
         trigger={<Button size="sm" variant="primary"><FilePlus2 />{dl.dealBtn}</Button>}>
         <div className="grid grid-cols-2 gap-3">
-          <Lbl t={dl.plan}><Select name="plan" defaultValue={dl.plans.includes(plan) ? plan : dl.plans[0]} className={field} options={dl.plans.map((p) => ({ value: p, label: p }))} /></Lbl>
-          <Lbl t={dl.seats}><Input name="seats" type="number" min={1} defaultValue={seats} className={field} /></Lbl>
+          <Lbl t={dl.plan}><Select name="plan" defaultValue={types.includes(plan) ? plan : types[0]} className={field} options={types.map((p) => ({ value: p, label: p }))} /></Lbl>
+          <Lbl t="Value (₹, optional)"><Input name="value" inputMode="numeric" placeholder="e.g. 25000" className={field} /></Lbl>
         </div>
-        <Lbl t={dl.closeLbl}><Input name="close" type="date" defaultValue="2026-11-14" className={field} /></Lbl>
+        <input type="hidden" name="seats" value={seats} />
+        <Lbl t={dl.closeLbl}><Input name="close" type="date" defaultValue={in30()} className={field} /></Lbl>
       </FormDialog>
     </>
   );
+}
+
+/** Expected close defaults to 30 days from today (IST date), never a fixed past date. */
+function in30() {
+  return new Date(Date.now() + 30 * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }

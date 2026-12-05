@@ -110,8 +110,10 @@ export interface TileInput {
   leads: Lead[]; deals: Deal[]; days: CampaignDay[]; stages: StageMap; now: string; slaHours: number;
   /** Tenant meaning of "converted" (a booked demo, a confirmed stay...). */
   converted: (l: Lead) => boolean; rooms: number | null;
-  /** AUD-165: length of the page date range in IST days (default 30). The lead and spend tiles read this window; "won this month" stays a month. */
+  /** AUD-165: length of the page date range in IST days (default 30). The lead and spend tiles read this window; "won" reads it too when wonByRange is set. */
   rangeDays?: number;
+  /** UX2-03: the "won" tile reads the same range window (with the prior window as its delta) instead of the calendar month. */
+  wonByRange?: boolean;
   /** Aggregate view rows (AUD-150). When present the pipeline and win-rate tiles read them instead of counting deals in Node. */
   agg?: PipelineAgg | null;
 }
@@ -120,6 +122,7 @@ export function tiles(ids: string[], x: TileInput): Tile[] {
   const { leads, deals, stages, now } = x, nowMs = new Date(now).getTime(), month = monthOf(now), R = x.rangeDays ?? 30;
   const win = (from: number, to: number) => leadsInWindow(leads, now, { days: to - from, offsetDays: from }); // shared IST definition (AUD-091)
   const l30 = win(0, R), lPrev = win(R, R * 2); // l30 = the range (name kept)
+  const wonWin = (offset: number) => { const b = windowBounds(now, R, offset); return deals.filter((d) => outcomeOf(stages, d.stage) === "won" && d.wonAt && new Date(d.wonAt).getTime() >= b.startMs && new Date(d.wonAt).getTime() < b.endMs); };
   const wonIn = (m: string) => deals.filter((d) => outcomeOf(stages, d.stage) === "won" && d.wonAt && monthOf(d.wonAt) === m);
   const sum = (xs: Deal[]) => xs.reduce((a, d) => a + d.value, 0);
   const open = deals.filter((d) => isOpenDeal(stages, d));
@@ -140,7 +143,9 @@ export function tiles(ids: string[], x: TileInput): Tile[] {
   };
   const at = x.agg ? aggTotals(x.agg, stages) : null;
   const make: Record<string, () => Tile> = {
-    won: () => ({ id: "won", format: "inrCompact", value: sum(wonIn(month)), delta: rel(sum(wonIn(month)), sum(wonIn(prevMonth(month)))) }),
+    won: () => x.wonByRange
+      ? { id: "won", format: "inrCompact", value: sum(wonWin(0)), delta: rel(sum(wonWin(0)), sum(wonWin(R))) }
+      : { id: "won", format: "inrCompact", value: sum(wonIn(month)), delta: rel(sum(wonIn(month)), sum(wonIn(prevMonth(month)))) },
     new: () => ({ id: "new", format: "num", value: l30.length, delta: rel(l30.length, lPrev.length, 4) }),
     conv: () => ({ id: "conv", format: "pct", value: frac(l30.filter(x.converted).length, l30.length) }),
     cost: () => ({ id: "cost", format: "inrCompact", goodWhen: "down", value: spend30 !== null && paidConv > 0 ? spend30 / paidConv : null }),
@@ -181,16 +186,22 @@ export function costPerConverted(campaigns: Campaign[], days: CampaignDay[], lea
   }).filter((r): r is { label: string; value: number; note: string } => r.value !== null).sort((a, b) => a.value - b.value);
 }
 
+/** Open value per account. A deal whose account is not in the account list (none linked, or not readable) is listed under its own deal name, never as an anonymous row. */
 export function topAccounts(deals: Deal[], stages: StageMap, names: Map<string, string>, n = 6) {
-  const m = new Map<string, { id: string; value: number; deals: number }>();
-  for (const d of deals.filter((x) => isOpenDeal(stages, x))) { const r = m.get(d.accountId) ?? { id: d.accountId, value: 0, deals: 0 }; r.value += d.value; r.deals++; m.set(d.accountId, r); }
-  return [...m.values()].sort((a, b) => b.value - a.value).slice(0, n).map((r) => ({ ...r, name: names.get(r.id) ?? "" }));
+  const m = new Map<string, { id: string; value: number; deals: number; name: string }>();
+  for (const d of deals.filter((x) => isOpenDeal(stages, x))) {
+    const known = !!names.get(d.accountId);
+    const id = known ? d.accountId : `deal:${d.id}`;
+    const r = m.get(id) ?? { id, value: 0, deals: 0, name: known ? names.get(d.accountId)! : d.name ?? "" };
+    r.value += d.value; r.deals++; m.set(id, r);
+  }
+  return [...m.values()].sort((a, b) => b.value - a.value).slice(0, n);
 }
 export function teamVsTarget(team: TeamMember[], deals: Deal[], stages: StageMap, now: string) {
   const month = monthOf(now);
   return team.filter((t) => t.role === "sales_rep").map((t) => {
     const won = deals.filter((d) => d.ownerId === t.id && outcomeOf(stages, d.stage) === "won" && d.wonAt && monthOf(d.wonAt) === month).reduce((a, d) => a + d.value, 0);
-    return { id: t.id, name: t.name, won, target: t.monthlyTarget > 0 ? t.monthlyTarget : null };
+    return { id: t.id, name: t.name, email: t.email, won, target: t.monthlyTarget > 0 ? t.monthlyTarget : null };
   }).sort((a, b) => b.won - a.won);
 }
 

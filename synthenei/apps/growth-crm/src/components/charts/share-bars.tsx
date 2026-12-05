@@ -14,11 +14,13 @@ export function rankShares(data: ShareRow[], limit = 5): ShareRow[] {
   return [...head, ...clean.filter((r) => r.key === "other")].slice(0, limit);
 }
 
-export function ShareBars({ data, label, total, format: fKey = "num", limit = 5, className }: {
+export function ShareBars({ data, label, total, format: fKey = "num", limit = 5, className, fill = false }: {
   data: ShareRow[]; label: string;
   /** Headline under the bars, e.g. { value: "1.2k", label: "sessions" }. */
   total?: { value: string; label: string };
   format?: Fmt; limit?: number; className?: string;
+  /** Roomier rows (taller bars, wider gaps) so a short list holds its own beside a taller card (UX2-05). */
+  fill?: boolean;
 }) {
   const format = useFmt(fKey);
   const rows = rankShares(data, limit);
@@ -27,11 +29,11 @@ export function ShareBars({ data, label, total, format: fKey = "num", limit = 5,
   const color = (r: ShareRow, i: number) => r.color ?? (r.key === "other" ? OTHER : SERIES[i % SERIES.length]);
   return (
     <div className={cn("@container", className)}>
-      <ol role="img" aria-label={label} className="space-y-2">
+      <ol role="img" aria-label={label} className={fill ? "space-y-4" : "space-y-2"}>
         {rows.map((r, i) => (
           <li key={r.key} className="grid grid-cols-[minmax(72px,112px)_1fr_auto] items-center gap-3 text-[12px]">
-            <span className="truncate text-ink-2">{r.label}</span>
-            <span className="h-3 rounded-[3px] bg-paper-2"><span className="block h-full rounded-[3px]" style={{ width: `${top > 0 ? (r.n / top) * 100 : 0}%`, background: color(r, i) }} /></span>
+            <span className="truncate text-ink-2" title={r.label}>{r.label}</span>
+            <span className={cn(fill ? "h-4" : "h-3", "rounded-[3px] bg-paper-2")}><span className="block h-full rounded-[3px]" style={{ width: `${top > 0 ? (r.n / top) * 100 : 0}%`, background: color(r, i) }} /></span>
             <span className="text-end num"><span className="font-semibold text-ink">{format(r.n)}</span><span className="ms-2 inline-block w-9 text-ink-3">{sum > 0 ? pct(r.n / sum, 0) : "No data"}</span></span>
           </li>
         ))}

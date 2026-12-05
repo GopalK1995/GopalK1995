@@ -98,7 +98,8 @@ export async function moveDeal(dealId: string, to: DealStage, extra?: { won?: Wo
   });
 }
 
-export type NewDealInput = { name: string; value: number | null; close: string; pipeline?: string | null };
+export type NewDealInput = { name: string; value: number | null; close: string; pipeline?: string | null; accountId?: string | null };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** New deal from the pipeline page: lands in the first open stage of the shown pipeline, owned by the caller. */
 export async function createDeal(input: NewDealInput): Promise<ActionResult<{ id: string }>> {
@@ -111,11 +112,14 @@ export async function createDeal(input: NewDealInput): Promise<ActionResult<{ id
     if (name.length < 2 || name.length > 200) return failResult("invalid", "Enter a name of 2 to 200 characters.");
     if (input.value !== null && (!Number.isFinite(input.value) || input.value < 0 || input.value > 1e12)) return failResult("invalid", "Value must be zero or more.");
     if (input.close && !/^\d{4}-\d{2}-\d{2}$/.test(input.close)) return failResult("invalid", "Pick a valid expected close date.");
+    if (input.accountId && !UUID_RE.test(input.accountId)) return failResult("invalid", "That record is not in this workspace.");
     if (ctx.session.demo) return okResult(`${name} added`, { sub: "Demo workspace: nothing was saved." });
     const row = await dealsRepo.create(ctx.active.ws.uuid, {
       ...entryStage(await loadPipelines(ctx, "deal"), input.pipeline), name, ownerId: ctx.session.uid, valueInr: input.value ?? 0, expectedCloseOn: input.close || null,
+      ...(input.accountId ? { accountId: input.accountId } : {}),
     } as DealInput);
     revalidatePath("/pipeline");
+    if (input.accountId) { revalidatePath(`/accounts/${input.accountId}`); revalidatePath("/accounts"); }
     return okResult(`${name} added`, { data: { id: row.id } });
   });
 }

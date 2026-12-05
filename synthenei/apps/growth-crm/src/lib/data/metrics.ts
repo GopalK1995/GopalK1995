@@ -94,7 +94,9 @@ export function weekly<T extends { date: string }>(rows: T[], val: (r: T) => num
 export const CHANNEL_FAMILY: Record<Channel, string> = { linkedin: "Paid social", meta: "Paid social", google_ads: "Search", organic: "Search", whatsapp: "WhatsApp", email: "Email", referral: "Referrals & events", event: "Referrals & events", unknown: "Unknown" };
 export function channelMix(leads: Lead[], max = 4, rename?: Record<string, string>) {
   const m = new Map<string, number>();
-  const fam = (c: Channel) => rename?.[CHANNEL_FAMILY[c]] ?? CHANNEL_FAMILY[c];
+  // A null, empty or unrecognised channel key falls into the one "Unknown" family, so a row is never nameless and duplicates merge (UX2-05).
+  const base = (c: Channel) => CHANNEL_FAMILY[c] || CHANNEL_FAMILY.unknown;
+  const fam = (c: Channel) => rename?.[base(c)] ?? base(c);
   leads.forEach((l) => m.set(fam(l.channel), (m.get(fam(l.channel)) ?? 0) + 1));
   const rows = [...m.entries()].map(([fam, n]) => ({ key: fam, label: fam, n })).sort((a, b) => b.n - a.n);
   const top = rows.slice(0, max), rest = rows.slice(max);

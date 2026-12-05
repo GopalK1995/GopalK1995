@@ -97,7 +97,7 @@ export function StageFlow({ t, stages }: { t: T; stages: FlowStage[] }) {
 const FMTS = { num, inr, pct: (n: number) => pct(n, 1) } as const;
 /** Paid and organic columns, same measures. Null = No data (a word, never 0); "na" = the measure does not exist for that side. */
 export function PaidOrganicTable({ t, data }: { t: T; data: PaidOrganic }) {
-  const show = (v: number | null | "na", f: keyof typeof FMTS) => v === "na" ? <span className="text-ink-3">{t("notApplicable")}</span> : v === null ? <span className="text-ink-3">{t("noData")}</span> : FMTS[f](v);
+  const show = (v: number | null | "na", f: keyof typeof FMTS) => v === "na" ? <span className="text-ink-3" title={t("notApplicableHint")} aria-label={t("notApplicableHint")} role="img">{"—"}</span> : v === null ? <span className="font-sans italic text-ink-3">{t("noData")}</span> : FMTS[f](v);
   return (
     <>
     <table className="w-full border-collapse text-[12px]">
