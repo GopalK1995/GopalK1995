@@ -62,3 +62,6 @@ export const demoSchema = z.object({
 
 export const suggestionAcceptSchema = z.object({ action: text(200).min(1), due: text(40).min(1) });
 export const suggestionDismissSchema = z.object({ reason: text(120).min(1) });
+
+export const meetingIdSchema = z.string().uuid();
+export const rescheduleSchema = demoSchema.extend({ expectedAt: z.string().max(40).default("") });

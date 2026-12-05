@@ -22,8 +22,9 @@ import { revalidatePath } from "next/cache";
 import type { Lead as DbLead } from "@/lib/db/repo/types";
 import { CALL_OUTCOMES, ownsOrManages } from "./_lib/sales";
 import * as P from "./_lib/persist";
-import { assignSchema, callSchema, createLeadSchema, demoSchema, emailSchema, statusSchema, suggestionAcceptSchema, suggestionDismissSchema, updateLeadSchema } from "./_lib/schemas";
+import { assignSchema, callSchema, createLeadSchema, demoSchema, emailSchema, meetingIdSchema, rescheduleSchema, statusSchema, suggestionAcceptSchema, suggestionDismissSchema, updateLeadSchema } from "./_lib/schemas";
 import { lt } from "./_lib/strings";
+import { BOOKING_CANCELLED_MESSAGE, BOOKING_SAVED_SUB, bookingRescheduledMessage, bookingSavedMessage } from "./_lib/booking-copy";
 import { sliceGraphemes } from "@/lib/text";
 
 const DEMO_SUB = "Demo workspace: nothing was saved or sent.";
@@ -291,11 +292,71 @@ export async function scheduleDemo(leadId: string, input: { date: string; time: 
     const nowIst = new Date(Date.now() + 5.5 * 3600e3).toISOString();
     const bad = check(nowIst);
     if (bad) return bad;
-    return P.scheduleDemo(pctx(ctx), lead, p.data, { saved: v.ls.a.demoSched(input.date, input.time, input.minutes, input.mode), prep: lt(v)("demoPrep") });
+    const r = await P.scheduleDemo(pctx(ctx), lead, p.data, { saved: bookingSavedMessage(input.date, input.time, input.minutes, input.mode), prep: lt(v)("demoPrep"), sub: BOOKING_SAVED_SUB });
+    if (r.ok) revalidatePath(`/leads/${leadId}`);
+    return r;
+  });
+}
+
+/** Shared past/hours check for reschedule (same rules as a new booking). */
+function slotProblem(input: { date: string; time: string }, nowIso: string, pastMsg: string): ActionResult | null {
+  if (!/^d{4}-d{2}-d{2}$/.test(input.date) || !/^d{2}:d{2}$/.test(input.time)) return failResult("invalid", "Pick a date and time.");
+  if (`${input.date}T${input.time}` < nowIso.slice(0, 16)) return failResult("invalid", pastMsg);
+  const [h] = input.time.split(":").map(Number);
+  if (h < 8 || h >= 20) return failResult("invalid", "Pick a time between 08:00 and 20:00 IST.");
+  return null;
+}
+
+export async function rescheduleMeeting(leadId: string, meetingId: string, input: { date: string; time: string; minutes: number; mode: string; expectedAt?: string }): Promise<ActionResult> {
+  const ctx = await pageCtx();
+  const v = vocabFor(ctx.active.tenant);
+  if (ctx.session.demo) {
+    const g = await guardLead("workLeads", leadId);
+    if ("error" in g) return g.error;
+    const bad = slotProblem(input, g.ctx.now, v.ls.a.demoPast);
+    if (bad) return bad;
+    return okResult(bookingRescheduledMessage(input.date, input.time), { sub: DEMO_SUB });
+  }
+  return real(ctx, async () => {
+    const lead = await realLead(ctx, "activities.write", leadId);
+    const id = meetingIdSchema.safeParse(meetingId), p = rescheduleSchema.safeParse(input);
+    if (!id.success) return failResult("not_found", "That booking no longer exists.");
+    if (!p.success) return invalid(p.error);
+    const bad = slotProblem(input, new Date(Date.now() + 5.5 * 3600e3).toISOString(), v.ls.a.demoPast);
+    if (bad) return bad;
+    const r = await P.rescheduleMeeting(pctx(ctx), lead, id.data, p.data, { saved: bookingRescheduledMessage(input.date, input.time), sub: "The reminder task was not moved. No calendar invite was sent." });
+    if (r.ok) revalidatePath(`/leads/${leadId}`);
+    return r;
+  });
+}
+
+export async function cancelMeeting(leadId: string, meetingId: string): Promise<ActionResult> {
+  const ctx = await pageCtx();
+  if (ctx.session.demo) {
+    const g = await guardLead("workLeads", leadId);
+    if ("error" in g) return g.error;
+    return okResult(BOOKING_CANCELLED_MESSAGE, { sub: DEMO_SUB });
+  }
+  return real(ctx, async () => {
+    const lead = await realLead(ctx, "activities.write", leadId);
+    const id = meetingIdSchema.safeParse(meetingId);
+    if (!id.success) return failResult("not_found", "That booking no longer exists.");
+    const r = await P.cancelMeeting(pctx(ctx), lead, id.data, { saved: BOOKING_CANCELLED_MESSAGE, sub: "The row stays on the timeline as cancelled. Close the reminder task from Tasks if it is still open." });
+    if (r.ok) revalidatePath(`/leads/${leadId}`);
+    return r;
   });
 }
 
 // ---------- status ----------
+/** Pipeline stage whose key equals the status (the seeded lead pipeline uses the lead_status keys). {} when there is none. */
+async function stageForStatus(ctx: Ctx, lead: DbLead, status: string): Promise<Record<string, unknown>> {
+  try {
+    const pipes = await loadPipelines(ctx, "lead");
+    const own = pipes.find((p) => p.id === (lead as { pipelineId?: string | null }).pipelineId) ?? pipes.find((p) => p.isDefault) ?? pipes[0];
+    const st = own?.stages.find((s) => s.key === status && !s.archived);
+    return st && !st.id.startsWith("cfg:") ? { pipelineId: own.id, stageId: st.id } : {};
+  } catch { return {}; }
+}
 export async function changeStatus(leadId: string, status: string, reason?: string, expectedVersion?: number): Promise<ActionResult<{ version: number }>> {
   const ctx = await pageCtx();
   const t = lt(vocabFor(ctx.active.tenant));
@@ -311,13 +372,20 @@ export async function changeStatus(leadId: string, status: string, reason?: stri
     if (!p.success) return invalid(p.error) as ActionResult<{ version: number }>;
     const expected = p.data.expectedVersion ?? lead.version;
     const saved = { saved: t("statusSaved", { status: p.data.status.replace("_", " ") }) };
-    if (p.data.status !== "converted") return P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved);
+    // The header chip reads the lead's pipeline stage first and the status second: move the stage with the status or the chip stays old.
+    const stagePatch = await stageForStatus(ctx, lead, p.data.status);
+    if (p.data.status !== "converted") {
+      const r = await P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved, stagePatch);
+      if (r.ok) revalidatePath(`/leads/${leadId}`);
+      return r;
+    }
     // "Converted to deal" must put a deal on the board. Refuse a stale page first, then create (or reuse) the deal, then mark the lead.
     if (expected !== lead.version) throw new DbError("conflict", "conflict", { current: { version: lead.version } });
     await assertCan("deals.write", { type: "deal", id: "", workspaceId: ctx.active.ws.id, ownerId: lead.ownerId ?? ctx.session.uid });
     const { created } = await ensureDealForLead(dealsRepo, ctx.active.ws.uuid, ctx.session.uid, lead, await loadPipelines(ctx, "deal"));
-    const r = await P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved);
+    const r = await P.setStatus(pctx(ctx), lead, expected, p.data.status, p.data.reason, saved, stagePatch);
     revalidatePath("/pipeline");
+    revalidatePath(`/leads/${leadId}`);
     const noun = vocabFor(ctx.active.tenant).n.deal.one;
     return { ...r, message: t(created ? "convertedCreated" : "convertedExisting", { deal: noun }) };
   });

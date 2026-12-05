@@ -11,6 +11,7 @@ import * as P from "../persist";
 import { assignSchema, callSchema, createLeadSchema, demoSchema, statusSchema, updateLeadSchema } from "../schemas";
 import { lt } from "../strings";
 
+
 const WS = "11111111-1111-4111-8111-111111111111";
 const UID = "22222222-2222-4222-8222-222222222222";
 const lead = { id: "L1", fullName: "Asha Rao", ownerId: UID, firstResponseAt: null, version: 3, phone: "9876543210", email: "asha@firm.in", roleTitle: "Partner", firmName: "Rao & Co", city: "Madurai", status: "new", score: 50, source: "manual", createdAt: "2026-10-01", lastTouchAt: null } as unknown as Lead;
@@ -112,11 +113,50 @@ describe("persistence", () => {
     expect(act.outcome).toBe("no_answer");
   });
   it("scheduleDemo creates a meeting activity and a prep task (calendar placeholder)", async () => {
-    const { c, calls } = mk([ok({ id: "A" }), ok({ id: "T" })]);
+    const { c, calls } = mk([ok([]), ok({ id: "A" }), ok({ id: "T" })]);
     await P.scheduleDemo(c, lead, { date: "2026-11-02", time: "17:30", minutes: 30, mode: "Google Meet" }, { saved: "ok", prep: "Prep" });
-    expect(calls.map((x) => x.table)).toEqual(["activities", "tasks"]);
-    const act = calls[0].ops.find(([o]) => o === "insert")![1][0] as Record<string, unknown>;
-    expect(act).toMatchObject({ kind: "meeting", meeting_type: "demo", scheduled_at: "2026-11-02T12:00:00.000Z" });
+    expect(calls.map((x) => x.table)).toEqual(["activities", "activities", "tasks"]); // existing-meetings read, then insert, then task
+    const act = calls[1].ops.find(([o]) => o === "insert")![1][0] as Record<string, unknown>;
+    expect(act).toMatchObject({ kind: "meeting", meeting_type: "demo", scheduled_at: "2026-11-02T12:00:00.000Z", subject: "Google Meet", body: P.NO_LINK_NOTE });
+  });
+  it("scheduleDemo refuses an overlapping booking for the same lead and writes nothing", async () => {
+    const { c, calls } = mk([ok([{ id: "M1", lead_id: "L1", kind: "meeting", scheduled_at: "2026-11-02T12:00:00.000Z", duration_mins: 45, outcome: null }])]);
+    const r = await P.scheduleDemo(c, lead, { date: "2026-11-02", time: "17:45", minutes: 30, mode: "Phone" }, { saved: "ok", prep: "Prep" });
+    expect(r).toMatchObject({ ok: false, code: "invalid", message: P.CLASH_MSG });
+    expect(calls.map((x) => x.table)).toEqual(["activities"]);
+  });
+  it("a cancelled booking does not block the slot", async () => {
+    const { c, calls } = mk([ok([{ id: "M1", lead_id: "L1", kind: "meeting", scheduled_at: "2026-11-02T12:00:00.000Z", duration_mins: 30, outcome: "cancelled" }]), ok({ id: "A" }), ok({ id: "T" })]);
+    const r = await P.scheduleDemo(c, lead, { date: "2026-11-02", time: "17:30", minutes: 30, mode: "Phone" }, { saved: "ok", prep: "Prep" });
+    expect(r.ok).toBe(true);
+    expect(calls.map((x) => x.table)).toEqual(["activities", "activities", "tasks"]);
+  });
+  it("findClash: overlap and touching ends", () => {
+    const base = [{ id: "a", scheduledAt: "2026-11-02T12:00:00.000Z", durationMins: 30, outcome: null }];
+    expect(P.findClash(base, "2026-11-02T12:29:00.000Z", 30)?.id).toBe("a");
+    expect(P.findClash(base, "2026-11-02T11:45:00.000Z", 30)?.id).toBe("a");
+    expect(P.findClash(base, "2026-11-02T12:30:00.000Z", 30)).toBeNull(); // starts when the other ends
+    expect(P.findClash(base, "2026-11-02T11:30:00.000Z", 30)).toBeNull();
+    expect(P.findClash(base, "2026-11-02T12:10:00.000Z", 30, "a")).toBeNull(); // moving a booking over itself
+    expect(P.findClash([{ id: "n", scheduledAt: "2026-11-02T12:00:00.000Z", durationMins: null }], "2026-11-02T12:20:00.000Z", 15)?.id).toBe("n"); // null duration = 30
+  });
+  it("cancelMeeting marks outcome cancelled and keeps the row; a second cancel is refused", async () => {
+    const row = { id: "M1", lead_id: "L1", kind: "meeting", scheduled_at: "2026-11-02T12:00:00.000Z", outcome: null };
+    const first = mk([ok(row), ok({ ...row, outcome: "cancelled" })]);
+    expect((await P.cancelMeeting(first.c, lead, "M1", { saved: "Cancelled" })).ok).toBe(true);
+    expect(first.calls[1].ops.find(([o]) => o === "update")![1][0]).toEqual({ outcome: "cancelled" });
+    const again = mk([ok({ ...row, outcome: "cancelled" })]);
+    expect(await P.cancelMeeting(again.c, lead, "M1", { saved: "Cancelled" })).toMatchObject({ ok: false });
+    expect(again.calls.length).toBe(1);
+  });
+  it("rescheduleMeeting updates the same row, ignores itself in the clash check, and refuses a moved row", async () => {
+    const row = { id: "M1", lead_id: "L1", kind: "meeting", scheduled_at: "2026-11-02T12:00:00.000Z", duration_mins: 30, outcome: null };
+    const good = mk([ok(row), ok([row]), ok({ ...row, scheduled_at: "2026-11-02T12:10:00.000Z" })]);
+    const r = await P.rescheduleMeeting(good.c, lead, "M1", { date: "2026-11-02", time: "17:40", minutes: 30, mode: "Phone", expectedAt: "2026-11-02T12:00:00.000Z" }, { saved: "Moved" });
+    expect(r.ok).toBe(true);
+    expect(good.calls[2].ops.find(([o]) => o === "update")![1][0]).toMatchObject({ scheduled_at: "2026-11-02T12:10:00.000Z", duration_mins: 30, subject: "Phone", body: null });
+    const stale = mk([ok(row)]);
+    expect(await P.rescheduleMeeting(stale.c, lead, "M1", { date: "2026-11-03", time: "17:40", minutes: 30, mode: "Phone", expectedAt: "2026-11-02T13:00:00.000Z" }, { saved: "Moved" })).toMatchObject({ ok: false });
   });
   it("DbError is what runAction maps, so message text never leaks internals", async () => {
     const r = await runAction(async () => { throw new DbError("not_found"); });

@@ -30,6 +30,10 @@ import { AiPanel, type Suggestion } from "./_components/ai-panel";
 import { truncate, langOf } from "@/lib/text";
 import { LeadBackLink, LeadPrevNext } from "./_components/list-nav";
 import { ContactButtons } from "../_components/contact-buttons";
+import { activitiesRepo } from "@/lib/db/repo/activities";
+import { DEFAULT_MEETING_MINS, NO_LINK_NOTE, CANCELLED, isOnlineMode } from "../_lib/persist";
+import { modeLabel } from "../_lib/booking-copy";
+import type { MeetingInfo } from "./_components/meeting-menu";
 
 /** Presence topic for a record page; null when the workspace id is not a UUID (never throws into the page). */
 function topicFor(ws: string, type: string, id: string): string | null { try { return recordTopic(ws, type, id); } catch { return null; } }
@@ -108,6 +112,19 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const [account, team, acts, deals, tasks, convs, campaigns, ai] = await Promise.all([
     ds.account(lead.accountId), ds.team(), ds.activities(lead.id), ds.deals(), ds.tasks(), ds.conversations(), ds.campaigns(), ds.aiSettings(),
   ]);
+  // Bookings: the mapped Activity drops scheduled_at, duration and cancelled state, so read the lead's meeting rows (RLS applies) for the timeline.
+  const meetings = new Map<string, MeetingInfo & { body: string }>();
+  if (!session.demo) {
+    try {
+      const pg = await activitiesRepo.list(active.ws.uuid, { limit: 200, filters: [{ field: "leadId", op: "eq", value: lead.id }, { field: "kind", op: "eq", value: "meeting" }] });
+      for (const r of pg.rows) {
+        if (!r.scheduledAt) continue;
+        const ist = new Date(new Date(r.scheduledAt).getTime() + 5.5 * 3600e3).toISOString();
+        meetings.set(r.id, { id: r.id, scheduledAt: r.scheduledAt, date: ist.slice(0, 10), time: ist.slice(11, 16), minutes: r.durationMins ?? DEFAULT_MEETING_MINS, mode: r.subject ?? "", cancelled: r.outcome === CANCELLED, body: r.body ?? "" });
+      }
+    } catch { /* the timeline still shows the plain rows */ }
+  }
+  const calendarConnected = !session.demo && (await ds.integrations().catch(() => [])).some((i) => i.id === "google-calendar" && i.status === "connected");
   const owner = team.find((t) => t.id === lead.ownerId);
   const deal = deals.find((d) => d.leadId === lead.id);
   const campaign = campaigns.find((c) => c.id === lead.campaignId);
@@ -166,7 +183,16 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const lc = convs.filter((c) => c.leadId === lead.id);
   const by = (uid?: string) => (uid ? team.find((t) => t.id === uid)?.name : undefined);
   const raw: Omit<TimelineItem, "when" | "day">[] = [
-    ...acts.map((a) => ({ id: a.id, at: a.at, cat: CAT[a.kind], title: a.title, detail: a.detail, by: by(a.byId), inbound: INBOUND.has(a.kind) })),
+    ...acts.map((a) => {
+      const m = meetings.get(a.id);
+      if (!m) return { id: a.id, at: a.at, cat: CAT[a.kind], title: a.title, detail: a.detail, by: by(a.byId), inbound: INBOUND.has(a.kind) };
+      const { body, ...info } = m;
+      const label = modeLabel(m.mode || a.title);
+      return {
+        id: a.id, at: m.scheduledAt, cat: "meeting" as TimelineCat, title: m.cancelled ? `Cancelled: ${label}` : label, by: by(a.byId), meeting: info,
+        detail: m.cancelled ? `${m.minutes} min · Cancelled` : [`${m.minutes} min`, isOnlineMode(m.mode) ? NO_LINK_NOTE : body].filter(Boolean).join("\n"),
+      };
+    }),
     ...lc.flatMap((c) => c.messages.map((m) => ({
       id: `${c.id}-${m.id}`, at: m.at, cat: (c.channel === "linkedin" ? "web" : c.channel) as TimelineCat,
       title: `${m.from === "lead" ? `${lead.name.split(" ")[0]} replied` : "Sent"} on ${c.via === "instagram" ? "Instagram" : c.via === "phone" ? "phone" : c.channel === "whatsapp" ? "WhatsApp" : c.channel === "email" ? "email" : "LinkedIn"}${m.status ? ` · ${m.status}` : ""}`,
@@ -206,7 +232,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       {header}
       {canWork && (
         <div className="mb-5">
-          <LeadActions lead={{ id: lead.id, name: lead.name, firm, accountName: account?.name ?? "", email: lead.email, consentWa: lead.consent.whatsapp, ownerId: lead.ownerId || null, today, tomorrow, version }} owners={owners} />
+          <LeadActions lead={{ id: lead.id, name: lead.name, firm, accountName: account?.name ?? "", email: lead.email, consentWa: lead.consent.whatsapp, ownerId: lead.ownerId || null, today, tomorrow, version, status: lead.status, stageName: v.leadStage[lead.stage] ?? lead.stage, calendarConnected }} owners={owners} />
           <div className="mt-2"><EditLead lead={{ id: lead.id, version, fullName: lead.name, roleTitle: lead.title, firmName: account?.name ?? "", email: lead.email, phone: lead.phone, city: lead.city }} /></div>
         </div>
       )}
@@ -218,7 +244,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           <CardHeader title="Activity timeline" sub="Calls, WhatsApp, email, meetings and web visits, newest first" />
           <CardBody>
             {!firstTouchDone && canWork && <p className="mb-3 rounded-sm border border-warn/30 bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">{ld.firstTouchWarn(relTime(lead.createdAt, now))}</p>}
-            {items.length ? <Timeline items={items} /> : <EmptyState variant="inline" icon={false} title="No activity yet" body="Log the first call to start the timeline." />}
+            {items.length ? <Timeline items={items} leadId={lead.id} today={today} canWork={canWork && !session.demo} /> : <EmptyState variant="inline" icon={false} title="No activity yet" body="Log the first call to start the timeline." />}
           </CardBody>
         </Card>
 

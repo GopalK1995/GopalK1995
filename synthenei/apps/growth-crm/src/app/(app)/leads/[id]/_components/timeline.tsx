@@ -4,16 +4,17 @@ import { EmptyState } from "@/components/ui/states";
 import { useState } from "react";
 import { CalendarCheck, Globe, Mail, MessageCircle, Phone, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MeetingMenu, type MeetingInfo } from "./meeting-menu";
 
 export type TimelineCat = "call" | "whatsapp" | "email" | "meeting" | "web" | "system";
-export type TimelineItem = { id: string; at: string; when: string; day: string; cat: TimelineCat; title: string; detail?: string; by?: string; inbound?: boolean };
+export type TimelineItem = { id: string; at: string; when: string; day: string; cat: TimelineCat; title: string; detail?: string; by?: string; inbound?: boolean; meeting?: MeetingInfo };
 const CATS: { key: "all" | TimelineCat; label: string }[] = [
   { key: "all", label: "All" }, { key: "call", label: "Calls" }, { key: "whatsapp", label: "WhatsApp" }, { key: "email", label: "Email" },
   { key: "meeting", label: "Meetings" }, { key: "web", label: "Web events" }, { key: "system", label: "System" },
 ];
 const ICON: Record<TimelineCat, typeof Phone> = { call: Phone, whatsapp: MessageCircle, email: Mail, meeting: CalendarCheck, web: Globe, system: Settings2 };
 
-export function Timeline({ items }: { items: TimelineItem[] }) {
+export function Timeline({ items, leadId, today, canWork = false }: { items: TimelineItem[]; leadId?: string; today?: string; canWork?: boolean }) {
   const [cat, setCat] = useState<"all" | TimelineCat>("all");
   const [more, setMore] = useState(false);
   const shown = items.filter((i) => cat === "all" || i.cat === cat);
@@ -49,8 +50,11 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
                   </span>
                   <div className="min-w-0 border-b border-line pb-3">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 text-[13px] font-medium text-ink">{i.title}</span>
-                      <time dateTime={i.at} className="shrink-0 text-[12px] text-ink-3 num">{i.when}</time>
+                      <span className={cn("min-w-0 text-[13px] font-medium text-ink", i.meeting?.cancelled && "text-ink-3 line-through")}>{i.title}</span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <time dateTime={i.at} className="text-[12px] text-ink-3 num">{i.when}</time>
+                        {canWork && leadId && today && i.meeting && !i.meeting.cancelled && <MeetingMenu leadId={leadId} meeting={i.meeting} today={today} title={i.title} />}
+                      </span>
                     </div>
                     {i.detail && <p className="mt-0.5 whitespace-pre-line text-[13px] leading-5 text-ink-2">{i.detail}</p>}
                     {i.by && <p className="mt-0.5 text-[12px] text-ink-3">{i.by}</p>}
