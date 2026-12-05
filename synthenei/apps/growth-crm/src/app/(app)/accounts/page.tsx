@@ -101,7 +101,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
 
   // Action-first (axiom revamp): the one venue to act on now, the open-deal venue untouched longest.
   const pick = [...rows].filter((r) => r.status !== "churned").sort((x, y) => (y.openCount > 0 ? 1 : 0) - (x.openCount > 0 ? 1 : 0) || x.lastActivityAt.localeCompare(y.lastActivityAt))[0];
-  const next = pick && !masked ? <NextAction kicker="Do this next" title={`Follow up with ${pick.name}`} body={`Last touched ${relTime(pick.lastActivityAt, now)}${pick.openCount ? `, ${pick.openCount} open ${pick.openCount === 1 ? "deal" : "deals"}` : ""}. Open the venue to log a call or move the deal.`} cta="Open venue" href={`/accounts/${pick.id}`} /> : null;
+  const next = pick && !masked ? <NextAction kicker="Do this next" title={`Follow up with ${pick.name}`} body={`Last touched ${relTime(pick.lastActivityAt, now)}${pick.openCount ? `, ${pick.openCount} open ${pick.openCount === 1 ? "deal" : "deals"}` : ""}. Open the venue to log a call or move the deal.`} cta="Open venue" href={`/accounts/${pick.id}`} compact /> : null;
 
   return (
     <>
@@ -111,13 +111,6 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
 
       <Stagger className="grid gap-4">
         {next}
-
-        <StaggerItem className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Kpi label={ac.kAll} value={accounts.length} foot={<>{ac.kAllFoot(rows.filter((r) => r.openCount).length)}</>} />
-          <Kpi label={hosp ? (rep ? "My open bookings value" : "Open enquiry value") : rep ? "My open pipeline" : "Open pipeline"} metric="M34" value={pipelineTotals(deals, now).openValue} format="inrCompact" foot={<>{ac.kOpenFoot(rows.reduce((s, r) => s + r.openCount, 0))}</>} />
-          {!general && <Kpi label={ac.kMulti} metric="M55" value={ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)} format="pct" foot={<>{ac.kMultiFoot(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)}</>} />}
-          <Kpi label={ac.kArr} value={arr} format="inrCompact" foot={<>{ac.kArrFoot(customers.length)}</>} />
-        </StaggerItem>
 
         <StaggerItem>
           <Card>
@@ -135,6 +128,13 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
             <DataTable rows={filtered} columns={cols} rowKey={(r) => r.id} minWidth={880} caption={ac.caption}
               empty={ac.empty} emptyHint={ac.emptyHint} />
           </Card>
+        </StaggerItem>
+
+        <StaggerItem className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Kpi label={ac.kAll} value={accounts.length} foot={<>{ac.kAllFoot(rows.filter((r) => r.openCount).length)}</>} />
+          <Kpi label={hosp ? (rep ? "My open bookings value" : "Open enquiry value") : rep ? "My open pipeline" : "Open pipeline"} metric="M34" value={pipelineTotals(deals, now).openValue} format="inrCompact" foot={<>{ac.kOpenFoot(rows.reduce((s, r) => s + r.openCount, 0))}</>} />
+          {!general && <Kpi label={ac.kMulti} metric="M55" value={ratio(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)} format="pct" foot={<>{ac.kMultiFoot(hosp ? accounts.filter((a) => a.repeatGuest).length : multi, accounts.length)}</>} />}
+          <Kpi label={ac.kArr} value={arr} format="inrCompact" foot={<>{ac.kArrFoot(customers.length)}</>} />
         </StaggerItem>
 
         <StaggerItem>

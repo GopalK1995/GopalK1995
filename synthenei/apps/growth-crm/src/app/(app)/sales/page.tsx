@@ -144,7 +144,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                   </li>
                 );
               })}
-              {!touch.length && <li className="px-5 py-8 text-center text-[13px] text-ink-3">{m.nothing}</li>}
+              {!touch.length && <li className="grid place-items-center gap-3 px-5 py-14 text-center"><span className="grid size-12 place-items-center rounded-full bg-pill text-[22px]" aria-hidden>✓</span><div><div className="text-[16px] font-semibold text-ink">You are clear for now</div><p className="mt-1 text-[13px] text-ink-3">{m.nothing}</p></div><Link href="/leads" className="inline-flex h-10 items-center rounded-[12px] bg-pill px-5 text-[14px] font-semibold text-ink transition-transform duration-150 hover:-translate-y-px active:scale-[0.98]">Review leads</Link></li>}
             </ul>
           </Card>
         </StaggerItem>

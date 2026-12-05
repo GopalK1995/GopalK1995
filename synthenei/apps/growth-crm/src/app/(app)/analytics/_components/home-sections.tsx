@@ -124,17 +124,17 @@ export function PaidOrganicTable({ t, data }: { t: T; data: PaidOrganic }) {
 }
 
 /** The one thing to do next: a dark hero with a single yellow action. Action-first Home (axiom revamp). */
-export function NextAction({ kicker, title, body, cta, href, step }: { kicker: string; title: string; body?: string; cta: string; href: string; step?: string }) {
+export function NextAction({ kicker, title, body, cta, href, step, compact }: { kicker: string; title: string; body?: string; cta: string; href: string; step?: string; compact?: boolean }) {
   return (
-    <section aria-label={kicker} data-zone="next-action" className="relative overflow-hidden rounded-card bg-[#121212] p-6 text-white sm:p-7">
+    <section aria-label={kicker} data-zone="next-action" className={cn("relative overflow-hidden rounded-card bg-[#121212] text-white", compact ? "p-4 sm:px-6" : "p-6 sm:p-7")}>
       <div className="lg-blob" aria-hidden style={{ width: 380, height: 380, right: -120, top: -160, opacity: 0.35 }} />
       <div className="relative z-[1] flex flex-wrap items-center justify-between gap-5">
         <div className="min-w-0 max-w-xl">
           <div className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#ffd60a]">{kicker}{step ? ` · ${step}` : ""}</div>
-          <h2 className="mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em]" style={{ color: "white" }}>{title}</h2>
+          <h2 className={compact ? "mt-0.5 text-[18px] font-semibold leading-6 tracking-[-0.01em]" : "mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em]"} style={{ color: "white" }}>{title}</h2>
           {body && <p className="mt-1 text-[14px] leading-5" style={{ color: "rgba(255,255,255,.72)" }}>{body}</p>}
         </div>
-        <NextCta href={href} label={cta} />
+        <NextCta href={href} label={cta} compact={compact} />
       </div>
     </section>
   );

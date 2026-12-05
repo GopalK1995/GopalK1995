@@ -50,3 +50,9 @@
 @keyframes lg-grow{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
 @keyframes lg-pulse{50%{transform:scale(1.15);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.lg-blob,.lg-card,.lg-bars span{animation:none}}
+
+/* Interaction feedback: every clickable thing answers hover and press, fast and subtle. */
+button:not(:disabled), a[href], [role="button"], summary { transition-property: background-color, border-color, color, box-shadow, transform, opacity; transition-duration: 150ms; transition-timing-function: cubic-bezier(.2,0,0,1); }
+button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
+tbody tr { transition: background-color 120ms; }
+@media (prefers-reduced-motion: reduce) { button:not(:disabled):active, [role="button"]:active { transform: none; } }
