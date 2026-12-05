@@ -6,6 +6,7 @@ import { getFormatters } from "@/i18n/formatters";
 import { PageHeader } from "@/components/ui/misc";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Link from "next/link";
+import { NextAction } from "../analytics/_components/home-sections";
 import { Board, type BoardStage, type DealCard } from "./_components/board";
 import { NewDeal } from "./_components/new-deal";
 import { liveStages, pickPipeline } from "@/lib/metadata/pipelines";
@@ -85,11 +86,21 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   const canMove = can("moveDeals", { role, support });
   const moveReason = canMove ? null : support ? labels.deniedSupport : fill(labels.deniedPage);
 
+  // Action-first (axiom revamp): the open deal most behind (overdue next step, then longest past its stage SLA).
+  const isOpen = (c: DealCard) => stageMeta.get(c.stage)?.outcome === "open";
+  const behind = cards.filter((c) => isOpen(c) && (c.nextOverdue || c.days > c.slaDays!)).sort((a, b) => Number(b.nextOverdue) - Number(a.nextOverdue) || (b.days - b.slaDays!) - (a.days - a.slaDays!))[0];
+  const nextCard = behind && !masked && canMove ? <NextAction kicker="Do this next" title={`Move ${behind.firm} forward`} body={`${behind.nextOverdue ? "Next step is overdue. " : ""}${behind.days} days in ${stageMeta.get(behind.stage)?.name.en ?? behind.stage}, ${behind.days > behind.slaDays! ? `${behind.days - behind.slaDays!} past the ${behind.slaDays!}-day target. ` : ""}Open the lead to log the next step or drag the card to the next stage.`} cta="Open lead" href={behind.leadId ? `/leads/${behind.leadId}` : "/leads"} /> : null;
+  const stat = (k: string, v: string) => <div className="rounded-card border border-line bg-surface px-4 py-3"><div className="text-[12px] text-ink-3">{k}</div><div className="num-mono mt-0.5 text-[20px] font-semibold text-ink">{v}</div></div>;
+
   return (
     <>
       <PageHeader eyebrow={role === "sales_rep" ? pl.eyebrowRep : canMove ? pl.eyebrowAll : pl.eyebrowRO(v.role[role], masked)}
         title={pl.title}
         sub={pl.sub(num(t.openCount), inrCompact(t.openValue), inrCompact(t.weighted), inrCompact(t.wonMonthValue), t.wonMonthCount)} />
+      {nextCard && <div className="mb-4">{nextCard}</div>}
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stat("Open deals", num(t.openCount))}{stat("Open value", inrCompact(t.openValue))}{stat("Weighted forecast", inrCompact(t.weighted))}{stat(`Won this month (${t.wonMonthCount})`, inrCompact(t.wonMonthValue))}
+      </div>
       {pipelines.filter((p) => !p.archived).length > 1 && (
         <nav aria-label="Pipelines" className="mb-3 flex flex-wrap gap-1.5" data-testid="pipeline-switcher">
           {pipelines.filter((p) => !p.archived).map((p) => {
