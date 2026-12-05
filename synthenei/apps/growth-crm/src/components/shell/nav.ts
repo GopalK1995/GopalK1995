@@ -1,7 +1,8 @@
 import {
-  Building2, CalendarClock, ChartLine, Crosshair, Database, Inbox, LayoutDashboard, ListChecks, Megaphone, MessagesSquare,
-  BellRing, Boxes, Contact, KeyRound, LayoutTemplate, ListPlus, Plug, ScrollText, Settings, ShieldCheck, Webhook, SquareKanban, Users, Upload, Workflow, MailCheck, Share2, FileLock2, CreditCard, Star, type LucideIcon,
-} from "lucide-react";
+  AddressBook, BellRinging, Buildings, CalendarCheck, ChartLineUp, ChatsCircle, CreditCard, Crosshair, Cube, Database, EnvelopeSimple, FileLock, FlowArrow, Gear, Kanban, Key, Layout, ListChecks, ListPlus, Megaphone, Plugs, Scroll, ShareNetwork, ShieldCheck, SquaresFour, Star, Tray, UploadSimple, Users, WebhooksLogo,
+} from "@phosphor-icons/react/dist/ssr";
+import type { ComponentType } from "react";
+type LucideIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 import type { Role } from "@/lib/data/types";
 import { isModuleEnabled, moduleForPath, type Vertical, type Vocab } from "@/lib/vertical";
 import { accessFor, SETTINGS_TABS } from "@/lib/auth/roles";
@@ -16,29 +17,29 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: s
  * Notifications live behind the header bell and the user menu (Notification settings), not in the sidebar.
  */
 export const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "Today", items: [{ href: "/", label: "Home", icon: LayoutDashboard }, { href: "/sales", label: "My day", icon: CalendarClock }, { href: "/inbox", label: "Inbox", icon: Inbox }, { href: "/tasks", label: "Tasks", icon: ListChecks }, { href: "/ai", label: "Copilot", icon: MessagesSquare }] },
+  { group: "Today", items: [{ href: "/", label: "Home", icon: SquaresFour }, { href: "/sales", label: "My day", icon: CalendarCheck }, { href: "/inbox", label: "Inbox", icon: Tray }, { href: "/tasks", label: "Tasks", icon: ListChecks }, { href: "/ai", label: "Copilot", icon: ChatsCircle }] },
   { group: "Sell", items: [
-    { href: "/leads", label: "Leads", icon: Users }, { href: "/contacts", label: "Contacts", icon: Contact }, { href: "/accounts", label: "Law firms", icon: Building2 }, { href: "/pipeline", label: "Pipeline", icon: SquareKanban },
+    { href: "/leads", label: "Leads", icon: Users }, { href: "/contacts", label: "Contacts", icon: AddressBook }, { href: "/accounts", label: "Law firms", icon: Buildings }, { href: "/pipeline", label: "Pipeline", icon: Kanban },
   ] },
-  { group: "Market", items: [{ href: "/campaigns", label: "Campaigns", icon: Megaphone }, { href: "/audience", label: "Audience", icon: Crosshair }, { href: "/analytics", label: "Web analytics", icon: ChartLine }, { href: "/analytics/social", label: "Social", icon: Share2, perm: "analytics.read", permOnly: true }, { href: "/inbox/reviews", label: "Reviews", icon: Star, perm: "inbox.read", permOnly: true }] },
-  { group: "Data", items: [{ href: "/import", label: "Import", icon: Upload, perm: "leads.import", permOnly: true }, { href: "/data-health", label: "Data health", icon: Database }, { href: "/integrations", label: "Integrations", icon: Plug }] },
-  { group: "Admin", items: [{ href: "/settings", label: "Settings", icon: Settings },
+  { group: "Market", items: [{ href: "/campaigns", label: "Campaigns", icon: Megaphone }, { href: "/audience", label: "Audience", icon: Crosshair }, { href: "/analytics", label: "Web analytics", icon: ChartLineUp }, { href: "/analytics/social", label: "Social", icon: ShareNetwork, perm: "analytics.read", permOnly: true }, { href: "/inbox/reviews", label: "Reviews", icon: Star, perm: "inbox.read", permOnly: true }] },
+  { group: "Data", items: [{ href: "/import", label: "Import", icon: UploadSimple, perm: "leads.import", permOnly: true }, { href: "/data-health", label: "Data health", icon: Database }, { href: "/integrations", label: "Integrations", icon: Plugs }] },
+  { group: "Admin", items: [{ href: "/settings", label: "Settings", icon: Gear },
     { href: "/settings/roles", label: "Access", icon: ShieldCheck, perm: "members.manage" },
-    { href: "/settings/audit", label: "Audit log", icon: ScrollText, perm: "audit.read" }] },
+    { href: "/settings/audit", label: "Audit log", icon: Scroll, perm: "audit.read" }] },
 ];
 
 /** Configuration pages, listed on /settings instead of in the sidebar. Same permissions as before. */
 export const SETTINGS_NAV: NavItem[] = [
-  { href: "/settings/notifications", label: "Notification settings", icon: BellRing },
+  { href: "/settings/notifications", label: "Notification settings", icon: BellRinging },
   { href: "/settings/billing", label: "Billing", icon: CreditCard, perm: "billing.read", permOnly: true },
-  { href: "/settings/api-keys", label: "API keys", icon: KeyRound, perm: "api_keys.manage" },
-  { href: "/settings/webhooks", label: "Webhooks", icon: Webhook, perm: "webhooks.manage" },
-  { href: "/settings/pipelines", label: "Pipelines", icon: Workflow, perm: "pipelines.manage" },
-  { href: "/settings/email", label: "Email sending", icon: MailCheck, perm: "integrations.manage" },
-  { href: "/settings/privacy", label: "Privacy requests", icon: FileLock2, perm: "privacy.fulfil" },
+  { href: "/settings/api-keys", label: "API keys", icon: Key, perm: "api_keys.manage" },
+  { href: "/settings/webhooks", label: "Webhooks", icon: WebhooksLogo, perm: "webhooks.manage" },
+  { href: "/settings/pipelines", label: "Pipelines", icon: FlowArrow, perm: "pipelines.manage" },
+  { href: "/settings/email", label: "Email sending", icon: EnvelopeSimple, perm: "integrations.manage" },
+  { href: "/settings/privacy", label: "Privacy requests", icon: FileLock, perm: "privacy.fulfil" },
   { href: "/settings/fields", label: "Custom fields", icon: ListPlus, perm: "fields.manage" },
-  { href: "/settings/objects", label: "Custom objects", icon: Boxes, perm: "objects.manage" },
-  { href: "/settings/layouts", label: "Layouts", icon: LayoutTemplate, perm: "layouts.manage" },
+  { href: "/settings/objects", label: "Custom objects", icon: Cube, perm: "objects.manage" },
+  { href: "/settings/layouts", label: "Layouts", icon: Layout, perm: "layouts.manage" },
 ];
 
 /**
@@ -55,9 +56,9 @@ export const SETTINGS_SECTIONS: { key: SettingsSectionKey; label: string; hrefs:
   { key: "billing", label: "Billing", hrefs: ["/settings/billing"] },
 ];
 const TAB_ITEMS: Record<string, SettingsMenuItem> = {
-  "/settings?tab=config": { href: "/settings?tab=config", label: "Workspace configuration", icon: Settings, tab: "config" },
-  "/settings?tab=pipeline": { href: "/settings?tab=pipeline", label: "Deal stages", icon: Workflow, tab: "pipeline", unless: "pipelines.manage" },
-  "/settings?tab=privacy": { href: "/settings?tab=privacy", label: "Consent log and retention", icon: FileLock2, tab: "privacy" },
+  "/settings?tab=config": { href: "/settings?tab=config", label: "Workspace configuration", icon: Gear, tab: "config" },
+  "/settings?tab=pipeline": { href: "/settings?tab=pipeline", label: "Deal stages", icon: FlowArrow, tab: "pipeline", unless: "pipelines.manage" },
+  "/settings?tab=privacy": { href: "/settings?tab=privacy", label: "Consent log and retention", icon: FileLock, tab: "privacy" },
 };
 const MENU_LABEL: Record<string, string> = { "/integrations": "Connected apps", "/settings/roles": "Members and roles", "/settings/privacy": "Privacy requests" };
 const menuItem = (href: string): SettingsMenuItem | null => {

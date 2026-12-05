@@ -1,12 +1,13 @@
 // Server-rendered sections of the home dashboard. Pure presentation over the read model in ../_lib/home.ts.
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CalendarX, CheckCircle2, FileClock, ListChecks, UserX } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarX, CheckCircle, ClockCountdown, ListChecks, UserMinus } from "@phosphor-icons/react/dist/ssr";
+import { NextCta } from "./next-cta";
 import { inr, inrCompact, num, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Decision, FlowStage, PaidOrganic, Ruler } from "../_lib/home";
 
 export type T = (key: string, values?: Record<string, string | number>) => string;
-const ICON = { unanswered: UserX, slipped: CalendarX, stale: FileClock, closing: CalendarClock, overdue: ListChecks } as const;
+const ICON = { unanswered: UserMinus, slipped: CalendarX, stale: ClockCountdown, closing: CalendarCheck, overdue: ListChecks } as const;
 
 /** Decision zone: the page's first and densest-padded region. One readout (gap to target) and the things to act on today. */
 export function DecisionZone({ t, ruler, items, slaHours, links, canOpen, settingsHref }: {
@@ -39,7 +40,7 @@ export function DecisionZone({ t, ruler, items, slaHours, links, canOpen, settin
       <div className="p-5 sm:p-6 lg:col-span-7">
         <h2 id="dz-title" className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{t("decisionTitle")}</h2>
         {items.length === 0 ? (
-          <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-2"><CheckCircle2 className="size-4 text-success" aria-hidden />{t("allClear")}</p>
+          <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-2"><CheckCircle className="size-4 text-success" aria-hidden />{t("allClear")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {items.slice(0, 5).map((d) => {
@@ -133,7 +134,7 @@ export function NextAction({ kicker, title, body, cta, href, step }: { kicker: s
           <h2 className="mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em]">{title}</h2>
           {body && <p className="mt-1 text-[14px] leading-5 text-white/70">{body}</p>}
         </div>
-        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-[14px] bg-[#ffd60a] px-6 text-[15px] font-semibold text-[#111] transition-transform duration-150 hover:-translate-y-px hover:shadow-[0_10px_24px_-10px_#b89500] active:scale-[0.99]">{cta}<ArrowRight className="size-4" aria-hidden /></Link>
+        <NextCta href={href} label={cta} />
       </div>
     </section>
   );
