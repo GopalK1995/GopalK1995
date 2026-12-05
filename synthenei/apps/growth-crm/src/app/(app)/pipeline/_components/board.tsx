@@ -192,15 +192,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 basis-full lg:basis-[28rem]" data-testid="stage-funnel">
-          <Chart title={pl.shareAria} headingAs="h2" n={funnel[0]?.n ?? 0} lowN={20}
-            columns={[{ key: "label", header: "Stage" }, { key: "n", header: "Deals that reached it", format: "num" }, { key: "rate", header: "From previous stage", format: "pct0" }]}
-            rows={funnel.map((f) => ({ label: f.label, n: f.n, rate: Number.isFinite(f.step) ? f.step : null }))}
-            empty={{ title: "No deals in this view yet" }}>
-            <Funnel steps={funnel} mutedSteps={0} note={null} lowN={20} />
-          </Chart>
-        </div>
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
         <div className="flex items-center gap-2">
           {view === "board" && (
             <span className="hidden items-center gap-1 md:inline-flex">
@@ -346,6 +338,16 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
           </DialogContent>
         )}
       </Dialog>
+      <div className="mt-5 rounded-card border border-line bg-surface p-4 lg:max-w-[34rem]">
+        <div className="min-w-0" data-testid="stage-funnel">
+          <Chart title={pl.shareAria} headingAs="h2" n={funnel[0]?.n ?? 0} lowN={20}
+            columns={[{ key: "label", header: "Stage" }, { key: "n", header: "Deals that reached it", format: "num" }, { key: "rate", header: "From previous stage", format: "pct0" }]}
+            rows={funnel.map((f) => ({ label: f.label, n: f.n, rate: Number.isFinite(f.step) ? f.step : null }))}
+            empty={{ title: "No deals in this view yet" }}>
+            <Funnel steps={funnel} mutedSteps={0} note={null} lowN={20} />
+          </Chart>
+        </div>
+      </div>
     </div>
   );
 }
