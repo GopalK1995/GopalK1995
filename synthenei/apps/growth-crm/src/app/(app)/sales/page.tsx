@@ -123,24 +123,24 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
         {/* W1 */}
         <StaggerItem className="lg:col-span-8">
           <Card className="h-full">
-            <CardHeader title="Today's touch list" sub="Calls, WhatsApps and emails due today, overdue first" action={<span className="text-[12px] text-ink-3 num">{touch.length} due · <span className={overdue.length ? "font-medium text-danger" : ""}>{overdue.length} overdue</span></span>} />
+            <CardHeader title="Your day, in order" sub="Overdue first, then today by time" action={<span className="text-[12px] text-ink-3 num">{touch.length} due · <span className={overdue.length ? "font-medium text-danger" : ""}>{overdue.length} overdue</span></span>} />
             <ul className="divide-y divide-line border-t border-line">
               {touch.map((t) => {
                 const l = leadOf(t.leadId); const f = firmOf(l?.accountId); const I = KIND_ICON[t.kind]; const late = dayKey(t.dueAt) < today;
                 return (
-                  <li key={t.id} className="grid grid-cols-[32px_1fr_auto] items-center gap-3 px-4 py-2.5 hover:bg-paper/60 sm:px-5">
-                    <span className={cn("grid size-8 place-items-center rounded-sm border", late ? "border-danger/30 bg-danger-soft text-danger" : "border-line bg-paper text-ink-2")}><I className="size-4" aria-hidden /></span>
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Link href={`/leads/${l?.id}`} className="truncate text-[13px] font-medium text-ink hover:text-accent">{l?.name}</Link>
-                        {l && <ScoreChip score={l.score} />}
+                  <li key={t.id} className="group relative grid grid-cols-[64px_1fr_auto] items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-paper/60 sm:px-5">
+                    <div className={cn("text-end text-[12px] font-semibold num", late ? "text-danger" : "text-ink")}>{late ? `${Math.ceil((nowMs - new Date(t.dueAt).getTime()) / DAY)}d late` : fmtTime(t.dueAt)}</div>
+                    <div className="relative flex min-w-0 items-center gap-3 border-s-2 border-line ps-4 before:absolute before:-start-[7px] before:top-1/2 before:size-3 before:-translate-y-1/2 before:rounded-full before:border-2 before:border-surface before:bg-[#FFDB2D] group-hover:border-ink">
+                      <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", late ? "bg-danger-soft text-danger" : "bg-pill text-ink-2")}><I className="size-4" aria-hidden /></span>
+                      <div className="min-w-0">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Link href={`/leads/${l?.id}`} className="truncate text-[14px] font-semibold text-ink hover:text-accent">{l?.name}</Link>
+                          {l && <ScoreChip score={l.score} />}
+                        </div>
+                        <div className="truncate text-[12px] text-ink-3">{t.title} · {f?.name}, {f?.city === "Tiruchirappalli" ? "Trichy" : f?.city}</div>
                       </div>
-                      <div className="truncate text-[12px] text-ink-3">{t.title} · {f?.name}, {f?.city === "Tiruchirappalli" ? "Trichy" : f?.city}</div>
                     </div>
-                    <div className="text-end text-[12px]">
-                      <div className={cn("font-medium num", late ? "text-danger" : "text-ink")}>{late ? `${Math.ceil((nowMs - new Date(t.dueAt).getTime()) / DAY)}d late` : fmtTime(t.dueAt)}</div>
-                      <div className="text-ink-3">last touch {l ? relTime(l.lastTouchAt, now) : "n/a"}</div>
-                    </div>
+                    <div className="text-end text-[12px] text-ink-3">last touch {l ? relTime(l.lastTouchAt, now) : "n/a"}</div>
                   </li>
                 );
               })}
