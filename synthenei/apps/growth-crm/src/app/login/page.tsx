@@ -48,7 +48,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="grid min-h-dvh lg:grid-cols-[minmax(420px,5fr)_7fr]">
       <BrandTheme hue={brand.hue} />
       {/* 30%: navy structure panel with a real product fact sheet, not a slogan */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-900 p-10 text-navy-ink lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#121212] p-10 text-navy-ink lg:flex">
         <div className="flex items-center gap-3"><Mono letter={brand.monogram} logoUrl={brand.logoUrl} /><div><div className="text-[15px] font-semibold tracking-[0.02em]">{brand.name}</div>{product && <div className="text-[12px] text-navy-ink-3">{product}</div>}</div></div>
         {fixture && ws && d && lv ? (
           <>
@@ -63,7 +63,21 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             </div>
             <p className="text-12 leading-4 text-navy-ink-3">{lv.foot}</p>
           </>
-        ) : <div aria-hidden />}
+        ) : (
+          <>
+            <div className="lg-stage" aria-hidden>
+              <div className="lg-blob" />
+              <div className="lg-card" style={{ right: 56, top: 110, width: 210 }}><small>Won this month</small><b>₹ 1,84,500</b><span className="lg-chip">▲ 18% vs last month</span></div>
+              <div className="lg-card" style={{ right: 230, top: 215, width: 230, animationDelay: "-2s" }}><small>Table booking, Fri 8:30 PM</small><b>Party of 8</b><span className="lg-chip">Confirmed</span>
+                <div className="lg-bars">{[40, 70, 55, 90, 65].map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${-0.4 * i}s` }} />)}</div></div>
+              <div className="lg-card" style={{ right: 36, top: 360, width: 200, animationDelay: "-4s" }}><small>Next action</small><b style={{ fontSize: 15 }}>Call Ravi about the birthday booking</b></div>
+            </div>
+            <div className="relative z-[2] mb-10 max-w-[440px]">
+              <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">Every enquiry. Every table. One place.</h2>
+              <p className="mt-3.5 text-[16px] leading-6 opacity-70">See who needs a reply, which bookings are confirmed and what to do next, all before service starts.</p>
+            </div>
+          </>
+        )}
       </aside>
 
       <main className="flex items-start justify-center px-4 py-10 sm:px-8 lg:items-center">

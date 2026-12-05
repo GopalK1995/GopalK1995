@@ -36,3 +36,17 @@
   --navy-ink-2: oklch(0.8 0.006 90);
   --navy-ink-3: oklch(0.7 0.006 90);
 }
+
+/* Login, direction A: night panel, yellow glow, floating cards (CSS only, no GIF) */
+.lg-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
+.lg-blob{position:absolute;width:520px;height:520px;border-radius:50%;right:-160px;top:-120px;opacity:.5;background:radial-gradient(circle,#ffd60a 0,#ffd60a00 65%);animation:lg-pulse 7s ease-in-out infinite}
+.lg-card{position:absolute;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px -20px #000a;font-size:13px;animation:lg-float 6s ease-in-out infinite}
+.lg-card b{display:block;font-size:20px;font-weight:600;margin-top:2px}
+.lg-card small{color:#777;font-size:12px}
+.lg-chip{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;background:#e6f6ea;color:#1c7a3a;margin-top:6px}
+.lg-bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:10px}
+.lg-bars span{width:12px;border-radius:5px;background:#ffd60a;transform-origin:bottom;animation:lg-grow 2.4s ease-in-out infinite alternate}
+@keyframes lg-float{50%{transform:translateY(-12px)}}
+@keyframes lg-grow{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+@keyframes lg-pulse{50%{transform:scale(1.15);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lg-blob,.lg-card,.lg-bars span{animation:none}}
