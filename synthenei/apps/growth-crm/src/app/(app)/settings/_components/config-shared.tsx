@@ -31,6 +31,10 @@ export const useCfg = () => { const c = useContext(Ctx); if (!c) throw new Error
 
 export const inputCls = "h-8 rounded-sm border border-field-line bg-surface px-2 text-[13px] text-ink focus-ring focus:border-ring disabled:border-line disabled:bg-paper-2 disabled:text-ink-2";
 export const selectCls = inputCls + " pe-6";
+/** Small count tag ("6/12") that sits beside an Add button. */
+export const CountTag = ({ n, max }: { n: number; max: number }) => <span className="ms-3 inline-flex h-5 items-center rounded-chip px-1.5 text-12 text-ink-3 ring-1 ring-inset ring-line num" aria-label={`${n} of ${max}`}>{n}/{max}</span>;
+/** Section heading: short title plus a one-line hint, never a sentence in capitals. */
+export const GroupHead = ({ title, hint }: { title: string; hint?: string }) => <div className="mb-2"><div className="eyebrow">{title}</div>{hint && <p className="mt-0.5 text-[12px] leading-4 text-ink-3">{hint}</p>}</div>;
 
 export function Field({ label, children, hint, className }: { label: string; children: ReactNode; hint?: string; className?: string }) {
   return (
@@ -72,9 +76,9 @@ export function useSection<T>(pick: (c: TenantConfig) => T, toPatch: (d: T) => u
 }
 
 export interface SecState { dirty: boolean; pending: boolean; error: string | null; save(): void; reset(): void; discard(): void }
-export function SaveBar({ s, editable, why, resetLabel = "Reset to preset", noReset }: { s: SecState; editable: boolean; why?: string; resetLabel?: string; noReset?: boolean }) {
+export function SaveBar({ s, editable, why, resetLabel = "Reset to preset", noReset, sticky }: { s: SecState; editable: boolean; why?: string; resetLabel?: string; noReset?: boolean; /** Stay visible at the bottom of the viewport while the section is long. */ sticky?: boolean }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+    <div className={cn("mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4", sticky && "sticky bottom-0 z-10 -mx-1 bg-surface px-1 pb-3")}>
       <p role="status" className={cn("min-h-5 text-[12px]", s.error ? "text-danger" : "text-ink-3")}>{s.error ?? (s.dirty ? "Unsaved changes" : editable ? "Up to date" : (why ?? "Read only"))}</p>
       <div className="flex flex-wrap items-center gap-2">
         {editable ? (
@@ -103,17 +107,17 @@ export function SectionLayout({ title, sub, children, preview, note }: { title: 
   );
 }
 /** Editable list of short strings (rooms, categories). */
-export function ListEditor({ items, onChange, max, label, disabled, placeholder }: { items: string[]; onChange: (x: string[]) => void; max: number; label: string; disabled?: boolean; placeholder?: string }) {
+export function ListEditor({ items, onChange, max, label, disabled, placeholder, addLabel }: { items: string[]; onChange: (x: string[]) => void; max: number; label: string; disabled?: boolean; placeholder?: string; addLabel?: string }) {
   return (
     <div className="flex flex-col gap-2">
       {items.map((it, i) => (
         <div key={i} className="flex items-center gap-2">
           <input aria-label={`${label} ${i + 1}`} value={it} maxLength={40} disabled={disabled} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} className={cn(inputCls, "min-w-0 flex-1")} />
-          <Button size="sm" variant="ghost" disabled={disabled} aria-label={`Remove ${it || label}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</Button>
+          <Button size="sm" variant="ghost" disabled={disabled} aria-label={`Remove ${it.trim() ? it : `${label} ${i + 1}`}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</Button>
         </div>
       ))}
       {!items.length && <p className="text-[12px] text-ink-3">{placeholder ?? "None yet."}</p>}
-      <div><Button size="sm" disabled={disabled || items.length >= max} onClick={() => onChange([...items, ""])}>Add</Button> <span className="ms-2 text-[12px] text-ink-3">{items.length} of {max}</span></div>
+      <div><Button size="sm" disabled={disabled || items.length >= max} onClick={() => onChange([...items, ""])}>{addLabel ?? "Add"}</Button><CountTag n={items.length} max={max} /></div>
     </div>
   );
 }

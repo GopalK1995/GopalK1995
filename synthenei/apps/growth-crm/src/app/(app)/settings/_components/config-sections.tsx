@@ -17,47 +17,53 @@ import { applyBrandHue, brandContrastChecks } from "@/lib/brand/palette";
 import { brandScope } from "@/components/brand/scope";
 import { HueNotice } from "@/components/brand/hue-notice";
 import { TenantMonogram } from "@/components/brand/tenant-monogram";
-import { Field, ListEditor, SaveBar, SectionLayout, Toggle, inputCls, lockedWhy, selectCls, useCfg, useSection } from "./config-shared";
+import { CountTag, Field, GroupHead, ListEditor, SaveBar, SectionLayout, Toggle, inputCls, lockedWhy, selectCls, useCfg, useSection } from "./config-shared";
+import { categoryTerms, chartLabel, moduleText, tileApplies, tileLabel as tileName, wordingRewriter } from "@/lib/config/labels";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const Note = ({ children }: { children: React.ReactNode }) => (
   <p className="flex items-start gap-2 rounded-sm border border-line bg-surface px-3 py-2 text-[12px] leading-[18px] text-ink-2"><Info className="mt-px size-4 shrink-0 text-ink-3" aria-hidden /><span>{children}</span></p>
 );
 const Issues = ({ list }: { list: string[] }) => (list.length ? <ul className="mt-3 flex flex-col gap-1 text-[12px] text-danger" aria-live="polite">{list.map((m) => <li key={m}>{m}</li>)}</ul> : null);
+const SWATCH: Record<StageColor, string> = { neutral: "bg-paper-2", accent: "bg-accent", info: "bg-accent/60", warn: "bg-warn", success: "bg-success", danger: "bg-danger" };
 const tone = (c: StageColor) => (c === "info" ? "accent" : c) as "neutral" | "accent" | "warn" | "success" | "danger";
 
 // ------------------------------------------------------------------------------------------------ wording
 export function WordingSection() {
-  const { access } = useCfg(); const a = access.vocabulary, ed = a === "edit";
+  const { access, preset } = useCfg(); const a = access.vocabulary, ed = a === "edit";
   const s = useSection((c) => c.vocabulary, (d) => ({ vocabulary: d }), ["vocabulary"]);
-  const d = s.draft;
+  const d = s.draft, pv = preset.vocabulary;
   const set = (f: (x: typeof d) => void) => s.setDraft((p) => { const x = structuredClone(p); f(x); return x; });
-  const nouns: [keyof typeof d.n, string][] = [["lead", "Lead"], ["deal", "Deal"], ["demo", "Demo or visit"], ["firm", "Account"]];
+  // Labels follow the preset: a restaurant workspace reads Guest / Booking / Visit / Venue, never Lead / Deal / Demo.
+  const nouns = (["lead", "deal", "demo", "firm"] as const).map((k) => [k, cap(pv.n[k].one)] as const);
   return (
     <SectionLayout title="Wording" sub="The names your team sees across every page" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
       preview={<div className="flex flex-col gap-4 text-[13px]">
         <div className="rounded-sm border border-line bg-navy-900 p-3">{[d.nav.leads, d.nav.accounts, d.nav.sell].map((l) => <div key={l} className="h-7 truncate px-2 text-[12px] leading-7 text-navy-ink-2">{l}</div>)}</div>
-        <ul className="flex flex-col gap-1 text-ink-2"><li>12 {d.n.lead.many} this month</li><li>1 {d.n.lead.one} waiting for a reply</li><li>5 {d.n.deal.many} in progress</li><li>2 {d.n.demo.many} scheduled</li><li>New {d.n.firm.one} added</li></ul>
+        <ul className="flex flex-col gap-1 text-ink-2"><li>{cap(d.n.lead.many)} this month</li><li>{cap(d.n.lead.one)} waiting for a reply</li><li>{cap(d.n.deal.many)} in progress</li><li>{cap(d.n.demo.many)} scheduled</li><li>New {d.n.firm.one} added</li></ul>
+        <Badge tone="showcase" className="self-start">Sample preview, not your data</Badge>
         <div className="rounded-sm border border-line px-3 py-2 text-ink-3">{d.search}</div>
       </div>}>
-      <fieldset disabled={!ed} className="flex flex-col gap-5 disabled:opacity-100">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {nouns.map(([k, label]) => (
-            <div key={k} className="grid grid-cols-2 gap-2">
-              <Field label={`${label}, singular`}><input value={d.n[k].one} maxLength={32} onChange={(e) => set((x) => { x.n[k].one = e.target.value; })} className={inputCls} /></Field>
-              <Field label={`${label}, plural`}><input value={d.n[k].many} maxLength={32} onChange={(e) => set((x) => { x.n[k].many = e.target.value; })} className={inputCls} /></Field>
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {(["leads", "accounts", "sell"] as const).map((k) => <Field key={k} label={`Menu: ${k === "sell" ? "Sell group" : k === "leads" ? "Leads page" : "Accounts page"}`}><input value={d.nav[k]} maxLength={32} onChange={(e) => set((x) => { x.nav[k] = e.target.value; })} className={inputCls} /></Field>)}
-        </div>
-        <Field label="Search placeholder"><input value={d.search} maxLength={80} onChange={(e) => set((x) => { x.search = e.target.value; })} className={inputCls} /></Field>
-        <div><div className="eyebrow mb-2">Funnel steps</div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {FUNNEL_IDS.map((k) => <Field key={k} label={cap(k.replace("_", " "))}><input value={d.funnel[k] ?? ""} maxLength={40} onChange={(e) => set((x) => { x.funnel[k] = e.target.value; })} className={inputCls} /></Field>)}
+      <fieldset disabled={!ed} className="flex flex-col gap-6 disabled:opacity-100">
+        <div><GroupHead title="Records" hint="Appears in: menu, page titles, buttons and counts. Use lowercase for the singular and plural names." />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {nouns.map(([k, label]) => (
+              <div key={k} className="grid grid-cols-2 gap-2">
+                <Field label={`${label}, singular`}><input value={d.n[k].one} placeholder={pv.n[k].one} maxLength={32} onChange={(e) => set((x) => { x.n[k].one = e.target.value; })} className={inputCls} /></Field>
+                <Field label={`${label}, plural`}><input value={d.n[k].many} placeholder={pv.n[k].many} maxLength={32} onChange={(e) => set((x) => { x.n[k].many = e.target.value; })} className={inputCls} /></Field>
+              </div>
+            ))}
+          </div></div>
+        <div><GroupHead title="Menu and search" hint="Appears in: the left menu and the search box at the top." />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {(["leads", "accounts", "sell"] as const).map((k) => <Field key={k} label={`Menu: ${k === "sell" ? "Sell group" : k === "leads" ? "Leads page" : "Accounts page"}`}><input value={d.nav[k]} placeholder={pv.nav[k]} maxLength={32} onChange={(e) => set((x) => { x.nav[k] = e.target.value; })} className={inputCls} /></Field>)}
+          </div>
+          <div className="mt-3"><Field label="Search placeholder"><input value={d.search} placeholder={pv.search} maxLength={80} onChange={(e) => set((x) => { x.search = e.target.value; })} className={inputCls} /></Field></div></div>
+        <div><GroupHead title="Funnel steps" hint="Appears in: the funnel chart on Home and the Campaigns pages. Each box is named after this workspace's own step." /><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {FUNNEL_IDS.map((k) => <Field key={k} label={cap(pv.funnel[k] ?? k.replace("_", " "))}><input value={d.funnel[k] ?? ""} placeholder={pv.funnel[k]} maxLength={40} onChange={(e) => set((x) => { x.funnel[k] = e.target.value; })} className={inputCls} /></Field>)}
         </div></div>
-        <div><div className="eyebrow mb-2">List views</div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {VIEW_IDS.map((k) => <Field key={k} label={cap(k)}><input value={d.views[k] ?? ""} maxLength={32} onChange={(e) => set((x) => { x.views[k] = e.target.value; })} className={inputCls} /></Field>)}
+        <div><GroupHead title="List views" hint="Appears in: the quick filters above the list on the Leads page." /><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {VIEW_IDS.map((k) => <Field key={k} label={cap(pv.views[k] ?? k)}><input value={d.views[k] ?? ""} placeholder={pv.views[k]} maxLength={32} onChange={(e) => set((x) => { x.views[k] = e.target.value; })} className={inputCls} /></Field>)}
         </div></div>
       </fieldset>
       <SaveBar s={s} editable={ed} why={lockedWhy(a)} />
@@ -74,24 +80,31 @@ function StageList({ kind, stages, onChange, ed, vocab }: { kind: StageKind; sta
     onChange(Object.fromEntries(order.map((id, n) => [id, { ...stages[id], order: n }])));
   };
   const patch = (id: string, p: Partial<StageCfg>) => onChange({ ...stages, [id]: { ...stages[id], ...p } });
+  const grid = "md:grid-cols-[1.25rem_minmax(10rem,1fr)_5.5rem_9.5rem_9.5rem_4.5rem]";
   return (
     <section aria-labelledby={`st-${kind}`}>
       <h3 id={`st-${kind}`} className="eyebrow mb-2">{vocab} stages</h3>
+      <div className={cn("hidden items-end gap-2 px-3 pb-1 text-[12px] text-ink-3 md:grid", grid)} aria-hidden>
+        <span /><span>Stage name</span><span>Win chance %</span><span>Colour</span><span>Counts as</span><span />
+      </div>
       <ol className="rounded-sm border border-line">
         {ids.map((id, i) => {
           const s = stages[id], fixed = id === "won" || id === "lost";
           return (
-            <li key={id} className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line px-3 py-2 last:border-b-0">
+            <li key={id} className={cn("flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line px-3 py-2 last:border-b-0 md:grid", grid)}>
               <span className="w-4 text-end text-[12px] text-ink-3 num">{i + 1}</span>
-              <input aria-label={`${vocab} stage ${id} name`} value={s.label} maxLength={32} disabled={!ed} onChange={(e) => patch(id, { label: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-36")} />
-              <label className="flex items-center gap-1 text-[12px] text-ink-3"><input aria-label={`${s.label} probability percent`} type="number" min={0} max={100} value={s.probability} disabled={!ed || s.outcome !== "open"} onChange={(e) => patch(id, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-end num")} />%</label>
-              <select aria-label={`${s.label} colour`} value={s.color} disabled={!ed} onChange={(e) => patch(id, { color: e.target.value as StageColor })} className={cn(selectCls, "w-24")}>{STAGE_COLORS.map((c) => <option key={c} value={c}>{cap(c)}</option>)}</select>
-              <select aria-label={`${s.label} counts as`} value={s.outcome} disabled={!ed || fixed} onChange={(e) => { const o = e.target.value as StageCfg["outcome"]; patch(id, { outcome: o, probability: o === "won" ? 100 : o === "lost" ? 0 : Math.min(s.probability, 99) }); }} className={cn(selectCls, "w-24")}>
+              <input aria-label={`${vocab} stage ${id} name`} value={s.label} maxLength={32} disabled={!ed} onChange={(e) => patch(id, { label: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-36 md:basis-auto")} />
+              <label className="flex items-center gap-1 text-[12px] text-ink-3"><span className="md:hidden">Win chance %</span><input aria-label={`${s.label} win chance percent`} type="number" min={0} max={100} value={s.probability} disabled={!ed || s.outcome !== "open"} onChange={(e) => patch(id, { probability: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className={cn(inputCls, "w-16 text-end num")} /><span aria-hidden className="hidden md:inline">%</span></label>
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className={cn("size-3.5 shrink-0 rounded-full ring-1 ring-inset ring-line-strong", SWATCH[s.color])} />
+                <select aria-label={`${s.label} colour`} value={s.color} disabled={!ed} onChange={(e) => patch(id, { color: e.target.value as StageColor })} className={cn(selectCls, "w-28")}>{STAGE_COLORS.map((c) => <option key={c} value={c}>{cap(c)}</option>)}</select>
+              </span>
+              <select aria-label={`${s.label} counts as`} value={s.outcome} disabled={!ed || fixed} onChange={(e) => { const o = e.target.value as StageCfg["outcome"]; patch(id, { outcome: o, probability: o === "won" ? 100 : o === "lost" ? 0 : Math.min(s.probability, 99) }); }} className={cn(selectCls, "w-36")}>
                 <option value="open">Open</option><option value="won">Counts as won</option><option value="lost">Counts as lost</option>
               </select>
-              <span className="ms-auto flex">
-                <Button size="icon" variant="ghost" aria-label={`Move ${s.label} up`} disabled={!ed || i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-                <Button size="icon" variant="ghost" aria-label={`Move ${s.label} down`} disabled={!ed || i === ids.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
+              <span className="ms-auto flex md:ms-0 md:justify-end">
+                <Button size="icon" variant="ghost" aria-label={`Move ${s.label} up`} disabled={!ed || i === 0} className="disabled:opacity-25" onClick={() => move(i, -1)}><ArrowUp /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Move ${s.label} down`} disabled={!ed || i === ids.length - 1} className="disabled:opacity-25" onClick={() => move(i, 1)}><ArrowDown /></Button>
               </span>
             </li>
           );
