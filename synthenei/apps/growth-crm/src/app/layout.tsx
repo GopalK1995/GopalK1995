@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
+import { Outfit } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import { cookies } from "next/headers";
 import { WS_COOKIE } from "@/lib/auth/session";
@@ -24,6 +25,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 // Tamil only: Noto Sans Tamil, 13px floor, line-height +10%, and wrapping of long words so 390px never overflows.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
 const TAMIL_CSS = `html[lang="ta-IN"] body{font-family:var(--font-tamil),var(--font-geist-sans),system-ui,sans-serif;font-size:max(13px,1em);line-height:1.65;overflow-wrap:anywhere}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ta = locale === "ta";
   const theme = themeAttr(resolveTheme((await cookies()).get(THEME_COOKIE)?.value));
   return (
-    <html lang={intlTag(locale)} data-theme={theme} data-tenant={tenant?.id ?? "default"} className={`${GeistSans.variable} ${GeistMono.variable}${ta ? ` ${notoSansTamil.variable}` : ""}`} suppressHydrationWarning>
+    <html lang={intlTag(locale)} data-theme={theme} data-tenant={tenant?.id ?? "default"} className={`${outfit.variable} ${GeistSans.variable} ${GeistMono.variable}${ta ? ` ${notoSansTamil.variable}` : ""}`} suppressHydrationWarning>
       <head>
         {ta && <style>{TAMIL_CSS}</style>}
       </head>

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/axiom.css";
 
 /* AUD-108: reset the Tailwind default theme so the stock palette, type ramp, radii and shadows no longer compile.
    Only the namespaces below are reset; spacing, font weights, containers (max-w-xl ...) and easing keep their defaults.
@@ -36,6 +37,9 @@
   --color-navy-ink: var(--navy-ink);
   --color-navy-ink-2: var(--navy-ink-2);
   --color-navy-ink-3: var(--navy-ink-3);
+  --color-pill: var(--pill);
+  --color-pill-strong: var(--pill-strong);
+  --color-pill-ink: var(--pill-ink);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);

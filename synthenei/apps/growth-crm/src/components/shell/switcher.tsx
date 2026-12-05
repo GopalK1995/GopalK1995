@@ -11,7 +11,7 @@ import { NewWorkspaceDialog } from "./new-workspace-dialog";
 import { Input } from "@/components/ui/form";
 
 function Monogram({ letter, size = 28, onNavy = true }: { letter: string; size?: number; onNavy?: boolean }) {
-  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-[6px] font-semibold", onNavy ? "bg-accent text-accent-ink" : "bg-accent text-accent-ink")} style={{ width: size, height: size, fontSize: size * 0.46 }}>{letter}</span>;
+  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-[6px] font-semibold", "bg-pill text-pill-ink")} style={{ width: size, height: size, fontSize: size * 0.46 }}>{letter}</span>;
 }
 
 /** Workspace switcher: tenant monogram + workspace + my role. Grouped by tenant, searchable past 5. */

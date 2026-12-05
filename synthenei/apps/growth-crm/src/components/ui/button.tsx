@@ -9,7 +9,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-ink hover:bg-accent-strong aria-disabled:hover:bg-accent",
+        primary: "bg-pill text-pill-ink font-semibold hover:bg-pill-strong aria-disabled:hover:bg-pill",
         quiet: "bg-surface text-ink border border-line-strong hover:bg-paper-2 aria-disabled:hover:bg-surface",
         /** legacy name for `quiet`; kept so existing imports keep working */
         secondary: "bg-surface text-ink border border-line-strong hover:bg-paper-2 aria-disabled:hover:bg-surface",

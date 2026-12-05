@@ -58,10 +58,10 @@ function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onN
               const active = isActive(it.href, path);
               const link = (
                 <IntentLink href={it.href} allowPrefetch={!(it.perm || it.permOnly)} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                  className={cn("relative flex h-10 items-center gap-3 rounded-full px-3.5 text-[13px] font-medium focus-ring-inset transition-colors duration-150",
-                    active ? "text-accent-ink" : "text-navy-ink-2 hover:bg-navy-800/70 hover:text-navy-ink", collapsed && "justify-center px-0")}>
+                  className={cn("relative flex h-10 items-center gap-3 rounded-full px-3.5 text-[14px] font-medium focus-ring-inset transition-colors duration-150",
+                    active ? "text-pill-ink" : "text-navy-ink-2 hover:bg-navy-800 hover:text-navy-ink", collapsed && "justify-center px-0")}>
                   {active && (
-                    <motion.span layoutId={`nav-active-${layoutKey}`} className="absolute inset-0 rounded-full bg-accent shadow-1" transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />
+                    <motion.span layoutId={`nav-active-${layoutKey}`} className="absolute inset-0 rounded-full bg-pill shadow-1" transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />
                   )}
                   <LinkPending><it.icon className="relative size-4 shrink-0" aria-hidden /></LinkPending>
                   {!collapsed && <span className="relative truncate">{navLabel(v, it, t)}</span>}
@@ -153,7 +153,7 @@ function CommandChip() {
     // into one unsplittable token for axe's label-content-name-mismatch check (and for screen readers reading raw
     // text content). A constant aria-label also keeps a sensible name when the text/kbd are responsively hidden below `sm`.
     <button type="button" onClick={() => openCommandPalette()} aria-keyshortcuts="Meta+K Control+K" aria-label={`${v.search} ${keys}`}
-      className="inline-flex h-8 items-center gap-2 rounded-control border border-line bg-paper px-2.5 text-[13px] text-ink-3 outline-none hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring sm:w-full sm:max-w-sm">
+      className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-[13px] text-ink-3 outline-none hover:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ring sm:w-full sm:max-w-sm">
       <Search className="size-4 shrink-0" aria-hidden />
       <span className="hidden min-w-0 flex-1 truncate text-start sm:block">{v.search}</span>{" "}
       <Kbd className="ms-auto hidden sm:inline-flex [@media(hover:none)]:hidden" aria-hidden>{keys}</Kbd>
@@ -170,7 +170,7 @@ function PageTitle() {
   const match = navFor(role, tenant, objects).flatMap((g) => g.items).filter((it) => isActive(it.href, path)).sort((a, b) => b.href.length - a.href.length)[0];
   const seg = path.replace(/^\//, "").split("/")[0].replace(/-/g, " ");
   const title = match ? navLabel(v, match, t) : seg ? `${seg[0].toUpperCase()}${seg.slice(1)}` : navLabel(v, { href: "/", label: "Home", icon: Database }, t);
-  return <div className="hidden min-w-0 items-center md:flex"><span className="truncate text-[14px] font-semibold text-ink">{title}</span></div>;
+  return <div className="hidden min-w-0 items-center md:flex"><span className="truncate text-[17px] font-semibold tracking-tight text-ink">{title}</span></div>;
 }
 
 /** Workspace presence in the chrome (§3.2): colleagues currently in this workspace (sample colleagues in demo). Renders nothing when you are alone. */
@@ -214,9 +214,9 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col bg-paper md:my-2 md:me-2 md:overflow-clip md:rounded-[20px] md:shadow-pop">
+      <div className="flex min-w-0 flex-1 flex-col bg-paper md:my-3 md:me-3 md:overflow-clip md:rounded-[28px] md:shadow-pop">
         {support && <SupportBanner />}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur-[2px] sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-surface/95 px-4 backdrop-blur-[2px] sm:px-6 lg:px-8">
           <D.Root open={open} onOpenChange={setOpen}>
             <D.Trigger className="touch-target -ms-1 grid place-items-center rounded-sm p-1.5 text-ink-2 hover:bg-paper-2 md:hidden" aria-label={t("openNavigation")}><MenuIcon className="size-5" /></D.Trigger>
             <D.Portal>
@@ -253,8 +253,8 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
           const active = isActive(it.href, path);
           return (
             <IntentLink key={it.href} href={it.href} className={cn("relative flex h-14 flex-col items-center justify-center gap-1 text-12 font-medium", active ? "text-navy-ink" : "text-navy-ink-3")} aria-current={active ? "page" : undefined}>
-              {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-accent-on-navy" />}
-              <LinkPending className="size-[18px]"><it.icon className={cn("size-[18px]", active && "text-accent-on-navy")} aria-hidden /></LinkPending>
+              {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-pill" />}
+              <LinkPending className="size-[18px]"><it.icon className={cn("size-[18px]", active && "text-pill")} aria-hidden /></LinkPending>
               <span className="max-w-full truncate px-1">{navLabel(v, it, t)}</span>
             </IntentLink>
           );

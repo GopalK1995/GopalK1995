@@ -1,0 +1,38 @@
+/*
+ * Axiom shell theme (revamp/axiom-shell). Loaded after tokens.css, so it wins on equal specificity.
+ * Neutral near-black frame, white content panel, one warm yellow "pill" colour for the active nav item and primary buttons.
+ * The tenant brand hue still drives links, charts and focus rings; only structure and chrome are neutral here.
+ */
+:root {
+  --prim-pill: oklch(0.89 0.175 97);
+  --prim-pill-strong: oklch(0.84 0.17 92);
+  --prim-pill-ink: oklch(0.2 0.01 90);
+  --pill: var(--prim-pill);
+  --pill-strong: var(--prim-pill-strong);
+  --pill-ink: var(--prim-pill-ink);
+
+  --prim-paper: oklch(0.985 0.002 100);
+  --prim-paper-2: oklch(0.962 0.004 100);
+  --prim-surface: oklch(1 0 0);
+  --prim-line: oklch(0.925 0.004 100);
+  --prim-line-strong: oklch(0.865 0.006 100);
+
+  --font-ui: var(--font-outfit), var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-chip: 6px;
+  --r-control: 10px;
+  --r-card: 16px;
+  --card-pad: 20px;
+  --elev-low: 0 1px 2px oklch(0.2 0 0 / 0.04), 0 6px 20px -10px oklch(0.2 0 0 / 0.12);
+  --elev-pop: 0 18px 50px -18px oklch(0.1 0 0 / 0.45), 0 2px 6px oklch(0.1 0 0 / 0.08);
+}
+:root,
+[data-brand-scope] {
+  --navy-950: oklch(0.13 0.003 90);
+  --navy-900: oklch(0.17 0.004 90);
+  --navy-800: oklch(0.24 0.005 90);
+  --navy-700: oklch(0.3 0.006 90);
+  --navy-line: oklch(0.27 0.005 90);
+  --navy-ink: oklch(0.97 0.004 90);
+  --navy-ink-2: oklch(0.8 0.006 90);
+  --navy-ink-3: oklch(0.7 0.006 90);
+}
