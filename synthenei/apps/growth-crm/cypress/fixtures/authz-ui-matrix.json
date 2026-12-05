@@ -245,6 +245,26 @@
     "status": 403
    }
   },
+  "/inbox/reviews": {
+   "owner": {
+    "status": 200
+   },
+   "sales_manager": {
+    "status": 200
+   },
+   "sales_rep": {
+    "status": 200
+   },
+   "marketing": {
+    "status": 200
+   },
+   "data": {
+    "status": 403
+   },
+   "viewer": {
+    "status": 403
+   }
+  },
   "/integrations": {
    "owner": {
     "status": 200

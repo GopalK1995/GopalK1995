@@ -21,6 +21,7 @@ export const APP_ROUTES: readonly string[] = [
   "/import",
   "/import/template",
   "/inbox",
+  "/inbox/reviews",
   "/integrations",
   "/integrations/[id]",
   "/leads",
