@@ -5,7 +5,7 @@
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/states";
 import Link from "next/link";
-import { LayoutGroup, m as motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m as motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent as RPE } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightLeft, CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
@@ -52,6 +52,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
   const [animate, setAnimate] = useState(false); // layout animation only after a move the user caused
   const [conflict, setConflict] = useState<null | { owner: string }>(null);
   useEffect(() => { setItems(deals); setAnimate(false); }, [deals]);
+  const [panel, setPanel] = useState<DealCard | null>(null); // Asana-style detail panel: click a card (not a drag) to open
   const [view, setView] = useState<"board" | "table" | "charts">("board");
   const [mStage, setMStage] = useState<DealStage>(() => DEAL_STAGES.find((s) => deals.some((d) => d.stage === s)) ?? DEAL_STAGES[0] ?? "");
   const [dlg, setDlg] = useState<null | { kind: "won" | "lost"; card: DealCard; to: string }>(null);
@@ -110,7 +111,8 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
     setDrag({ id: s.id, x: e.clientX, y: e.clientY, ox: s.ox, oy: s.oy, w: s.w, over: (el?.dataset.stage as DealStage) ?? null });
   };
   const onUp = () => {
-    const d = drag; start.current = null; setDrag(null);
+    const d = drag, s0 = start.current; start.current = null; setDrag(null);
+    if (!d && s0) { const c = items.find((x) => x.id === s0.id); if (c) setPanel(c); return; }
     if (!d?.over) return;
     const card = items.find((x) => x.id === d.id);
     if (card) request(card, d.over);
@@ -249,7 +251,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
                     {byStage[s].map((card) => (
                       <motion.li key={card.id} layout={!reduce && animate} layoutId={reduce || !animate ? undefined : `deal-${card.id}`} transition={{ duration: 0.15, ease: EASE }}
                         onPointerDown={(e) => onDown(e, card)}
-                        className={cn("relative rounded-sm border border-line bg-surface p-2.5 shadow-1", canMove && "cursor-grab active:cursor-grabbing", drag?.id === card.id && "opacity-40")}>
+                        className={cn("relative rounded-[14px] border border-line bg-surface p-3 shadow-1 transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-2", canMove && "cursor-grab active:cursor-grabbing", drag?.id === card.id && "opacity-40")}>
                         {cardBody(card)}
                       </motion.li>
                     ))}
@@ -289,6 +291,45 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
         </>
       )}
 
+      <AnimatePresence>
+        {panel && (() => {
+          const card = items.find((x) => x.id === panel.id) ?? panel;
+          const idx = DEAL_STAGES.indexOf(card.stage);
+          const nextKey = outcomeOf(card.stage) === "open" ? DEAL_STAGES.slice(idx + 1).find((k) => outcomeOf(k) !== "lost") : undefined;
+          return (
+            <>
+              <motion.div key="scrim" className="fixed inset-0 z-40 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setPanel(null)} />
+              <motion.aside key="panel" role="dialog" aria-label={`${card.firm} deal details`} className="fixed inset-y-3 end-3 z-50 flex w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-[24px] border border-line bg-surface shadow-2"
+                initial={{ x: 48, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 48, opacity: 0 }} transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                onKeyDown={(e) => e.key === "Escape" && setPanel(null)}>
+                <div className="flex items-start justify-between gap-3 border-b border-line p-5">
+                  <div className="min-w-0">
+                    <div className="text-[12px] text-ink-3">Deal</div>
+                    <h2 className="truncate text-[20px] font-semibold tracking-[-0.01em] text-ink">{card.firm}</h2>
+                    <div className="mt-1"><DealStageBadge stage={card.stage} /></div>
+                  </div>
+                  <button type="button" autoFocus aria-label="Close details" onClick={() => setPanel(null)} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-paper-2">✕</button>
+                </div>
+                <dl className="grid flex-1 content-start gap-4 overflow-y-auto p-5 text-[13px]">
+                  <div><dt className="text-ink-3">Value</dt><dd className="num-mono text-[26px] font-semibold text-ink">{inr(card.value)}</dd></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div><dt className="text-ink-3">Owner</dt><dd className="mt-1 inline-flex items-center gap-1.5 text-ink"><Avatar name={card.owner} size={22} />{card.owner}</dd></div>
+                    <div><dt className="text-ink-3">In this stage</dt><dd className={cn("mt-1 text-ink num", card.days > (card.slaDays ?? DEFAULT_STAGE_MAX_DAYS) && "font-medium text-danger")}>{card.days} {card.days === 1 ? "day" : "days"}</dd></div>
+                    <div><dt className="text-ink-3">Expected close</dt><dd className="mt-1 text-ink num">{fmtDate(card.close)}</dd></div>
+                    {card.next && <div><dt className="text-ink-3">Next step</dt><dd className={cn("mt-1 num", card.nextOverdue ? "font-medium text-danger" : "text-ink")}>{fmtDate(card.next)}{card.nextOverdue ? " (overdue)" : ""}</dd></div>}
+                  </div>
+                  {!masked && card.contact && <div><dt className="text-ink-3">Contact</dt><dd className="mt-1 text-ink">{card.contact}</dd></div>}
+                  <div><dt className="text-ink-3">Details</dt><dd className="mt-1 text-ink">{card.stayLine ?? pl.seatsLine(card.seats, card.plan)}</dd></div>
+                </dl>
+                <div className="grid gap-2 border-t border-line p-4">
+                  {nextKey && canMove && <Button variant="primary" size="lg" onClick={() => { request(card, nextKey as DealStage); setPanel(null); }}>Move to {DEAL_STAGE_LABEL[nextKey]}</Button>}
+                  {!masked && <Link href={`/leads/${card.leadId}`} className="inline-flex h-11 items-center justify-center rounded-[12px] border border-line text-[14px] font-medium text-ink hover:bg-paper-2">Open lead and log activity</Link>}
+                </div>
+              </motion.aside>
+            </>
+          );
+        })()}
+      </AnimatePresence>
       <Dialog open={dlg?.kind === "won"} onOpenChange={(o) => !o && setDlg(null)}>
         {dlg?.kind === "won" && (
           <DialogContent title={pl.wonTitle(dlg.card.firm)} description={pl.wonDesc}>
