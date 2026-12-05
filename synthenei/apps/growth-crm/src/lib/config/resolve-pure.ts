@@ -17,5 +17,7 @@ export const presetOfTenant = (tenantId: string): PresetId => {
 export function resolveEffective(tenantId: string, overrides: ConfigOverrides | undefined): TenantConfig {
   const base = presetConfig(overrides?.preset ?? presetOfTenant(tenantId), brandDefaults(tenantId));
   const merged = deepMerge(base, overrides);
+  // Organisations created before they chose an industry set stored the generic "Demo done" funnel step; it is a default, not a rename.
+  if (base.preset !== "legal" && merged.vocabulary.funnel.demo_done === "Demo done") merged.vocabulary.funnel = { ...merged.vocabulary.funnel, demo_done: base.vocabulary.funnel.demo_done };
   return validateEffective(merged).length ? base : merged;
 }

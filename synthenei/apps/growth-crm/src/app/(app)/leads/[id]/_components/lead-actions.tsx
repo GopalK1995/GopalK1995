@@ -20,7 +20,7 @@ import { usePerm } from "../../_components/perm";
 import { Input } from "@/components/ui/form";
 import { Select } from "@/components/ui/controls";
 
-type LeadInfo = { id: string; name: string; firm: string; email: string; consentWa: boolean; ownerId: string | null; today: string; tomorrow: string; version?: number | null };
+type LeadInfo = { id: string; name: string; firm: string; accountName?: string; email: string; consentWa: boolean; ownerId: string | null; today: string; tomorrow: string; version?: number | null };
 const Lbl = ({ t, children, className }: { t: string; children: ReactNode; className?: string }) => (
   <label className={cn("block", className)}><span className="mb-1 block text-[12px] font-medium text-ink-2">{t}</span>{children}</label>
 );
@@ -127,7 +127,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
             e.preventDefault(); const f = new FormData(e.currentTarget); const subject = String(f.get("subject"));
             run(() => logEmail(lead.id, subject));
           }}>
-            <Lbl t="Subject"><Input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.firm)} /></Lbl>
+            <Lbl t="Subject"><Input name="subject" required className={field} defaultValue={la.emailSubject(tenantName, lead.accountName ?? lead.firm)} /></Lbl>
             <Lbl t="Message (draft, edit before sending)"><textarea name="body" className={cn(field, "h-28 py-2")} defaultValue={la.emailBody(first, tenantName)} /></Lbl>
             {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
             <div className="flex flex-wrap justify-end gap-2 pt-1">
@@ -144,7 +144,7 @@ export function LeadActions({ lead, owners }: { lead: LeadInfo; owners: { id: st
       </Dialog>
 
       <Dialog open={dlg === "demo"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title={la.demoTitle} description={la.demoDesc(lead.firm)}>
+        <DialogContent title={la.demoTitle} description={la.demoDesc(lead.accountName ?? lead.firm)}>
           <form className="space-y-3" onSubmit={(e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget);
             run(() => scheduleDemo(lead.id, { date: String(f.get("date")), time: String(f.get("time")), minutes: Number(f.get("minutes")), mode: String(f.get("mode")) }));
