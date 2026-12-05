@@ -33,7 +33,8 @@ export function RulerChart({ points, today, aria, caption, dayHeader, labels, ta
 export function PairedChart({ data, aLabel, bLabel, aria, caption, weekHeader, tableLabels, single }: {
   data: PairedPoint[]; aLabel: string; bLabel: string; aria: string; caption: string; weekHeader: string; tableLabels: ChartTableLabels;
   /** Copy for fewer than two weeks of data (UX2-04): a labelled stat instead of a lone dot. */
-  single?: { one: (week: string) => string; note: string; none: string };
+  /** Plain strings only (this is a client component): `one` holds a "{week}" placeholder. */
+  single?: { one: string; note: string; none: string };
 }) {
   const cols: TableColumn[] = [{ key: "week", header: weekHeader }, { key: "a", header: aLabel, format: "num" }, { key: "b", header: bLabel, format: "num" }];
   const points = data.filter((d) => d.a !== null || d.b !== null);
@@ -45,7 +46,7 @@ export function PairedChart({ data, aLabel, bLabel, aria, caption, weekHeader, t
         <div data-testid="pvo-single" className="rounded-sm border border-line px-4 py-3">
           {points.length === 0 ? <p className="text-[13px] text-ink-3">{single.none}</p> : (
             <>
-              <div className="text-[12px] font-medium text-ink-3">{single.one(points[0].week)}</div>
+              <div className="text-[12px] font-medium text-ink-3">{single.one.replace("{week}", points[0].week)}</div>
               <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
                 {([["a", aLabel], ["b", bLabel]] as const).filter(([k]) => points[0][k] !== null).map(([k, name]) => (
                   <div key={k}><dt className="text-[12px] text-ink-3">{name}</dt><dd className="num-mono text-[22px] font-bold leading-7 text-ink">{num(points[0][k] as number, loc)}</dd></div>

@@ -48,7 +48,7 @@ export async function PvoSection({ t, campaigns, days, leads, now, range, tableL
           <div className="min-w-0 lg:col-span-5"><PaidOrganicTable t={t} data={pvo} /></div>
           <div className="min-w-0 lg:col-span-7">
             <h3 className="mb-2 text-[13px] font-semibold text-ink">{t("pvoWeeklyTitle")}</h3>
-            <PairedChart data={pvo.weekly} aLabel={t("paid")} bLabel={t("organic")} aria={t("pvoWeeklyAria")} caption={t("pvoWeeklyCaption")} weekHeader={t("colWeek")} tableLabels={tableLabels} single={{ one: (week) => t("pvoWeeklyOne", { week }), note: t("pvoWeeklyOneNote"), none: t("pvoWeeklyNone") }} />
+            <PairedChart data={pvo.weekly} aLabel={t("paid")} bLabel={t("organic")} aria={t("pvoWeeklyAria")} caption={t("pvoWeeklyCaption")} weekHeader={t("colWeek")} tableLabels={tableLabels} single={{ one: t("pvoWeeklyOne", { week: "{week}" }), note: t("pvoWeeklyOneNote"), none: t("pvoWeeklyNone") }} />
           </div>
         </div>
       </section>
