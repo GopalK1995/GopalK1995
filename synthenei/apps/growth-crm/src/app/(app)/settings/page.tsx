@@ -43,6 +43,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   // AUD-126: /settings has no stub landing. Members and the audit log have their own pages (also in the menu); no tab means the role's first real page.
   if (!session.demo && sp.tab === "users") redirect("/settings/roles");
   if (!session.demo && sp.tab === "audit") redirect("/settings/audit");
+  // UX2-01: workspace-configuration sections are addressable (?tab=stages, ?tab=data, ?tab=target ...) instead of falling back to Wording.
+  const SECTION_ALIAS: Record<string, string> = { wording: "wording", stages: "stages", categories: "categories", modules: "modules", dashboard: "dashboard", data: "data", import: "data", hours: "data", target: "data", targets: "data", history: "history" };
+  if (sp.tab && SECTION_ALIAS[sp.tab] && allowed.includes("config")) redirect(`/settings?tab=config&section=${SECTION_ALIAS[sp.tab]}${sp.tab.startsWith("target") ? "#monthly-target" : ""}`);
   let tab = sp.tab ?? "";
   if (!allowed.includes(tab)) {
     // No (or a forbidden) tab: open the role's first real page. A page inside /settings renders in place; another route is a redirect.
