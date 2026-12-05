@@ -8,7 +8,7 @@ export function PageHeader({ title, sub, actions, eyebrow, children }: { title: 
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h1 className="text-[18px] font-semibold leading-6 tracking-[-0.01em] text-ink">{title}</h1>
-          {eyebrow && <div className="text-[13px] font-medium text-ink-3">{eyebrow}</div>}
+          {eyebrow && eyebrow !== title && <div className="text-[13px] font-medium text-ink-3">{eyebrow}</div>}
         </div>
         {sub && <p className="sr-only">{sub}</p>}
         {children}
