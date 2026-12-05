@@ -146,7 +146,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
       {nextCampaign && <div className="mb-4">{nextCampaign}</div>}
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <StaggerItem className="order-2 grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
+        <StaggerItem className={`${scatter.points.length ? "order-2" : "order-1"} grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
           <Kpi label={`Spend · ${range.short}`} metric="M8" value={k.cur.spend} format="inrCompact" spark={k.spendW} foot={<>{Number.isFinite(k.d.spend) ? `${k.d.spend >= 0 ? "+" : "−"}${pct(Math.abs(k.d.spend), 1)} vs ${range.prior}` : "no prior period"} · {inrCompact(tot.spend)} in {range.short}</>} />
           <Kpi label={m.kLeads} metric="M9" value={k.cur.leads} spark={k.leadsW} delta={k.d.leads} deltaLabel="" foot={<>vs {range.prior} · {tot.leads} in {range.short} · campaign-attributed, of {leads90.length} leads in total (IST)</>} />
           <Kpi label={m.kCpl} metric="M9" value={k.cur.cpl} format="inr" spark={k.cplW} delta={k.d.cpl} deltaLabel="" goodWhen="down" foot={<>vs {range.prior} · first touch</>} />
@@ -154,7 +154,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Kpi label={m.kCpd} metric="M11" value={k.cur.cpd} format="inr" spark={k.cpdW} delta={k.d.cpd} deltaLabel="" goodWhen="down" className="col-span-2 lg:col-span-1" foot={<>vs {range.prior} · {inrCompact(ratio(tot.spend, tot.demos))} over {range.short}</>} />
         </StaggerItem>
 
-        <StaggerItem className="order-1 lg:col-span-12">
+        <StaggerItem className={`${scatter.points.length ? "order-1" : "order-2"} lg:col-span-12`}>
           <Card>
             <CardBody>
               <SpendLeads points={scatter.points} medianCpl={scatter.medianCpl} excluded={scatter.excluded} period={range.short} title={`Spend against ${m.th.leads.toLowerCase()}`}
