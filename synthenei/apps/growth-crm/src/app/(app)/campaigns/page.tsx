@@ -146,7 +146,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
       {nextCampaign && <div className="mb-4">{nextCampaign}</div>}
 
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <StaggerItem className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
+        <StaggerItem className="order-2 grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-5 max-sm:[&_svg[preserveAspectRatio]]:hidden max-sm:[&>div]:p-3 max-sm:[&_.text-\[26px\]]:text-[20px]">
           <Kpi label={`Spend · ${range.short}`} metric="M8" value={k.cur.spend} format="inrCompact" spark={k.spendW} foot={<>{Number.isFinite(k.d.spend) ? `${k.d.spend >= 0 ? "+" : "−"}${pct(Math.abs(k.d.spend), 1)} vs ${range.prior}` : "no prior period"} · {inrCompact(tot.spend)} in {range.short}</>} />
           <Kpi label={m.kLeads} metric="M9" value={k.cur.leads} spark={k.leadsW} delta={k.d.leads} deltaLabel="" foot={<>vs {range.prior} · {tot.leads} in {range.short} · campaign-attributed, of {leads90.length} leads in total (IST)</>} />
           <Kpi label={m.kCpl} metric="M9" value={k.cur.cpl} format="inr" spark={k.cplW} delta={k.d.cpl} deltaLabel="" goodWhen="down" foot={<>vs {range.prior} · first touch</>} />
@@ -154,7 +154,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           <Kpi label={m.kCpd} metric="M11" value={k.cur.cpd} format="inr" spark={k.cpdW} delta={k.d.cpd} deltaLabel="" goodWhen="down" className="col-span-2 lg:col-span-1" foot={<>vs {range.prior} · {inrCompact(ratio(tot.spend, tot.demos))} over {range.short}</>} />
         </StaggerItem>
 
-        <StaggerItem className="lg:col-span-12">
+        <StaggerItem className="order-1 lg:col-span-12">
           <Card>
             <CardBody>
               <SpendLeads points={scatter.points} medianCpl={scatter.medianCpl} excluded={scatter.excluded} period={range.short} title={`Spend against ${m.th.leads.toLowerCase()}`}
@@ -163,7 +163,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           </Card>
         </StaggerItem>
 
-        <StaggerItem className="lg:col-span-7">
+        <StaggerItem className="order-4 lg:col-span-7">
           <Card className="h-full">
             <CardHeader title={m.cheapest} sub={m.cheapestSub} />
             <CardBody>
@@ -172,7 +172,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
             </CardBody>
           </Card>
         </StaggerItem>
-        <StaggerItem className="lg:col-span-5">
+        <StaggerItem className="order-5 lg:col-span-5">
           <Card className="h-full">
             <CardHeader title="Where did the spend go?" sub={`Share of spend by channel, ${range.short}`} />
             <CardBody>
@@ -191,14 +191,14 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
           </Card>
         </StaggerItem>
 
-        <StaggerItem className="lg:col-span-12">
+        <StaggerItem className="order-3 lg:col-span-12">
           <Card>
             <CardHeader title="All campaigns" sub={`${campaigns.filter((c) => c.status === "live").length} live of ${campaigns.length}. Sorted by CRM leads, ${range.label}.`} />
             <DataTable rows={ranked} columns={cols} rowKey={(s) => s.id} minWidth={1160} caption={m.tableCaption} />
           </Card>
         </StaggerItem>
 
-        <StaggerItem className="lg:col-span-7">
+        <StaggerItem className="order-6 lg:col-span-7">
           <Card className="h-full">
             <CardHeader title="How do campaigns differ in reach profile?" sub="Reach, engagement, CTR, lead rate and cost efficiency, scored 0–100 by position among campaigns. Pick up to 3." />
             <CardBody>
@@ -206,7 +206,7 @@ export default async function Campaigns({ searchParams }: { searchParams?: Promi
             </CardBody>
           </Card>
         </StaggerItem>
-        <StaggerItem className="lg:col-span-5">
+        <StaggerItem className="order-7 lg:col-span-5">
           <Card className="h-full">
             <CardHeader title="Imports and sources"  sub="Platform rows arrive by CSV export. Not connected = no live link to the platform yet; open Integrations to connect." />
             <CardBody className="space-y-0 px-0 sm:px-0">
