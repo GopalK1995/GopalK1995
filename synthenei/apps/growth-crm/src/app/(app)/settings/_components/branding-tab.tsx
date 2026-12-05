@@ -39,7 +39,8 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
   const minRatio = Math.min(...checks.map((c) => c.value));
   const passes = checks.every((c) => c.value >= c.min);
   const dirty = name !== brand.name || product !== brand.product || hue !== brand.hue;
-  const reason = support ? "Not available in a support session." : !tenant.isPrimaryOwner ? `Only the tenant's primary owner (${primaryOwnerName}) can change branding.` : "Only the Owner can change branding.";
+  const who = primaryOwnerName && primaryOwnerName !== "the primary owner" ? primaryOwnerName : "the person who created this workspace";
+  const reason = support ? "Not available in a support session." : !tenant.isPrimaryOwner ? `Only the primary owner (${who}) can change branding and fonts. Other Owners can look but not save.` : "Only the Owner can change branding.";
 
   const save = () => start(async () => {
     const r = await saveBranding({ name, product, hue });
@@ -53,7 +54,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
       <div className="lg:col-span-12">
         <p className="flex items-start gap-2 rounded-sm border border-line bg-surface px-3 py-2 text-[12px] leading-[18px] text-ink-2">
           <Info className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
-          <span><span className="font-medium text-ink">Applies to all {tenantName} workspaces ({workspaceCount}).</span> {editable ? "Changes preview live across the app; Save keeps them." : `${reason} You are seeing a read-only preview.`}</span>
+          <span><span className="font-medium text-ink">Applies to all {tenantName} workspaces ({workspaceCount}).</span> {editable ? "Changes preview live across the app; Save keeps them." : reason}</span>
         </p>
       </div>
 
@@ -119,7 +120,7 @@ export function BrandingTab({ tenantName, workspaceCount, primaryOwnerName, defa
                 <Button variant="primary" disabled={!dirty || pending} onClick={save}>{pending ? "Saving" : "Save branding"}</Button>
               </>
             ) : (
-              <Tip content={reason}><span tabIndex={0} className="inline-flex"><Button variant="primary" disabled>Save branding</Button></span></Tip>
+              <Tip content="Read only"><span tabIndex={0} className="inline-flex"><Button variant="primary" disabled>Save branding</Button></span></Tip>
             )}
           </div>
         </CardBody>
@@ -167,7 +168,8 @@ function BrandPreview({ hue, name, product }: { hue: number; name: string; produ
           <span className="truncate text-[12px] font-semibold text-ink">{vv.n.lead.many.charAt(0).toUpperCase() + vv.n.lead.many.slice(1)} this week</span>
           <span className="inline-flex h-7 shrink-0 items-center rounded-sm bg-accent px-3 text-12 font-medium text-accent-ink">{st.newBtn}</span>
         </div>
-        <div className="flex h-[96px] items-end gap-3 border-b border-line">
+        <div className="text-12 text-ink-3">Sample chart, not your data</div>
+        <div className="flex h-[80px] items-end gap-3 border-b border-line">
           {[40, 65, 50, 85].map((v, i) => <span key={i} className="flex-1 rounded-t-[3px] bg-chart-1" style={{ height: `${v}%`, opacity: i === 3 ? 1 : 0.55 }} />)}
         </div>
       </div>

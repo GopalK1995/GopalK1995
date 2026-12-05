@@ -2,7 +2,7 @@
 // hard-coded industry word. Pure module: importable from client and server.
 import { PRESETS } from "../vertical";
 import { makeRewriter } from "./rewrite";
-import { TILE_CATALOGUE, type PresetId, type TenantConfig } from "./types";
+import type { PresetId, TenantConfig } from "./types";
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -24,7 +24,6 @@ export function wordingRewriter(cfg: Pick<TenantConfig, "preset" | "vocabulary">
   if (PRESETS[cfg.preset].base !== "general") return null;
   return makeRewriter({ lead: { one: "lead", many: "leads" }, demo: { one: "demo", many: "demos" }, firm: { one: "account", many: "accounts" } }, cfg.vocabulary.n);
 }
-export const tileLabel = (id: string, rw: ((s: string) => string) | null) => { const l = TILE_CATALOGUE.find((x) => x.id === id)?.label ?? id; return rw ? rw(l) : l; };
 export const chartLabel = (id: string, rw: ((s: string) => string) | null) => { const l = CHART_NAMES[id] ?? id; return rw ? rw(l) : l; };
 
 /** Module name and one-line description, using the workspace's own words for accounts. */

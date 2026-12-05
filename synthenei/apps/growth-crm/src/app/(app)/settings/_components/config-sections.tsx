@@ -1,7 +1,7 @@
 "use client";
 // The seven editors. Each one edits a draft of its slice of the effective config, previews it live, and saves a
 // patch of that slice only. Wording, Stages, Categories, Modules, Dashboard, Branding and fonts, Data and import.
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, Info, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,8 @@ import { brandScope } from "@/components/brand/scope";
 import { HueNotice } from "@/components/brand/hue-notice";
 import { TenantMonogram } from "@/components/brand/tenant-monogram";
 import { CountTag, Field, GroupHead, ListEditor, SaveBar, SectionLayout, Toggle, inputCls, lockedWhy, selectCls, useCfg, useSection } from "./config-shared";
-import { categoryTerms, chartLabel, moduleText, tileApplies, tileLabel as tileName, wordingRewriter } from "@/lib/config/labels";
+import { categoryTerms, chartLabel, moduleText, tileApplies, wordingRewriter } from "@/lib/config/labels";
+import { tileLabelFor } from "@/lib/config/tile-labels";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const Note = ({ children }: { children: React.ReactNode }) => (
@@ -139,7 +140,7 @@ export function StagesSection() {
 export function CategoriesSection() {
   const { access, base } = useCfg(); const a = access.taxonomies, ed = a === "edit";
   const s = useSection((c) => c.taxonomies, (d) => ({ taxonomies: d }), ["taxonomies"]);
-  const d = s.draft;
+  const d = s.draft, terms = categoryTerms(base);
   const set = (f: (x: typeof d) => void) => s.setDraft((p) => { const x = structuredClone(p); f(x); return x; });
   const slug = (label: string, used: string[]) => { const b = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28) || "reason"; let id = /^[a-z]/.test(b) ? b : `r_${b}`; while (used.includes(id)) id += "_x"; return id.slice(0, 32); };
   return (
@@ -148,29 +149,29 @@ export function CategoriesSection() {
         <div><div className="eyebrow mb-1">Size</div>{Object.values(d.partySize).join(" · ")}</div>
         <div><div className="eyebrow mb-1">Channels</div>{Object.values(d.channelFamily).join(" · ")}</div>
         <div><div className="eyebrow mb-1">Lost reasons</div>{d.lost.map((r) => r[1]).join(" · ")}</div>
-        <div><div className="eyebrow mb-1">Rooms or products</div>{d.plans.filter(Boolean).join(" · ") || "None"}</div>
-        <div><div className="eyebrow mb-1">Categories</div>{d.interests.filter(Boolean).join(" · ") || "None"}</div>
+        <div><div className="eyebrow mb-1">{terms.plans.title}</div>{d.plans.filter(Boolean).join(" · ") || "None"}</div>
+        <div><div className="eyebrow mb-1">{terms.interests.title}</div>{d.interests.filter(Boolean).join(" · ") || "None"}</div>
       </div>}>
       <fieldset disabled={!ed} className="flex flex-col gap-5 disabled:opacity-100">
-        <div><div className="eyebrow mb-2">Size buckets (the buckets themselves are fixed; rename them)</div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div><GroupHead title="Size buckets" hint="The buckets themselves are fixed. Rename how each one reads." /><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {FIRM_SIZE_IDS.map((k) => <Field key={k} label={`Bucket ${k}`}><input value={d.partySize[k]} maxLength={32} onChange={(e) => set((x) => { x.partySize[k] = e.target.value; })} className={inputCls} /></Field>)}
         </div></div>
-        <div><div className="eyebrow mb-2">Channel names</div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div><GroupHead title="Channel names" /><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {CHANNEL_FAMILY_IDS.map((k) => <Field key={k} label={k}><input value={d.channelFamily[k] ?? ""} maxLength={32} onChange={(e) => set((x) => { x.channelFamily[k] = e.target.value; })} className={inputCls} /></Field>)}
         </div></div>
-        <div><div className="eyebrow mb-2">Lost reasons</div>
+        <div><GroupHead title="Lost reasons" hint="Offered when a record is marked lost." />
           <div className="flex flex-col gap-2">
             {d.lost.map(([id, label], i) => (
               <div key={id} className="flex items-center gap-2">
                 <input aria-label={`Lost reason ${i + 1}`} value={label} maxLength={40} onChange={(e) => set((x) => { x.lost[i][1] = e.target.value; })} className={cn(inputCls, "min-w-0 flex-1")} />
-                <Button size="sm" variant="ghost" disabled={d.lost.length <= 1} aria-label={`Remove ${label}`} onClick={() => set((x) => { x.lost.splice(i, 1); })}>Remove</Button>
+                <Button size="sm" variant="ghost" disabled={d.lost.length <= 1} aria-label={`Remove ${label.trim() ? label : `lost reason ${i + 1}`}`} onClick={() => set((x) => { x.lost.splice(i, 1); })}>Remove</Button>
               </div>
             ))}
-            <div><Button size="sm" disabled={d.lost.length >= 12} onClick={() => set((x) => { x.lost.push([slug(`reason ${x.lost.length + 1}`, x.lost.map((r) => r[0])), `Reason ${x.lost.length + 1}`]); })}>Add reason</Button><span className="ms-2 text-[12px] text-ink-3">{d.lost.length} of 12</span></div>
+            <div><Button size="sm" disabled={d.lost.length >= 12} onClick={() => set((x) => { x.lost.push([slug(`reason ${x.lost.length + 1}`, x.lost.map((r) => r[0])), `Reason ${x.lost.length + 1}`]); })}>Add reason</Button><CountTag n={d.lost.length} max={12} /></div>
           </div>
         </div>
-        <div><div className="eyebrow mb-2">Rooms or products ({base.vocabulary.n.deal.one} form)</div><ListEditor items={d.plans} onChange={(x) => set((y) => { y.plans = x; })} max={20} label="Room or product" disabled={!ed} /></div>
-        <div><div className="eyebrow mb-2">Categories (trip types or practice areas)</div><ListEditor items={d.interests} onChange={(x) => set((y) => { y.interests = x; })} max={20} label="Category" disabled={!ed} /></div>
+        <div><GroupHead title={terms.plans.title} hint={terms.planHint} /><ListEditor items={d.plans} onChange={(x) => set((y) => { y.plans = x; })} max={20} label={terms.plans.item} addLabel={`Add ${terms.plans.item.toLowerCase()}`} disabled={!ed} /></div>
+        <div><GroupHead title={terms.interests.title} hint={terms.interestHint} /><ListEditor items={d.interests} onChange={(x) => set((y) => { y.interests = x; })} max={20} label={terms.interests.item} addLabel={`Add ${terms.interests.item.toLowerCase()}`} disabled={!ed} /></div>
       </fieldset>
       <SaveBar s={s} editable={ed} why={lockedWhy(a)} />
     </SectionLayout>
@@ -178,15 +179,13 @@ export function CategoriesSection() {
 }
 
 // ------------------------------------------------------------------------------------------------ modules
-const MODULE_LABEL: Record<ModuleId, [string, string]> = {
-  inbox: ["Inbox", "WhatsApp and email conversations"], ai: ["Copilot", "Questions about your own numbers"], integrations: ["Integrations", "Connections to channels and tools"],
-  audience: ["Audience", "Segments and who responds"], analytics: ["Web analytics", "Site traffic and attribution"], tasks: ["Tasks", "Follow-ups and reminders"],
-  accounts: ["Accounts", "Organisations and repeat customers"], campaigns: ["Campaigns", "Spend, reach and cost per result"], "data-health": ["Data health", "Sync status and backups"],
-};
 export function ModulesSection() {
-  const { access, scope, moduleLocks } = useCfg(); const a = access.modules, ed = a === "edit";
+  const { access, scope, moduleLocks, base, preset } = useCfg(); const a = access.modules, ed = a === "edit";
+  const MODULE_LABEL = Object.fromEntries(MODULE_IDS.map((m) => [m, moduleText(m, base)])) as Record<ModuleId, [string, string]>;
   const s = useSection((c) => ({ modules: c.modules, features: c.features, modulesLocked: c.modulesLocked }), (d) => ({ modules: d.modules, ...(scope === "platform" ? { features: d.features, modulesLocked: d.modulesLocked } : {}) }), ["modules", ...(scope === "platform" ? (["features", "modulesLocked"] as const) : [])]);
   const d = s.draft, fa = access.verticalFeatures, la = access.modulesLock;
+  // Features that belong to another industry are hidden for the workspace; the platform operator still sees them all.
+  const features = ([["ecourts", "eCourts lookups", "Court case status and hearing dates"], ["hearings", "Hearings calendar", "Hearing dates on leads and accounts"]] as const).filter(([k]) => scope === "platform" || preset.features[k] || base.features[k]);
   return (
     <SectionLayout title="Modules" sub="Switch off what you do not use. A switched-off module disappears from the menu and its pages are blocked." note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
       preview={<div className="rounded-sm border border-line bg-navy-900 p-3">{MODULE_IDS.map((m) => <div key={m} className={cn("h-7 truncate px-2 text-[12px] leading-7", d.modules[m] ? "text-navy-ink" : "text-navy-ink-3 line-through")}>{MODULE_LABEL[m][0]}</div>)}</div>}>
@@ -203,16 +202,16 @@ export function ModulesSection() {
           );
         })}
       </ul>
-      <div className="mt-4"><div className="eyebrow mb-2">Vertical-only features</div>
+      {features.length > 0 && <div className="mt-4"><GroupHead title="Industry-specific features" hint={scope === "platform" ? undefined : "Set by the platform operator for this workspace."} />
         <ul className="rounded-sm border border-line">
-          {([["ecourts", "eCourts lookups", "Court case status and hearing dates (legal)"], ["hearings", "Hearings calendar", "Hearing dates on leads and accounts (legal)"]] as const).map(([k, label, hint]) => (
+          {features.map(([k, label, hint]) => (
             <li key={k} className="flex items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0">
-              <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-ink">{label}</div><div className="text-[12px] text-ink-3">{scope === "platform" ? hint : "Only the platform operator can change this."}</div></div>
+              <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-ink">{label}</div><div className="text-[12px] text-ink-3">{hint}</div></div>
               <Toggle checked={d.features[k]} disabled={!ed || scope !== "platform" || fa !== "edit"} label={label} onChange={(v) => s.setDraft((p) => ({ ...p, features: { ...p.features, [k]: v } }))} />
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
       <SaveBar s={s} editable={ed} why={lockedWhy(a)} />
     </SectionLayout>
   );
@@ -220,27 +219,32 @@ export function ModulesSection() {
 
 // ------------------------------------------------------------------------------------------------ dashboard
 export function DashboardSection() {
-  const { access, scope, base } = useCfg(); const a = access.dashboard, ed = a === "edit", ca = access.tileCatalogue;
+  const { access, scope, base, tenantId } = useCfg(); const a = access.dashboard, ed = a === "edit", ca = access.tileCatalogue;
   const s = useSection((c) => c.dashboard, (d) => ({ dashboard: scope === "platform" ? d : { kpiTiles: d.kpiTiles, charts: d.charts } }), ["dashboard"]);
   const d = s.draft;
+  // Names are exactly the ones Home shows (shared tile-labels helper), so a rename never drifts between the two pages.
+  const owner = { id: tenantId, config: { preset: base.preset, n: base.vocabulary.n } } as Parameters<typeof tileLabelFor>[1];
+  const tileName = (id: string) => tileLabelFor(id, owner);
+  const rw = wordingRewriter(base);
   const allowed = TILE_CATALOGUE.filter((t) => t.base || d.catalogueExtra.includes(t.id));
-  const tileLabel = (id: string) => TILE_CATALOGUE.find((t) => t.id === id)?.label ?? id;
+  // A tenant only sees metrics that make sense for its preset; the platform operator sees the whole catalogue.
+  const catalogue = TILE_CATALOGUE.filter((t) => scope === "platform" || tileApplies(t.id, base.preset) || d.catalogueExtra.includes(t.id));
   const issues = validateEffective({ ...base, dashboard: d }).filter((i) => i.path.startsWith("dashboard")).map((i) => i.message);
   if (new Set(d.kpiTiles).size !== d.kpiTiles.length) issues.push("Each headline tile can appear once.");
   return (
     <SectionLayout title="Dashboard" sub="The four headline tiles and the charts on Home" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
-      preview={<div className="flex flex-col gap-3"><div className="grid grid-cols-2 gap-2">{d.kpiTiles.map((id, i) => <div key={i} className="rounded-sm border border-line px-3 py-2"><div className="truncate text-12 text-ink-3">{tileLabel(id)}</div><div className="mt-1 text-[18px] font-semibold text-ink num">{["₹4.2L", "38", "21%", "₹1,950"][i]}</div></div>)}</div>
-        <div className="text-[12px] text-ink-2">{CHART_CATALOGUE.filter((c) => d.charts.includes(c.id)).map((c) => c.label).join(" · ") || "No charts"}</div></div>}>
+      preview={<div className="flex flex-col gap-3"><Badge tone="showcase" className="self-start">Sample preview, not your data</Badge><div className="grid grid-cols-2 gap-2">{d.kpiTiles.map((id, i) => <div key={i} className="rounded-sm border border-line px-3 py-2"><div className="truncate text-12 text-ink-3">{tileName(id)}</div><div className="mt-1 text-[18px] font-semibold text-ink num"><span className="sr-only">Sample </span>{["₹4.2L", "38", "21%", "₹1,950"][i]}</div></div>)}</div>
+        <div className="text-[12px] text-ink-2">{CHART_CATALOGUE.filter((c) => d.charts.includes(c.id)).map((c) => chartLabel(c.id, rw)).join(" · ") || "No charts"}</div></div>}>
       <fieldset disabled={!ed} className="flex flex-col gap-5 disabled:opacity-100">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {d.kpiTiles.map((id, i) => <Field key={i} label={`Headline tile ${i + 1}`}><select value={id} onChange={(e) => s.setDraft((p) => ({ ...p, kpiTiles: p.kpiTiles.map((x, j) => (j === i ? e.target.value : x)) }))} className={cn(selectCls, "w-full")}>{allowed.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></Field>)}
+          {d.kpiTiles.map((id, i) => <Field key={i} label={`Headline tile ${i + 1}`}><select value={id} onChange={(e) => s.setDraft((p) => ({ ...p, kpiTiles: p.kpiTiles.map((x, j) => (j === i ? e.target.value : x)) }))} className={cn(selectCls, "w-full")}>{allowed.filter((t) => scope === "platform" || tileApplies(t.id, base.preset) || t.id === id).map((t) => <option key={t.id} value={t.id}>{tileName(t.id)}</option>)}</select></Field>)}
         </div>
-        <div><div className="eyebrow mb-2">Charts</div><div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          {CHART_CATALOGUE.map((c) => <label key={c.id} className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={d.charts.includes(c.id)} onChange={(e) => s.setDraft((p) => ({ ...p, charts: e.target.checked ? [...p.charts, c.id] : p.charts.filter((x) => x !== c.id) }))} />{c.label}</label>)}
+        <div><GroupHead title="Charts" /><div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {CHART_CATALOGUE.map((c) => <label key={c.id} className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={d.charts.includes(c.id)} onChange={(e) => s.setDraft((p) => ({ ...p, charts: e.target.checked ? [...p.charts, c.id] : p.charts.filter((x) => x !== c.id) }))} />{chartLabel(c.id, rw)}</label>)}
         </div></div>
-        <div><div className="eyebrow mb-2">Tile catalogue {scope === "org" && <span className="font-normal normal-case tracking-normal text-ink-3">(extended by the platform operator)</span>}</div>
+        <div><GroupHead title="Metric catalogue" hint={scope === "org" ? "Extended metrics are switched on for a workspace by the platform operator. Greyed ones are not enabled for yours." : undefined} />
           <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {TILE_CATALOGUE.map((t) => <label key={t.id} className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={t.base || d.catalogueExtra.includes(t.id)} disabled={t.base || scope !== "platform" || ca !== "edit" || !ed} onChange={(e) => s.setDraft((p) => ({ ...p, catalogueExtra: e.target.checked ? [...p.catalogueExtra, t.id] : p.catalogueExtra.filter((x) => x !== t.id), kpiTiles: e.target.checked ? p.kpiTiles : p.kpiTiles }))} />{t.label}{!t.base && <Badge tone="outline">Extended</Badge>}</label>)}
+            {catalogue.map((t) => <label key={t.id} className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={t.base || d.catalogueExtra.includes(t.id)} disabled={t.base || scope !== "platform" || ca !== "edit" || !ed} onChange={(e) => s.setDraft((p) => ({ ...p, catalogueExtra: e.target.checked ? [...p.catalogueExtra, t.id] : p.catalogueExtra.filter((x) => x !== t.id) }))} />{tileName(t.id)}{!t.base && <Badge tone="outline">{scope === "platform" || d.catalogueExtra.includes(t.id) ? "Extended" : "Extended, not enabled"}</Badge>}</label>)}
           </div>
         </div>
       </fieldset>
@@ -257,16 +261,19 @@ export function BrandingSection() {
   const d = s.draft;
   const checks = useMemo(() => brandContrastChecks(d.hue), [d.hue]);
   const passes = checks.every((c) => c.value >= c.min);
+  // Shown once, in the note at the top; the save bar only says "Read only". The owner's name is not in the editor's data.
+  const rawWhy = lockedWhy(a) ?? "";
+  const brandWhy = rawWhy.startsWith("Only the primary owner") ? "Only the workspace's primary owner (the person who created it) can change branding and fonts. Owners can look but not save." : rawWhy;
   useEffect(() => { applyBrandHue(d.hue); return () => { applyBrandHue(base.branding.hue); }; }, [d.hue, base.branding.hue]);
   const fontSelect = (which: "heading" | "body", label: string) => (
     <Field label={label}><select value={d.fonts[which]} onChange={(e) => s.setDraft((p) => ({ ...p, fonts: { ...p.fonts, [which]: e.target.value as FontKey } }))} className={cn(selectCls, "w-full")}>{FONT_KEYS.map((k) => <option key={k} value={k}>{FONT_LABEL[k]}</option>)}</select></Field>
   );
   return (
-    <SectionLayout title="Branding and fonts" sub="Name, accent colour and the two fonts used across the app" note={ed ? undefined : <Note>{lockedWhy(a)}</Note>}
+    <SectionLayout title="Branding and fonts" sub="Name, accent colour and the two fonts used across the app" note={ed ? undefined : <Note>{brandWhy}</Note>}
       preview={<div {...brandScope(d.hue)} className="overflow-hidden rounded-md border border-line">
         <div className="flex items-center gap-2 bg-navy-900 p-3"><TenantMonogram letter={d.name.trim()[0]?.toUpperCase() ?? "?"} size={24} radius={4} /><div className="min-w-0"><div className="truncate text-[12px] font-semibold text-navy-ink">{d.name}</div><div className="truncate text-12 text-navy-ink">{d.product}</div></div></div>
         <div className="p-4"><div className="text-[18px] font-semibold leading-6 text-ink" style={{ fontFamily: FONT_STACKS[d.fonts.heading] || "var(--font-ui)" }}>Headings look like this</div>
-          <p className="mt-1 text-[13px] leading-5 text-ink-2" style={{ fontFamily: FONT_STACKS[d.fonts.body] || "var(--font-ui)" }}>Body text, tables and forms use the body font. 1,248 enquiries, ₹4,20,000.</p>
+          <p className="mt-1 text-[13px] leading-5 text-ink-2" style={{ fontFamily: FONT_STACKS[d.fonts.body] || "var(--font-ui)" }}>Body text, tables and forms use the body font. Sample: 1,248 {base.vocabulary.n.lead.many}, ₹4,20,000.</p>
           <span className="mt-3 inline-flex h-8 items-center rounded-sm bg-accent px-3 text-[13px] font-medium text-accent-ink">Primary action</span></div>
       </div>}>
       <fieldset disabled={!ed} className="flex flex-col gap-4 disabled:opacity-100">
@@ -274,7 +281,7 @@ export function BrandingSection() {
           <Field label="Brand name"><input value={d.name} maxLength={40} onChange={(e) => s.setDraft((p) => ({ ...p, name: e.target.value }))} className={inputCls} /></Field>
           <Field label="Product name"><input value={d.product} maxLength={40} onChange={(e) => s.setDraft((p) => ({ ...p, product: e.target.value }))} className={inputCls} /></Field>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{fontSelect("heading", "Heading font")}{fontSelect("body", "Body font")}</div>
+        <div className="grid grid-cols-1 gap-3">{fontSelect("heading", "Heading font")}{fontSelect("body", "Body font")}</div>
         <div>
           <div className="mb-1 flex items-center justify-between"><label htmlFor="cfg-hue" className="text-[12px] font-medium text-ink-2">Accent hue</label><output htmlFor="cfg-hue" className="font-mono text-[12px] text-ink num">{d.hue}°</output></div>
           <input id="cfg-hue" type="range" min={0} max={359} value={d.hue} onChange={(e) => s.setDraft((p) => ({ ...p, hue: Number(e.target.value) }))} className="h-6 w-full cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed" aria-valuetext={`Hue ${d.hue} degrees, ${passes ? "passes" : "fails"} WCAG AA`} />
@@ -286,7 +293,7 @@ export function BrandingSection() {
           <li key={c.key} className="flex items-center justify-between gap-3 text-[12px]"><span className="text-ink-2">{c.label}</span><span className={cn("inline-flex items-center gap-1 font-medium num", ok ? "text-success" : "text-danger")}>{ok ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}{c.value.toFixed(2)}:1 {ok ? "pass" : "fail"}</span></li>); })}</ul>
         <HueNotice hue={d.hue} />
       </section>
-      <SaveBar s={{ ...s, save: s.save }} editable={ed} why={lockedWhy(a)} resetLabel="Reset to tenant default" />
+      <SaveBar s={{ ...s, save: s.save }} editable={ed} why="Read only" resetLabel="Reset to tenant default" />
     </SectionLayout>
   );
 }
@@ -300,21 +307,30 @@ export function DataSection() {
   const d = s.draft, n = base.vocabulary.n;
   const ed = ta === "edit" || sa === "edit" || ia === "edit";
   const noSampleOn = scope === "org" && !base.data.sampleData;
+  const [confirmOff, setConfirmOff] = useState(false);
   return (
     <SectionLayout title="Data and import" sub="Sample data, response targets, business hours and CSV import templates" note={ed ? undefined : <Note>{lockedWhy(ta)}</Note>}
       preview={<div className="flex flex-col gap-3 text-[12px] text-ink-2"><div><div className="eyebrow mb-1">Reply target</div>First reply within {d.slaHours} {d.slaHours === 1 ? "hour" : "hours"}</div><div><div className="eyebrow mb-1">Business hours</div>{d.businessHours.days.map((x) => DAYS[x]).join(", ")} · {d.businessHours.start} to {d.businessHours.end}</div><div><div className="eyebrow mb-1">Target per rep</div>{d.targetPerRepMonthly === null ? "Not set" : `₹${d.targetPerRepMonthly.toLocaleString("en-IN")} a month`}</div><div><div className="eyebrow mb-1">Sample data</div>{d.sampleData ? "Shown" : "Hidden: only your own records appear"}</div></div>}>
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-3 rounded-sm border border-line px-3 py-2.5">
           <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-ink">Show sample data</div><div className="text-[12px] text-ink-3">{scope === "org" ? "Switch off when you start using your own records. Switching it back on is done by the platform operator." : "On for demo tenants, off for real ones."}</div></div>
-          <Toggle checked={d.sampleData} disabled={sa !== "edit" || noSampleOn} label="Show sample data" onChange={(v) => s.setDraft((p) => ({ ...p, sampleData: v }))} />
+          <Toggle checked={d.sampleData} disabled={sa !== "edit" || noSampleOn} label="Show sample data" onChange={(v) => { if (v) { setConfirmOff(false); s.setDraft((p) => ({ ...p, sampleData: true })); } else setConfirmOff(true); }} />
         </div>
+        {confirmOff && (
+          <div role="alertdialog" aria-labelledby="sample-off-title" className="-mt-3 flex flex-col gap-2 rounded-sm border border-warn/40 bg-warn-soft px-3 py-2.5 text-[12px] leading-[18px] text-warn-ink">
+            <div id="sample-off-title" className="font-medium">Turn off sample data?</div>
+            <p>Sample records disappear from every page and only your own records are shown. {scope === "org" ? "Only the platform operator can turn sample data back on, so this is hard to undo." : "You can turn it back on from this screen."} It takes effect when you press Save.</p>
+            <div className="flex gap-2"><Button size="sm" variant="danger" onClick={() => { s.setDraft((p) => ({ ...p, sampleData: false })); setConfirmOff(false); }}>Turn off sample data</Button><Button size="sm" variant="ghost" onClick={() => setConfirmOff(false)}>Keep it on</Button></div>
+          </div>
+        )}
         <fieldset disabled={ta !== "edit"} className="grid grid-cols-1 gap-3 sm:grid-cols-2 disabled:opacity-100">
           <Field label="First-reply target (hours)"><input type="number" min={1} max={72} value={d.slaHours} onChange={(e) => s.setDraft((p) => ({ ...p, slaHours: Math.max(1, Math.min(72, Math.round(Number(e.target.value) || 1))) }))} className={cn(inputCls, "num")} /></Field>
-          <Field label="Monthly target per rep (₹)" hint="Leave empty for no target"><input type="number" min={0} value={d.targetPerRepMonthly ?? ""} onChange={(e) => s.setDraft((p) => ({ ...p, targetPerRepMonthly: e.target.value === "" ? null : Math.max(0, Math.round(Number(e.target.value))) }))} className={cn(inputCls, "num")} /></Field>
+          <Field label="Monthly target per rep (₹)" hint="Same target for every rep; leave empty for no target"><input id="monthly-target" type="number" placeholder="No target" min={0} value={d.targetPerRepMonthly ?? ""} onChange={(e) => s.setDraft((p) => ({ ...p, targetPerRepMonthly: e.target.value === "" ? null : Math.max(0, Math.round(Number(e.target.value))) }))} className={cn(inputCls, "num")} /></Field>
           <Field label="Opens"><input type="time" value={d.businessHours.start} onChange={(e) => s.setDraft((p) => ({ ...p, businessHours: { ...p.businessHours, start: e.target.value } }))} className={inputCls} /></Field>
           <Field label="Closes"><input type="time" value={d.businessHours.end} onChange={(e) => s.setDraft((p) => ({ ...p, businessHours: { ...p.businessHours, end: e.target.value } }))} className={inputCls} /></Field>
           <div className="flex flex-wrap gap-2 sm:col-span-2" role="group" aria-label="Open days">{DAYS.map((nm, i) => <label key={nm} className="flex items-center gap-1 text-[12px] text-ink-2"><input type="checkbox" checked={d.businessHours.days.includes(i)} onChange={(e) => s.setDraft((p) => ({ ...p, businessHours: { ...p.businessHours, days: (e.target.checked ? [...p.businessHours.days, i] : p.businessHours.days.filter((x) => x !== i)).sort() } }))} />{nm}</label>)}</div>
         </fieldset>
+        <SaveBar s={s} editable={ed} why={lockedWhy(ta)} noReset sticky />
         <div>
           <div className="eyebrow mb-2">CSV templates</div>
           <div className="flex flex-col gap-3">
@@ -323,7 +339,6 @@ export function DataSection() {
           <p className="mt-2 text-[12px] text-ink-3">Importing uses the existing import dialog on each page; its column mapping reads these names.</p>
         </div>
       </div>
-      <SaveBar s={s} editable={ed} why={lockedWhy(ta)} noReset />
     </SectionLayout>
   );
 }
