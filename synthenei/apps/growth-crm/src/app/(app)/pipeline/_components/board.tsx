@@ -26,6 +26,7 @@ import { Chart } from "@/components/charts/chart";
 import { Funnel } from "@/components/charts/funnel";
 import { moveDeal } from "../actions";
 import { field } from "../../leads/_lib/sales";
+import { PipelineCharts } from "./pipeline-charts";
 import { StageAgeTicks } from "./stage-age";
 import { fill, type PipelineLabels } from "../_lib/labels";
 import { DEFAULT_STAGE_MAX_DAYS } from "../_lib/stage-age";
@@ -51,7 +52,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
   const [animate, setAnimate] = useState(false); // layout animation only after a move the user caused
   const [conflict, setConflict] = useState<null | { owner: string }>(null);
   useEffect(() => { setItems(deals); setAnimate(false); }, [deals]);
-  const [view, setView] = useState<"board" | "table">("board");
+  const [view, setView] = useState<"board" | "table" | "charts">("board");
   const [mStage, setMStage] = useState<DealStage>(() => DEAL_STAGES.find((s) => deals.some((d) => d.stage === s)) ?? DEAL_STAGES[0] ?? "");
   const [dlg, setDlg] = useState<null | { kind: "won" | "lost"; card: DealCard; to: string }>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -201,7 +202,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
               <Button size="icon" variant="secondary" aria-label="Scroll board right to Won and Lost" onClick={() => scrollBoard(1)}><ChevronRight /></Button>
             </span>
           )}
-          <Segmented label="Pipeline view" value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "table", label: "Table" }]} />
+          <Segmented label="Pipeline view" value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "table", label: "Table" }, { value: "charts", label: "Charts" }]} />
         </div>
       </div>
 
@@ -209,7 +210,7 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
         <Callout tone="warn" role="alert" data-testid="move-conflict" className="mb-3" title={fill(labels.conflictTitle, { owner: conflict.owner })}
           action={<><Button size="sm" variant="secondary" onClick={() => { setConflict(null); router.refresh(); }}>{labels.conflictReload}</Button><Button size="sm" variant="ghost" onClick={() => setConflict(null)}>{labels.conflictDismiss}</Button></>}>{labels.conflictBody}</Callout>
       )}
-      {view === "table" ? (
+      {view === "charts" ? <PipelineCharts deals={items} stages={stages} today={today} /> : view === "table" ? (
         <div className="scrollbar-thin relative overflow-x-auto rounded-md border border-line bg-surface">
           <table className="w-full border-collapse" style={{ minWidth: 860 }} aria-label={pl.tableAria}>
             <thead><tr className="border-b border-line bg-paper/60">
@@ -338,16 +339,6 @@ export function Board({ deals, stages, showEmpty = true, canMove, canMoveReason,
           </DialogContent>
         )}
       </Dialog>
-      <div className="mt-5 rounded-card border border-line bg-surface p-4 lg:max-w-[34rem]">
-        <div className="min-w-0" data-testid="stage-funnel">
-          <Chart title={pl.shareAria} headingAs="h2" n={funnel[0]?.n ?? 0} lowN={20}
-            columns={[{ key: "label", header: "Stage" }, { key: "n", header: "Deals that reached it", format: "num" }, { key: "rate", header: "From previous stage", format: "pct0" }]}
-            rows={funnel.map((f) => ({ label: f.label, n: f.n, rate: Number.isFinite(f.step) ? f.step : null }))}
-            empty={{ title: "No deals in this view yet" }}>
-            <Funnel steps={funnel} mutedSteps={0} note={null} lowN={20} />
-          </Chart>
-        </div>
-      </div>
     </div>
   );
 }
