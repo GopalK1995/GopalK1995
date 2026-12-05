@@ -41,7 +41,7 @@ describe("share bars replace the donut (AUD-195)", () => {
   it("shows count and share, and the total line", () => {
     render(<ShareBars label="Mix" data={data} total={{ value: "90", label: "leads" }} />);
     expect(screen.getByRole("img", { name: "Mix" })).toBeTruthy();
-    expect(screen.getByText("33%")).toBeTruthy();
+    expect(screen.getByText("(33%)")).toBeTruthy();
     expect(screen.getByText("90")).toBeTruthy();
   });
   it("does not divide by zero when everything is 0", () => {

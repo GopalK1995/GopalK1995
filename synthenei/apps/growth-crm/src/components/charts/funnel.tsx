@@ -30,7 +30,8 @@ export function Funnel({ steps, className, lowN = 20, mutedSteps = 3, note: note
   const max = steps[0]?.n || 1;
   const drops = steps.slice(1).map((s, i) => ({ i: i + 1, drop: 1 - s.step }));
   const worst = drops.filter((d) => d.i >= mutedSteps).sort((a, b) => b.drop - a.drop)[0]?.i;
-  const lost = (i: number) => highlightDrops ? i > 0 && Number.isFinite(steps[i].step) && steps[i].step < 1 : worst === i;
+  // Only a step whose previous step had people can "lose" them (0 of 0 is not a drop).
+  const lost = (i: number) => highlightDrops ? i > 0 && steps[i - 1].n > 0 && steps[i].n < steps[i - 1].n : worst === i;
   const list = (
     <ol className={cn("space-y-1.5", className)}>
       {steps.map((s, i) => {

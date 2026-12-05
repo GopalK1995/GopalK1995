@@ -69,7 +69,7 @@ export async function importReviews(input: string): Promise<ActionResult<ImportR
     if (c.demo) return failResult("invalid", t("imp.demo"));
     if (!p.fresh.length) return okResult(t("imp.nothing"), { data: p.report });
     // Audit first: audit or nothing.
-    await audit(actorFromPrincipal(c.principal), { action: "reviews.imported", summary: `Importing ${p.fresh.length} reviews from a file or pasted rows`, object: { table: "workspaces", id: c.ws }, detail: { rows: p.fresh.length, duplicates: p.report.duplicates, rejected: p.report.rejected } });
+    await audit(actorFromPrincipal(c.principal), { action: "google_business.reviews_imported", summary: `Importing ${p.fresh.length} reviews from a file or pasted rows`, object: { table: "workspaces", id: c.ws }, detail: { rows: p.fresh.length, duplicates: p.report.duplicates, rejected: p.report.rejected } });
     for (let i = 0; i < p.fresh.length; i += CHUNK) {
       const r = await from(c.db!, "reviews").insert(p.fresh.slice(i, i + CHUNK).map((x) => ({
         tenant_id: c.tenant, workspace_id: c.ws, integration_id: null, external_id: x.externalId,

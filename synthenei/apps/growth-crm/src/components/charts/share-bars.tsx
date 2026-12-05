@@ -34,7 +34,7 @@ export function ShareBars({ data, label, total, format: fKey = "num", limit = 5,
           <li key={r.key} className="grid grid-cols-[minmax(72px,112px)_1fr_auto] items-center gap-3 text-[12px]">
             <span className="truncate text-ink-2" title={r.label}>{r.label}</span>
             <span className={cn(fill ? "h-4" : "h-3", "rounded-[3px] bg-paper-2")}><span className="block h-full rounded-[3px]" style={{ width: `${top > 0 ? (r.n / top) * 100 : 0}%`, background: color(r, i) }} /></span>
-            <span className="text-end num"><span className="font-semibold text-ink">{format(r.n)}</span><span className="ms-2 inline-block w-9 text-ink-3">{sum > 0 ? pct(r.n / sum, 0) : "No data"}</span></span>
+            <span className="text-end num"><span className="font-semibold text-ink">{format(r.n)}</span>{" "}<span className="ms-1.5 inline-block min-w-12 text-ink-3">{sum > 0 ? `(${pct(r.n / sum, 0)})` : "No data"}</span></span>
           </li>
         ))}
       </ol>
