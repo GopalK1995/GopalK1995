@@ -104,7 +104,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ id: 
     <>
       <Link href="/accounts" className="mb-3 inline-flex items-center gap-1 text-[12px] text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" aria-hidden />{ac.back}</Link>
       <PageHeader eyebrow={d_.eyebrow(acc.district, acc.icpTier, acc.guestKind ? ac.kinds[acc.guestKind] ?? "" : "")} title={acc.name}
-        sub={d_.sub(`${acc.locality}, ${shortCity(acc.city)}`, acc.lawyers, clerksFor(acc), owner, acc.stays ?? 0)}
+        sub={d_.sub([acc.locality, shortCity(acc.city)].filter(Boolean).join(", "), acc.lawyers, clerksFor(acc), owner, acc.stays ?? 0)}
         actions={<>
           <DetailActions accountId={acc.id} firm={acc.name} seats={hosp ? 2 : general ? 1 : acc.lawyers} plan={plan} createDeal={verdict("createDeal", ctx)} logActivity={verdict("logActivity", ctx)} />
           <AddContactDialog v={verdict("addContact", { ...ctx, ownerId: rec.ownerId ?? undefined })} accounts={[{ id: acc.id, name: acc.name }]} accountId={acc.id} />

@@ -29,21 +29,25 @@ export type Write = ReturnType<typeof useWrite>;
 export function useWrite() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
+  // Plain state, not a transition: updates made inside startTransition wait for router.refresh() to finish, which kept the dialog open on "Saving…".
+  const [pending, setPending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [issues, setIssues] = useState<Record<string, string>>({});
   const close = () => { setOpen(false); setErr(null); setConflict(false); setIssues({}); };
-  const run = (call: () => Promise<Res>, after?: () => void) => start(async () => {
-    const r = await call();
-    if (!r.ok) {
-      setConflict(r.code === "conflict");
-      setErr(r.code === "conflict" ? null : r.message);
-      setIssues(Object.fromEntries((r.issues ?? []).map((i) => [i.path, i.message])));
-      return;
-    }
-    toastResult(r); close(); after?.(); router.refresh();
-  });
+  const run = async (call: () => Promise<Res>, after?: () => void) => {
+    setPending(true);
+    try {
+      const r = await call();
+      if (!r.ok) {
+        setConflict(r.code === "conflict");
+        setErr(r.code === "conflict" ? null : r.message);
+        setIssues(Object.fromEntries((r.issues ?? []).map((i) => [i.path, i.message])));
+        return;
+      }
+      toastResult(r); close(); after?.(); router.refresh();
+    } finally { setPending(false); }
+  };
   return { open, setOpen, pending, err, conflict, issues, close, run };
 }
 
@@ -144,8 +148,8 @@ export function MergeAccountDialog({ v, a, targets }: { v: Verdict; a: EditableA
   const others = targets.filter((x) => x.id !== a.id);
   return (
     <>
-      <Gated v={v}><Button size="sm" onClick={() => w.setOpen(true)} data-cy="merge-account"><GitMerge />{t("ui.merge")}</Button></Gated>
-      <Shell w={w} title={t("ui.mergeTitle")} desc={t("ui.mergeHint")} submit={t("ui.merge")} onSubmit={submit} danger>
+      <Gated v={v}><Button size="sm" title={t("ui.mergeTip")} onClick={() => w.setOpen(true)} data-cy="merge-account"><GitMerge />{t("ui.merge")}</Button></Gated>
+      <Shell w={w} title={t("ui.mergeTitle")} desc={`${t("ui.mergeTip")}. ${t("ui.mergeHint")}`} submit={t("ui.merge")} onSubmit={submit} danger>
         <Lbl t={a.name}><select name="targetId" required className={field} defaultValue="">
           <option value="" disabled>{t("ui.merge")}…</option>{others.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Lbl>
       </Shell>
@@ -159,7 +163,7 @@ export function DeleteAccountDialog({ v, a }: { v: Verdict; a: EditableAccount }
   const router = useRouter();
   return (
     <>
-      <Gated v={v}><Button size="sm" variant="danger" onClick={() => w.setOpen(true)} data-cy="delete-account"><Trash2 />{t("ui.delete")}</Button></Gated>
+      <Gated v={v}><Button size="sm" variant="danger" title={t("ui.deleteTip")} onClick={() => w.setOpen(true)} data-cy="delete-account"><Trash2 />{t("ui.delete")}</Button></Gated>
       <Shell w={w} title={t("ui.deleteTitle")} desc={`${a.name}. ${t("ui.deleteHint")}`} submit={t("ui.delete")} danger
         onSubmit={() => w.run(() => deleteAccount(a.id, { expectedVersion: a.version }), () => router.push("/accounts"))} />
     </>

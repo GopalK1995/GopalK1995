@@ -77,7 +77,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     { key: "name", header: ac.colName, mobile: "title", cell: (r) => (
       <div className="min-w-0">
         <Link href={`/accounts/${r.id}`} className="block truncate font-medium text-ink hover:text-accent">{r.name}</Link>
-        <span className="block truncate text-[12px] text-ink-3 md:hidden lg:block">{r.locality}, {shortCity(r.city)}</span>
+        <span className="block truncate text-[12px] text-ink-3 md:hidden lg:block">{[r.locality, shortCity(r.city)].filter(Boolean).join(", ")}</span>
       </div>
     ), className: "max-w-[200px]" },
     { key: "district", header: ac.colDistrict, mobile: "fact", cell: (r) => r.district },

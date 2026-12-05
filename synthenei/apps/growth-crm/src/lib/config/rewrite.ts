@@ -16,10 +16,14 @@ export function makeRewriter(from: Nouns, to: Nouns): ((s: string) => string) | 
     for (const f of ["many", "one"] as const) if (from[k][f].toLowerCase() !== to[k][f].toLowerCase() && from[k][f]) map.set(from[k][f].toLowerCase(), to[k][f]);
   }
   if (!map.size) return null;
-  const re = new RegExp(`\\b(${[...map.keys()].sort((a, b) => b.length - a.length).map(esc).join("|")})\\b`, "gi");
-  return (s) => s.replace(re, (m) => {
-    const t = map.get(m.toLowerCase())!;
-    return m === m.toUpperCase() && m.length > 1 ? t.toUpperCase() : m[0] === m[0].toUpperCase() ? cap(t) : t;
+  // An optional leading article is part of the match so "an account's" becomes "a venue's", not "an venue's".
+  const re = new RegExp(`\\b(?:(an?)(\\s+))?\\b(${[...map.keys()].sort((a, b) => b.length - a.length).map(esc).join("|")})\\b`, "gi");
+  const noun = (m: string, t: string) => (m === m.toUpperCase() && m.length > 1 ? t.toUpperCase() : m[0] === m[0].toUpperCase() ? cap(t) : t);
+  return (s) => s.replace(re, (_all, art: string | undefined, gap: string | undefined, m: string) => {
+    const t = noun(m, map.get(m.toLowerCase())!);
+    if (!art) return t;
+    const a = /^[aeiou]/i.test(t) ? "an" : "a";
+    return `${art === art.toUpperCase() && art.length > 1 ? a.toUpperCase() : art[0] === art[0].toUpperCase() ? cap(a) : a}${gap}${t}`;
   });
 }
 

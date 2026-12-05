@@ -27,6 +27,7 @@ function Fields({ w, t, c, accounts, lockAccount }: { w: ReturnType<typeof useWr
         <Lbl t={t("ui.contactAccount")}>
           <Select name="accountId" className={field} defaultValue={c?.accountId ?? ""} disabled={lockAccount}
             options={[...(lockAccount ? [] : [{ value: "", label: "-" }]), ...accounts.map((a) => ({ value: a.id, label: a.name }))]} />
+          {!lockAccount && <span className="mt-1 block text-12 text-ink-3">{t("ui.contactAccountHint")}</span>}
         </Lbl>
       </div>
       <label className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" name="isDecisionMaker" defaultChecked={c?.isDecisionMaker} className="size-6 accent-[var(--accent)]" />{t("ui.contactDecision")}</label>

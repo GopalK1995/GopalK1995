@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { fieldCls } from "@/components/ui/field-styles";
 import { FilePlus2, NotebookPen, Upload } from "lucide-react";
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { toastResult } from "@/components/ui/toast";
@@ -19,13 +19,17 @@ const Lbl = ({ t, children }: { t: string; children: ReactNode }) => <label clas
 
 type Kind = Parameters<typeof accountAction>[0];
 function useRun(kind: Kind, accountId: string | null, done?: () => void) {
-  const [pending, start] = useTransition();
+  // Plain state, not a transition, so the dialog closes as soon as the action returns (a transition waits for the refresh).
+  const [pending, setPending] = useState(false);
   const router = useRouter();
-  const run = (form: Record<string, string>) => start(async () => {
-    const r = await accountAction(kind, accountId, form);
-    toastResult(r);
-    if (r.ok) { done?.(); router.refresh(); }
-  });
+  const run = async (form: Record<string, string>) => {
+    setPending(true);
+    try {
+      const r = await accountAction(kind, accountId, form);
+      toastResult(r);
+      if (r.ok) { done?.(); router.refresh(); }
+    } finally { setPending(false); }
+  };
   return { pending, run };
 }
 const formObj = (e: React.FormEvent<HTMLFormElement>) => Object.fromEntries([...new FormData(e.currentTarget).entries()].map(([k, v]) => [k, String(v)]));
