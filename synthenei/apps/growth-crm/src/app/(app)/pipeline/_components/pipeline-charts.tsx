@@ -32,7 +32,7 @@ export function PipelineCharts({ deals, stages, today }: { deals: DealCard[]; st
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Stage conversion</h2>
-          <p className="text-[12px] text-ink-3">{total ? `${total} deals entered, ${overall ?? 0}% reached ${last?.label}. Hover a bar for detail.` : "No deals in this period."}</p>
+          <p className="text-[12px] text-ink-3">{total ? `${total} ${total === 1 ? "deal" : "deals"} entered, ${overall ?? 0}% reached ${last?.label}. Hover a bar for detail.` : "No deals in this period."}</p>
         </div>
         <Segmented label="Period" value={range} onChange={setRange} options={[{ value: "all", label: "All time" }, { value: "this", label: "This month" }, { value: "last", label: "Last month" }]} />
       </div>
@@ -58,6 +58,9 @@ export function PipelineCharts({ deals, stages, today }: { deals: DealCard[]; st
           </section>
           <section className="rounded-card border border-line bg-surface p-4" aria-label="Open value by stage">
             <h3 className="mb-2 text-[14px] font-semibold text-ink">Value sitting in each stage</h3>
+            {rows.every((r) => !r.value) ? (
+              <div className="grid h-[320px] place-items-center rounded-card bg-surface-2 text-center text-[13px] text-ink-3">No deal value recorded yet. Add a value to a deal and it shows here.</div>
+            ) : (
             <div className="h-[320px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={rows} margin={{ top: 16 }}>
@@ -70,6 +73,7 @@ export function PipelineCharts({ deals, stages, today }: { deals: DealCard[]; st
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </section>
         </div>
       )}
