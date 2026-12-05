@@ -131,7 +131,7 @@ export function NextAction({ kicker, title, body, cta, href, step }: { kicker: s
       <div className="relative z-[1] flex flex-wrap items-center justify-between gap-5">
         <div className="min-w-0 max-w-xl">
           <div className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#ffd60a]">{kicker}{step ? ` · ${step}` : ""}</div>
-          <h2 className="mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em]" style={{ color: "#fff" }}>{title}</h2>
+          <h2 className="mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em]" style={{ color: "white" }}>{title}</h2>
           {body && <p className="mt-1 text-[14px] leading-5" style={{ color: "rgba(255,255,255,.72)" }}>{body}</p>}
         </div>
         <NextCta href={href} label={cta} />
