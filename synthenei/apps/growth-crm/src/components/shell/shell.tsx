@@ -58,14 +58,12 @@ function NavList({ collapsed, onNavigate, layoutKey }: { collapsed: boolean; onN
               const active = isActive(it.href, path);
               const link = (
                 <IntentLink href={it.href} allowPrefetch={!(it.perm || it.permOnly)} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                  className={cn("relative flex h-9 items-center gap-3 rounded-sm px-3 text-[13px] font-medium focus-ring-inset transition-colors duration-150",
-                    active ? "text-navy-ink" : "text-navy-ink-2 hover:bg-navy-800/70 hover:text-navy-ink", collapsed && "justify-center px-0")}>
+                  className={cn("relative flex h-10 items-center gap-3 rounded-full px-3.5 text-[13px] font-medium focus-ring-inset transition-colors duration-150",
+                    active ? "text-accent-ink" : "text-navy-ink-2 hover:bg-navy-800/70 hover:text-navy-ink", collapsed && "justify-center px-0")}>
                   {active && (
-                    <motion.span layoutId={`nav-active-${layoutKey}`} className="absolute inset-0 rounded-sm bg-navy-800" transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-                      <span className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent-on-navy" />
-                    </motion.span>
+                    <motion.span layoutId={`nav-active-${layoutKey}`} className="absolute inset-0 rounded-full bg-accent shadow-1" transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />
                   )}
-                  <LinkPending><it.icon className={cn("relative size-4 shrink-0", active && "text-accent-on-navy")} aria-hidden /></LinkPending>
+                  <LinkPending><it.icon className="relative size-4 shrink-0" aria-hidden /></LinkPending>
                   {!collapsed && <span className="relative truncate">{navLabel(v, it, t)}</span>}
                   {!collapsed && demo && it.badge && <span className="relative ms-auto rounded-[3px] border border-navy-line px-1 text-12 font-normal text-navy-ink-3">{navBadge(it.badge, t)}</span>}
                 </IntentLink>
@@ -199,7 +197,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
   const toggle = () => setCollapsed((c) => { try { localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* ignore */ } return !c; });
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh md:bg-navy-900">
       <a href="#main-content" className="sr-only rounded-control bg-surface px-3 py-2 text-[13px] font-medium text-ink shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:start-3 focus-visible:top-3 focus-visible:z-[60] focus-visible:ring-2 focus-visible:ring-ring">{t("skipToContent")}</a>
       <aside className={cn("hidden shrink-0 self-stretch bg-navy-900 transition-[width] duration-200 ease-out md:block", rail ? "w-16" : "w-60")}>
         <div className="sticky top-0 flex h-dvh flex-col">
@@ -216,7 +214,7 @@ export function AppShell({ children, bell }: { children: ReactNode; /** Server-r
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-paper md:my-2 md:me-2 md:overflow-clip md:rounded-[20px] md:shadow-pop">
         {support && <SupportBanner />}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur-[2px] sm:px-6">
           <D.Root open={open} onOpenChange={setOpen}>
